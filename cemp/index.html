@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CEMP Builder · Surveyday</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, exact, a county plan reviewer who wants you to pass.
    IDEA: the portal's own item list (1.2.1 to 5.8.1), answered for you, checked for consistency.
@@ -15,30 +13,30 @@
 :root{color-scheme:light dark;--page:light-dark(#f4f6f8,#0a0f14);--bg:light-dark(#ffffff,#111820);--ink:light-dark(#0f172a,#e6edf3);--mut:light-dark(#5b6576,#9aa6b2);--line:light-dark(#e4e8ee,#243142);--card:light-dark(#f7f9fb,#0f161d);--g:#0f766e;--lime:#ccfbf1;--coral:#f43f5e;--amber:light-dark(#b45309,#f2b84b);--ok:light-dark(#047857,#34d399);--mark:light-dark(#ffe4e6,#4a1d24);--sh:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(15,23,42,.05)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ft);overflow-x:clip}
+h1,h2,h3{font-family:var(--fd);line-height:1.08;text-wrap:balance;margin:0}
 .band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
 .grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
 @media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
-fieldset{border:0;padding:0;margin:0}legend{font:700 24px "Inter Tight",sans-serif;margin-bottom:4px}
+fieldset{border:0;padding:0;margin:0}legend{font:700 24px var(--fd);margin-bottom:4px}
 .lead{color:var(--mut);margin:0 0 18px;max-width:70ch}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
 @media(max-width:600px){.fields{grid-template-columns:minmax(0,1fr)}}
 .f{display:flex;flex-direction:column;gap:5px}.f.wide{grid-column:1/-1}
 label,.lab{font-weight:600;font-size:14px}.hint{font-size:13px;color:var(--mut)}.hint a{color:inherit}
-input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+input,select,textarea{font:16px var(--ft);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
 textarea{min-height:70px;resize:vertical}
 :focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .rows{grid-column:1/-1;display:grid;gap:10px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .row .x{justify-self:end;align-self:end}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
-.btn{font:600 15px Inter,sans-serif;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer;border:1px solid var(--g);background:var(--g);color:#fff}
+.btn{font:600 15px var(--ft);border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer;border:1px solid var(--g);background:var(--g);color:#fff}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}.btn.sm{font-size:13px;padding:6px 12px;min-height:36px}
 .btn:disabled{opacity:.45;cursor:default}
 .panel{position:sticky;top:150px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
 @media(max-width:960px){.panel{position:static}}
-.score{display:flex;align-items:baseline;gap:12px}.score b{font:700 clamp(44px,6vw,64px)/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.score{display:flex;align-items:baseline;gap:12px}.score b{font:700 clamp(44px,6vw,64px)/1 var(--fd);font-variant-numeric:tabular-nums}
 .meter{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:12px 0 6px}
 .meter i{display:block;height:100%;background:var(--ok);width:0;transition:width .4s}
 @media(prefers-reduced-motion:reduce){.meter i{transition:none}}
@@ -50,12 +48,12 @@ textarea{min-height:70px;resize:vertical}
 .link{font:inherit;font-size:13px;color:inherit;background:none;border:0;text-decoration:underline;padding:0;cursor:pointer}
 .sec{border-top:1px solid var(--line)}.sec h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
-.tabs button{font:600 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.tabs button{font:600 14px var(--ft);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
 .items{display:grid;gap:12px;max-width:940px}
 .item{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
 .item header{all:unset;display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
-.item .q{font-weight:600}.item .num{font:700 15px "Inter Tight",sans-serif;color:var(--g);margin-right:8px;white-space:nowrap}
+.item .q{font-weight:600}.item .num{font:700 15px var(--fd);color:var(--g);margin-right:8px;white-space:nowrap}
 :root[data-theme=dark] .item .num{color:var(--lime)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .item .num{color:var(--lime)}}
 .item .a{white-space:pre-wrap;margin-top:8px;font-size:15px}
 .item .acts{display:flex;gap:6px;flex-wrap:wrap}
@@ -69,7 +67,7 @@ mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 3px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 @media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}}
 .card{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--card)}.card h3{font-size:19px;margin-bottom:8px}.card p{margin:.35em 0;font-size:15px}
-.big{font:700 28px/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}.good{color:var(--ok)}.bad{color:var(--coral)}
+.big{font:700 28px/1.1 var(--fd);font-variant-numeric:tabular-nums}.good{color:var(--ok)}.bad{color:var(--coral)}
 .status{font-size:14px;color:var(--mut);min-height:1.4em}
 .look{border:2px solid var(--g);border-radius:14px;padding:16px;margin-bottom:22px;background:var(--card)}
 .look h3{font-size:20px;margin-bottom:4px}.look .bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.look .bar input{flex:1 1 260px}
@@ -86,7 +84,7 @@ mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 3px}
 .acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .acard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card);min-height:150px}
 .acard:hover,.acard:focus-visible{border-color:var(--g);outline:2px solid var(--g)}
-.acard b{font:700 16px "Inter Tight",sans-serif}.acard small{color:var(--mut);font-size:13px}.acard code{font-size:12px;color:var(--mut);margin-top:auto;overflow-wrap:anywhere}
+.acard b{font:700 16px var(--fd)}.acard small{color:var(--mut);font-size:13px}.acard code{font-size:12px;color:var(--mut);margin-top:auto;overflow-wrap:anywhere}
 .st{align-self:flex-start;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px}.st.ok{background:var(--lime);color:var(--g)}.st.no{background:var(--mark);color:inherit}.st.up{background:var(--g);color:#fff}
 body.wsopen{overflow:hidden}
 .ws{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}.ws[hidden]{display:none}.ws.wide .ws-body{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
@@ -98,18 +96,18 @@ body.wsopen{overflow:hidden}
 .ws-form{overflow:auto;padding:16px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
 .ws-prev{overflow:auto;padding:16px;background:light-dark(#e9eeeb,#0d1714)}
 .wf{display:flex;flex-direction:column;gap:4px}.wf label{font-size:13px}.wf small{font-size:12px;color:var(--mut)}
-.wrow{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:8px}.wrow legend{font:700 15px "Inter Tight",sans-serif;padding:0 4px}
+.wrow{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:8px}.wrow legend{font:700 15px var(--fd);padding:0 4px}
 .why{border-left:4px solid var(--amber);padding-left:10px}
 .mapbar,.tabsF{display:flex;flex-wrap:wrap;gap:6px}
-.mk,.tabsF button{font:600 13px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 9px;min-height:36px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.mk,.tabsF button{font:600 13px var(--ft);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 9px;min-height:36px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
 .mk span{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px}
 .mk.on,.tabsF button.on{outline:3px solid var(--g)}.tabsF button{border-left:6px solid var(--c)}
 .mapA{height:420px;border-radius:10px;border:1px solid var(--line)}
-.pin span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font:700 12px Inter,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px #0006}
+.pin span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font:700 12px var(--ft);border:2px solid #fff;box-shadow:0 1px 4px #0006}
 .fpC{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;touch-action:none;cursor:crosshair;background:#fff}
 .warn{color:var(--coral);font-weight:600}.ok{color:var(--ok);font-weight:600}
 .steps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
-.steps button{font:600 14px Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:9px 14px;min-height:42px;cursor:pointer;display:inline-flex;align-items:center}
+.steps button{font:600 14px var(--ft);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:9px 14px;min-height:42px;cursor:pointer;display:inline-flex;align-items:center}
 .steps button[aria-current=true]{background:var(--g);color:#fff;border-color:var(--g)}
 .steps .n{opacity:.65;margin-right:6px}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
@@ -118,18 +116,18 @@ body{background:var(--page)}
 .app{min-height:100vh}
 .topbar{position:sticky;top:0;z-index:40;height:64px;display:flex;align-items:center;gap:14px;padding:0 clamp(14px,3vw,32px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line);color:var(--ink)}
 .logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--g),#22c55e);display:grid;place-items:center;color:#fff;flex:none;box-shadow:0 4px 14px color-mix(in srgb,var(--g) 35%,transparent)}
-.brand{display:flex;flex-direction:column;line-height:1.2;min-width:0}.brand b{font:700 16.5px "Inter Tight",Inter,sans-serif;letter-spacing:-.01em}.brand span{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
+.brand{display:flex;flex-direction:column;line-height:1.2;min-width:0}.brand b{font:700 16.5px var(--fd);letter-spacing:-.01em}.brand span{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
 .tb-r{margin-left:auto;display:flex;gap:8px;align-items:center}
-.pill{font:600 13px Inter,sans-serif;border-radius:999px;padding:7px 13px;border:1px solid var(--line);color:var(--ink);background:var(--bg);white-space:nowrap}
+.pill{font:600 13px var(--ft);border-radius:999px;padding:7px 13px;border:1px solid var(--line);color:var(--ink);background:var(--bg);white-space:nowrap}
 button.pill{cursor:pointer;min-height:38px}.pill.warmp{background:#fef3c7;color:#7c4a03;border-color:#fde68a}
-.ring{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 12px 4px 4px;cursor:pointer;font:600 13px Inter,sans-serif;color:var(--ink);min-height:38px}
+.ring{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 12px 4px 4px;cursor:pointer;font:600 13px var(--ft);color:var(--ink);min-height:38px}
 .ring svg{display:block}
 .bub{position:sticky;top:64px;z-index:30;display:flex;justify-content:center;gap:0;padding:12px clamp(10px,3vw,32px) 10px;background:color-mix(in srgb,var(--page) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .bub::-webkit-scrollbar{display:none}
 .bb{all:unset;box-sizing:border-box;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;width:104px;cursor:pointer;position:relative;padding:2px 4px;border-radius:14px}
 .bb .c{position:relative;z-index:1;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1.5px solid var(--line);color:var(--mut);transition:transform .15s,box-shadow .15s}
 .bb:hover .c{transform:translateY(-1px);box-shadow:0 6px 16px #0f172a14}
-.bb .l{font:600 12.5px Inter,sans-serif;color:var(--mut);text-align:center;line-height:1.2}
+.bb .l{font:600 12.5px var(--ft);color:var(--mut);text-align:center;line-height:1.2}
 .bb:not(:last-child)::after{content:"";position:absolute;top:25px;left:calc(50% + 26px);right:calc(-50% + 26px);height:2px;border-radius:2px;background:var(--line)}
 .bb.done:not(:last-child)::after{background:color-mix(in srgb,var(--g) 55%,var(--line))}
 .bb.done .c{background:color-mix(in srgb,var(--g) 14%,var(--bg));border-color:transparent;color:var(--g)}
@@ -160,7 +158,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g);box-s
 .chips2{display:flex;flex-wrap:wrap;gap:6px}
 .chips2 label{position:relative;display:inline-flex}
 .chips2 input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
-.chips2 span{display:inline-flex;align-items:center;font:500 14.5px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 15px;min-height:42px;cursor:pointer;transition:background .12s}
+.chips2 span{display:inline-flex;align-items:center;font:500 14.5px var(--ft);border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 15px;min-height:42px;cursor:pointer;transition:background .12s}
 .chips2 input:checked+span{background:var(--g);border-color:var(--g);color:#fff;font-weight:600}
 .chips2 input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
 .f.auto .chips2 input:checked+span{background:var(--ok)}
@@ -178,7 +176,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g);box-s
 .tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--sh);min-height:170px;transition:transform .15s,box-shadow .15s,border-color .15s}
 .tile:hover,.tile:focus-visible{transform:translateY(-2px);box-shadow:0 14px 30px #0f172a14;border-color:color-mix(in srgb,var(--tc) 45%,var(--line))}
 .tile .ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:color-mix(in srgb,var(--tc) 14%,var(--bg));color:var(--tc)}
-.tile b{font:700 17px "Inter Tight",Inter,sans-serif}.tile small{color:var(--mut);font-size:14px}
+.tile b{font:700 17px var(--fd)}.tile small{color:var(--mut);font-size:14px}
 .tile .bar2{margin-top:auto;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.tile .bar2 i{display:block;height:100%;background:var(--tc);border-radius:9px}
 .tile .top{display:flex;justify-content:space-between;align-items:flex-start}.tile .st2{font:700 12px Inter;border-radius:99px;padding:3px 9px;background:color-mix(in srgb,var(--tc) 12%,var(--bg));color:var(--tc)}
 .tile.done .st2{background:color-mix(in srgb,var(--ok) 14%,var(--bg));color:var(--ok)}
@@ -190,25 +188,26 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g);box-s
 .path .go{margin-top:auto;font-weight:700;color:var(--g)}
 .tagp{align-self:flex-start;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--g) 12%,var(--bg));color:var(--g);border-radius:99px;padding:4px 10px}
 details.more{margin-top:28px;max-width:900px}details.more summary{cursor:pointer;font-weight:600;padding:8px 0;color:var(--mut)}
-.updrop{text-align:center;padding:42px 24px;border:2px dashed var(--line);max-width:640px;margin:8px auto 12px}.updrop h3{margin:6px 0;font:700 22px "Inter Tight",Inter,sans-serif}.upic{width:60px;height:60px;margin:0 auto;border-radius:18px;display:grid;place-items:center;font-size:28px;color:#fff;background:linear-gradient(135deg,var(--g),#22c55e)}
+.vlab{display:flex;align-items:center;gap:8px;font:500 13.5px var(--ft);margin-top:10px}.vlab input{width:80px;min-height:32px;padding:4px 8px}
+.updrop{text-align:center;padding:42px 24px;border:2px dashed var(--line);max-width:640px;margin:8px auto 12px}.updrop h3{margin:6px 0;font:700 22px var(--fd)}.upic{width:60px;height:60px;margin:0 auto;border-radius:18px;display:grid;place-items:center;font-size:28px;color:#fff;background:linear-gradient(135deg,var(--g),#22c55e)}
 @media(min-width:961px){.upgrid .fpstage{position:sticky;top:160px;align-self:start}}
 .upstage svg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:12px;background:#fff;touch-action:none}.upstage.edit svg{cursor:crosshair}
-.upside h3{margin:0 0 4px;font:700 18px "Inter Tight",Inter,sans-serif}.upstep{border-top:1px solid var(--line);padding:10px 0}.uph{display:flex;gap:10px;align-items:flex-start}.uph small{display:block;color:var(--mut);font-size:13px}
-.upn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px Inter,sans-serif;border:1.5px solid var(--line);color:var(--mut)}.upstep.isok .upn{background:var(--g);border-color:var(--g);color:#fff}
-.uprow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.uprow input{flex:1 1 140px;min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:14px Inter,sans-serif}
-.chipsUp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chipU{font:500 13px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 11px;min-height:32px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}.chipU.on{border-color:var(--g);background:color-mix(in srgb,var(--g) 12%,var(--bg));font-weight:700}
-.chipU i{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:50%;color:#fff;font:800 8.5px Inter,sans-serif;font-style:normal;padding:0 2px}
-.upcard h3{margin:0 0 4px;font:700 19px "Inter Tight",Inter,sans-serif}.uphead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-bottom:6px}.upcount{font-size:14px;min-width:200px}.upcount .meter{margin-top:6px}
-.ugh{margin:18px 0 8px;font:700 13px Inter,sans-serif;color:var(--mut)}
+.upside h3{margin:0 0 4px;font:700 18px var(--fd)}.upstep{border-top:1px solid var(--line);padding:10px 0}.uph{display:flex;gap:10px;align-items:flex-start}.uph small{display:block;color:var(--mut);font-size:13px}
+.upn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--ft);border:1.5px solid var(--line);color:var(--mut)}.upstep.isok .upn{background:var(--g);border-color:var(--g);color:#fff}
+.uprow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.uprow input{flex:1 1 140px;min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:14px var(--ft)}
+.chipsUp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chipU{font:500 13px var(--ft);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 11px;min-height:32px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}.chipU.on{border-color:var(--g);background:color-mix(in srgb,var(--g) 12%,var(--bg));font-weight:700}
+.chipU i{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:50%;color:#fff;font:800 8.5px var(--ft);font-style:normal;padding:0 2px}
+.upcard h3{margin:0 0 4px;font:700 19px var(--fd)}.uphead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-bottom:6px}.upcount{font-size:14px;min-width:200px}.upcount .meter{margin-top:6px}
+.ugh{margin:18px 0 8px;font:700 13px var(--ft);color:var(--mut)}
 .ububs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .ubub,.pbub{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px 8px 8px;background:var(--bg);min-height:56px;transition:border-color .12s,background .12s}
 .ubub:hover,.pbub:hover{border-color:var(--g)}.ubub:focus-visible,.pbub:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 45%,transparent);outline-offset:2px}
-.ubub .uck{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 14px Inter,sans-serif;border:2px solid var(--line);color:var(--mut)}
+.ubub .uck{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--ft);border:2px solid var(--line);color:var(--mut)}
 .ubub.ok .uck{border-color:var(--g);color:var(--g)}.ubub.no .uck{border-style:dashed}.ubub.no{opacity:.75}
 .ubub.up{border-color:var(--g);background:color-mix(in srgb,var(--g) 9%,var(--bg))}.ubub.up .uck{background:var(--g);border-color:var(--g);color:#fff;font-size:17px}
 .ut{display:grid;gap:1px;min-width:0}.ut b{font-size:14.5px;line-height:1.25}.ut small{color:var(--mut);font-size:12.5px;overflow-wrap:anywhere}
-.pbub .pdfic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:800 10px Inter,sans-serif;letter-spacing:.02em;background:#dc2626;color:#fff}.pbub.dim{opacity:.6}
-.hazcard{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 18px;background:var(--bg)}.hazcard h3{margin:0 0 4px;font:700 17px "Inter Tight",Inter,sans-serif}
+.pbub .pdfic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:800 10px var(--ft);letter-spacing:.02em;background:#dc2626;color:#fff}.pbub.dim{opacity:.6}
+.hazcard{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 18px;background:var(--bg)}.hazcard h3{margin:0 0 4px;font:700 17px var(--fd)}
 .hzl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.hzl li{display:grid;gap:2px;border-left:4px solid #f59e0b;padding:6px 0 6px 12px}.hzl li.high{border-color:var(--coral,#ef4444)}.hzl li span{color:var(--mut);font-size:14px}
 .hzall{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}.hzall span{border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--page)}
 .confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
@@ -218,7 +217,7 @@ details.more{margin-top:28px;max-width:900px}details.more summary{cursor:pointer
 .phase{margin-bottom:12px;overflow:hidden}
 .phase>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 20px}
 .phase>summary::-webkit-details-marker{display:none}
-.phase .pn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 15px "Inter Tight",sans-serif;background:var(--page);border:1.5px solid var(--line)}
+.phase .pn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 15px var(--fd);background:var(--page);border:1.5px solid var(--line)}
 .phase.done .pn{background:color-mix(in srgb,var(--g) 14%,var(--bg));color:var(--g);border-color:transparent}.phase.cur{border-color:color-mix(in srgb,var(--g) 50%,var(--line));box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 10%,transparent)}.phase.cur .pn{background:var(--g);color:#fff;border-color:var(--g)}
 .phase h3{font-size:17.5px}.phase summary small{color:var(--mut)}
 .task{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;padding:14px 20px;border-top:1px solid var(--line)}
@@ -228,7 +227,7 @@ details.more{margin-top:28px;max-width:900px}details.more summary{cursor:pointer
 .nh b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#2563eb;margin-bottom:3px}
 /* plan */
 .steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px;padding:5px;background:var(--bg);border:1px solid var(--line);border-radius:999px;width:fit-content;max-width:100%;box-shadow:var(--sh)}
-.steps button{font:600 14px Inter,sans-serif;background:transparent;color:var(--mut);border:0;border-radius:999px;padding:9px 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center}
+.steps button{font:600 14px var(--ft);background:transparent;color:var(--mut);border:0;border-radius:999px;padding:9px 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center}
 .steps button[aria-current=true]{background:var(--g);color:#fff}
 .steps .n{display:none}
 .steps .cnt{display:inline-grid;place-items:center;min-width:19px;height:19px;border-radius:99px;background:var(--coral);color:#fff;font-size:11px;margin-left:6px;padding:0 5px}
@@ -237,15 +236,15 @@ legend{float:left;width:100%;font-size:24px;letter-spacing:-.02em}legend+*{clear
 .row{border-radius:16px;background:var(--page)}
 .aiwrap{grid-column:1/-1;display:grid;gap:8px}
 .lrow{display:flex;align-items:center;gap:6px}.lrow label{flex:0 1 auto}
-.qhelp{flex:none;width:17px;height:17px;min-height:17px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--mut);font:600 11px/1 Inter,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0;position:relative;opacity:.9;transition:opacity .15s,color .15s,border-color .15s}
+.qhelp{flex:none;width:17px;height:17px;min-height:17px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--mut);font:600 11px/1 var(--ft);cursor:pointer;display:grid;place-items:center;padding:0;position:relative;opacity:.9;transition:opacity .15s,color .15s,border-color .15s}
 .qhelp::after{content:"";position:absolute;inset:-12px}
 .qhelp:hover,.qhelp:focus-visible{opacity:1;color:var(--g);border-color:var(--g)}
 .qhelp[aria-expanded=true]{opacity:1;background:var(--g);color:#fff;border-color:var(--g)}
 .helpbox{background:var(--page);border-radius:10px;padding:8px 11px;font-size:13.5px;line-height:1.5;color:var(--mut)}
 .rowhelp{grid-column:1/-1;margin:0;color:var(--mut);font-size:14.5px}
 .fgroup{grid-column:1/-1;background:var(--page);border:1px solid var(--line);border-radius:18px;padding:16px 18px 18px;margin:4px 0 14px}
-.fgroup>header{display:flex;gap:12px;align-items:center;margin-bottom:12px}.fgroup h4{margin:0;font:700 17px "Inter Tight",Inter,sans-serif}.fgroup small{color:var(--mut);font-size:13.5px}
-.fgroup .gn{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--g);color:#fff;font:700 15px Inter,sans-serif}
+.fgroup>header{display:flex;gap:12px;align-items:center;margin-bottom:12px}.fgroup h4{margin:0;font:700 17px var(--fd)}.fgroup small{color:var(--mut);font-size:13.5px}
+.fgroup .gn{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--g);color:#fff;font:700 15px var(--ft)}
 .fgroup input,.fgroup select,.fgroup textarea,.fgroup .chips2 span{background:var(--bg)}
 .gstat{margin:-4px 0 12px;font-size:14px;font-weight:600;color:var(--ok)}.gstat.muted{color:var(--mut);font-weight:500}
 .fields>.fields:empty{display:none}
@@ -253,7 +252,7 @@ legend{float:left;width:100%;font-size:24px;letter-spacing:-.02em}legend+*{clear
 .aitag{font-size:12px;font-weight:700;color:#7c3aed}
 /* files */
 .attbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.chips{display:flex;gap:4px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px}.chips button{font:600 14px Inter,sans-serif;border:0;background:transparent;color:var(--mut);border-radius:999px;padding:7px 14px;min-height:36px;cursor:pointer}.chips button[aria-pressed=true]{background:var(--g);color:#fff}
+.chips{display:flex;gap:4px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px}.chips button{font:600 14px var(--ft);border:0;background:transparent;color:var(--mut);border-radius:999px;padding:7px 14px;min-height:36px;cursor:pointer}.chips button[aria-pressed=true]{background:var(--g);color:#fff}
 .attmeter{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:15px}.attmeter .meter{width:220px;margin:0}
 .acard{background:var(--bg);border-radius:20px;box-shadow:var(--sh);transition:transform .15s,box-shadow .15s}.acard:hover{transform:translateY(-2px);box-shadow:0 14px 30px #0f172a14;outline:0}
 .acard.feat{border:1.5px solid color-mix(in srgb,var(--g) 55%,var(--line))}
@@ -267,12 +266,12 @@ legend{float:left;width:100%;font-size:24px;letter-spacing:-.02em}legend+*{clear
 .cbadge{font-size:12px;font-weight:700;color:#7c3aed;margin-left:6px}
 .walk{max-width:820px;margin:0 auto}
 .walk .wtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;color:var(--mut);font-weight:600}
-.walk .num{font:800 34px "Inter Tight",sans-serif;color:var(--g);letter-spacing:-.02em}
+.walk .num{font:800 34px var(--fd);color:var(--g);letter-spacing:-.02em}
 .walk .q{font-size:20px;font-weight:700;margin:2px 0 12px}
 .walk .a{font-size:16px;white-space:pre-wrap;background:var(--page);border-radius:16px;padding:16px;max-height:46vh;overflow:auto}
 .walk .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
 .kbd{font:600 12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:var(--mut)}
-.modes{display:inline-flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:16px}.modes button{font:600 14px Inter,sans-serif;border:0;background:transparent;border-radius:999px;padding:8px 16px;cursor:pointer;color:var(--mut);min-height:38px}.modes button[aria-pressed=true]{background:var(--g);color:#fff}
+.modes{display:inline-flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:16px}.modes button{font:600 14px var(--ft);border:0;background:transparent;border-radius:999px;padding:8px 16px;cursor:pointer;color:var(--mut);min-height:38px}.modes button[aria-pressed=true]{background:var(--g);color:#fff}
 /* submit */
 .sgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:960px){.sgrid{grid-template-columns:minmax(0,1fr)}}
 .ulist{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:14px}.ulist li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:7px 0}.ulist code{font-size:12.5px;overflow-wrap:anywhere}
@@ -285,21 +284,21 @@ legend{float:left;width:100%;font-size:24px;letter-spacing:-.02em}legend+*{clear
 .seg button[aria-pressed=true]{background:var(--g);color:#fff}.seg button[aria-pressed=true] small{color:#d1fae5}
 .seg button:focus-visible{outline:3px solid var(--coral)}
 .fptabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.fptabs button{font:600 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 15px 8px 12px;min-height:40px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.fptabs button{font:600 14px var(--ft);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 15px 8px 12px;min-height:40px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
 .fptabs button::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
 .fptabs button[aria-selected=true]{background:var(--c);color:#fff;border-color:var(--c)}.fptabs button[aria-selected=true]::before{background:#fff}
 .fpgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}@media(max-width:1100px){.fpgrid{grid-template-columns:minmax(0,1fr)}}
 .fptools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;min-height:40px;align-items:center}
 .mk{border-radius:999px!important;padding:7px 13px!important}
 .fptools .mk:disabled{opacity:.45}
-.maptitle{font:700 16px "Inter Tight",sans-serif;border-left:5px solid var(--c);padding-left:10px}
+.maptitle{font:700 16px var(--fd);border-left:5px solid var(--c);padding-left:10px}
 .fpsvg{border:1px solid var(--line);border-radius:20px;background:#fff;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:var(--sh)}
 .fpsvg svg{display:block;width:100%;height:auto}
 .fpsvg.sk{cursor:crosshair}
 .fpside{display:grid;gap:12px;position:sticky;top:150px}.fpside h3{font-size:17px;margin-bottom:8px}.fpside .gaps{max-height:none}
 .setup{display:grid;gap:14px;max-width:920px}
 .step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px}.step h3{font-size:19px;margin-bottom:4px}
-.step .num{width:36px;height:36px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font:700 16px "Inter Tight",sans-serif}
+.step .num{width:36px;height:36px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font:700 16px var(--fd)}
 .addrline{margin:10px 0}
 .mini svg{width:100%;max-width:440px;height:auto;border:1px solid var(--line);border-radius:14px;margin-top:12px;display:block}
 .howgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
@@ -313,7 +312,7 @@ legend{float:left;width:100%;font-size:24px;letter-spacing:-.02em}legend+*{clear
 .ministeps .on button{border-color:var(--g);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 12%,transparent)}.ministeps .on span{background:var(--g);color:#fff;border-color:var(--g)}
 .ministeps .done span{background:color-mix(in srgb,var(--g) 14%,var(--bg));color:var(--g);border-color:transparent}
 .chipset{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font:600 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}.chip.on,.chip:hover{border-color:var(--g)}.chip.on{background:var(--g);color:#fff}
+.chip{font:600 14px var(--ft);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}.chip.on,.chip:hover{border-color:var(--g)}.chip.on{background:var(--g);color:#fff}
 .fields.three{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-top:12px}.fields.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .inl{display:inline-flex;gap:8px;align-items:center;font-weight:600;flex-wrap:wrap}
 .chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}.chk input{width:20px;min-height:20px}.chk.wide{grid-column:1/-1}
@@ -403,6 +402,180 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .acbox li span{color:var(--mut)}.acbox li b{color:var(--ink);font-weight:600}
 .acbox .acfoot{cursor:default;font-size:11.5px;color:var(--mut);padding:6px 12px 2px;justify-content:flex-end}
 .pendaddr{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:12px 16px;border-radius:14px;background:var(--card,#fff);border:1px solid var(--line);max-width:640px;font-size:15px}.pendaddr svg{flex:none;width:20px;height:20px;color:var(--g);margin-top:2px}
+
+/* ===== Design 2026: quiet, direct, system-native ===== */
+:root{--page:light-dark(#f5f5f7,#000);--bg:light-dark(#fff,#1c1c1e);--card:var(--bg);--ink:light-dark(#1d1d1f,#f5f5f7);--mut:light-dark(#6e6e73,#98989d);--line:light-dark(#e5e5ea,#38383a);--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));--g:light-dark(#0a7c59,#30c67c);--ok:var(--g);--coral:light-dark(#d70015,#ff453a);--amber:light-dark(#b25000,#ff9f0a);--sh:none;
+ --ft:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,Inter,sans-serif;--fd:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,Inter,sans-serif}
+body{background:var(--page);font:16px/1.5 var(--ft);-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+h1,h2,h3{font-family:var(--fd);font-weight:600;letter-spacing:-.022em}
+[tabindex="-1"]:focus{outline:none}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 45%,transparent);outline-offset:2px}
+.muted{color:var(--mut)}
+/* top bar and section nav */
+.topbar{height:52px;gap:10px;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.logo{width:28px;height:28px;border-radius:8px;background:var(--ink);color:var(--bg)!important;box-shadow:none}
+.logo svg{width:16px;height:16px}
+.brand b{font:600 15px var(--fd);letter-spacing:-.01em}
+.ring{border:0;background:transparent;font:500 13px var(--ft);color:var(--mut);padding:2px 6px;min-height:32px}
+.ring svg{width:22px;height:22px}
+.bub{top:52px;justify-content:center;padding:8px clamp(10px,3vw,32px);background:color-mix(in srgb,var(--page) 80%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.segnav{display:inline-flex;gap:2px;padding:3px;border-radius:11px;background:var(--fill);flex:none}
+.segnav .bb{all:unset;box-sizing:border-box;cursor:pointer;position:relative;padding:6px 14px;border-radius:8px;font:500 13.5px var(--ft);color:var(--ink);opacity:.72;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;width:auto}
+.segnav .bb::after{display:none}
+.segnav .bb:hover{opacity:1}
+.segnav .bb[aria-current=page]{background:var(--bg);opacity:1;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+.segnav .bb:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 45%,transparent)}
+.segnav .tick{position:static;width:6px;height:6px;border-radius:50%;background:var(--g);border:0;display:inline-block}
+@media(max-width:700px){.bub{justify-content:flex-start}.segnav .bb{padding:6px 11px;font-size:13px}}
+/* page heads */
+.main{padding:clamp(28px,4vw,56px) clamp(16px,3vw,32px) 96px}
+.view{max-width:1080px}
+.vhead{margin-bottom:28px}
+.vhead h1{font-size:clamp(32px,3.6vw,44px);letter-spacing:-.028em;line-height:1.06}
+.vhead .lead,.lead{font-size:17px;color:var(--mut)}
+.eyebrow{text-transform:none;letter-spacing:0;font:500 15px var(--ft);color:var(--mut);margin:0 0 6px}
+.h2,.sechead h2{font:600 20px var(--fd);letter-spacing:-.015em;margin:0}
+/* controls */
+.btn{font:500 15px var(--ft);border-radius:980px;padding:9px 18px;min-height:38px;border:0;background:var(--g);color:#fff;box-shadow:none;transition:filter .15s,background .15s}
+.btn:hover:not(:disabled){transform:none;box-shadow:none;filter:brightness(1.08)}
+.btn.ghost{background:var(--fill);color:var(--ink);border:0}
+.btn.ghost:hover:not(:disabled){box-shadow:none;filter:none;background:color-mix(in srgb,var(--fill) 100%,rgba(118,118,128,.08))}
+.btn.sm{font-size:13.5px;padding:6px 14px;min-height:32px}
+.btn.big{font-size:16px;padding:11px 22px}
+.btn.ai{background:var(--ink);color:var(--bg)}
+.link{color:var(--g)}
+input,select,textarea{font:16px var(--ft);border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:42px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 20%,transparent)}
+label,.lab{font-weight:500}
+.card,.panel,.look,.item,.phase,.pstep,.letter{border:0;border-radius:16px;box-shadow:none;background:var(--bg)}
+.cards .card{border-radius:16px}
+.search{border-radius:14px;border:1px solid var(--line);box-shadow:none;padding:5px 5px 5px 16px;max-width:720px}
+.search input{font-size:16px;min-height:38px}
+.search input:focus{box-shadow:none}
+.seg,.chips,.modes,.steps{background:var(--fill);border:0;border-radius:11px;padding:3px;gap:2px;box-shadow:none}
+.seg button,.chips button,.modes button,.steps button{font:500 13.5px var(--ft);border-radius:8px;padding:7px 14px;min-height:34px;color:var(--ink);opacity:.75;background:transparent}
+.seg button b{font-weight:500;font-size:13.5px}.seg small{font-size:12px}
+.seg button[aria-pressed=true],.chips button[aria-pressed=true],.modes button[aria-pressed=true],.steps button[aria-current=true]{background:var(--bg);color:var(--ink);opacity:1;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg button[aria-pressed=true] small{color:var(--mut)}
+.steps .cnt{background:transparent;color:var(--coral);min-width:0;padding:0;margin-left:6px;font:600 12px var(--ft)}
+.tabs button,.fptabs button{font:500 13.5px var(--ft);border:0;background:var(--fill);border-radius:980px;padding:6px 13px;min-height:32px;color:var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.fptabs button::before{width:8px;height:8px}
+.fptabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.fptabs button[aria-selected=true]::before{background:var(--c)}
+.chips2 span{font:400 14.5px var(--ft);border:1px solid var(--line);min-height:38px;padding:7px 14px}
+.chips2 input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:500}
+.mk{font:500 13px var(--ft);border:0;background:var(--fill);border-radius:980px;padding:6px 12px;min-height:32px}
+.mk.on{outline:0;background:var(--ink);color:var(--bg)}
+.nextbar{border-top:0;margin-top:44px}
+/* grouped lists (overview, submit, checklist) */
+.sec{margin:34px 0 0;border-top:0}.sec h2{font-size:20px;margin:0}.sechead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 10px;padding:0 4px}
+.sechead .muted{font-size:14px}
+.list{background:var(--bg);border-radius:16px;overflow:hidden}
+.list.pad{padding:18px 20px}
+.row{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:14px 18px;position:relative}
+.row+.row::before,.urow+.urow::before,.task::before{content:"";position:absolute;left:56px;right:0;top:0;height:1px;background:var(--line)}
+.row:hover{background:color-mix(in srgb,var(--fill) 45%,transparent)}
+.row:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 45%,transparent);outline-offset:-3px}
+.rc{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:600 12px var(--ft);color:#fff}
+.row.done .rc,.urow.on .uck{background:var(--g);border-color:var(--g)}
+.rt{display:grid;gap:1px;min-width:0}.rt b{font-weight:500;font-size:15.5px}.rt small{color:var(--mut);font-size:13.5px}
+.rp{width:72px;height:4px;border-radius:4px;background:var(--fill);overflow:hidden}.rp i{display:block;height:100%;background:var(--g);border-radius:4px}
+.chev{color:var(--mut);font-size:22px;line-height:1;opacity:.6}
+.tag.ok{color:var(--g);background:color-mix(in srgb,var(--g) 12%,transparent)}.tag.no{color:var(--amber);background:color-mix(in srgb,var(--amber) 12%,transparent)}.rc.rdy{border-color:var(--g)}
+.attbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.attmeter{font-size:14px;color:var(--mut)}
+.tag{font-size:12px;color:var(--mut);background:var(--fill);border-radius:980px;padding:3px 9px;white-space:nowrap}
+@media(max-width:640px){.row .rp,.row .tag{display:none}.row{grid-template-columns:24px minmax(0,1fr) auto}}
+.next{display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--bg);border-radius:16px;padding:18px 20px;margin-top:26px}
+.next .btn{flex:none}@media(max-width:560px){.next{flex-direction:column;align-items:flex-start}}
+.next small{display:block;color:var(--mut);font-size:13px}.next b{display:block;font:600 18px var(--fd);letter-spacing:-.015em}.next span{color:var(--mut);font-size:14px}
+.foundd summary{color:var(--g);font-weight:500;font-size:14.5px}
+details.more{margin-top:40px}details.more summary{font-weight:500;font-size:14.5px}
+/* opening checklist */
+.list .phase{border-radius:0;margin:0;position:relative;background:transparent}
+.list .phase+.phase{border-top:1px solid var(--line)}
+.list .phase>summary{grid-template-columns:24px minmax(0,1fr) auto;padding:14px 18px;gap:14px}
+.phase .pn{width:22px;height:22px;font:600 11.5px var(--ft);background:transparent;border:1.5px solid var(--line);color:var(--mut)}
+.phase.done .pn{background:var(--g);border-color:var(--g);color:#fff}
+.pt{display:grid;gap:1px}.pt b{font-weight:500;font-size:15.5px}.pt small{color:var(--mut);font-size:13.5px}
+.task{position:relative;padding:12px 18px 12px 56px;grid-template-columns:22px minmax(0,1fr);gap:12px;border-top:0}
+.task::before{left:56px}
+.task label{font-weight:500;font-size:15px}
+.task.done label{color:var(--mut);text-decoration:none}
+.task p{font-size:14px;margin:2px 0 8px}
+.autotag{font-size:12px;color:var(--g);font-weight:500;margin-left:6px}
+/* intro */
+#v-intro{max-width:640px}
+.intro{padding:clamp(8px,4vh,48px) 0}
+.intro h1{font-size:clamp(34px,4.6vw,48px);letter-spacing:-.03em;line-height:1.05;margin:18px 0 18px}
+.intro .big{font-size:19px;line-height:1.5;color:var(--ink);margin:0 0 22px}
+.dots{display:flex;gap:6px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--ink);width:18px;border-radius:3px}
+.facts,.checks,.steps5{list-style:none;margin:0 0 18px;padding:0;background:var(--bg);border-radius:16px;overflow:hidden}
+.facts li,.steps5 li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:14px 18px;border-top:1px solid var(--line)}
+.facts li:first-child,.steps5 li:first-child,.checks li:first-child{border-top:0}
+.facts b,.steps5 b{font-weight:500}.facts span,.steps5 span{color:var(--mut)}
+.steps5{counter-reset:s}.steps5 li{grid-template-columns:28px 110px minmax(0,1fr)}
+.steps5 li::before{counter-increment:s;content:counter(s);width:22px;height:22px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font:600 12px var(--ft)}
+@media(max-width:560px){.steps5 li{grid-template-columns:28px minmax(0,1fr)}.steps5 li span{grid-column:2}.facts li{grid-template-columns:minmax(0,1fr)}}
+.checks li{padding:13px 18px 13px 48px;border-top:1px solid var(--line);position:relative}
+.checks li::before{content:"";position:absolute;left:18px;top:15px;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--g)}
+.sep2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.sep2 div{background:var(--bg);border-radius:16px;padding:18px;display:grid;gap:6px}.sep2 b{font:600 17px var(--fd)}.sep2 span{color:var(--mut);font-size:14.5px}
+@media(max-width:560px){.sep2{grid-template-columns:minmax(0,1fr)}}
+.introbar{display:flex;justify-content:space-between;margin-top:28px}
+/* submit */
+.ulist .ugh{padding:14px 18px 6px;font-size:13px;color:var(--mut);font-weight:500}
+.urow{position:relative;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:14px;align-items:center;padding:11px 18px}
+.ugh+.urow::before{display:none}
+.urow .uck{all:unset;box-sizing:border-box;cursor:pointer;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center}
+.urow .uck::after{content:"";width:6px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px);opacity:0}
+.urow.on .uck::after{opacity:1}
+.urow .uck:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 45%,transparent);outline-offset:2px}
+.urow.on .rt b{color:var(--mut)}
+.pdfl{all:unset;cursor:pointer;font:600 11px var(--ft);letter-spacing:.02em;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:3px 7px}
+.pdfl:hover{color:var(--ink);border-color:var(--mut)}
+.pdfl:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 45%,transparent)}
+.pdfline{font-size:14px;margin:12px 4px 0}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:800px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+.cards{gap:12px}
+/* start screen */
+.vhead.hero2{background:none;border:0;padding:clamp(12px,5vh,56px) 0 8px;border-radius:0;text-align:center;max-width:none;margin:0 auto 30px}
+.hero2::before,.hero2::after{display:none}
+.hero2 h1{font-size:clamp(40px,6vw,64px);letter-spacing:-.035em;line-height:1.02}
+.hero2 .lead{max-width:600px;margin:14px auto 0;font-size:19px}
+.hero2 .eyebrow{color:var(--mut)}
+.paths{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:900px;margin:0 auto}
+@media(max-width:760px){.paths{grid-template-columns:minmax(0,1fr)}}
+.path,.paths .path{border:0;border-radius:20px;padding:28px;box-shadow:none;min-height:0;gap:10px}
+.paths .path::before{display:none}
+.path:hover,.paths .path:hover,.path:focus-visible{transform:none;box-shadow:0 0 0 1px var(--line)}
+.path .ic,.path.alt .ic{width:44px;height:44px;border-radius:12px;background:var(--fill);color:var(--ink)}
+.path h2{font-size:22px}
+.path li{color:var(--mut);font-size:15px}.path li::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--mut);margin:0 10px 3px 2px}
+.path .go{color:var(--g);font-weight:500;margin-top:8px}
+.trust2{justify-content:center;gap:6px 18px;margin-top:26px}
+.trust2 span{background:none;border:0;padding:0;font-weight:400;color:var(--mut);font-size:13.5px}
+.trust2 i,.trust2 i.b,.trust2 i.c{width:5px;height:5px;box-shadow:none;background:var(--mut)}
+.pendaddr{justify-content:center}
+/* details page */
+.panel .score b{font-weight:600;letter-spacing:-.03em}
+.meter{height:4px;border-radius:4px;background:var(--fill)}.meter i{border-radius:4px;background:var(--g)}
+.gaps li{border-left-width:3px}
+.hazcard{background:var(--bg);border:0;border-radius:16px}
+.hzl li{border-left-width:3px}
+.hzall span{background:var(--fill);border:0}
+.updrop{border:1.5px dashed var(--line);background:var(--bg);border-radius:20px}
+.upic{background:var(--fill);color:var(--ink);border-radius:14px}
+.upside,.fpside .card{border-radius:16px}
+.upstage svg{border:0;border-radius:14px}
+.chipU{border:0;background:var(--fill);font:500 13px var(--ft)}
+.chipU.on{background:var(--ink);color:var(--bg)}
+.upstep.isok .upn{background:var(--g)}
+.ws-bar{background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.nh{background:var(--bg);border-radius:14px;padding:14px 18px;font-size:15px}.nh b{text-transform:none;letter-spacing:0;font:600 14px var(--ft);color:var(--ink)}
+.intro .big{font:400 19px/1.5 var(--ft)}
+.panel .score b{font-size:44px}.gaps li{border-left-width:2px;font-size:14px}.gaps small{font-weight:500}
 </style>
 </head>
 <body>
@@ -415,7 +588,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 <nav class="bub" id="side" aria-label="Sections" hidden></nav>
 <main class="main">
 <section class="view" id="v-home"></section>
-<section class="view" id="v-roadmap" hidden></section>
+<section class="view" id="v-intro" hidden></section>
 <section class="view" id="v-plan" hidden>
   <div class="vhead"><p class="eyebrow">Answer once, used everywhere</p><h1>Facility details</h1><p class="lead" id="planLead">Enter each fact once. The tool writes every answer, keeps names and roles consistent, and flags what county reviewers send back.</p></div>
   <nav class="steps" id="steps" aria-label="Question groups"></nav>
@@ -708,7 +881,7 @@ const STEPS=[
   {id:"fuel",l:"Fuel (use the same answer everywhere, including the EECP)",type:"select",o:["Piped natural gas","Propane","Diesel","Gasoline"]},{id:"fuelHrs",l:"Hours of fuel stored on site",type:"number",h:"Not needed for piped natural gas."},
   {id:"fuelDist",l:"Fuel distributor",h:"The company that delivers your fuel: your gas utility, propane or diesel supplier."},
   {id:"gasBackup",l:"If natural gas service is interrupted",type:"select",o:["","Evacuate under the CEMP","Switch to a backup propane or diesel tank","Run a portable generator with stored fuel"]},
-  {id:"cooled",l:"Cooled area (sq ft)",type:"number"},{id:"eecp",l:"EECP approval letter date",type:"date"},
+  {id:"cooled",l:"Cooled area (sq ft)",type:"number"},{id:"eecp",l:"EECP approval letter date",type:"date",h:"The EECP is a separate plan. Attach it and its approval letter as Appendix G."},
   {id:"days",l:"Days of food and supplies kept",type:"number"},{id:"storage",l:"Where emergency supplies are stored",h:"e.g., locked hall closet; administrator and alternate have keys"},{id:"water",l:"Gallons of water per person per day",type:"number",h:"County training uses 2 gallons per resident per day."}]},
  {t:"Evacuation",nh:"Ask two other assisted living facilities, ideally outside your evacuation zone, to be your hosts. The tool writes both agreements for you to sign.",lead:"Section 3.5 and 3.6.",f:[
   {id:"host1",g:"h1",l:"Facility name",w:1,h:"Another assisted living facility (the county requires the same license type)."},{id:"host1Street",g:"h1",l:"Street address",w:1},{id:"host1City",g:"h1",l:"City"},{id:"host1Zip",g:"h1",l:"ZIP"},{id:"host1Ph",g:"h1",l:"Phone"},
@@ -727,7 +900,7 @@ const STEPS=[
   {id:"ex",type:"rows",cols:[{k:"month",l:"Month",type:"select",o:MONTHS},{k:"type",l:"Exercise type",type:"select",o:XTYPES}],add:"Add exercise"},
   {id:"ll",ro:1,type:"rows",cols:[{k:"date",l:"When (month and year)"},{k:"event",l:"Event or drill",h:"e.g., Hurricane, power outage, fire drill"},{k:"lesson",l:"What happened, in a sentence or two",type:"area"},{k:"action",l:"How you fixed it",type:"area"}],add:"Add another event"},
   {id:"alert",l:"County emergency alert registration proof ready?",type:"select",o:YN},{id:"hfrsProof",l:"HFRS registration screenshot ready?",type:"select",o:YN},
-  {id:"fireDate",l:"Fire plan approval letter date",type:"date"},{id:"maps",l:"Four maps titled by purpose?",type:"select",o:YN,h:"Family sheltering, additional residents, protected (cooled) space, fire evacuation."},
+  {id:"fireDate",l:"Fire safety plan approval letter date",type:"date",h:"The fire safety plan is a separate plan. Attach it and its approval letter as Appendix F."},{id:"maps",l:"Four maps titled by purpose?",type:"select",o:YN,h:"Family sheltering, additional residents, protected (cooled) space, fire evacuation."},
   {id:"appr",ro:1,l:"Date of last county CEMP approval",type:"date"},{id:"planExp",ro:1,l:"Current plan expires (portal “Expires On”)",type:"date"},
   {id:"submit",l:"Planned submission date",type:"date",h:"Agreements, fire plans and contracts can't expire within 60 days of this date."},
   {id:"changes",ro:1,l:"Main changes since last approval",w:1,type:"area"}]}
@@ -950,7 +1123,7 @@ function ctl(f,value,attrs){
 }
 function renderForm(){
   const s=STEPS[step],isNew=d.mode==="new";
-  const look=step===0&&d.lat&&!LOOKING?`<div class="nh" style="background:color-mix(in srgb,var(--ok) 9%,var(--bg))"><b style="color:var(--ok)">Filled from public records</b>${(d._auto||[]).length} answers for ${esc(val("addr"))} are marked in green below. <button type="button" class="link" data-nav="home">Look up a different address</button></div>${hazCard()}`:step===0?`<div class="look"><h3>Fill this in from your address</h3><p class="hint" style="margin:0">Your AHCA license details, parcel number (PCN), square footage, construction, floors, evacuation and flood zones, elevation, the nearest fire station, hospital and police, nearby roads and railroads, and nuclear-plant distance come from public records.</p>
+  const look=step===0&&d.lat&&!LOOKING?`<div class="nh"><b>Filled from public records</b>${(d._auto||[]).length} answers for ${esc(val("addr"))} are marked in green below. <button type="button" class="link" data-nav="home">Look up a different address</button></div>${hazCard()}`:step===0?`<div class="look"><h3>Fill this in from your address</h3><p class="hint" style="margin:0">Your AHCA license details, parcel number (PCN), square footage, construction, floors, evacuation and flood zones, elevation, the nearest fire station, hospital and police, nearby roads and railroads, and nuclear-plant distance come from public records.</p>
     <div class="bar"><input id="lookAddr" type="text" placeholder="Street, city, FL ZIP" value="${esc(d.lookAddr||"")}" aria-label="Facility address"><button type="button" class="btn" id="lookBtn" ${LOOKING?"disabled":""}>${LOOKING?"Looking up…":"Look it up"}</button></div>
     <ul class="found" id="found">${LOOK_HTML}</ul></div>`:"";
   const fields=s.f.filter(f=>!(isNew&&f.ro));
@@ -1452,14 +1625,14 @@ const ROAD=[
   ["Review the evacuation and flood zone","A home in a storm-surge zone evacuates for many storms, so it needs strong host agreements and practiced evacuations. The zones fill in on Facility details.",{go:"plan",step:0,l:"See my zones"},()=>!!d.lat]]},
  {t:"Make the house safe and ready",s:"Talk to the fire authority before you spend money.",i:[
   ["Meet your fire authority early","The fire marshal sets alarm, smoke detection, sprinkler and exit requirements based on how quickly your residents can get out. Ask for a walk-through or plan review before you renovate.",{go:"plan",step:0,l:"Who is my fire authority?"}],
-  ["Draw the floor plan","No plans for the house? We draw one from your building's outline in public records. It becomes all four required maps and measures your cooled area.",{go:"floor",l:"Open the floor plan builder"},()=>FLOOR_OK()],
+  ["Upload the floor plan","Upload it, mark the exits, rooms and hallway once, and we draw the escape routes and all four required maps. No plan? Sketch one here.",{go:"floor",l:"Open the floor plan"},()=>FLOOR_OK()],
   ["Install the generator, fuel and CO alarm","Rule 59A-36.025: keep a cooled area at or below 81°F for 96 hours (20 sq ft per resident, figured at 80% of licensed beds) and keep 48 hours of fuel on site (72 hours for 17 or more beds) unless you use piped natural gas. Pull the electrical and gas permits.",{go:"plan",step:3,l:"Enter generator details"}]]},
- {t:"Get the emergency power plan (EECP) approved",s:"Its approval letter goes into the CEMP as Appendix G.",i:[
-  ["Write the EECP","The tool writes it from your generator, fuel and cooled-area answers.",{open:"eecp",l:"Open the EECP"}],
-  ["Submit it to county emergency management","Review fee $62.50. Keep the approval letter; AHCA also needs proof the plan was approved.",{go:"plan",step:3,l:"Enter the approval date"},()=>has(d.eecp)]]},
- {t:"Get the fire safety plan approved",s:"The approval is good for one year from the letter date.",i:[
-  ["Prepare the fire safety plan and Fire Evacuation map","The map comes from the floor plan builder with exits, smoke alarms and the way out of every bedroom marked.",{go:"floor",l:"See the Fire Evacuation map"}],
-  ["Get the approval letter and pass the fire inspection","Your fire authority inspects before licensing and approves the plan. Enter the letter date so the tool warns you before it expires.",{go:"plan",step:6,l:"Enter the approval date"},()=>has(d.fireDate)]]},
+ {t:"Get the EECP approved (a separate plan)",s:"Your generator and cooling plan. It's its own plan, attached to the CEMP as Appendix G.",i:[
+  ["Have your EECP written","The Emergency Environmental Control Plan is separate from the CEMP. Surveyday will offer it as its own service; until then, use your own or your consultant's. Use the same generator, fuel and cooled area you enter here.",{go:"plan",step:3,l:"Enter generator details"}],
+  ["Get it approved by county emergency management","Keep the approval letter; it's attached to the CEMP with the EECP. Enter the date so we can check it.",{go:"plan",step:3,l:"Enter the approval date"},()=>has(d.eecp)]]},
+ {t:"Get the fire safety plan approved (a separate plan)",s:"Approved by your fire authority, good for one year, attached to the CEMP as Appendix F.",i:[
+  ["Have your fire safety plan written","The fire safety plan is separate from the CEMP. Surveyday will offer it as its own service. The Fire Evacuation map from your floor plan can go in it.",{go:"floor",l:"See the Fire Evacuation map"}],
+  ["Get the approval letter and pass the fire inspection","Your fire authority inspects before licensing and approves the plan. Enter the letter date so we warn you before it expires.",{go:"plan",step:6,l:"Enter the approval date"},()=>has(d.fireDate)]]},
  {t:"Line up your people and agreements",s:"The county checks that every agreement names this facility.",i:[
   ["Name your emergency team","An administrator, an alternate who works at the facility, and everyone with an emergency role.",{go:"plan",step:1,l:"Add my team"},()=>!!(byRole(ROLES[0])?.name&&byRole(ROLES[1])?.name)],
   ["Sign two mutual aid agreements","The county requires two current agreements with other assisted living facilities. Hosts outside your evacuation zone are best.",{open:"mutual1",l:"Write the agreements"},()=>!!(val("host1")&&val("host2"))],
@@ -1469,7 +1642,7 @@ const ROAD=[
   ["Register in AHCA's Health Facility Reporting System (HFRS)","You report your status here during emergencies. Screenshot your registration for item 5.8.1.",{open:"proof",l:"What to capture"},()=>d.hfrsProof==="Yes"]]},
  {t:"Build and submit the CEMP",s:"First reviews take up to 60 days, so start early.",i:[
   ["Answer the plan questions","Seven short groups. The address lookup fills about 16 answers for you.",{go:"plan",l:"Facility details"},()=>readiness().stop===0],
-  ["Prepare every attachment","Cover letter, org chart, SOPs, agreements, maps, EECP, logs and training records.",{go:"files",l:"Attachments"},()=>{const s=ATTS();return s.ready===s.total}],
+  ["Prepare every attachment","Cover letter, org chart, procedures, agreements, maps, logs and training records. The EECP and fire safety plan are attached separately.",{go:"files",l:"Attachments"},()=>{const s=ATTS();return s.ready===s.total}],
   ["Submit in the county's CEMP portal","Review fee $93.75. New users complete the county's onboarding first. Each revision can take up to 15 days.",{go:"submit",l:"Submission checklist"}]]},
  {t:"License and open",s:"Have your approvals in hand.",i:[
   ["Complete background screening","Level 2 screening for the administrator and staff through AHCA's Care Provider Background Screening Clearinghouse.",null],
@@ -1482,54 +1655,58 @@ const roadAuto=(pi,ii)=>{const f=ROAD[pi].i[ii][3];try{return !!(f&&f())}catch(e
 const roadDone=(pi,ii)=>!!((d.road||{})[pi+"-"+ii])||roadAuto(pi,ii);
 function roadStats(){let t=0,dn=0;ROAD.forEach((p,pi)=>p.i.forEach((x,ii)=>{t++;if(roadDone(pi,ii))dn++}));return {t,dn}}
 const actBtn=(a,prim)=>{if(!a)return "";const c=prim?"btn":"btn ghost sm";if(a.open)return `<button type="button" class="${c}" data-open="${a.open}">${esc(a.l)}</button>`;if(a.url)return `<a class="${c}" href="${a.url}" target="_blank" rel="noopener">${esc(a.l)} ↗</a>`;return `<button type="button" class="${c}" data-nav="${a.go}"${a.step!==undefined?` data-step="${a.step}"`:""}>${esc(a.l)}</button>`};
-function renderRoadmap(){
-  d.road=d.road||{};const {t,dn}=roadStats();
-  const cur=ROAD.findIndex((p,pi)=>p.i.some((x,ii)=>!roadDone(pi,ii))),nt=cur>=0?ROAD[cur].i.findIndex((x,ii)=>!roadDone(cur,ii)):-1;
-  $("#v-roadmap").innerHTML=`<div class="vhead"><p class="eyebrow">New facility</p><h1>Startup roadmap</h1><p class="lead">The emergency-planning side of opening an assisted living facility in ${CN()}, in the order that saves you time. Check steps off as you go; each button jumps to the part of this tool that does the work. Some steps check themselves off when you finish them here.</p></div>
-  <div class="rm-top"><div class="card"><div class="score"><b>${dn}/${t}</b><span>steps done</span></div><div class="meter"><i style="width:${Math.round(dn/t*100)}%"></i></div></div>
-  ${cur>=0?`<div class="card"><p class="eyebrow" style="margin:0">Your next step</p><h3 style="font-size:20px;margin:6px 0">${esc(ROAD[cur].i[nt][0])}</h3><p class="hint" style="margin:0 0 12px">${esc(ROAD[cur].i[nt][1])}</p>${actBtn(ROAD[cur].i[nt][2],true)}</div>`:`<div class="card"><h3>Every step is done</h3><p class="hint">Next year, switch to Annual renewal on the Overview.</p></div>`}</div>
-  ${ROAD.map((p,pi)=>{const k=p.i.filter((x,ii)=>roadDone(pi,ii)).length,done=k===p.i.length;return `<details class="phase${done?" done":""}${pi===cur?" cur":""}"${pi===cur?" open":""}><summary><span class="pn">${done?"✓":pi+1}</span><span><h3>${esc(p.t)}</h3><small>${esc(p.s)}</small></span><small>${k} of ${p.i.length}</small></summary>${p.i.map((x,ii)=>{const key=pi+"-"+ii,au=roadAuto(pi,ii),on=roadDone(pi,ii);return `<div class="task${on?" done":""}"><input type="checkbox" id="rm-${key}" data-road="${key}" ${on?"checked":""} ${au?"disabled":""}><div><label for="rm-${key}"><b>${esc(x[0])}</b>${au?' <span class="autotag">· done in this tool</span>':""}</label><p>${esc(x[1])}</p>${x[2]?`<div class="acts">${actBtn(x[2])}</div>`:""}</div></div>`}).join("")}</details>`}).join("")}
-  <div class="nextbar"><button type="button" class="btn ghost" data-nav="home">Back: Overview</button><button type="button" class="btn" data-nav="plan">Next: Facility details →</button></div>`;
-}
+function roadHTML(){d.road=d.road||{};const {t,dn}=roadStats(),cur=ROAD.findIndex((p,pi)=>p.i.some((x,ii)=>!roadDone(pi,ii)));
+  return `<section class="sec" id="checklist"><div class="sechead"><h2>Opening checklist</h2><span class="muted">${dn} of ${t} done</span></div>
+  <div class="list">${ROAD.map((p,pi)=>{const k=p.i.filter((x,ii)=>roadDone(pi,ii)).length,done=k===p.i.length;return `<details class="phase${done?" done":""}"${pi===cur?" open":""}><summary><span class="pn">${done?"✓":pi+1}</span><span class="pt"><b>${esc(p.t)}</b><small>${esc(p.s)}</small></span><span class="muted">${k}/${p.i.length}</span></summary>${p.i.map((x,ii)=>{const key=pi+"-"+ii,au=roadAuto(pi,ii),on=roadDone(pi,ii);return `<div class="task${on?" done":""}"><input type="checkbox" id="rm-${key}" data-road="${key}" ${on?"checked":""} ${au?"disabled":""}><div><label for="rm-${key}">${esc(x[0])}${au?' <span class="autotag">Done here</span>':""}</label><p>${esc(x[1])}</p>${x[2]?`<div class="acts">${actBtn(x[2])}</div>`:""}</div></div>`}).join("")}</details>`}).join("")}</div></section>`}
+function renderRoadmap(){renderHome()}
+let INTRO=0;
+function introPanes(){const isNew=d.mode!=="renew",fa=val("fireAHJ");return [
+ {h:isNew?"Let's build your CEMP.":"Let's renew your CEMP.",b:`<p class="big">${isNew?"A Comprehensive Emergency Management Plan is how your facility keeps residents safe through hurricanes, fires, power outages and other emergencies.":"Your plan is reviewed again each year. We'll carry forward what hasn't changed and flag what has."}</p><ul class="facts"><li><b>Required</b><span>Every Florida assisted living facility, under Rule 59A-36.025, F.A.C.</span></li><li><b>Reviewed by</b><span>${d.county?esc(CN())+" Emergency Management":"Your county emergency management office"}, every year</span></li><li><b>Written to</b><span>AHCA's planning criteria, Form 3180-5006</span></li></ul>`},
+ {h:"How it works",b:`<ol class="steps5"><li><b>Address</b><span>We fill in what public records know: zones, roads, parcel, hospital, fire station.</span></li><li><b>Details</b><span>Answer what only you know, in short groups.</span></li><li><b>Floor plan</b><span>Upload it. We draw the escape routes and all four maps.</span></li><li><b>Documents</b><span>Every attachment, written from your answers.</span></li><li><b>Submit</b><span>A final check, the upload list and PDFs.</span></li></ol>`},
+ {h:"Have these handy",b:`<ul class="checks">${(isNew?["License details, or “pending” if you're still applying","Staff names and phone numbers","Generator size and fuel type","Two facilities that agreed to take your residents","A transportation agreement","Your floor plan (PDF, photo or scan)"]:["Last year's plan","Changes to staff, residents or vendors","New dates on agreements and approval letters","Your current floor plan"]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="muted">You can stop at any time. Everything saves in this browser.</p>`},
+ {h:"Two plans you attach",b:`<p class="big">These are separate plans with their own approvals. The CEMP needs both attached.</p><div class="sep2"><div><b>Fire safety plan</b><span>Approved by ${fa?esc(fa):"your local fire authority"}, good for one year. Attached as Appendix F with its approval letter.</span></div><div><b>EECP</b><span>Your Emergency Environmental Control Plan for generator power and cooling, approved by the county. Attached as Appendix G with its approval letter.</span></div></div><p class="muted">Surveyday will offer both as separate services. Until then, use your own; we'll remind you to attach them.</p>`}]}
+function renderIntro(){const P=introPanes(),i=Math.min(INTRO,P.length-1),p=P[i];
+ $("#v-intro").innerHTML=`<div class="intro"><div class="dots" aria-hidden="true">${P.map((x,j)=>`<i class="${j===i?"on":""}"></i>`).join("")}</div><h1>${p.h}</h1>${p.b}
+  <div class="introbar"><button type="button" class="btn ghost" data-intro="${i?"back":"skip"}">${i?"Back":"Skip"}</button><button type="button" class="btn" data-intro="${i<P.length-1?"next":"done"}">${i<P.length-1?"Continue":"Begin"}</button></div>${LOOKING||LOOK_HTML?`<p class="muted" style="text-align:center;margin-top:18px">${LOOKING?"Looking up your address in the background…":"Your address lookup is ready on the Overview."}</p>`:""}</div>`}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-intro]");if(!t)return;const a=t.dataset.intro;
+ if(a==="next"){INTRO++;renderIntro();window.scrollTo(0,0);return}if(a==="back"){INTRO=Math.max(0,INTRO-1);renderIntro();return}
+ d.introSeen=true;save();go("home")});
 function pathSteps(){const R=readiness(),S=ATTS(),fl=FLOOR_OK(),rs=roadStats(),L=[];
   L.push({k:"home",t:"Look up your address",s:d.lat?`Done: ${val("addr")}, ${val("city")}`:"Fills about 16 answers from public records",done:!!d.lat});
-  if(d.mode==="new")L.push({k:"roadmap",t:"Follow the startup roadmap",s:`${rs.dn} of ${rs.t} steps done`,done:rs.dn===rs.t});
   L.push({k:"plan",t:"Answer the facility questions",s:`${R.pct}% of reviewer checks met${R.stop?` · ${R.stop} would get the plan sent back`:""}`,done:R.stop===0&&R.fix===0});
-  L.push({k:"floor",t:"Draw the floor plan and four maps",s:fl?"Maps ready":"No floor plan? We build one from public records",done:fl});
+  L.push({k:"floor",t:"Upload your floor plan",s:fl?"All four maps are ready":"We draw the escape routes and four maps",done:fl});
   L.push({k:"files",t:"Prepare the attachments",s:`${S.ready} of ${S.total} ready · ${S.up} uploaded`,done:S.ready===S.total});
   L.push({k:"answers",t:CTY().portalAnswers?"Copy the answers into the portal":"Download your written plan",s:CTY().portalAnswers?"In the portal's own numbering, 1.2.1 to 5.8.1":"In AHCA's criteria order, with the crosswalk filled in",done:false});
   L.push({k:"submit",t:"Submit and pay",s:isPBC()?"Final check and upload order · $93.75 review fee":`How ${CN()} takes plans, and the final check`,done:false});
   return L}
 function renderSubmit(){const R=readiness(),items=window.ATT&&window.ATT.items?window.ATT.items():[],done=d.attDone||(d.attDone={});
-  const mine=[["x_lic",`AHCA license${d.mode==="new"?" (once AHCA issues it)":""}`,"A copy of the current license"],["x_eecp","EECP approval letter","From the county, for Appendix G"],["x_fire","Fire plan approval letter",`From ${val("fireAHJ")||"your fire department"}`],["x_alert",`${CALERT()} registration`,"Screenshot of the confirmation"],["x_hfrs","HFRS registration","Screenshot of the confirmation"],...(CTY().extras||[]).map((e,i)=>["x_c"+i,e,`${CN()} asks for this`])];
-  const all=items.length+mine.length,ck=items.filter(x=>x.up).length+mine.filter(m=>done[m[0]]).length;
-  const bub=(id,n,title,sub,st)=>`<button type="button" class="ubub ${st}" data-upt="${id}" aria-pressed="${st==="up"}"><span class="uck" aria-hidden="true">${st==="up"?"✓":n}</span><span class="ut"><b>${esc(title)}</b><small>${esc(sub)}</small></span></button>`;
-  $("#submitBody").innerHTML=`<div class="card upcard"><div class="uphead"><div><h3>Upload list</h3><p class="hint" style="margin:0">Upload in this order. Tap a bubble to check it off once it's in the portal.</p></div><div class="upcount"><b>${ck}</b> of ${all} checked off<div class="meter"><i style="width:${all?Math.round(ck/all*100):0}%"></i></div></div></div>
-  <h4 class="ugh">Made for you</h4><div class="ububs">${items.map((x,i)=>bub(x.id,i+1,x.file.replace(/^.*? - (.*) - \d{4}$/,"$1"),x.up?"Checked off":x.ready?"Ready to upload":"Needs info first",x.up?"up":x.ready?"ok":"no")).join("")}</div>
-  <h4 class="ugh">From you</h4><div class="ububs">${mine.map((m,i)=>bub(m[0],items.length+i+1,m[1],done[m[0]]?"Checked off":m[2],done[m[0]]?"up":"you")).join("")}</div>
-  <h4 class="ugh">PDF copies</h4><p class="hint" style="margin:0 0 10px">The portal takes PDFs. Each bubble downloads that attachment as a PDF with the file name the county expects.</p>
-  <div class="ububs pdfs"><button type="button" class="pbub" data-plandoc="print"><span class="pdfic" aria-hidden="true">PDF</span><span class="ut"><b>Full CEMP</b><small>Print, then “Save as PDF”</small></span></button>${items.map(x=>`<button type="button" class="pbub${x.ready?"":" dim"}" data-pdf="${x.id}"><span class="pdfic" aria-hidden="true">PDF</span><span class="ut"><b>${esc(x.file.replace(/^.*? - (.*) - \d{4}$/,"$1"))}</b><small id="pdfS-${x.id}">${x.ready?esc(x.file)+".pdf":"Needs info first"}</small></span></button>`).join("")}</div>
-  <div class="row2" style="margin-top:12px"><button type="button" class="btn" id="pdfAll">Download all PDFs</button><span class="status" id="pdfAllS"></span></div></div>
-  <div class="sgrid" style="margin-top:18px"><div class="card"><h3 style="font-size:19px;margin-bottom:8px">Final check</h3>
-  ${R.stop?`<p class="bad" style="margin:.3em 0"><b>${R.stop} item${R.stop>1?"s":""} would get the plan sent back.</b></p>`:`<p class="good" style="margin:.3em 0"><b>Nothing that would get the plan sent back.</b></p>`}
-  <p style="margin:.3em 0">${R.fix} more to check</p>${R.stop||R.fix?`<button type="button" class="btn sm" data-nav="plan">Fix them</button>`:""}</div>
-  <div class="card"><h3 style="font-size:19px;margin-bottom:8px">How to submit in ${esc(CN())}</h3><ol class="olist">${subSteps()}</ol></div></div>`}
+  const mine=[["x_lic",`AHCA license${d.mode==="new"?" (once issued)":""}`,"A copy of the current license"],["x_fire","Fire safety plan and approval letter",`Appendix F · separate plan, approved by ${val("fireAHJ")||"your fire authority"}`],["x_eecp","EECP and approval letter","Appendix G · separate plan, approved by the county"],["x_alert",`${CALERT()} registration`,"Screenshot of the confirmation"],["x_hfrs","HFRS registration","Screenshot of the confirmation"],...(CTY().extras||[]).filter(e=>!/fire safety plan/i.test(e)).map((e,i)=>["x_c"+i,e,`${CN()} asks for this`])];
+  const all=items.length+mine.length,ck=items.filter(x=>x.up).length+mine.filter(m=>done[m[0]]).length,nm=x=>x.file.replace(/^.*? - (.*) - \d{4}$/,"$1");
+  const row=(id,title,sub,on,pdf)=>`<div class="urow${on?" on":""}"><button type="button" class="uck" data-upt="${id}" role="checkbox" aria-checked="${on}" aria-label="Uploaded: ${esc(title)}"></button><span class="rt"><b>${esc(title)}</b><small>${esc(sub)}</small></span>${pdf||""}</div>`;
+  $("#submitBody").innerHTML=`<section class="sec"><div class="sechead"><h2>Upload list</h2><span class="muted">${ck} of ${all} uploaded</span></div><p class="muted" style="margin:-6px 0 14px">Upload in this order, then check each one off.</p>
+  <div class="list ulist"><div class="ugh">Made for you</div>${items.map(x=>row(x.id,nm(x),x.up?"Uploaded":x.ready?x.file+".pdf":"Needs information first",x.up,x.ready?`<button type="button" class="pdfl" data-pdf="${x.id}" title="Download ${esc(x.file)}.pdf"><span id="pdfS-${x.id}">PDF</span></button>`:"")).join("")}
+  <div class="ugh">From you</div>${mine.map(m=>row(m[0],m[1],done[m[0]]?"Uploaded":m[2],!!done[m[0]])).join("")}</div>
+  <p class="muted pdfline">PDF copies: <button type="button" class="link" id="pdfAll">Download all</button> · <button type="button" class="link" data-plandoc="print">Full CEMP (print to PDF)</button> <span class="status" id="pdfAllS"></span></p></section>
+  <div class="sgrid"><section class="sec"><div class="sechead"><h2>Final check</h2></div><div class="list pad">
+  ${R.stop?`<p class="bad" style="margin:0 0 4px"><b>${R.stop} item${R.stop>1?"s":""} would get the plan sent back.</b></p>`:`<p class="good" style="margin:0 0 4px"><b>Nothing that would get the plan sent back.</b></p>`}
+  <p class="muted" style="margin:0 0 10px">${R.fix} more to check</p>${R.stop||R.fix?`<button type="button" class="btn sm" data-nav="plan">Review them</button>`:""}</div></section>
+  <section class="sec"><div class="sechead"><h2>How to submit in ${esc(CN())}</h2></div><div class="list pad"><ol class="olist">${subSteps()}</ol></div></section></div>`}
 document.addEventListener("click",async e=>{const t=e.target.closest("[data-upt],[data-pdf],#pdfAll");if(!t)return;
   if(t.dataset.upt){const k=t.dataset.upt;d.attDone=d.attDone||{};d.attDone[k]=!d.attDone[k];save();renderSubmit();refresh&&refresh();return}
-  const one=async id=>{const st=document.getElementById("pdfS-"+id);if(st)st.textContent="Making the PDF…";try{const r=await window.ATT.pdf(id);if(st)st.textContent=r==="print"?"Choose “Save as PDF” in the print window":"Downloaded"}catch(err){if(st)st.textContent="Couldn't make it here; open it in Documents and use Print / Save PDF"}};
+  const one=async id=>{const st=document.getElementById("pdfS-"+id);if(st)st.textContent="…";try{const r=await window.ATT.pdf(id);if(st)st.textContent=r==="print"?"Print":"Saved"}catch(err){if(st)st.textContent="Use Documents"}};
   if(t.dataset.pdf){t.disabled=true;await one(t.dataset.pdf);t.disabled=false;return}
   if(t.id==="pdfAll"){const its=window.ATT.items().filter(x=>x.ready&&!window.ATT.isMap(x.id)),s2=$("#pdfAllS");t.disabled=true;for(const [i,x] of its.entries()){s2.textContent=`Making ${i+1} of ${its.length}…`;await one(x.id)}s2.textContent=`${its.length} PDFs downloaded. Map attachments open to print one at a time.`;t.disabled=false}});
-const VIEWS=[["home","Overview"],["roadmap","Roadmap"],["plan","Details"],["floor","Floor plan"],["files","Documents"],["answers","Portal answers"],["submit","Submit"]];
-const visViews=()=>VIEWS.filter(([k])=>(k!=="roadmap"||d.mode==="new")&&(d.started||k==="home")).map(([k,l])=>[k,k==="answers"&&!CTY().portalAnswers?"Your plan":l]);
+const VIEWS=[["home","Overview"],["plan","Details"],["floor","Floor plan"],["files","Documents"],["answers","Answers"],["submit","Submit"]];
+const visViews=()=>VIEWS.filter(([k])=>d.started||k==="home").map(([k,l])=>[k,k==="answers"&&!CTY().portalAnswers?"Your plan":l]);
 function renderSteps(){const C=checks().filter(c=>!c.ok&&c.lvl!=="tip");$("#steps").innerHTML=STEPS.map((x,i)=>{const k=C.filter(c=>FSTEP[c.k]===i).length;return `<button type="button" data-s="${i}" aria-current="${i===step}"><span class="n">${i+1}</span>${esc(x.t)}${k?`<span class="cnt" title="${k} to fix">${k}</span>`:""}</button>`}).join("")}
-function renderView(k){if(k==="home")renderHome();if(k==="roadmap")renderRoadmap();if(k==="plan"){renderForm();renderPanel()}if(k==="floor"&&window.ATT)window.ATT.floorView($("#floorView"));if(k==="files"&&window.ATT)window.ATT.list();if(k==="answers")renderItems();if(k==="submit"){renderSubmit();renderCards()}}
-function go(k,noFocus){if(!visViews().some(v=>v[0]===k))k="home";VIEW=k;document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+k);renderView(k);renderNav();try{history.replaceState(null,"","#"+k)}catch(e){}window.scrollTo(0,0);
+function renderView(k){if(k==="home")renderHome();if(k==="intro")renderIntro();if(k==="plan"){renderForm();renderPanel()}if(k==="floor"&&window.ATT)window.ATT.floorView($("#floorView"));if(k==="files"&&window.ATT)window.ATT.list();if(k==="answers")renderItems();if(k==="submit"){renderSubmit();renderCards()}}
+function go(k,noFocus){if(k==="roadmap"){go("home",noFocus);const c=$("#checklist");c&&c.scrollIntoView({block:"start"});return}if(!(k==="intro"&&d.started)&&!visViews().some(v=>v[0]===k))k="home";VIEW=k;document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+k);renderView(k);renderNav();try{history.replaceState(null,"","#"+k)}catch(e){}window.scrollTo(0,0);
   if(!noFocus){const h=document.querySelector("#v-"+k+" h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
 let PEND=null;try{const q=new URLSearchParams(location.search);if(q.get("addr"))PEND={a:q.get("addr"),mk:q.get("mk")||""};if(PEND)history.replaceState(null,"",location.pathname)}catch(e){}
-function startPath(mode){d=blankData(mode);isSample=false;{const P=PEND;PEND=null;if(P)setTimeout(()=>{go("home");runLookup(P.a,P.mk)},60)}LOOK_HTML="";step=0;sec=0;save();renderForm();refresh();go("home")}
+function startPath(mode){d=blankData(mode);isSample=false;{const P=PEND;PEND=null;if(P)setTimeout(()=>runLookup(P.a,P.mk),60)}LOOK_HTML="";step=0;sec=0;INTRO=0;save();renderForm();refresh();go("intro")}
 document.addEventListener("click",e=>{const t=e.target.closest("button,a");if(!t)return;
   if(t.dataset.start){startPath(t.dataset.start);return}
-  if(t.dataset.nav){if(window.ATT&&window.ATT.WS&&window.ATT.WS.id)window.ATT.WS.close();if(t.dataset.step!==undefined){step=+t.dataset.step}go(t.dataset.nav);return}
+  if(t.dataset.nav){if(window.ATT&&window.ATT.WS&&window.ATT.WS.id)window.ATT.WS.close();if(t.dataset.step!==undefined){step=+t.dataset.step}if(t.dataset.nav==="intro")INTRO=0;go(t.dataset.nav);return}
   if(t.dataset.setmode){d.mode=t.dataset.setmode;save();renderForm();refresh();go("home");return}
   if(t.id==="homeLook"){runLookup($("#homeAddr").value,$("#homeAddr").dataset.mk);return}
   if(t.id==="focusAddr"){const i=$("#homeAddr");i.focus();i.select();return}
@@ -1537,7 +1714,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,a");if(!t
   if(t.id==="resetNo"){$("#resetBox").innerHTML="";return}
   if(t.id==="resetYes"){try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+"-att")}catch(x){}d=blankData("new");d.started=false;isSample=false;LOOK_HTML="";step=0;save();renderForm();refresh();go("home")}});
 document.addEventListener("keydown",e=>{if(e.target.id==="homeAddr"&&e.key==="Enter"&&!e.defaultPrevented){e.preventDefault();runLookup(e.target.value,e.target.dataset.mk)}});
-document.addEventListener("change",e=>{const k=e.target.dataset.road;if(!k)return;d.road=d.road||{};d.road[k]=e.target.checked;save();renderRoadmap();renderNav();const n=document.getElementById("rm-"+k);if(n)n.focus()});
+document.addEventListener("change",e=>{const k=e.target.dataset.road;if(!k)return;d.road=d.road||{};d.road[k]=e.target.checked;save();const y=scrollY;renderHome();renderNav();scrollTo(0,y);const n=document.getElementById("rm-"+k);if(n)n.focus({preventScroll:true})});
 
 
 /* ---------- v8: icons, bubbles, hub, AI ---------- */
@@ -1549,11 +1726,11 @@ const SHORT={home:"Overview",roadmap:"Roadmap",plan:"Details",floor:"Floor plan"
 function ansStats(){const it=answers().flatMap(s=>s[1]);return {total:it.length,done:it.filter(x=>!/\[needs:/.test(x[2])).length}}
 function navState(){const R=readiness(),S=ATTS(),fl=FLOOR_OK(),rs=roadStats(),A2=ansStats(),fs=(d.att&&d.att.floor)||{};
  const pct={roadmap:Math.round(rs.dn/rs.t*100),plan:R.pct,floor:fl?100:fs.sk&&fs.sk.rooms&&fs.sk.rooms.length?50:0,files:Math.round(S.ready/S.total*100),answers:Math.round(A2.done/A2.total*100),submit:R.stop?Math.min(90,Math.round((R.pct+S.ready/S.total*100)/2)):Math.round((100+S.ready/S.total*100)/2)};
- const sub={home:d.started?(d.mode==="new"?"New facility":"Annual renewal"):"Choose your path",roadmap:`${rs.dn} of ${rs.t} steps done`,plan:`${R.pct}% of reviewer checks met`+(R.stop?` · ${R.stop} would be sent back`:""),floor:fl?"All four maps are ready":pct.floor?"Sketch started":"Sketch it in a few minutes",files:`${S.ready} of ${S.total} ready · ${S.up} uploaded`,answers:`${A2.done} of ${A2.total} answers complete`,submit:R.stop?`${R.stop} item${R.stop>1?"s":""} to fix first`:"Final check and upload list"};
+ const sub={home:d.started?(d.mode==="new"?"New facility":"Annual renewal"):"Choose your path",roadmap:`${rs.dn} of ${rs.t} steps done`,plan:`${R.pct}% of reviewer checks met`+(R.stop?` · ${R.stop} would be sent back`:""),floor:fl?"All four maps are ready":pct.floor?"Started":"Upload it; we draw the four maps",files:`${S.ready} of ${S.total} ready · ${S.up} uploaded`,answers:`${A2.done} of ${A2.total} answers complete`,submit:R.stop?`${R.stop} item${R.stop>1?"s":""} to fix first`:"Final check and upload list"};
  const done={home:!!(d.started&&d.lat),roadmap:rs.dn===rs.t,plan:R.stop===0&&R.fix===0,floor:fl,files:S.ready===S.total,answers:A2.done===A2.total,submit:false};
  return {R,S,pct,sub,done}}
 function renderNav(){const vs=visViews(),st=navState();$("#side").hidden=!d.started;
- $("#side").innerHTML=vs.map(([k])=>`<button type="button" class="bb${st.done[k]?" done":""}" data-nav="${k}" aria-current="${VIEW===k?"page":"false"}" title="${esc(st.sub[k])}"><span class="c">${ICON(VICON[k])}</span>${st.done[k]&&VIEW!==k?'<span class="tick" aria-label="done">✓</span>':""}<span class="l">${esc(k==="answers"&&!CTY().portalAnswers?"Your plan":SHORT[k])}</span></button>`).join("")}
+ $("#side").innerHTML=`<div class="segnav">${vs.map(([k,l])=>`<button type="button" class="bb${st.done[k]?" done":""}" data-nav="${k}" aria-current="${VIEW===k||(VIEW==="intro"&&k==="home")?"page":"false"}" title="${esc(st.sub[k])}">${esc(l)}${st.done[k]?'<span class="tick" aria-label="done"></span>':""}</button>`).join("")}</div>`}
 function renderChrome(){const R=readiness();$("#tbPct").textContent=R.pct+"%";const arc=$("#tbArc");if(arc)arc.setAttribute("stroke-dasharray",`${R.pct} 100`);
  $("#tbFac").textContent=val("name")?`${val("name")}${val("city")?" · "+val("city"):""}`:d.started?(d.mode==="new"?"New facility":"Annual renewal"):(d.county?CN()+" assisted living":"Florida assisted living");
  $("#tbReady").hidden=!d.started;$("#sampleNote").hidden=!isSample;
@@ -1561,18 +1738,22 @@ function renderChrome(){const R=readiness();$("#tbPct").textContent=R.pct+"%";co
 function renderHome(){
   const el=$("#v-home");
   if(!d.started){el.innerHTML=`<div class="vhead hero2"><p class="eyebrow">Florida · Assisted living · All 67 counties</p><h1>Your CEMP, made simple.</h1><p class="lead">Type your address and we pull your zones, roads and building outline from public records. Then we write every plan answer and every attachment for you, written for your county.</p>${PEND?`<p class="pendaddr">${ICON("pin")}<span><b>${esc(PEND.a)}</b><br>Choose new facility or renewal below and we'll look it up.</span></p>`:""}</div>
-   <div class="paths"><button type="button" class="path" data-start="new"><span class="ic">${ICON("build",28)}</span><h2>I'm opening a new facility</h2><p>A guided path from picking the house to submitting your first plan.</p><ul><li>Step-by-step startup roadmap</li><li>Upload your floor plan; we draw the escape routes and all four maps</li><li>Every agreement, map and log written for you</li></ul><span class="go">Start the guided setup →</span></button>
+   <div class="paths"><button type="button" class="path" data-start="new"><span class="ic">${ICON("build",28)}</span><h2>I'm opening a new facility</h2><p>A guided path from picking the house to submitting your first plan.</p><ul><li>A short intro and an opening checklist</li><li>Upload your floor plan; we draw the escape routes and all four maps</li><li>Every agreement, map and log written for you</li></ul><span class="go">Start the guided setup →</span></button>
    <button type="button" class="path alt" data-start="renew"><span class="ic">${ICON("refresh",28)}</span><h2>I'm renewing my plan</h2><p>Update what changed and resubmit with confidence.</p><ul><li>Flags anything that expires before review</li><li>Walks you through every item, in your county's order</li><li>Fresh attachments with this year's dates</li></ul><span class="go">Start my renewal →</span></button></div>
    <div class="trust2"><span><i></i>Written to Florida's AHCA criteria (Form 3180-5006)</span><span><i class="b"></i>Built by an ALF owner and administrator in Palm Beach County</span><span><i class="c"></i>Written for your county, all 67 in Florida</span></div><p class="hint" style="margin-top:20px">Everything you enter stays in this browser (<a href="/privacy/" target="_blank" rel="noopener">privacy</a>). Never enter resident names or health records.</p>`;return}
   const L=pathSteps(),nx=L.find(x=>!x.done)||L[L.length-1],isNew=d.mode==="new",st=navState();
-  const title={roadmap:"Startup roadmap",plan:"Facility details",floor:"Floor plan and maps",files:"Documents to upload",answers:CTY().portalAnswers?"Portal answers":"Your written plan",submit:"Submit to the county"};
-  el.innerHTML=`<div class="hero"><div class="vhead" style="margin:0"><p class="eyebrow">${isNew?"New facility":"Annual renewal"}</p><h1>${val("name")?esc(val("name")):d.lat?"Your facility":"Let's start with your address."}</h1><p class="lead">${d.lat?"Pick up where you left off. Every section updates the others, so nothing gets typed twice.":"One address fills in about 16 answers from public records."}</p></div>
+  const title={plan:"Facility details",floor:"Floor plan",files:"Documents",answers:CTY().portalAnswers?"Portal answers":"Your written plan",submit:"Submit"};
+  const sep=[["Fire safety plan","Appendix F",d.fireDate?`Approved ${d.fireDate}`:"Not attached yet",!!d.fireDate,6],["EECP","Appendix G",d.eecp?`Approved ${d.eecp}`:"Not attached yet",!!d.eecp,3]];
+  el.innerHTML=`<div class="vhead"><p class="eyebrow">${isNew?"New facility":"Annual renewal"}</p><h1>${val("name")?esc(val("name")):d.lat?"Your facility":"Start with your address."}</h1><p class="lead">${d.lat?esc(`${val("addr")}, ${val("city")}`):"One address fills in about 30 answers from public records."}</p></div>
    <div class="search">${ICON("pin")}<input id="homeAddr" type="text" data-ac="go" autocomplete="off" placeholder="Start typing your address" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="acList" value="${esc(d.lookAddr||(val("addr")?`${val("addr")}, ${val("city")}, FL ${val("zip")}`:""))}" aria-label="Facility address"><button type="button" class="btn" id="homeLook" ${LOOKING?"disabled":""}>${LOOKING?"Looking up…":d.lat?"Look up again":"Look it up"}</button></div>
-   ${LOOK_HTML&&!LOOKING&&d._auto?`<details class="foundd"><summary>✓ Filled ${d._auto.length} answers from public records · see what we found</summary><ul class="found" id="foundHome">${LOOK_HTML}</ul></details>`:`<ul class="found" id="foundHome">${LOOK_HTML}</ul>`}</div>
-  <div class="hubnext"><div><small>Up next</small><h2>${esc(nx.t)}</h2><p>${esc(nx.s)}</p></div>${nx.k==="home"?`<button type="button" class="btn big" id="focusAddr">Type your address</button>`:`<button type="button" class="btn big" data-nav="${nx.k}">Continue →</button>`}</div>
-  <h2 class="h2">Your plan</h2>
-  <div class="hub">${visViews().filter(([k])=>k!=="home").map(([k])=>`<button type="button" class="tile${st.done[k]?" done":""}" data-nav="${k}" style="--tc:${VCOL[k]}"><span class="top"><span class="ic">${ICON(VICON[k],24)}</span><span class="st2">${st.done[k]?"Done":st.pct[k]+"%"}</span></span><b>${esc(title[k])}</b><small>${esc(st.sub[k])}</small><span class="bar2"><i style="width:${st.pct[k]}%"></i></span></button>`).join("")}</div>
-  <details class="more"><summary>Change path or start over</summary><p>You're on the <b>${isNew?"New facility":"Annual renewal"}</b> path.</p><div class="row2"><button type="button" class="btn ghost sm" data-setmode="${isNew?"renew":"new"}">Switch to ${isNew?"Annual renewal":"New facility"}</button><button type="button" class="btn ghost sm" id="resetAsk">Start over</button></div><div id="resetBox"></div></details>`;
+   ${LOOK_HTML&&!LOOKING&&d._auto?`<details class="foundd"><summary>Filled ${d._auto.length} answers from public records</summary><ul class="found" id="foundHome">${LOOK_HTML}</ul></details>`:`<ul class="found" id="foundHome">${LOOK_HTML}</ul>`}
+  <div class="next"><div><small>Up next</small><b>${esc(nx.t)}</b><span>${esc(nx.s)}</span></div>${nx.k==="home"?`<button type="button" class="btn" id="focusAddr">Type your address</button>`:`<button type="button" class="btn" data-nav="${nx.k}">Continue</button>`}</div>
+  <section class="sec"><div class="sechead"><h2>Your plan</h2><span class="muted">${readiness().pct}% of reviewer checks met</span></div>
+  <div class="list">${visViews().filter(([k])=>k!=="home").map(([k])=>`<button type="button" class="row${st.done[k]?" done":""}" data-nav="${k}"><span class="rc" aria-hidden="true">${st.done[k]?"✓":""}</span><span class="rt"><b>${esc(title[k])}</b><small>${esc(st.sub[k])}</small></span><span class="rp"><i style="width:${st.pct[k]}%"></i></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div></section>
+  <section class="sec"><div class="sechead"><h2>Separate plans you attach</h2><span class="muted">Their own approvals</span></div>
+  <div class="list">${sep.map(([n,ap,stt,ok,stp])=>`<button type="button" class="row${ok?" done":""}" data-nav="plan" data-step="${stp}"><span class="rc" aria-hidden="true">${ok?"✓":""}</span><span class="rt"><b>${n} <span class="muted">· ${ap}</span></b><small>${esc(stt)}</small></span><span class="tag">Separate service · coming soon</span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div></section>
+  ${isNew?roadHTML():""}
+  <details class="more"><summary>Path and settings</summary><p>You're on the <b>${isNew?"New facility":"Annual renewal"}</b> path. <button type="button" class="link" data-nav="intro">How this works</button></p><div class="row2"><button type="button" class="btn ghost sm" data-setmode="${isNew?"renew":"new"}">Switch to ${isNew?"Annual renewal":"New facility"}</button><button type="button" class="btn ghost sm" id="resetAsk">Start over</button></div><div id="resetBox"></div></details>`;
 }
 /* ---------- facility facts for precise answers and AI ---------- */
 function fpInfo(){const s=d.att&&d.att.floor;if(!s||!s.plan||s.mode==="upload")return null;const P=s.plan,M=s.maps||{},pick=ids=>P.rooms.filter(r=>(ids||[]).includes(r.id)),ar=rs=>rs.reduce((a,r)=>a+Math.round(r.w*r.h),0);
@@ -2163,129 +2344,329 @@ function fpSummary(s,m,A,cool){const P=s.plan,ids=new Set((s.maps||{})[m]||[]),r
 function fpPages(s){const {A,cool}=fpNotes(s);return Object.entries(FP).map(([k,f])=>`<div class="pg">${head(f[3],f[0],esc(f[2]))}<div class="fpDoc">${svgPlan(s,k,{A})}</div><div class="leg">${fpLegend(k)}<span>Street at bottom · ▲ N shows north</span></div>${fpSummary(s,k,A,cool)}<p class="small">Building outline from public records (${esc((s.rec&&s.rec.src)||"facility measurements")}); room layout drawn and checked by the facility. Not to exact scale for construction.</p>${foot(f[3],f[0])}</div>`).join("")}
 
 /* ---------- upload studio: the facility's own floor plan, marked once, four maps out ---------- */
+/* ---------- floor plan studio: one plan (uploaded picture or clean drawing), marked once, four maps out ---------- */
+/* ---------- floor plan studio: one plan (uploaded picture or clean drawing), marked once, four maps out ---------- */
+/* ---------- floor plan studio: one plan (uploaded picture or clean drawing), marked once, four maps out ---------- */
+/* ---------- floor plan studio: one plan (uploaded picture or clean drawing), marked once, four maps out ---------- */
+/* ---------- floor plan studio: one plan (uploaded picture or clean drawing), marked once, four maps out ---------- */
+/* ---------- floor plan studio: one plan (uploaded picture or clean drawing), marked once, four maps out ---------- */
+/* ---------- floor plan studio: one plan (uploaded picture or clean drawing), marked once, four maps out ---------- */
+/* ---------- floor plan studio: one plan (uploaded picture or clean drawing), marked once, four maps out ---------- */
+/* ---------- floor plan studio: one plan (uploaded picture or clean drawing), marked once, four maps out ---------- */
+/* ---------- floor plan studio: one plan (uploaded picture or clean drawing), marked once, four maps out ---------- */
+/* ---------- floor plan studio: one plan (uploaded picture or clean drawing), marked once, four maps out ---------- */
+/* ---------- floor plan studio: one plan (uploaded picture or clean drawing), marked once, four maps out ---------- */
+/* ---------- floor plan studio: one plan (uploaded picture or clean drawing), marked once, four maps out ---------- */
+/* ---------- floor plan studio: one plan (uploaded picture or clean drawing), marked once, four maps out ---------- */
 const UPK={exit:["#dc2626","EXIT","Exit to outside"],ext:["#dc2626","F","Fire extinguisher"],smoke:["#ea580c","S","Smoke alarm"],pull:["#9f1239","P","Fire alarm pull station"],aid:["#16a34a","+","First aid kit"],supply:["#7c3aed","ES","Emergency supplies"],panel:["#334155","EP","Electrical panel"],gas:["#a16207","G","Gas shutoff"],water:["#0284c7","W","Water shutoff"],gen:["#0f766e","GEN","Generator"],meet:["#d97706","M","Outdoor meeting point"]};
-const UPSHOW={fire:["ext","smoke","pull","aid","panel","gas","water","meet"],cool:["gen","supply","aid","panel"],add:["supply","aid","meet"],fam:["supply","aid","meet"],layout:Object.keys(UPK)};
-const ROOMCH=["Bedroom","Bathroom","Living room","Dining room","Kitchen","Family room","Office","Laundry","Garage","Porch"];
+const UPSHOW={fire:["ext","smoke","pull","aid","panel","gas","water","meet"],cool:["gen","supply","aid","panel"],add:["supply","aid","meet"],fam:["supply","aid","meet"],layout:Object.keys(UPK),plan:[]};
+const ROOMCH=["Bedroom","Bathroom","Living room","Dining room","Kitchen","Family room","Office","Laundry","Hallway","Closet","Garage","Porch"];
 const UPMAP={cool:["Cooled area","Rooms the generator keeps at or below 81°F"],add:["Additional residents","Where evacuees from other facilities stay"],fam:["Family sheltering","Where families of key staff stay"]};
-const UPTABS=[["layout","Mark up"],["fire","Fire evacuation"],["cool","Protected space"],["add","Additional residents"],["fam","Family sheltering"]];
-const UP={tool:"exit",room:"Bedroom",equip:"ext",amap:"cool",tab:"layout",hallCur:null,hist:[],drag:null,box:null,msg:"",
+const UPTABS=[["plan","Plan"],["layout","Mark up"],["fire","Fire evacuation"],["cool","Protected space"],["add","Additional residents"],["fam","Family sheltering"]];
+const NOROUTE=/^(hall|corridor|porch|garage|closet|laundry|storage|utility|patio)/i;
+/* geometry */
+const G2={area:p=>{let a=0;for(let i=0;i<p.length;i++){const q=p[i],r=p[(i+1)%p.length];a+=q[0]*r[1]-r[0]*q[1]}return Math.abs(a)/2},
+ inside:(q,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>q[1])!==(b[1]>q[1])&&q[0]<(b[0]-a[0])*(q[1]-a[1])/((b[1]-a[1])||1e-9)+a[0])c=!c}return c},
+ seg:(q,a,b)=>{const vx=b[0]-a[0],vy=b[1]-a[1],L2=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((q[0]-a[0])*vx+(q[1]-a[1])*vy)/L2)),x=[a[0]+t*vx,a[1]+t*vy];return {d:Math.hypot(q[0]-x[0],q[1]-x[1]),t,x}},
+ cent:p=>{let a=0,cx=0,cy=0;for(let i=0;i<p.length;i++){const q=p[i],r=p[(i+1)%p.length],f=q[0]*r[1]-r[0]*q[1];a+=f;cx+=(q[0]+r[0])*f;cy+=(q[1]+r[1])*f}
+  let c=Math.abs(a)>1e-6?[cx/(3*a),cy/(3*a)]:[p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length];
+  if(G2.inside(c,p))return c;const y=c[1],xs=[];for(let i=0,j=p.length-1;i<p.length;j=i++){const a2=p[i],b=p[j];if((a2[1]>y)!==(b[1]>y))xs.push(a2[0]+(y-a2[1])*(b[0]-a2[0])/(b[1]-a2[1]))}xs.sort((u,v)=>u-v);let best=null;for(let i=0;i+1<xs.length;i+=2)if(!best||xs[i+1]-xs[i]>best[1]-best[0])best=[xs[i],xs[i+1]];return best?[(best[0]+best[1])/2,y]:c}};
+const ptsS=a=>a.map(p=>p.map(v=>Math.round(v*10)/10).join(",")).join(" ");
+/* state */
+const UP={tab:"plan",tool:"exit",room:"Bedroom",equip:"ext",amap:"cool",hallCur:null,hist:[],drag:null,box:null,msg:"",
  S:s=>{s.up=s.up||{};const U=s.up;U.pins=U.pins||[];U.hall=U.hall||[];U.areas=U.areas||{};for(const k of Object.keys(UPMAP))U.areas[k]=U.areas[k]||[];return U},
- snap:s=>{UP.hist.push(JSON.stringify(UP.S(s)));if(UP.hist.length>50)UP.hist.shift()},
- ready:s=>{if(!s.img)return false;const U=UP.S(s);return U.pins.some(p=>p.t==="exit")&&U.pins.some(p=>p.t==="room")&&Object.keys(UPMAP).every(k=>U.areas[k].length)}};
+ vec:s=>s.vec&&s.base!=="img"&&s.vec.rooms&&s.vec.rooms.length?s.vec:null,
+ has:s=>!!(s.img||UP.vec(s)||(s.vec&&s.base==="vec")),
+ snap:s=>{UP.hist.push(JSON.stringify({up:UP.S(s),vec:s.vec||null,base:s.base||null}));if(UP.hist.length>60)UP.hist.shift()},
+ rooms:s=>{const V=UP.vec(s),U=UP.S(s),out=U.pins.filter(p=>p.t==="room").map(p=>({x:p.x,y:p.y,label:p.label||"Room"}));
+  if(V)for(const r of V.rooms){if(r.pts.length<3)continue;const c=G2.cent(r.pts),dr=(V.doors||[]).filter(x=>!x.ext&&r.pts.some((q,i)=>G2.seg([x.x,x.y],q,r.pts[(i+1)%r.pts.length]).d<(V.ppf||10)*1.2));out.push({x:c[0],y:c[1],label:r.name||"Room",id:r.id,door:dr[0]||null})}return out},
+ exits:s=>{const V=UP.vec(s),U=UP.S(s);return [...U.pins.filter(p=>p.t==="exit").map(p=>({x:p.x,y:p.y})),...(V?(V.doors||[]).filter(x=>x.ext).map(x=>({x:x.x,y:x.y})):[])]},
+ halls:s=>{const V=UP.vec(s),U=UP.S(s);return [...U.hall.filter(l=>l.length>1),...(V?V.halls.filter(h=>h.pts.length>1).map(h=>h.pts):[])]},
+ ready:s=>{if(!UP.has(s))return false;const U=UP.S(s);return UP.exits(s).length>0&&UP.rooms(s).length>0&&Object.keys(UPMAP).every(k=>U.areas[k].length)}};
 
-/* Escape routes: rooms and exits join the hallway lines; shortest walk to each exit. */
-function upRoutes(s){const U=UP.S(s),ex=U.pins.filter(p=>p.t==="exit"),rooms=U.pins.filter(p=>p.t==="room"&&!/^(hall|porch|garage)/i.test(p.label||""));if(!ex.length)return [];
- const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),tol=Math.max(s.iw,s.ih)*.035,N=[],E=[],segs=[];
+/* Escape routes: rooms leave through their door, join the hallway network, and walk to the nearest exit. */
+function upRoutes(s){const ex=UP.exits(s),rooms=UP.rooms(s).filter(r=>!NOROUTE.test(r.label||""));if(!ex.length)return [];
+ const W=s.iw||1000,H=s.ih||700,D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),tol=Math.max(W,H)*.035,N=[],E=[],segs=[],lines=UP.halls(s);
  const node=p=>{N.push(p);E.push([]);return N.length-1},link=(a,b)=>{const w=D(N[a],N[b]);E[a].push([b,w]);E[b].push([a,w])};
- U.hall.forEach((line,li)=>{let pv=null;line.forEach(p=>{const i=node(p);if(pv!==null){link(pv,i);segs.push([pv,i,li])}pv=i})});
- const proj=(p,skip)=>{let best=null;for(const [a,b,li] of segs){if(li===skip)continue;const A=N[a],B=N[b],vx=B[0]-A[0],vy=B[1]-A[1],L2=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((p[0]-A[0])*vx+(p[1]-A[1])*vy)/L2)),q=[A[0]+t*vx,A[1]+t*vy],dd=D(p,q);if(!best||dd<best.d)best={d:dd,q,a,b}}return best};
- const join=(p,skip)=>{const b=proj(p,skip);if(!b)return null;const i=node(b.q);link(i,b.a);link(i,b.b);return {i,d:b.d,q:b.q}};
- // hallway lines that touch or nearly touch each other become one network
- let base=0;U.hall.forEach((line,li)=>{const ends=[base,base+line.length-1];base+=line.length;if(line.length<2)return;for(const e of ends){const b=proj(N[e],li);if(b&&b.d<=tol){const i=node(b.q);link(i,b.a);link(i,b.b);link(i,e)}}});
+ lines.forEach((line,li)=>{let pv=null;line.forEach(p=>{const i=node([p[0],p[1]]);if(pv!==null){link(pv,i);segs.push([pv,i,li])}pv=i})});
+ const proj=(p,skip)=>{let best=null;for(const [a,b,li] of segs){if(li===skip)continue;const r=G2.seg(p,N[a],N[b]);if(!best||r.d<best.d)best={d:r.d,q:r.x,a,b}}return best};
+ const join=(p,skip)=>{const b=proj(p,skip);if(!b)return null;const i=node(b.q);link(i,b.a);link(i,b.b);return {i,d:b.d}};
+ let base=0;lines.forEach((line,li)=>{const ends=[base,base+line.length-1];base+=line.length;for(const e of ends){const b=proj(N[e],li);if(b&&b.d<=tol){const i=node(b.q);link(i,b.a);link(i,b.b);link(i,e)}}});
  const hasHall=segs.length>0,exJ=ex.map(x=>hasHall?join([x.x,x.y]):null);
  const dijk=src=>{const dist=N.map(()=>Infinity),prev=N.map(()=>-1),done=N.map(()=>false);dist[src]=0;for(;;){let u=-1;for(let i=0;i<N.length;i++)if(!done[i]&&dist[i]<Infinity&&(u<0||dist[i]<dist[u]))u=i;if(u<0)break;done[u]=true;for(const [v,w] of E[u])if(dist[u]+w<dist[v]){dist[v]=dist[u]+w;prev[v]=u}}return {dist,prev}};
  const walk=(prev,to)=>{const out=[];for(let i=to;i>=0;i=prev[i])out.unshift(N[i]);return out};
- return rooms.map(r=>{const rp=[r.x,r.y],opts=[];const rj=hasHall?join(rp):null,dj=rj?dijk(rj.i):null;
+ const u0=Math.max(W,H)/100;return rooms.map(r=>{const rp0=[r.x,r.y],dp=r.door?[r.door.x,r.door.y]:null,rp=r.id?(dp?[rp0[0]+(dp[0]-rp0[0])*.45,rp0[1]+(dp[1]-rp0[1])*.45]:[rp0[0],rp0[1]+u0*3.4]):rp0,start=dp||rp,lead=dp?[rp,dp]:[rp],opts=[];const rj=hasHall?join(start):null,dj=rj?dijk(rj.i):null;
   ex.forEach((x,k)=>{const xp=[x.x,x.y],direct=D(rp,xp);if(direct<=tol*2.2||!hasHall){opts.push({x:k,cost:direct,path:[rp,xp]});return}
    const j=exJ[k];if(!j||!dj||dj.dist[j.i]===Infinity){opts.push({x:k,cost:direct*1.6,path:[rp,xp]});return}
-   opts.push({x:k,cost:rj.d+dj.dist[j.i]+j.d,path:[rp,...walk(dj.prev,j.i),xp]})});
-  opts.sort((a,b)=>a.cost-b.cost);const p1=opts[0],p2=opts.find(o=>o.x!==p1.x)||null;
-  return {room:r,primary:p1.path,secondary:p2?p2.path:null,exit:ex[p1.x]}})}
+   opts.push({x:k,cost:(dp?D(rp,dp):0)+rj.d+dj.dist[j.i]+j.d,path:[...lead,...walk(dj.prev,j.i),xp]})});
+  opts.sort((a,b)=>a.cost-b.cost);const p1=opts[0],p2=opts.find(o=>o.x!==p1.x)||null;return {room:r,primary:p1.path,secondary:p2?p2.path:null}})}
 
-function upSvg(s,m,o={}){const U=UP.S(s),W=s.iw||1000,H=s.ih||700,u=Math.max(W,H)/100,edit=!!o.edit,R=[];
- const pts=a=>a.map(p=>p.map(v=>Math.round(v)).join(",")).join(" ");
- const arrow=(path,col,dash,id)=>{if(!path||path.length<2)return "";const a=path[path.length-2],b=path[path.length-1],an=Math.atan2(b[1]-a[1],b[0]-a[0]),L=u*2.2,tip=[b[0]-Math.cos(an)*u*1.1,b[1]-Math.sin(an)*u*1.1];
-  const p2=[...path.slice(0,-1),tip],head=(q,a2,sz)=>`<polygon points="${pts([q,[q[0]-sz*Math.cos(a2-.5),q[1]-sz*Math.sin(a2-.5)],[q[0]-sz*Math.cos(a2+.5),q[1]-sz*Math.sin(a2+.5)]])}" fill="${col}"/>`;
+/* The clean drawing: walls, hallways, doors, names and square footage. */
+function vecBase(s,o={}){const V=s.vec,ppf=V.ppf||10,u=Math.max(s.iw,s.ih)/100,wall=Math.max(2.5,ppf*.45);let g="";
+ if(s.img&&o.under)g+=`<image href="${s.img}" xlink:href="${s.img}" x="0" y="0" width="${s.iw}" height="${s.ih}" opacity=".28"/>`;
+ for(const h of V.halls)if(h.pts.length>1)g+=`<polyline points="${ptsS(h.pts)}" fill="none" stroke="#1f2328" stroke-width="${(h.w||4)*ppf+wall*2}" stroke-linejoin="miter" stroke-linecap="butt"/>`;
+ for(const h of V.halls)if(h.pts.length>1)g+=`<polyline points="${ptsS(h.pts)}" fill="none" stroke="#f2f2f4" stroke-width="${(h.w||4)*ppf}" stroke-linejoin="miter" stroke-linecap="square" data-vhall="${h.id}"/>`;
+ for(const r of V.rooms)if(r.pts.length>2)g+=`<polygon points="${ptsS(r.pts)}" fill="${o.sel===r.id?"#eaf6f0":"#fff"}" stroke="#1f2328" stroke-width="${wall}" stroke-linejoin="miter" data-vroom="${r.id}"/>`;
+ for(const dr of V.doors||[]){const w=(dr.w||3)*ppf,a=dr.a||0,c=Math.cos(a),sn=Math.sin(a),x1=dr.x-c*w/2,y1=dr.y-sn*w/2,x2=dr.x+c*w/2,y2=dr.y+sn*w/2;
+  g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="${wall+2}" data-vdoor="${dr.id}"/>`;
+  if(!dr.ext)g+=`<path d="M${x1},${y1} L${x1-sn*w},${y1+c*w} A${w},${w} 0 0 0 ${x2},${y2}" fill="none" stroke="#9aa0a6" stroke-width="${Math.max(1,wall*.3)}"/>`}
+ if(!o.noLabels)for(const r of V.rooms){if(r.pts.length<3)continue;const c=G2.cent(r.pts),A=G2.area(r.pts)/(ppf*ppf),nm=r.name||"Room",fs=Math.min(u*1.9,Math.sqrt(G2.area(r.pts))/Math.max(5,nm.length*.62));
+  g+=`<text x="${c[0]}" y="${c[1]}" font-size="${fs}" font-weight="600" text-anchor="middle" fill="#1f2328">${esc(nm)}</text>${A>=20&&fs>u*.9?`<text x="${c[0]}" y="${c[1]+fs*1.15}" font-size="${fs*.72}" text-anchor="middle" fill="#6e6e73">${Math.round(A)} sq ft</text>`:""}`}
+ return g}
+
+function upSvg(s,m,o={}){const U=UP.S(s),V=UP.vec(s),W=s.iw||1000,H=s.ih||700,u=Math.max(W,H)/100,edit=!!o.edit;
+ const arrow=(path,col,dash)=>{if(!path||path.length<2)return "";const a=path[path.length-2],b=path[path.length-1],an=Math.atan2(b[1]-a[1],b[0]-a[0]),L=u*2.2,tip=[b[0]-Math.cos(an)*u*1.1,b[1]-Math.sin(an)*u*1.1];
+  const p2=[...path.slice(0,-1),tip],head=(q,a2,sz)=>`<polygon points="${ptsS([q,[q[0]-sz*Math.cos(a2-.5),q[1]-sz*Math.sin(a2-.5)],[q[0]-sz*Math.cos(a2+.5),q[1]-sz*Math.sin(a2+.5)]])}" fill="${col}"/>`;
   let chev="";for(let i=0;i<p2.length-1;i++){const A2=p2[i],B2=p2[i+1],len=Math.hypot(B2[0]-A2[0],B2[1]-A2[1]);if(len<u*9)continue;const a2=Math.atan2(B2[1]-A2[1],B2[0]-A2[0]),k=Math.floor(len/(u*14))||1;for(let j=1;j<=k;j++){const t=j/(k+1);chev+=head([A2[0]+(B2[0]-A2[0])*t+Math.cos(a2)*u*.6,A2[1]+(B2[1]-A2[1])*t+Math.sin(a2)*u*.6],a2,u*1.5)}}
-  return `<polyline points="${pts(p2)}" fill="none" stroke="${col}" stroke-width="${u*.55}" stroke-linejoin="round" stroke-linecap="round" ${dash?`stroke-dasharray="${u*1.4} ${u*1}"`:""} opacity=".92"/>${chev}${head(tip,an,L)}`};
+  return `<polyline points="${ptsS(p2)}" fill="none" stroke="${col}" stroke-width="${u*.55}" stroke-linejoin="round" stroke-linecap="round" ${dash?`stroke-dasharray="${u*1.4} ${u}"`:""} opacity=".92"/>${chev}${head(tip,an,L)}`};
  const offset=(path,dd)=>path.map((p,i)=>{const a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)],an=Math.atan2(b[1]-a[1],b[0]-a[0]);return [p[0]-Math.sin(an)*dd,p[1]+Math.cos(an)*dd]});
- let g=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${H}" font-family="Inter,Arial,sans-serif" class="upsvg"><rect width="${W}" height="${H}" fill="#fff"/>${s.img?`<image href="${s.img}" xlink:href="${s.img}" x="0" y="0" width="${W}" height="${H}" opacity="${m==="layout"?1:.85}"/>`:""}`;
- // highlighted areas
+ let g=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${H}" font-family="-apple-system,'Segoe UI',Arial,sans-serif" class="upsvg"><rect width="${W}" height="${H}" fill="#fff"/>`;
+ if(V)g+=vecBase(s,{under:o.under,sel:o.sel});else if(s.img)g+=`<image href="${s.img}" xlink:href="${s.img}" x="0" y="0" width="${W}" height="${H}" opacity="${m==="layout"||m==="plan"?1:.85}"/>`;
+ // highlighted areas (boxes, or whole rooms on a drawn plan)
  const areaKeys=m==="layout"?Object.keys(UPMAP):UPMAP[m]?[m]:[];
- for(const k of areaKeys){const col=FP[k][1];U.areas[k].forEach((a,i)=>{g+=`<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" rx="${u*.8}" fill="${col}" fill-opacity="${m==="layout"?.16:.3}" stroke="${col}" stroke-width="${u*.45}" ${m==="layout"?`stroke-dasharray="${u} ${u*.6}"`:""} data-area="${k}:${i}"/>`;
-  if(m!=="layout"){const t=a.label||UPMAP[k][0],fs=u*2;g+=`<g><rect x="${a.x+u*.6}" y="${a.y+u*.6}" width="${t.length*fs*.56+u*1.6}" height="${fs*1.5}" rx="${u*.5}" fill="${col}"/><text x="${a.x+u*1.4}" y="${a.y+u*.6+fs*1.08}" font-size="${fs}" font-weight="700" fill="#fff">${esc(t)}</text></g>`}})}
- // hallway lines (mark-up only)
- if(m==="layout")U.hall.forEach((line,i)=>{if(line.length)g+=`<polyline points="${pts(line.map(p=>[p[0],p[1]]))}" fill="none" stroke="#0f766e" stroke-width="${u*.5}" stroke-dasharray="${u*.9} ${u*.6}" stroke-linecap="round" data-hall="${i}"/>`+line.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${u*.55}" fill="#0f766e"/>`).join("")});
- // escape routes
+ for(const k of areaKeys){const col=FP[k][1];U.areas[k].forEach((a,i)=>{const lay=m==="layout";let lx,ly;
+  if(a.room){const r=V&&V.rooms.find(q=>q.id===a.room);if(!r)return;g+=`<polygon points="${ptsS(r.pts)}" fill="${col}" fill-opacity="${lay?.16:.3}" stroke="${col}" stroke-width="${u*.4}" ${lay?`stroke-dasharray="${u} ${u*.6}"`:""} data-area="${k}:${i}"/>`;const xs=r.pts.map(q=>q[0]),ys=r.pts.map(q=>q[1]);lx=Math.min(...xs);ly=Math.min(...ys)}
+  else{g+=`<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" rx="${u*.8}" fill="${col}" fill-opacity="${lay?.16:.3}" stroke="${col}" stroke-width="${u*.45}" ${lay?`stroke-dasharray="${u} ${u*.6}"`:""} data-area="${k}:${i}"/>`;lx=a.x;ly=a.y}
+  if(!lay&&(!a.room||i===U.areas[k].findIndex(z=>z.room))){const t=a.label||UPMAP[k][0],fs=u*1.7;g+=`<g><rect x="${lx+u*.6}" y="${ly+u*.6}" width="${t.length*fs*.56+u*1.6}" height="${fs*1.5}" rx="${u*.5}" fill="${col}"/><text x="${lx+u*1.4}" y="${ly+u*.6+fs*1.08}" font-size="${fs}" font-weight="700" fill="#fff">${esc(t)}</text></g>`}})}
+ if(m==="layout")U.hall.forEach((line,i)=>{if(line.length)g+=`<polyline points="${ptsS(line)}" fill="none" stroke="#0a7c59" stroke-width="${u*.5}" stroke-dasharray="${u*.9} ${u*.6}" stroke-linecap="round" data-hall="${i}"/>`+line.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${u*.55}" fill="#0a7c59"/>`).join("")});
  if(m==="fire"||(m==="layout"&&o.routes)){const rs=upRoutes(s);for(const r of rs)if(r.secondary)g+=arrow(offset(r.secondary,u*1.1),"#2563eb",true);for(const r of rs)g+=arrow(r.primary,"#dc2626",false)}
- // pins
- const show=UPSHOW[m]||UPSHOW.layout;
- U.pins.forEach((p,i)=>{const tag=edit?` data-pin="${i}" style="cursor:move"`:"";
-  if(p.t==="room"){const t=p.label||"Room",fs=u*1.9,w=t.length*fs*.55+u*1.6;g+=`<g${tag}><rect x="${p.x-w/2}" y="${p.y-fs*.85}" width="${w}" height="${fs*1.6}" rx="${u*.5}" fill="#ffffffee" stroke="#0f1f1b" stroke-width="${u*.18}"/><text x="${p.x}" y="${p.y+fs*.32}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="#0f1f1b">${esc(t)}</text></g>`;return}
-  if(p.t==="exit"){const fs=u*1.7,w=fs*2.9;g+=`<g${tag}><rect x="${p.x-w/2}" y="${p.y-fs*.8}" width="${w}" height="${fs*1.6}" rx="${u*.35}" fill="#dc2626" stroke="#fff" stroke-width="${u*.25}"/><text x="${p.x}" y="${p.y+fs*.36}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="#fff">EXIT</text></g>`;return}
-  if(!show.includes(p.t))return;const k=UPK[p.t]||["#334155","?",""],r=u*1.6,fs=k[1].length>2?u*1.05:u*1.5;
-  g+=`<g${tag}><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${k[0]}" stroke="#fff" stroke-width="${u*.3}"/><text x="${p.x}" y="${p.y+fs*.36}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="#fff">${esc(k[1])}</text></g>`});
+ if(m!=="plan"){const show=UPSHOW[m]||UPSHOW.layout,exitTag=(x,y,tag)=>{const fs=u*1.7,w=fs*2.9;return `<g${tag}><rect x="${x-w/2}" y="${y-fs*.8}" width="${w}" height="${fs*1.6}" rx="${u*.35}" fill="#dc2626" stroke="#fff" stroke-width="${u*.25}"/><text x="${x}" y="${y+fs*.36}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="#fff">EXIT</text></g>`};
+  if(V)for(const x of (V.doors||[]).filter(q=>q.ext))g+=exitTag(x.x,x.y,"");
+  U.pins.forEach((p,i)=>{const tag=edit?` data-pin="${i}" style="cursor:move"`:"";
+   if(p.t==="room"){const t=p.label||"Room",fs=u*1.9,w=t.length*fs*.55+u*1.6;g+=`<g${tag}><rect x="${p.x-w/2}" y="${p.y-fs*.85}" width="${w}" height="${fs*1.6}" rx="${u*.5}" fill="#ffffffee" stroke="#1f2328" stroke-width="${u*.18}"/><text x="${p.x}" y="${p.y+fs*.32}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="#1f2328">${esc(t)}</text></g>`;return}
+   if(p.t==="exit"){g+=exitTag(p.x,p.y,tag);return}
+   if(!show.includes(p.t))return;const k=UPK[p.t]||["#334155","?",""],r=u*1.6,fs=k[1].length>2?u*1.05:u*1.5;
+   g+=`<g${tag}><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${k[0]}" stroke="#fff" stroke-width="${u*.3}"/><text x="${p.x}" y="${p.y+fs*.36}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="#fff">${esc(k[1])}</text></g>`})}
  if(o.draft)g+=`<rect x="${o.draft.x}" y="${o.draft.y}" width="${o.draft.w}" height="${o.draft.h}" fill="${FP[UP.amap][1]}" fill-opacity=".2" stroke="${FP[UP.amap][1]}" stroke-width="${u*.4}"/>`;
+ if(o.extra)g+=o.extra;
  return g+"</svg>"}
 
 function upLegend(s,m){const U=UP.S(s),used=new Set(U.pins.map(p=>p.t)),L=[];
  L.push(`<span><i style="background:#dc2626">EXIT</i>Exit to outside</span>`);
- if(m==="fire"){L.push(`<span><svg width="34" height="10"><line x1="1" y1="5" x2="33" y2="5" stroke="#dc2626" stroke-width="3"/></svg>Primary escape route</span><span><svg width="34" height="10"><line x1="1" y1="5" x2="33" y2="5" stroke="#2563eb" stroke-width="3" stroke-dasharray="6 4"/></svg>Secondary escape route</span>`)}
+ if(m==="fire")L.push(`<span><svg width="34" height="10"><line x1="1" y1="5" x2="33" y2="5" stroke="#dc2626" stroke-width="3"/></svg>Primary escape route</span><span><svg width="34" height="10"><line x1="1" y1="5" x2="33" y2="5" stroke="#2563eb" stroke-width="3" stroke-dasharray="6 4"/></svg>Secondary escape route</span>`);
  if(UPMAP[m])L.push(`<span><i style="background:${FP[m][1]}"></i>${esc(UPMAP[m][0])}</span>`);
  for(const k of UPSHOW[m]||[])if(used.has(k))L.push(`<span><i style="background:${UPK[k][0]};border-radius:50%">${esc(UPK[k][1])}</i>${esc(UPK[k][2])}</span>`);
  return L.join("")}
-
-function upSummary(s,m){const U=UP.S(s),c=t=>U.pins.filter(p=>p.t===t).length,rs=upRoutes(s),one=rs.filter(r=>!r.secondary).length;
- if(m==="fire")return `<p class="small">${c("exit")} exit${c("exit")===1?"":"s"} to the outside. Every resident room shows a primary escape route (solid red) and, where the building has a second exit, a secondary route (dashed blue) to a different exit.${c("ext")?` ${c("ext")} fire extinguisher${c("ext")>1?"s":""}.`:""}${c("smoke")?` ${c("smoke")} smoke alarm${c("smoke")>1?"s":""}.`:""}${v("meet")?` Outdoor meeting point: ${esc(v("meet"))}.`:c("meet")?" The outdoor meeting point is marked M.":""}${one?` <b>${one} room${one>1?"s have":" has"} only one way out; mark a second exit.</b>`:""}</p>`;
- if(m==="cool")return `<p class="small">Highlighted rooms are kept at or below 81°F on generator power for at least 96 hours${n("cooled")?`: about ${n("cooled").toLocaleString()} sq ft`:""}${n("beds")?`, enough for ${Math.ceil(n("beds")*.8)} residents at 20 sq ft each`:""}. See the EECP (Appendix G).</p>`;
- if(m==="add")return `<p class="small">Highlighted area is where residents received from other facilities stay${n("receiveN")?`: up to ${n("receiveN")} additional residents`:""}.</p>`;
+function areaSqft(s,k){const V=UP.vec(s),U=UP.S(s);if(!V)return 0;const ids=new Set((U.areas[k]||[]).filter(a=>a.room).map(a=>a.room));return Math.round(V.rooms.filter(r=>ids.has(r.id)).reduce((t,r)=>t+G2.area(r.pts),0)/((V.ppf||10)**2))}
+function upSummary(s,m){const U=UP.S(s),c=t=>U.pins.filter(p=>p.t===t).length,ne=UP.exits(s).length,rs=upRoutes(s),one=rs.filter(r=>!r.secondary).length,sq=areaSqft(s,m);
+ if(m==="fire")return `<p class="small">${ne} exit${ne===1?"":"s"} to the outside. Every resident room shows a primary escape route (solid red) and, where the building has a second exit, a secondary route (dashed blue) to a different exit.${c("ext")?` ${c("ext")} fire extinguisher${c("ext")>1?"s":""}.`:""}${c("smoke")?` ${c("smoke")} smoke alarm${c("smoke")>1?"s":""}.`:""}${c("meet")?" The outdoor meeting point is marked M.":""}${one?` <b>${one} room${one>1?"s have":" has"} only one way out; mark a second exit.</b>`:""}</p>`;
+ if(m==="cool"){const a=sq||n("cooled");return `<p class="small">Highlighted rooms are kept at or below 81°F on generator power for at least 96 hours${a?`: about ${a.toLocaleString()} sq ft`:""}${n("beds")?`, which must be at least ${Math.ceil(n("beds")*.8)*20} sq ft (20 sq ft for each of ${Math.ceil(n("beds")*.8)} residents)`:""}. Details are in the EECP (Appendix G).</p>`}
+ if(m==="add")return `<p class="small">Highlighted area is where residents received from other facilities stay${n("receiveN")?`: up to ${n("receiveN")} additional residents`:""}${sq?` (${sq.toLocaleString()} sq ft)`:""}.</p>`;
  if(m==="fam")return `<p class="small">Highlighted area is where families of key staff shelter${v("famShelter")?`: ${esc(v("famShelter"))}`:""}. They stay out of resident rooms and care areas.</p>`;return ""}
-
 function upPages(s){return Object.entries(FP).map(([k,f])=>`<div class="pg">${head(f[3],f[0],esc(f[2]))}<div class="fpDoc">${upSvg(s,k)}</div><div class="leg">${upLegend(s,k)}</div>${upSummary(s,k)}${foot(f[3],f[0])}</div>`).join("")}
 
+/* uploading */
 const loadPDFJS=()=>new Promise((ok,no)=>{if(window.pdfjsLib)return ok(window.pdfjsLib);const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";sc.onload=()=>{if(!window.pdfjsLib)return no(new Error("pdf"));window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";ok(window.pdfjsLib)};sc.onerror=()=>no(new Error("The PDF reader couldn't load. Upload a picture (PNG or JPG) of the floor plan instead."));document.head.appendChild(sc)});
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error("That file isn't a picture or PDF we can read."));i.src=src});
 async function upLoadFile(f,s){let src;
  if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){const lib=await loadPDFJS(),doc=await lib.getDocument({data:await f.arrayBuffer()}).promise,pg=await doc.getPage(1),vp0=pg.getViewport({scale:1}),sc=Math.min(3,1800/Math.max(vp0.width,vp0.height)),vp=pg.getViewport({scale:sc}),c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;src=c.toDataURL("image/jpeg",.9)}
  else src=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(new Error("Couldn't read that file."));r.readAsDataURL(f)});
- const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error("That file isn't a picture or PDF we can read."));i.src=src});
- const sc=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
- s.img=c.toDataURL("image/jpeg",.88);s.iw=c.width;s.ih=c.height;s.up={pins:[],hall:[],areas:{cool:[],add:[],fam:[]}};UP.hist=[];UP.hallCur=null;UP.tab="layout";UP.tool="exit"}
-function upRotate(s){return new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.height;c.height=im.width;const x=c.getContext("2d");x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(im,0,0);const W=s.iw;s.img=c.toDataURL("image/jpeg",.88);s.iw=c.width;s.ih=c.height;const U=UP.S(s),r=(px,py)=>[s.iw-py,px];
-  U.pins.forEach(p=>{[p.x,p.y]=r(p.x,p.y)});U.hall=U.hall.map(l=>l.map(p=>r(p[0],p[1])));for(const k of Object.keys(UPMAP))U.areas[k]=U.areas[k].map(a=>{const [x1,y1]=r(a.x,a.y+a.h);return {...a,x:x1,y:y1,w:a.h,h:a.w}});void W;ok()};im.src=s.img})}
+ const im=await loadImg(src),sc=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+ s.img=c.toDataURL("image/jpeg",.88);s.iw=c.width;s.ih=c.height;s.up={pins:[],hall:[],areas:{cool:[],add:[],fam:[]}};s.vec=null;s.base="img";s.q=quality(x,c.width,c.height);UP.hist=[];UP.hallCur=null;UP.tab="plan";UP.tool="exit"}
+function quality(x,W,H){const d=x.getImageData(0,0,W,H).data;let n=0,sum=0,sq=0,lap=0;const g=(i)=>.299*d[i]+.587*d[i+1]+.114*d[i+2],st=Math.max(1,Math.floor(Math.min(W,H)/300));
+ for(let y=st;y<H-st;y+=st)for(let x2=st;x2<W-st;x2+=st){const i=(y*W+x2)*4,v=g(i);n++;sum+=v;sq+=v*v;const l=4*v-g(i-4*st)-g(i+4*st)-g(i-4*W*st)-g(i+4*W*st);lap+=l*l}
+ const mean=sum/n,sd=Math.sqrt(Math.max(0,sq/n-mean*mean)),sharp=lap/n;return {low:Math.min(W,H)<700||sd<45||sharp<350,sd:Math.round(sd),sharp:Math.round(sharp)}}
+function upRotate(s){return new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.height;c.height=im.width;const x=c.getContext("2d");x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(im,0,0);s.img=c.toDataURL("image/jpeg",.88);s.iw=c.width;s.ih=c.height;const U=UP.S(s),r=(px,py)=>[s.iw-py,px];
+  U.pins.forEach(p=>{[p.x,p.y]=r(p.x,p.y)});U.hall=U.hall.map(l=>l.map(p=>r(p[0],p[1])));for(const k of Object.keys(UPMAP))U.areas[k]=U.areas[k].map(a=>{if(a.room)return a;const [x1,y1]=r(a.x,a.y+a.h);return {...a,x:x1,y:y1,w:a.h,h:a.w}});
+  if(s.vec){s.vec.W=s.iw;s.vec.H=s.ih;for(const q of [...s.vec.rooms,...s.vec.halls])q.pts=q.pts.map(p=>r(p[0],p[1]));for(const dr of s.vec.doors||[]){[dr.x,dr.y]=r(dr.x,dr.y);dr.a=(dr.a||0)+Math.PI/2}}ok()};im.src=s.img})}
 
-UP.render=(body,s)=>{UP.body=body;const U=UP.S(s);
- if(!s.img){body.innerHTML=`<div class="updrop card" id="upDrop"><div class="upic" aria-hidden="true">⇪</div><h3>Upload your floor plan</h3><p class="hint">A PDF, a photo or a scan. Your licensing floor plan, an architect's drawing, the property appraiser's sketch, or a clear photo of a hand drawing all work. It stays in this browser.</p>
-  <label class="btn" for="upFile">Choose a file</label><input type="file" id="upFile" accept="image/*,application/pdf,.pdf" hidden><p class="hint" id="upMsg">${esc(UP.msg||"Or drag the file onto this box.")}</p>
-  <p class="small" style="margin-top:14px">You mark the exits, rooms and hallway once. We draw every escape route and make all four titled maps the county requires.</p></div>
-  <p class="hint" style="text-align:center">No floor plan at all? <button type="button" class="link" data-fpmode="build">Sketch a simple one instead</button></p>`;return}
- const rs=upRoutes(s),cnt=t=>U.pins.filter(p=>p.t===t).length,bed=U.pins.filter(p=>p.t==="room"&&/bed/i.test(p.label||"")).length,one=rs.filter(r=>!r.secondary).length;
+/* Polish: redraw an uploaded plan as clean walls and rooms, on this device. */
+async function polishPlan(s,say){say=say||(()=>{});say("Finding the walls…");
+ const im=await loadImg(s.img),M=720,sc=Math.min(1,M/Math.max(im.width,im.height)),W=Math.round(im.width*sc),H=Math.round(im.height*sc),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);x.drawImage(im,0,0,W,H);
+ const px=x.getImageData(0,0,W,H).data,N=W*H,gray=new Uint8Array(N);for(let i=0;i<N;i++)gray[i]=(px[i*4]*299+px[i*4+1]*587+px[i*4+2]*114)/1000;
+ const hist=new Array(256).fill(0);for(let i=0;i<N;i++)hist[gray[i]]++;let sumA=0;for(let i=0;i<256;i++)sumA+=i*hist[i];let wB=0,sB=0,best=0,th=128;for(let t=0;t<256;t++){wB+=hist[t];if(!wB)continue;const wF=N-wB;if(!wF)break;sB+=t*hist[t];const mB=sB/wB,mF=(sumA-sB)/wF,v=wB*wF*(mB-mF)**2;if(v>best){best=v;th=t}}
+ let wall=new Uint8Array(N);for(let i=0;i<N;i++)wall[i]=gray[i]<Math.min(th,170)?1:0;
+ await new Promise(r=>setTimeout(r,0));
+ // drop text, dimension marks and specks: keep only large or long dark shapes
+ const lab=new Int32Array(N).fill(-1),Q=new Int32Array(N);let mainA=-1,mainId=-1;{const minSz=N*.0008,minSpan=Math.max(W,H)*.09;let id=0;for(let i=0;i<N;i++){if(!wall[i]||lab[i]>=0)continue;let h=0,t=0;Q[t++]=i;lab[i]=id;let x0=W,x1=0,y0=H,y1=0;const mem=[];
+  while(h<t){const p=Q[h++];mem.push(p);const px2=p%W,py=(p/W)|0;if(px2<x0)x0=px2;if(px2>x1)x1=px2;if(py<y0)y0=py;if(py>y1)y1=py;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=px2+dx,ny=py+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const q=ny*W+nx;if(wall[q]&&lab[q]<0){lab[q]=id;Q[t++]=q}}}
+  if(mem.length<minSz&&Math.max(x1-x0,y1-y0)<minSpan)for(const p of mem)wall[p]=0;else if((x1-x0)*(y1-y0)>mainA){mainA=(x1-x0)*(y1-y0);mainId=id}id++}}
+ // distance transform (chamfer), used to close door openings
+ const dist=src=>{const D=new Float32Array(N);for(let i=0;i<N;i++)D[i]=src[i]?0:1e9;const a=1,b=1.414;
+  for(let y=0;y<H;y++)for(let x2=0;x2<W;x2++){const i=y*W+x2;let v=D[i];if(x2>0)v=Math.min(v,D[i-1]+a);if(y>0){v=Math.min(v,D[i-W]+a);if(x2>0)v=Math.min(v,D[i-W-1]+b);if(x2<W-1)v=Math.min(v,D[i-W+1]+b)}D[i]=v}
+  for(let y=H-1;y>=0;y--)for(let x2=W-1;x2>=0;x2--){const i=y*W+x2;let v=D[i];if(x2<W-1)v=Math.min(v,D[i+1]+a);if(y<H-1){v=Math.min(v,D[i+W]+a);if(x2<W-1)v=Math.min(v,D[i+W+1]+b);if(x2>0)v=Math.min(v,D[i+W-1]+b)}D[i]=v}return D};
+ say("Closing door openings…");await new Promise(z=>setTimeout(z,0));
+ const D1=dist(wall);let r=0,closed=null,dil=null,reg=null,regs=null,bestN=-1;
+ const regions=cl=>{const rg=new Int32Array(N).fill(-1),out=[];let id=0;for(let i=0;i<N;i++){if(cl[i]||rg[i]>=0)continue;let h=0,t=0;Q[t++]=i;rg[i]=id;let n2=0,edge=false;while(h<t){const p=Q[h++];n2++;const px2=p%W,py=(p/W)|0;if(px2===0||py===0||px2===W-1||py===H-1)edge=true;
+   if(px2>0&&!cl[p-1]&&rg[p-1]<0){rg[p-1]=id;Q[t++]=p-1}if(px2<W-1&&!cl[p+1]&&rg[p+1]<0){rg[p+1]=id;Q[t++]=p+1}if(py>0&&!cl[p-W]&&rg[p-W]<0){rg[p-W]=id;Q[t++]=p-W}if(py<H-1&&!cl[p+W]&&rg[p+W]<0){rg[p+W]=id;Q[t++]=p+W}}
+  out.push({id,n:n2,edge,start:i});id++}return [rg,out]};
+ // how far each wall pixel runs across and down (a wall continues in its own direction)
+ const hr=new Uint16Array(N),vr=new Uint16Array(N);for(let y=0;y<H;y++){let x2=0;while(x2<W){if(!wall[y*W+x2]){x2++;continue}let e=x2;while(e<W&&wall[y*W+e])e++;for(let k2=x2;k2<e;k2++)hr[y*W+k2]=e-x2;x2=e}}
+ for(let x2=0;x2<W;x2++){let y=0;while(y<H){if(!wall[y*W+x2]){y++;continue}let e=y;while(e<H&&wall[e*W+x2])e++;for(let k2=y;k2<e;k2++)vr[k2*W+x2]=e-y;y=e}}
+ // bridge door openings along wall lines only, so hallways between parallel walls stay open
+ const close1=rr=>{const cl=wall.slice(),L=Math.max(8,rr*.6);
+  for(let y=0;y<H;y++){let last=-1;for(let x2=0;x2<W;x2++){const i=y*W+x2;if(!wall[i])continue;if(last>=0&&x2-last>1&&x2-last-1<=2*rr&&hr[y*W+last]>=L&&hr[i]>=L)for(let k2=last+1;k2<x2;k2++)cl[y*W+k2]=1;last=x2}}
+  for(let x2=0;x2<W;x2++){let last=-1;for(let y=0;y<H;y++){const i=y*W+x2;if(!wall[i])continue;if(last>=0&&y-last>1&&y-last-1<=2*rr&&vr[last*W+x2]>=L&&vr[i]>=L)for(let k2=last+1;k2<y;k2++)cl[k2*W+x2]=1;last=y}}
+  return cl};
+ for(const f of [.015,.022,.03,.04,.05]){const rr=Math.max(4,Math.round(Math.max(W,H)*f)),cl=close1(rr);
+  const [rg,rs]=regions(cl),inn=rs.filter(g=>!g.edge),bd=inn.reduce((t,g)=>t+g.n,0),nn=inn.filter(g=>g.n>=Math.max(bd*.012,N*.002)).length;
+  if(nn>bestN){bestN=nn;r=rr;closed=cl;reg=rg;regs=rs}await new Promise(z=>setTimeout(z,0))}
+ say("Outlining rooms…");
+ const env=new Uint8Array(N);{const M=new Uint8Array(N);for(let i=0;i<N;i++)M[i]=wall[i]&&lab[i]===mainId?1:0;const rb=Math.round(Math.max(W,H)*.06),cm=M.slice();
+  for(let y=0;y<H;y++){let last=-1;for(let x2=0;x2<W;x2++){const i=y*W+x2;if(!M[i])continue;if(last>=0&&x2-last>1&&x2-last-1<=2*rb&&hr[y*W+last]>=8&&hr[i]>=8)for(let k2=last+1;k2<x2;k2++)cm[y*W+k2]=1;last=x2}}
+  for(let x2=0;x2<W;x2++){let last=-1;for(let y=0;y<H;y++){const i=y*W+x2;if(!M[i])continue;if(last>=0&&y-last>1&&y-last-1<=2*rb&&vr[last*W+x2]>=8&&vr[i]>=8)for(let k2=last+1;k2<y;k2++)cm[k2*W+x2]=1;last=y}}
+  const out=new Uint8Array(N);let h=0,t=0;for(let i=0;i<N;i++){const px2=i%W,py=(i/W)|0;if((px2===0||py===0||px2===W-1||py===H-1)&&!cm[i]){out[i]=1;Q[t++]=i}}
+  while(h<t){const p=Q[h++],px2=p%W,py=(p/W)|0;for(const q of [px2>0?p-1:-1,px2<W-1?p+1:-1,py>0?p-W:-1,py<H-1?p+W:-1]){if(q<0||out[q]||cm[q])continue;out[q]=1;Q[t++]=q}}
+  for(let i=0;i<N;i++)env[i]=out[i]?0:1}
+ const leaks=[];for(const g of regs){if(!g.edge)continue;let ins=0;for(let i=0;i<N;i++)if(reg[i]===g.id&&env[i])ins++;if(ins>N*.004&&ins<N*.6){g.edge=false;g.n=ins;
+   for(let i=0;i<N;i++)if(reg[i]===g.id&&!env[i])reg[i]=-2;
+   let st=-1;for(let i=0;i<N;i++)if(reg[i]===g.id){st=i;break}g.start=st;
+   for(let i=0;i<N;i++){if(reg[i]!==g.id)continue;const px2=i%W,py=(i/W)|0;if((px2>0&&reg[i-1]===-2)||(px2<W-1&&reg[i+1]===-2)||(py>0&&reg[i-W]===-2)||(py<H-1&&reg[i+W]===-2))leaks.push([px2,py])}}}
+ const inner=regs.filter(g=>!g.edge),bldg=inner.reduce((t,g)=>t+g.n,0),rooms=inner.filter(g=>g.n>=Math.max(bldg*.012,N*.002));
+ const own=new Int32Array(N).fill(-1),dep=new Uint16Array(N),keep=new Set(rooms.map(g=>g.id));{let h=0,t=0;for(let i=0;i<N;i++)if(keep.has(reg[i])){own[i]=reg[i];Q[t++]=i}
+  while(h<t){const p=Q[h++];if(dep[p]>r+1)continue;const px2=p%W,py=(p/W)|0;for(const q of [px2>0?p-1:-1,px2<W-1?p+1:-1,py>0?p-W:-1,py<H-1?p+W:-1]){if(q<0||own[q]>=0||wall[q]||!env[q])continue;own[q]=own[p];dep[q]=dep[p]+1;Q[t++]=q}}}
+ // trace each room's outline, simplify it, and square up nearly straight walls
+ const trace=g=>{const inR=(x2,y)=>x2>=0&&y>=0&&x2<W&&y<H&&own[y*W+x2]===g.id;let st=-1;for(let i=0;i<N;i++)if(own[i]===g.id){st=i;break}let sx=st%W,sy=(st/W)|0;const dirs=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];const out=[[sx,sy]];let cx=sx,cy=sy,bd=6;
+  for(let k=0;k<N*2;k++){let f=false;for(let j=0;j<8;j++){const di=(bd+j)%8,nx=cx+dirs[di][0],ny=cy+dirs[di][1];if(inR(nx,ny)){cx=nx;cy=ny;bd=(di+6)%8;f=true;break}}if(!f||(cx===sx&&cy===sy))break;out.push([cx,cy])}return out};
+ const dp=(P,eps)=>{if(P.length<3)return P;const a=P[0],b=P[P.length-1];let mi=0,md=0;for(let i=1;i<P.length-1;i++){const d2=G2.seg(P[i],a,b).d;if(d2>md){md=d2;mi=i}}if(md>eps){const l=dp(P.slice(0,mi+1),eps),r2=dp(P.slice(mi),eps);return [...l.slice(0,-1),...r2]}return [a,b]};
+ const square=P=>{const n2=P.length;if(n2<4)return P;const L=[];for(let i=0;i<n2;i++){const a=P[i],b=P[(i+1)%n2],an=Math.atan2(b[1]-a[1],b[0]-a[0]),deg=((an*180/Math.PI)%180+180)%180;
+   if(deg<10||deg>170)L.push({h:true,v:(a[1]+b[1])/2});else if(Math.abs(deg-90)<10)L.push({vv:true,v:(a[0]+b[0])/2});else L.push({a,b})}
+  const out=[];for(let i=0;i<n2;i++){const A2=L[(i+n2-1)%n2],B2=L[i];let q=P[i];if(A2.h&&B2.vv)q=[B2.v,A2.v];else if(A2.vv&&B2.h)q=[A2.v,B2.v];else if(A2.h)q=[P[i][0],A2.v];else if(A2.vv)q=[A2.v,P[i][1]];else if(B2.h)q=[P[i][0],B2.v];else if(B2.vv)q=[B2.v,P[i][1]];out.push(q)}
+  return out.filter((q,i)=>Math.hypot(q[0]-out[(i+1)%out.length][0],q[1]-out[(i+1)%out.length][1])>1.5)};
+ const k=1/sc,toS=p=>[p[0]*k,p[1]*k],eps=Math.max(2,Math.max(W,H)*.008),outR=[],outH=[];let rid=0;
+ const tidy=P=>{let ch=true;while(ch&&P.length>3){ch=false;for(let i=0;i<P.length;i++){const a=P[(i+P.length-1)%P.length],b=P[i],c2=P[(i+1)%P.length],l1=Math.hypot(b[0]-a[0],b[1]-a[1]),l2=Math.hypot(c2[0]-b[0],c2[1]-b[1]),cr=Math.abs((b[0]-a[0])*(c2[1]-b[1])-(b[1]-a[1])*(c2[0]-b[0]))/((l1*l2)||1);if(l1<2||cr<.14){P.splice(i,1);ch=true;break}}}return P};
+ const shortOut=P=>{const xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),mn=Math.max(5,.12*Math.min(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)));let ch=true;while(ch&&P.length>4){ch=false;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if(Math.hypot(b[0]-a[0],b[1]-a[1])<mn){const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];P.splice(i,1,m);P.splice((i+1)%P.length,1);ch=true;break}}}return P};
+ for(const g of rooms){let P=trace(g);if(P.length<8)continue;P=dp([...P,P[0]],eps).slice(0,-1);
+  {const xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);if(G2.area(P)/(((x1-x0)*(y1-y0))||1)>.93)P=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];else P=tidy(square(tidy(shortOut(P))))}
+  if(P.length<3)continue;const xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),bw=Math.max(...xs)-Math.min(...xs),bh=Math.max(...ys)-Math.min(...ys),fill=G2.area(P)/((bw*bh)||1);
+  const sp=P.map(toS);if(Math.min(bw,bh)/Math.max(bw,bh)<.28&&fill>.7&&Math.min(bw,bh)<Math.max(W,H)*.09){const mx=(Math.min(...xs)+Math.max(...xs))/2,my=(Math.min(...ys)+Math.max(...ys))/2,line=bw>bh?[[Math.min(...xs),my],[Math.max(...xs),my]]:[[mx,Math.min(...ys)],[mx,Math.max(...ys)]];outH.push({id:"h"+rid++,pts:line.map(toS),w:Math.min(bw,bh)*k,name:"Hallway"})}
+  else outR.push({id:"r"+rid++,pts:sp,name:"",g:g.id})}
+ // door openings: closed-up gaps between rooms (doors) or to the outside (exits)
+ say("Finding doors and exits…");await new Promise(r2=>setTimeout(r2,0));
+ const gap=new Uint8Array(N);for(let i=0;i<N;i++)gap[i]=closed[i]&&!wall[i]?1:0;
+ const seen=new Uint8Array(N),doors=[],roomIds=new Set(outR.map(q=>q.g)),hallIds=new Set();const outsideIds=new Set([-2,...regs.filter(g=>g.edge).map(g=>g.id)]);
+ for(let i=0;i<N;i++){if(!gap[i]||seen[i])continue;let h=0,t=0;Q[t++]=i;seen[i]=1;const mem=[];while(h<t){const p=Q[h++];mem.push(p);const px2=p%W,py=(p/W)|0;for(const q of [p-1,p+1,p-W,p+W]){if(q<0||q>=N)continue;if(gap[q]&&!seen[q]){seen[q]=1;Q[t++]=q}}}
+  {let a1=W,a2=0,b1=H,b2=0;for(const p of mem){const qx=p%W,qy=(p/W)|0;if(qx<a1)a1=qx;if(qx>a2)a2=qx;if(qy<b1)b1=qy;if(qy>b2)b2=qy}if(Math.max(a2-a1,b2-b1)<Math.max(6,r*.5)||mem.length<6)continue}const touch=new Set();let sx2=0,sy2=0;for(const p of mem){sx2+=p%W;sy2+=(p/W)|0;const px2=p%W,py=(p/W)|0;for(let dy=-r-2;dy<=r+2;dy+=2)for(let dx=-r-2;dx<=r+2;dx+=2){const nx=px2+dx,ny=py+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const rg=reg[ny*W+nx];if(rg>=0||rg===-2)touch.add(rg)}}
+  const cx2=sx2/mem.length,cy2=sy2/mem.length,ins=[...touch].filter(q=>!outsideIds.has(q)),out2=[...touch].some(q=>outsideIds.has(q));
+  if(!ins.length)continue;let mnx=W,mxx=0,mny=H,mxy=0;for(const p of mem){const px2=p%W,py=(p/W)|0;if(px2<mnx)mnx=px2;if(px2>mxx)mxx=px2;if(py<mny)mny=py;if(py>mxy)mxy=py}
+  const a=(mxx-mnx)>=(mxy-mny)?0:Math.PI/2;doors.push({id:"d"+doors.length,x:cx2*k,y:cy2*k,a,wpx:Math.max(mxx-mnx,mxy-mny)*k,ext:out2})}
+ {const cl2=[];for(const p of leaks){let c=cl2.find(q=>Math.hypot(q.x-p[0],q.y-p[1])<r*3);if(!c){c={x:p[0],y:p[1],n:0,sx:0,sy:0,x0:p[0],x1:p[0],y0:p[1],y1:p[1]};cl2.push(c)}c.n++;c.sx+=p[0];c.sy+=p[1];c.x0=Math.min(c.x0,p[0]);c.x1=Math.max(c.x1,p[0]);c.y0=Math.min(c.y0,p[1]);c.y1=Math.max(c.y1,p[1])}
+  for(const c of cl2){if(c.n<4)continue;const cx2=c.sx/c.n,cy2=c.sy/c.n;if(doors.some(q=>Math.hypot(q.x-cx2*k,q.y-cy2*k)<r*2*k))continue;doors.push({id:"d"+doors.length,x:cx2*k,y:cy2*k,a:(c.x1-c.x0)>=(c.y1-c.y0)?0:Math.PI/2,wpx:Math.max(c.x1-c.x0,c.y1-c.y0)*k,ext:true})}}
+ if(outR.length){const P=outR.flatMap(q=>q.pts),x0=Math.min(...P.map(p=>p[0])),x1=Math.max(...P.map(p=>p[0])),y0=Math.min(...P.map(p=>p[1])),y1=Math.max(...P.map(p=>p[1]));for(const h of outH)h.pts=h.pts.map(p=>[clamp(p[0],x0,x1),clamp(p[1],y0,y1)])}
+ const total=outR.reduce((t,q)=>t+G2.area(q.pts),0)+outH.reduce((t,h)=>t+Math.hypot(h.pts[1][0]-h.pts[0][0],h.pts[1][1]-h.pts[0][1])*h.w,0),liv=+D().livArea||0;
+ const ppf=liv>200&&total>0?Math.sqrt(total/liv):Math.max(4,Math.max(s.iw,s.ih)/90);
+ for(const h of outH)h.w=Math.max(3,Math.min(8,h.w/ppf));for(const dr of doors){dr.w=Math.max(2.5,Math.min(6,dr.wpx/ppf));delete dr.wpx}
+ // names: from labels already placed on the plan, else number them
+ const U=UP.S(s),used=new Set();let ni=1;for(const q of outR){const pin=U.pins.find(p=>p.t==="room"&&G2.inside([p.x,p.y],q.pts));if(pin){q.name=pin.label;used.add(pin)}else q.name="Room "+(ni++);delete q.g}
+ return {rooms:outR,halls:outH,doors,W:s.iw,H:s.ih,ppf,under:false,pinsUsed:used,found:{rooms:outR.length,halls:outH.length,doors:doors.filter(q=>!q.ext).length,exits:doors.filter(q=>q.ext).length}}}
+async function aiNames(s,V){try{const r=await fetch("/api/floor-ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:s.img})});if(!r.ok)return 0;const j=await r.json();let k=0;
+ for(const lb of j.rooms||[]){const p=[lb.x*s.iw,lb.y*s.ih],q=V.rooms.find(z=>G2.inside(p,z.pts));if(q&&/^Room \d+$/.test(q.name)){q.name=String(lb.name).slice(0,40);k++}}
+ for(const e of j.exits||[]){const p=[e.x*s.iw,e.y*s.ih];if(!(V.doors||[]).some(dr=>dr.ext&&Math.hypot(dr.x-p[0],dr.y-p[1])<V.ppf*4)){V.doors.push({id:"da"+V.doors.length,x:p[0],y:p[1],a:0,w:3,ext:true});k++}}return k}catch(e){return 0}}
+
+/* drawing tool */
+const VE={tool:"select",cur:null,sel:null,drag:null,rect:null,hallW:4,hover:null,free:false};
+const vecNew=s=>{s.iw=s.iw||1200;s.ih=s.ih||800;if(!s.img){s.iw=1200;s.ih=800}s.vec={rooms:[],halls:[],doors:[],W:s.iw,H:s.ih,ppf:s.img?Math.max(4,Math.max(s.iw,s.ih)/90):12,under:!!s.img};s.base="vec";VE.tool="rect";VE.sel=null};
+const vid=()=>Math.random().toString(36).slice(2,8);
+VE.snap=(s,p,prev)=>{const V=s.vec,u=Math.max(s.iw,s.ih)/100;if(VE.free)return p;let best=null;
+ for(const q of [...V.rooms,...V.halls])for(const v2 of q.pts){const d2=Math.hypot(v2[0]-p[0],v2[1]-p[1]);if(d2<u*1.3&&(!best||d2<best.d))best={d:d2,v:v2}}
+ if(VE.cur&&VE.cur.pts.length)for(const v2 of VE.cur.pts){const d2=Math.hypot(v2[0]-p[0],v2[1]-p[1]);if(d2<u*1.3&&(!best||d2<best.d))best={d:d2,v:v2}}
+ if(best)return [best.v[0],best.v[1]];
+ if(prev){const dx=p[0]-prev[0],dy=p[1]-prev[1],L=Math.hypot(dx,dy),an=Math.atan2(dy,dx),st=Math.PI/4,sn=Math.round(an/st)*st;if(Math.abs(an-sn)<.12){const q=[prev[0]+Math.cos(sn)*L,prev[1]+Math.sin(sn)*L];if(Math.abs(Math.sin(sn*2))<.01){const gs=(V.ppf||10)/2;return Math.abs(Math.cos(sn))>.5?[Math.round(q[0]/gs)*gs,prev[1]]:[prev[0],Math.round(q[1]/gs)*gs]}return q}}
+ const gs=(V.ppf||10)/2;return [Math.round(p[0]/gs)*gs,Math.round(p[1]/gs)*gs]};
+VE.edge=(s,p)=>{const V=s.vec;let best=null;for(const r of V.rooms)r.pts.forEach((a,i)=>{const b=r.pts[(i+1)%r.pts.length],h=G2.seg(p,a,b);if(!best||h.d<best.d)best={d:h.d,x:h.x,a:Math.atan2(b[1]-a[1],b[0]-a[0])}});
+ for(const hl of V.halls)hl.pts.forEach((a,i)=>{if(i===hl.pts.length-1)return;const b=hl.pts[i+1],h=G2.seg(p,a,b),an=Math.atan2(b[1]-a[1],b[0]-a[0]),off=(hl.w||4)*V.ppf/2;for(const sg of [1,-1]){const q=[h.x[0]-Math.sin(an)*off*sg,h.x[1]+Math.cos(an)*off*sg],dd=Math.hypot(q[0]-p[0],q[1]-p[1]);if(!best||dd<best.d)best={d:dd,x:q,a:an}}
+  if(i===0||i===hl.pts.length-2){const e=i===0?a:b,dd=Math.hypot(e[0]-p[0],e[1]-p[1]);if(dd<off*1.5&&(!best||dd<best.d))best={d:dd,x:e,a:an+Math.PI/2}}});return best};
+VE.lenLabels=(s,P,closed)=>{const V=s.vec,u=Math.max(s.iw,s.ih)/100;let g="";for(let i=0;i<(closed?P.length:P.length-1);i++){const a=P[i],b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1])/V.ppf;if(L<1)continue;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],ft=Math.floor(L),inch=Math.round((L-ft)*12);
+  g+=`<g><rect x="${m[0]-u*2.6}" y="${m[1]-u*1.05}" width="${u*5.2}" height="${u*2.1}" rx="${u*.5}" fill="#1f2328" opacity=".85"/><text x="${m[0]}" y="${m[1]+u*.55}" font-size="${u*1.4}" text-anchor="middle" fill="#fff">${inch===12?ft+1:ft}′${inch&&inch<12?` ${inch}″`:""}</text></g>`}return g};
+VE.overlay=s=>{const V=s.vec,u=Math.max(s.iw,s.ih)/100;let g="";
+ const sel=VE.sel&&V.rooms.find(r=>r.id===VE.sel);if(sel){g+=VE.lenLabels(s,sel.pts,true)+sel.pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${u*.9}" fill="#fff" stroke="#0a7c59" stroke-width="${u*.35}" data-vtx="${i}" style="cursor:grab"/>`).join("")}
+ const hs=VE.sel&&V.halls.find(h=>h.id===VE.sel);if(hs)g+=VE.lenLabels(s,hs.pts,false)+hs.pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${u*.9}" fill="#fff" stroke="#0a7c59" stroke-width="${u*.35}" data-vtx="${i}"/>`).join("");
+ if(VE.cur&&VE.cur.pts.length){const P=VE.hover?[...VE.cur.pts,VE.hover]:VE.cur.pts;g+=VE.cur.t==="hall"?`<polyline points="${ptsS(P)}" fill="none" stroke="#0a7c59" stroke-opacity=".35" stroke-width="${VE.hallW*V.ppf}" stroke-linejoin="miter"/><polyline points="${ptsS(P)}" fill="none" stroke="#0a7c59" stroke-width="${u*.3}"/>`:`<polyline points="${ptsS(P)}" fill="#0a7c5922" stroke="#0a7c59" stroke-width="${u*.35}"/>`;
+  g+=VE.cur.pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${u*(i?0.6:1)}" fill="${i?"#0a7c59":"#fff"}" stroke="#0a7c59" stroke-width="${u*.3}"/>`).join("")+VE.lenLabels(s,P,false)}
+ if(VE.rect){const r2=VE.rect;g+=`<rect x="${Math.min(r2.a[0],r2.b[0])}" y="${Math.min(r2.a[1],r2.b[1])}" width="${Math.abs(r2.b[0]-r2.a[0])}" height="${Math.abs(r2.b[1]-r2.a[1])}" fill="#0a7c5922" stroke="#0a7c59" stroke-width="${u*.35}"/>`+VE.lenLabels(s,[r2.a,[r2.b[0],r2.a[1]],r2.b,[r2.a[0],r2.b[1]]],true)}
+ return g};
+VE.grid=s=>{const V=s.vec,gs=(V.ppf||10)*5;return `<defs><pattern id="vgrid" width="${gs}" height="${gs}" patternUnits="userSpaceOnUse"><path d="M ${gs} 0 L 0 0 0 ${gs}" fill="none" stroke="#d9dde3" stroke-width="${Math.max(.6,gs/80)}"/></pattern></defs><rect width="${s.iw}" height="${s.ih}" fill="url(#vgrid)"/>`};
+VE.svg=s=>{const V=s.vec;let g=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${s.iw} ${s.ih}" font-family="-apple-system,'Segoe UI',Arial,sans-serif" class="upsvg"><rect width="${s.iw}" height="${s.ih}" fill="#fff"/>${VE.grid(s)}`;
+ g+=vecBase(s,{under:V.under,sel:VE.sel});const u=Math.max(s.iw,s.ih)/100;for(const dr of (V.doors||[]).filter(q=>q.ext))g+=`<g><rect x="${dr.x-u*2.4}" y="${dr.y-u*1.2}" width="${u*4.8}" height="${u*2.4}" rx="${u*.4}" fill="#dc2626"/><text x="${dr.x}" y="${dr.y+u*.6}" font-size="${u*1.5}" font-weight="800" text-anchor="middle" fill="#fff">EXIT</text></g>`;
+ return g+VE.overlay(s)+"</svg>"};
+VE.paint=s=>{const box=UP.body&&UP.body.querySelector("#upSvg");if(box)box.innerHTML=VE.svg(s)};
+VE.finish=s=>{const c=VE.cur;VE.cur=null;VE.hover=null;if(!c)return;const V=s.vec;
+ if(c.t==="room"&&c.pts.length>=3){UP.snap(s);const r={id:vid(),pts:c.pts,name:"Room "+(V.rooms.length+1)};V.rooms.push(r);VE.sel=r.id;VE.tool="select"}
+ else if(c.t==="hall"&&c.pts.length>=2){UP.snap(s);const h={id:vid(),pts:c.pts,w:VE.hallW,name:"Hallway"};V.halls.push(h);VE.sel=h.id;VE.tool="select"}
+ UP.after(s)};
+
+/* views */
+UP.side=s=>{const U=UP.S(s),V=UP.vec(s),rs=upRoutes(s),cnt=t=>U.pins.filter(p=>p.t===t).length,nr=UP.rooms(s).length,ne=UP.exits(s).length,bed=UP.rooms(s).filter(r=>/bed/i.test(r.label||"")).length,one=rs.filter(r=>!r.secondary).length;
  const step=(ok,nm,title,sub,inner)=>`<div class="upstep${ok?" isok":""}"><div class="uph"><span class="upn">${ok?"✓":nm}</span><div><b>${title}</b><small>${sub}</small></div></div>${inner||""}</div>`;
  const tb=(k,l)=>`<button type="button" class="mk${UP.tool===k?" on":""}" data-uptool="${k}">${l}</button>`;
- const side=`<div class="card upside"><h3>Mark your plan once</h3><p class="hint" style="margin:0 0 10px">Pick a step, then tap the plan. Everything you mark feeds all four maps.</p>
-  ${step(cnt("exit")>=2,1,"Exits",`${cnt("exit")} marked · tap each door that leads outside`,`<div class="uprow">${tb("exit","Mark exits")}</div>`)}
-  ${step(cnt("room")>0,2,"Rooms",`${cnt("room")} labeled${bed?` · ${bed} bedroom${bed>1?"s":""}`:""} · pick a name, tap inside the room`,`<div class="chipsUp">${ROOMCH.map(r=>`<button type="button" class="chipU${UP.tool==="room"&&UP.room===r?" on":""}" data-uproom="${r}">${r}</button>`).join("")}</div><div class="uprow"><input id="upCustom" placeholder="Other name, e.g., Medication room" aria-label="Other room name"><button type="button" class="mk" data-uproom="custom">Use</button></div>`)}
-  ${step(U.hall.some(l=>l.length>1),3,"Hallway",U.hall.length?"Tap along the hall the way people walk out, then Finish":"Tap along the hall the way people walk out; we route every room through it",`<div class="uprow">${tb("hall",UP.hallCur!==null?"Drawing… tap the plan":"Draw hallway")}${UP.hallCur!==null?`<button type="button" class="mk" data-upact="hallEnd">Finish line</button>`:""}</div>`)}
+ return `<div class="card upside"><h3>Mark your plan once</h3><p class="hint" style="margin:0 0 10px">Pick a step, then tap the plan. Everything you mark feeds all four maps.</p>
+  ${step(ne>=2,1,"Exits",`${ne} marked · tap each door that leads outside`,`<div class="uprow">${tb("exit","Mark exits")}</div>`)}
+  ${V?step(nr>0,2,"Rooms",`${nr} rooms from your drawing${bed?` · ${bed} bedroom${bed>1?"s":""}`:""}. Rename them on the Plan tab.`):step(nr>0,2,"Rooms",`${nr} labeled${bed?` · ${bed} bedroom${bed>1?"s":""}`:""} · pick a name, tap inside the room`,`<div class="chipsUp">${ROOMCH.filter(r=>r!=="Hallway"&&r!=="Closet").map(r=>`<button type="button" class="chipU${UP.tool==="room"&&UP.room===r?" on":""}" data-uproom="${r}">${r}</button>`).join("")}</div><div class="uprow"><input id="upCustom" placeholder="Other name, e.g., Medication room" aria-label="Other room name"><button type="button" class="mk" data-uproom="custom">Use</button></div>`)}
+  ${step(UP.halls(s).length>0,3,"Hallway",V&&V.halls.length?"From your drawing. Draw more here if a route is missing.":"Tap along the hall the way people walk out, then Finish",`<div class="uprow">${tb("hall",UP.hallCur!==null?"Drawing… tap the plan":"Draw hallway")}${UP.hallCur!==null?`<button type="button" class="mk" data-upact="hallEnd">Finish line</button>`:""}</div>`)}
   ${step(cnt("ext")>0,4,"Safety equipment","Extinguishers, smoke alarms, shutoffs, meeting point",`<div class="chipsUp">${Object.entries(UPK).filter(([k])=>k!=="exit").map(([k,f])=>`<button type="button" class="chipU${UP.tool==="equip"&&UP.equip===k?" on":""}" data-upequip="${k}"><i style="background:${f[0]}">${esc(f[1])}</i>${esc(f[2])}</button>`).join("")}</div>`)}
-  ${step(Object.keys(UPMAP).every(k=>U.areas[k].length),5,"Areas for the other three maps","Pick one, then drag a box over the area",`<div class="chipsUp">${Object.entries(UPMAP).map(([k,a])=>`<button type="button" class="chipU${UP.tool==="area"&&UP.amap===k?" on":""}" data-uparea="${k}"><i style="background:${FP[k][1]}"></i>${esc(a[0])} (${U.areas[k].length})</button>`).join("")}</div>`)}
-  <div class="uprow" style="margin-top:12px">${tb("move","Move")}${tb("erase","Erase")}<button type="button" class="mk" data-upact="undo" ${UP.hist.length?"":"disabled"}>Undo</button><button type="button" class="mk" data-upact="rotate">Rotate</button><label class="mk" for="upFile2">Replace plan</label><input type="file" id="upFile2" accept="image/*,application/pdf,.pdf" hidden></div>
-  <p class="hint" style="margin-top:10px">${UP.ready(s)?`<b style="color:var(--ok)">✓ All four maps are ready.</b> ${one?`${one} room${one>1?"s have":" has"} one way out; add a second exit if the building has one.`:""}`:"The four maps fill in as you mark the plan."}</p>
-  <button type="button" class="btn" data-fpact="print" ${UP.ready(s)?"":"disabled"}>Print or save the four maps</button></div>`;
- const hints={exit:"Tap each door to the outside, including sliding doors from bedrooms.",room:`Tap inside each room to label it “${UP.room==="Bedroom"?`Bedroom ${U.pins.filter(p=>p.t==="room"&&/^Bedroom/.test(p.label||"")).length+1}`:UP.room}”.`,hall:"Tap points along the middle of the hallway, from the far rooms to the exits. Finish the line, then draw any branch the same way.",equip:`Tap where each ${UPK[UP.equip][2].toLowerCase()} is.`,area:`Drag a box over the ${UPMAP[UP.amap][0].toLowerCase()} area.`,move:"Drag any marker to move it.",erase:"Tap a marker, hallway line or box to remove it."};
- body.innerHTML=`<div class="fptabs" role="tablist">${UPTABS.map(([k,l])=>`<button type="button" role="tab" data-uptab="${k}" aria-selected="${UP.tab===k}" style="--c:${FP[k]?FP[k][1]:"#00463c"}">${l}</button>`).join("")}</div>
-  <div class="fpgrid upgrid"><div class="fpstage"><div id="upSvg" class="fpsvg upstage${UP.tab==="layout"?" edit":""}"></div><p class="hint" id="upHint">${UP.tab==="layout"?esc(hints[UP.tool]||""):`Preview of the ${esc(FP[UP.tab][0])}. Switch to “Mark up” to change it.`}</p>${UP.tab!=="layout"?`<div class="leg">${upLegend(s,UP.tab)}</div>${upSummary(s,UP.tab)}`:""}</div><aside class="fpside">${side}</aside></div>`;
+  ${step(Object.keys(UPMAP).every(k=>U.areas[k].length),5,"Areas for the other three maps",V?"Pick one, then tap each room it covers":"Pick one, then drag a box over the area",`<div class="chipsUp">${Object.entries(UPMAP).map(([k,a])=>`<button type="button" class="chipU${UP.tool==="area"&&UP.amap===k?" on":""}" data-uparea="${k}"><i style="background:${FP[k][1]}"></i>${esc(a[0])} (${V?areaSqft(s,k)+" sq ft":U.areas[k].length})</button>`).join("")}</div>`)}
+  <div class="uprow" style="margin-top:12px">${tb("move","Move")}${tb("erase","Erase")}<button type="button" class="mk" data-upact="undo" ${UP.hist.length?"":"disabled"}>Undo</button></div>
+  <p class="hint" style="margin-top:10px">${UP.ready(s)?`<b style="color:var(--ok)">All four maps are ready.</b> ${one?`${one} room${one>1?"s have":" has"} one way out; add a second exit if the building has one.`:""}`:"The four maps fill in as you mark the plan."}</p>
+  <button type="button" class="btn" data-fpact="print" ${UP.ready(s)?"":"disabled"}>Print or save the four maps</button></div>`};
+UP.planSide=s=>{const V=s.vec&&s.base==="vec"?s.vec:null;
+ if(!V){const q=s.q||{};return `<div class="card upside"><h3>Polish this plan</h3><p class="hint" style="margin:0 0 12px">${q.low?"This copy is hard to read. ":""}We redraw it as a clean floor plan: straight walls, every room outlined, doors and exits found. You can fix anything after.</p>
+  <button type="button" class="btn" data-upact="polish">Polish my plan</button><p class="hint" id="polMsg" style="margin:10px 0 0">${esc(UP.msg||"")}</p>
+  <div class="uprow" style="margin-top:14px"><button type="button" class="mk" data-upact="rotate">Rotate</button><label class="mk" for="upFile2">Replace plan</label><input type="file" id="upFile2" accept="image/*,application/pdf,.pdf" hidden><button type="button" class="mk" data-uptab="layout">Use it as is</button></div></div>`}
+ const sel=VE.sel&&(V.rooms.find(r=>r.id===VE.sel)||V.halls.find(h=>h.id===VE.sel)),isHall=sel&&V.halls.includes(sel),total=Math.round(V.rooms.reduce((t,r)=>t+G2.area(r.pts),0)/(V.ppf*V.ppf)),liv=+D().livArea||0;
+ const T=(k,l,h)=>`<button type="button" class="mk${VE.tool===k?" on":""}" data-vtool="${k}" title="${esc(h)}">${l}</button>`;
+ return `<div class="card upside"><h3>Your drawing</h3><p class="hint" style="margin:0 0 10px">${{select:"Tap a room to rename or reshape it. Drag a corner to move it; double-click a wall to add a corner.",rect:"Drag to draw a square-cornered room.",room:"Click each corner, at any angle. Click the first corner (or press Enter) to close the room.",hall:"Click along the middle of the hallway. Press Enter or Finish when done.",door:"Click a wall to add a door between rooms.",exit:"Click an outside wall to add an exit door.",erase:"Click a room, hallway or door to remove it."}[VE.tool]||""}</p>
+  <div class="uprow">${T("select","Select","Select and reshape")}${T("rect","Room","Square-cornered room")}${T("room","Any shape","Room with any angles")}${T("hall","Hallway","Hallway with a width")}${T("door","Door","Door between rooms")}${T("exit","Exit","Door to the outside")}${T("erase","Erase","Remove")}</div>
+  ${VE.cur?`<div class="uprow"><button type="button" class="btn sm" data-vact="finish">Finish ${VE.cur.t==="hall"?"hallway":"room"}</button><button type="button" class="mk" data-vact="cancel">Cancel</button></div>`:""}
+  ${VE.tool==="hall"||isHall?`<label class="vlab">Hallway width<input type="number" min="3" max="12" step="0.5" id="vHallW" value="${isHall?sel.w||4:VE.hallW}"> ft</label>`:""}
+  ${sel&&!isHall?`<div class="upstep"><b style="font-weight:600">${esc(sel.name)}</b> <span class="hint">${Math.round(G2.area(sel.pts)/(V.ppf*V.ppf))} sq ft</span><div class="chipsUp">${ROOMCH.map(r=>`<button type="button" class="chipU${sel.name.replace(/ \d+$/,"")===r?" on":""}" data-vname="${r}">${r}</button>`).join("")}</div><div class="uprow"><input id="vName" value="${esc(sel.name)}" aria-label="Room name"><button type="button" class="mk" data-vact="rename">Rename</button><button type="button" class="mk" data-vact="delete">Delete</button></div></div>`:""}
+  <div class="upstep"><div class="hint">${V.rooms.length} rooms${V.halls.length?` · ${V.halls.length} hallway${V.halls.length>1?"s":""}`:""} · ${(V.doors||[]).filter(q=>q.ext).length} exits · ${total.toLocaleString()} sq ft${liv?` (records: ${liv.toLocaleString()} sq ft under air)`:""}</div>
+  <label class="vlab">Building width<input type="number" min="10" step="0.5" id="vWidth" value="${V.rooms.length?Math.round(VE.bbox(V)[2]/V.ppf):""}"> ft</label><span class="hint">Type the real width to set the scale.</span></div>
+  <div class="uprow" style="margin-top:10px"><button type="button" class="mk" data-upact="undo" ${UP.hist.length?"":"disabled"}>Undo</button>${s.img?`<button type="button" class="mk${V.under?" on":""}" data-vact="under">Original underneath</button><button type="button" class="mk" data-vact="useimg">Use the original instead</button>`:""}<button type="button" class="mk${VE.free?" on":""}" data-vact="free" title="Turn snapping off for freehand angles">Snap ${VE.free?"off":"on"}</button></div>
+  <button type="button" class="btn" style="margin-top:12px" data-uptab="layout">Next: Mark up</button></div>`};
+VE.bbox=V=>{const P=[...V.rooms,...V.halls].flatMap(q=>q.pts);if(!P.length)return [0,0,0,0];const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);return [Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)]};
+UP.render=(body,s)=>{UP.body=body;UP.S(s);
+ if(!UP.has(s)){body.innerHTML=`<div class="updrop card" id="upDrop"><div class="upic" aria-hidden="true">⇪</div><h3>Add your floor plan</h3><p class="hint">Upload a PDF, photo or scan: your licensing floor plan, an architect's drawing, the appraiser's sketch, or a photo of a hand drawing. It stays in this browser.</p>
+  <div class="uprow" style="justify-content:center"><label class="btn" for="upFile">Upload a plan</label><input type="file" id="upFile" accept="image/*,application/pdf,.pdf" hidden><button type="button" class="btn ghost" data-upact="draw">Draw it here</button></div><p class="hint" id="upMsg">${esc(UP.msg||"Or drag the file onto this box.")}</p>
+  <p class="hint" style="margin-top:14px">A rough copy is fine. We can redraw it cleanly, then you mark exits once and get all four maps.</p></div>`;return}
+ if(UP.tab==="plan"&&s.base==="vec"&&!s.vec)vecNew(s);
+ const isPlan=UP.tab==="plan",isVec=isPlan&&s.base==="vec"&&s.vec;
+ const hints={exit:"Tap each door to the outside, including sliding doors from bedrooms.",room:`Tap inside each room to label it “${UP.room==="Bedroom"?`Bedroom ${UP.S(s).pins.filter(p=>p.t==="room"&&/^Bedroom/.test(p.label||"")).length+1}`:UP.room}”.`,hall:"Tap points along the middle of the hallway, from the far rooms to the exits. Finish the line, then draw any branch the same way.",equip:`Tap where each ${UPK[UP.equip][2].toLowerCase()} is.`,area:UP.vec(s)?`Tap each room that is part of the ${UPMAP[UP.amap][0].toLowerCase()} area.`:`Drag a box over the ${UPMAP[UP.amap][0].toLowerCase()} area.`,move:"Drag any marker to move it.",erase:"Tap a marker, hallway line or highlighted area to remove it."};
+ body.innerHTML=`<div class="fptabs" role="tablist">${UPTABS.map(([k,l])=>`<button type="button" role="tab" data-uptab="${k}" aria-selected="${UP.tab===k}" style="--c:${FP[k]?FP[k][1]:"#1d1d1f"}">${l}</button>`).join("")}</div>
+  <div class="fpgrid upgrid"><div class="fpstage"><div id="upSvg" class="fpsvg upstage${UP.tab==="layout"||isVec?" edit":""}"></div><p class="hint" id="upHint">${isPlan?(isVec?"":"Your uploaded plan. Polish it into a clean drawing, or use it as is."):UP.tab==="layout"?esc(hints[UP.tool]||""):`Preview of the ${esc(FP[UP.tab][0])}. Switch to “Mark up” to change it.`}</p>${!isPlan&&UP.tab!=="layout"?`<div class="leg">${upLegend(s,UP.tab)}</div>${upSummary(s,UP.tab)}`:""}</div><aside class="fpside">${isPlan?UP.planSide(s):UP.side(s)}</aside></div>`;
  UP.paint(s)};
-UP.paint=(s,draft)=>{const box=UP.body&&UP.body.querySelector("#upSvg");if(!box)return;box.innerHTML=upSvg(s,UP.tab,{edit:UP.tab==="layout",routes:UP.tab==="layout",draft})};
+UP.paint=(s,draft)=>{if(UP.tab==="plan"&&s.base==="vec"&&s.vec)return VE.paint(s);const box=UP.body&&UP.body.querySelector("#upSvg");if(!box)return;box.innerHTML=upSvg(s,UP.tab,{edit:UP.tab==="layout",routes:UP.tab==="layout",draft})};
 UP.pt=(e,s)=>{const sv=UP.body.querySelector("#upSvg svg"),r=sv.getBoundingClientRect();return [clamp((e.clientX-r.left)/r.width*s.iw,0,s.iw),clamp((e.clientY-r.top)/r.height*s.ih,0,s.ih)]};
-UP.hit=(s,p)=>{const U=UP.S(s),u=Math.max(s.iw,s.ih)/100;let best=null;U.pins.forEach((q,i)=>{const d=Math.hypot(q.x-p[0],q.y-p[1]);if(d<u*4&&(!best||d<best.d))best={d,i}});return best};
+UP.hit=(s,p)=>{const U=UP.S(s),u=Math.max(s.iw,s.ih)/100;let best=null;U.pins.forEach((q,i)=>{const d2=Math.hypot(q.x-p[0],q.y-p[1]);if(d2<u*4&&(!best||d2<best.d))best={d:d2,i}});return best};
+UP.after=s=>{const d2=D(),V=UP.vec(s);if(UP.ready(s))d2.maps="Yes";if(V){const sq=areaSqft(s,"cool");if(sq&&(!has(d2.cooled)||d2._coolAuto)){d2.cooled=sq;d2._coolAuto=true}}A.save();UP.render(UP.body,s)};
 function bindUpload(el){
  el.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t||!UP.body||!el.contains(UP.body))return;const s=FV.S();
   const toPlan=()=>{if(innerWidth<961){const sv=UP.body.querySelector("#upSvg");sv&&sv.scrollIntoView({block:"center",behavior:"smooth"})}};
-  if(t.closest("[data-uptool],[data-uproom],[data-upequip],[data-uparea]"))setTimeout(toPlan,30);
-  if(t.dataset.uptab){UP.tab=t.dataset.uptab;UP.render(UP.body,s);return}
+  if(t.closest("[data-uptool],[data-uproom],[data-upequip],[data-uparea],[data-vtool]"))setTimeout(toPlan,30);
+  if(t.dataset.uptab){UP.tab=t.dataset.uptab;VE.cur=null;UP.render(UP.body,s);return}
+  if(t.dataset.vtool){VE.tool=t.dataset.vtool;VE.cur=null;VE.hover=null;if(VE.tool!=="select")VE.sel=null;UP.render(UP.body,s);return}
+  if(t.dataset.vname!==undefined){const V=s.vec,r=V.rooms.find(q=>q.id===VE.sel);if(r){UP.snap(s);let nm=t.dataset.vname;if(/^Bedroom$/.test(nm))nm="Bedroom "+(V.rooms.filter(q=>q!==r&&/^Bedroom/.test(q.name)).length+1);r.name=nm;UP.after(s)}return}
+  if(t.dataset.vact){const V=s.vec,a=t.dataset.vact;
+   if(a==="finish"){VE.finish(s);return}if(a==="cancel"){VE.cur=null;UP.render(UP.body,s);return}
+   if(a==="rename"){const r=V.rooms.find(q=>q.id===VE.sel),v2=(UP.body.querySelector("#vName").value||"").trim();if(r&&v2){UP.snap(s);r.name=v2;UP.after(s)}return}
+   if(a==="delete"){UP.snap(s);V.rooms=V.rooms.filter(q=>q.id!==VE.sel);V.halls=V.halls.filter(q=>q.id!==VE.sel);VE.sel=null;UP.after(s);return}
+   if(a==="under"){V.under=!V.under;UP.after(s);return}if(a==="free"){VE.free=!VE.free;UP.render(UP.body,s);return}
+   if(a==="useimg"){s.base="img";UP.tab="layout";UP.after(s);return}return}
   if(t.dataset.uptool){UP.tool=t.dataset.uptool;if(UP.tool!=="hall")UP.hallCur=null;UP.tab="layout";UP.render(UP.body,s);return}
   if(t.dataset.uproom){let r=t.dataset.uproom;if(r==="custom"){r=(UP.body.querySelector("#upCustom").value||"").trim();if(!r)return}UP.room=r;UP.tool="room";UP.hallCur=null;UP.tab="layout";UP.render(UP.body,s);return}
   if(t.dataset.upequip){UP.equip=t.dataset.upequip;UP.tool="equip";UP.hallCur=null;UP.tab="layout";UP.render(UP.body,s);return}
   if(t.dataset.uparea){UP.amap=t.dataset.uparea;UP.tool="area";UP.hallCur=null;UP.tab="layout";UP.render(UP.body,s);return}
   if(t.dataset.upact==="hallEnd"){const U=UP.S(s);if(UP.hallCur!==null&&U.hall[UP.hallCur]&&U.hall[UP.hallCur].length<2)U.hall.splice(UP.hallCur,1);UP.hallCur=null;A.save();UP.render(UP.body,s);return}
-  if(t.dataset.upact==="undo"){const h=UP.hist.pop();if(h){s.up=JSON.parse(h);UP.hallCur=null;UP.after(s)}return}
-  if(t.dataset.upact==="rotate"){await upRotate(s);UP.after(s);return}});
- el.addEventListener("change",async e=>{if(!/^upFile2?$/.test(e.target.id))return;const f=e.target.files[0];if(!f)return;const s=FV.S();UP.msg="Reading the floor plan…";const m=UP.body&&UP.body.querySelector("#upMsg");if(m)m.textContent=UP.msg;
+  if(t.dataset.upact==="undo"){const h=UP.hist.pop();if(h){const o=JSON.parse(h);s.up=o.up;s.vec=o.vec;s.base=o.base||s.base;UP.hallCur=null;VE.cur=null;UP.after(s)}return}
+  if(t.dataset.upact==="rotate"){await upRotate(s);UP.after(s);return}
+  if(t.dataset.upact==="draw"){vecNew(s);UP.tab="plan";UP.after(s);return}
+  if(t.dataset.upact==="polish"){t.disabled=true;const m=UP.body.querySelector("#polMsg"),say=x=>{UP.msg=x;if(m)m.textContent=x};
+   try{UP.snap(s);const V=await polishPlan(s,say);if(!V.rooms.length)throw new Error("We couldn't find enclosed rooms in this picture. Try a clearer copy, or draw it here.");
+    const used=V.pinsUsed;delete V.pinsUsed;const f=V.found;delete V.found;s.vec=V;s.base="vec";V.under=false;const U=UP.S(s);U.pins=U.pins.filter(p=>!used.has(p)&&!(p.t==="room"&&V.rooms.some(q=>G2.inside([p.x,p.y],q.pts))));U.hall=[];
+    say("Reading room names…");const k=await Promise.race([aiNames(s,V),new Promise(r=>setTimeout(()=>r(0),25000))]);
+    UP.msg="";VE.tool="select";VE.sel=null;UP.after(s);const h=UP.body.querySelector("#upHint");if(h)h.textContent=`Polished: ${f.rooms} rooms${f.halls?`, ${f.halls} hallway${f.halls>1?"s":""}`:""}, ${f.doors} doors and ${(s.vec.doors||[]).filter(q=>q.ext).length} exits found${k?"; names read from your plan":""}. Tap any room to rename or reshape it.`}
+   catch(err){UP.hist.pop();say(err.message||"Couldn't polish this plan.");t.disabled=false}return}});
+ el.addEventListener("input",e=>{if(!UP.body||!el.contains(UP.body))return;const s=FV.S(),V=s.vec;if(!V)return;
+  if(e.target.id==="vHallW"){const w=+e.target.value;if(w>=2&&w<=14){const h=V.halls.find(q=>q.id===VE.sel);if(h)h.w=w;else VE.hallW=w;A.save();VE.paint(s)}}
+  if(e.target.id==="vWidth"){const ft=+e.target.value,bw=VE.bbox(V)[2];if(ft>=8&&bw>0){V.ppf=bw/ft;A.save();VE.paint(s)}}});
+ el.addEventListener("change",async e=>{if(!/^upFile2?$/.test(e.target.id))return;const f=e.target.files[0];if(!f)return;const s=FV.S();UP.msg="Reading the floor plan…";const m=UP.body&&UP.body.querySelector("#upMsg,#polMsg");if(m)m.textContent=UP.msg;
   try{await upLoadFile(f,s);UP.msg="";A.save();FV.render()}catch(err){UP.msg=err.message||"Couldn't read that file.";FV.render()}});
- el.addEventListener("dragover",e=>{if(e.target.closest("#upDrop")){e.preventDefault()}});
+ el.addEventListener("dragover",e=>{if(e.target.closest("#upDrop"))e.preventDefault()});
  el.addEventListener("drop",async e=>{if(!e.target.closest("#upDrop"))return;e.preventDefault();const f=e.dataTransfer.files[0];if(!f)return;const s=FV.S();try{await upLoadFile(f,s);UP.msg="";A.save();FV.render()}catch(err){UP.msg=err.message;FV.render()}});
- el.addEventListener("pointerdown",e=>{const sv=e.target.closest("#upSvg svg");if(!sv||UP.tab!=="layout")return;const s=FV.S(),U=UP.S(s),p=UP.pt(e,s);e.preventDefault();
+ el.addEventListener("pointerdown",e=>{const sv=e.target.closest("#upSvg svg");if(!sv)return;const s=FV.S(),p=UP.pt(e,s);
+  if(UP.tab==="plan"&&s.base==="vec"&&s.vec){e.preventDefault();VE.down(e,s,p,sv);return}
+  if(UP.tab!=="layout")return;const U=UP.S(s),V=UP.vec(s);e.preventDefault();
   if(UP.tool==="move"){const h=UP.hit(s,p);if(h){UP.snap(s);UP.drag={i:h.i};sv.setPointerCapture&&sv.setPointerCapture(e.pointerId)}return}
-  if(UP.tool==="area"){UP.box={x0:p[0],y0:p[1]};return}
+  if(UP.tool==="area"){if(V){const r=V.rooms.find(q=>G2.inside(p,q.pts));if(r){UP.snap(s);const L=U.areas[UP.amap],i=L.findIndex(a=>a.room===r.id);if(i>=0)L.splice(i,1);else L.push({room:r.id});return UP.after(s)}}UP.box={x0:p[0],y0:p[1]};return}
   if(UP.tool==="erase"){const h=UP.hit(s,p);UP.snap(s);if(h){U.pins.splice(h.i,1);return UP.after(s)}
    const ar=e.target.closest("[data-area]");if(ar){const [k,i]=ar.dataset.area.split(":");U.areas[k].splice(+i,1);return UP.after(s)}
    const hl=e.target.closest("[data-hall]");if(hl){U.hall.splice(+hl.dataset.hall,1);UP.hallCur=null;return UP.after(s)}UP.hist.pop();return}
@@ -2295,13 +2676,44 @@ function bindUpload(el){
   if(UP.tool==="room"){let lb=UP.room;if(lb==="Bedroom")lb="Bedroom "+(U.pins.filter(q=>q.t==="room"&&/^Bedroom/.test(q.label||"")).length+1);U.pins.push({t:"room",x:p[0],y:p[1],label:lb});return UP.after(s)}
   if(UP.tool==="hall"){if(UP.hallCur===null||!U.hall[UP.hallCur]){U.hall.push([]);UP.hallCur=U.hall.length-1}U.hall[UP.hallCur].push([p[0],p[1]]);return UP.after(s)}
   UP.hist.pop()});
- el.addEventListener("pointermove",e=>{if(!UP.drag&&!UP.box)return;const s=FV.S(),p=UP.pt(e,s);
+ el.addEventListener("pointermove",e=>{if(!UP.body||!el.contains(UP.body))return;const s=FV.S();
+  if(UP.tab==="plan"&&s.base==="vec"&&s.vec){const sv=e.target.closest("#upSvg svg")||UP.body.querySelector("#upSvg svg");if(sv&&(VE.drag||VE.rect||VE.cur)){const p=UP.pt(e,s);VE.move(e,s,p)}return}
+  if(!UP.drag&&!UP.box)return;const p=UP.pt(e,s);
   if(UP.drag){const q=UP.S(s).pins[UP.drag.i];if(q){q.x=p[0];q.y=p[1]}if(!UP.raf)UP.raf=requestAnimationFrame(()=>{UP.raf=0;UP.paint(s)});return}
   const b=UP.box;UP.paint(s,{x:Math.min(b.x0,p[0]),y:Math.min(b.y0,p[1]),w:Math.abs(p[0]-b.x0),h:Math.abs(p[1]-b.y0)})});
- el.addEventListener("pointerup",e=>{const s=FV.S();if(UP.drag){UP.drag=null;UP.after(s);return}
+ el.addEventListener("pointerup",e=>{if(!UP.body||!el.contains(UP.body))return;const s=FV.S();
+  if(UP.tab==="plan"&&s.base==="vec"&&s.vec){VE.up(e,s);return}
+  if(UP.drag){UP.drag=null;UP.after(s);return}
   if(UP.box){const p=UP.pt(e,s),b=UP.box;UP.box=null;const r={x:Math.min(b.x0,p[0]),y:Math.min(b.y0,p[1]),w:Math.abs(p[0]-b.x0),h:Math.abs(p[1]-b.y0)};if(r.w>s.iw*.02&&r.h>s.ih*.02){UP.snap(s);UP.S(s).areas[UP.amap].push(r)}UP.after(s)}});
- el.addEventListener("dblclick",e=>{if(UP.tool==="hall"&&e.target.closest("#upSvg")){UP.hallCur=null;A.save();UP.render(UP.body,FV.S())}})}
-UP.after=s=>{if(UP.ready(s)){const d=D();d.maps="Yes"}A.save();UP.render(UP.body,s)};
+ el.addEventListener("dblclick",e=>{if(!UP.body||!el.contains(UP.body))return;const s=FV.S();
+  const sb=UP.body.querySelector("#upSvg"),rb=sb&&sb.getBoundingClientRect(),onSvg=rb&&e.clientX>=rb.left&&e.clientX<=rb.right&&e.clientY>=rb.top&&e.clientY<=rb.bottom;
+  if(UP.tool==="hall"&&onSvg){UP.hallCur=null;A.save();UP.render(UP.body,FV.S())}});
+ document.addEventListener("keydown",e=>{if(!UP.body||!document.body.contains(UP.body)||UP.tab!=="plan")return;const s=FV.S();if(!s.vec||s.base!=="vec"||/input|textarea|select/i.test(e.target.tagName))return;
+  if(e.key==="Enter"&&VE.cur){e.preventDefault();VE.finish(s)}else if(e.key==="Escape"){VE.cur=null;VE.sel=null;UP.render(UP.body,s)}else if((e.key==="Delete"||e.key==="Backspace")&&VE.sel){e.preventDefault();UP.snap(s);s.vec.rooms=s.vec.rooms.filter(q=>q.id!==VE.sel);s.vec.halls=s.vec.halls.filter(q=>q.id!==VE.sel);VE.sel=null;UP.after(s)}
+  else if((e.metaKey||e.ctrlKey)&&e.key==="z"){e.preventDefault();const h=UP.hist.pop();if(h){const o=JSON.parse(h);s.up=o.up;s.vec=o.vec;s.base=o.base||s.base;UP.after(s)}}})}
+VE.dbl=(s,p)=>{if(VE.cur){VE.finish(s);return}
+ let best=null;const cand=[...s.vec.rooms].sort((a,b)=>(b.id===VE.sel)-(a.id===VE.sel));for(const r of cand)r.pts.forEach((a,i)=>{const h=G2.seg(p,a,r.pts[(i+1)%r.pts.length]);if(!best||h.d<best.d-.5)best={d:h.d,r,i,x:h.x}});
+ if(best&&best.d<Math.max(s.iw,s.ih)/100*2){UP.snap(s);best.r.pts.splice(best.i+1,0,[best.x[0],best.x[1]]);VE.sel=best.r.id;VE.tool="select";UP.after(s)}};
+VE.down=(e,s,p,sv)=>{const V=s.vec,u=Math.max(s.iw,s.ih)/100,now=Date.now(),L=VE.lastDown;VE.lastDown={t:now,p};
+ if(L&&now-L.t<380&&Math.hypot(L.p[0]-p[0],L.p[1]-p[1])<u*1.2&&(VE.tool==="select"||VE.cur)){VE.lastDown=null;VE.dbl(s,p);return}
+ if(VE.tool==="select"){const sel=V.rooms.find(r=>r.id===VE.sel)||V.halls.find(h=>h.id===VE.sel);
+  if(sel){const i=sel.pts.findIndex(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<u*1.6);if(i>=0){UP.snap(s);VE.drag={k:"v",o:sel,i};sv.setPointerCapture&&sv.setPointerCapture(e.pointerId);return}}
+  const r=[...V.rooms].reverse().find(q=>G2.inside(p,q.pts));const hl=!r&&V.halls.find(h=>h.pts.some((a,i)=>i<h.pts.length-1&&G2.seg(p,a,h.pts[i+1]).d<(h.w||4)*V.ppf/2));const o=r||hl;
+  if(o){VE.sel=o.id;UP.snap(s);VE.drag={k:"m",o,start:p,orig:o.pts.map(q=>[...q]),moved:false};sv.setPointerCapture&&sv.setPointerCapture(e.pointerId);UP.render(UP.body,s);return}
+  VE.sel=null;UP.render(UP.body,s);return}
+ if(VE.tool==="rect"){const q=VE.snap(s,p);VE.rect={a:q,b:q};sv.setPointerCapture&&sv.setPointerCapture(e.pointerId);return}
+ if(VE.tool==="room"||VE.tool==="hall"){const prev=VE.cur&&VE.cur.pts[VE.cur.pts.length-1],q=VE.snap(s,p,prev);
+  if(!VE.cur)VE.cur={t:VE.tool,pts:[q]};else{const f=VE.cur.pts[0];if(VE.cur.t==="room"&&VE.cur.pts.length>=3&&Math.hypot(f[0]-q[0],f[1]-q[1])<u*1.6){VE.finish(s);return}VE.cur.pts.push(q)}VE.paint(s);UP.render(UP.body,s);return}
+ if(VE.tool==="door"||VE.tool==="exit"){const ed=VE.edge(s,p);UP.snap(s);V.doors=V.doors||[];V.doors.push({id:vid(),x:ed&&ed.d<u*4?ed.x[0]:p[0],y:ed&&ed.d<u*4?ed.x[1]:p[1],a:ed?ed.a:0,w:3,ext:VE.tool==="exit"});UP.after(s);return}
+ if(VE.tool==="erase"){const dr=(V.doors||[]).findIndex(q=>Math.hypot(q.x-p[0],q.y-p[1])<u*2.2);UP.snap(s);if(dr>=0){V.doors.splice(dr,1);return UP.after(s)}
+  const hl=V.halls.findIndex(h=>h.pts.some((a,i)=>i<h.pts.length-1&&G2.seg(p,a,h.pts[i+1]).d<(h.w||4)*V.ppf/2));if(hl>=0){V.halls.splice(hl,1);return UP.after(s)}
+  const r=[...V.rooms].reverse().findIndex(q=>G2.inside(p,q.pts));if(r>=0){V.rooms.splice(V.rooms.length-1-r,1);const U=UP.S(s);for(const k of Object.keys(UPMAP))U.areas[k]=U.areas[k].filter(a=>!a.room||V.rooms.some(q=>q.id===a.room));return UP.after(s)}UP.hist.pop()}};
+VE.move=(e,s,p)=>{if(VE.drag){const d2=VE.drag;if(d2.k==="v"){const q=VE.snap(s,p);d2.o.pts[d2.i]=q}else{let dx=p[0]-d2.start[0],dy=p[1]-d2.start[1];if(!VE.free){const gs=(s.vec.ppf||10)/2;dx=Math.round(dx/gs)*gs;dy=Math.round(dy/gs)*gs}if(Math.abs(dx)+Math.abs(dy)>0)d2.moved=true;d2.o.pts=d2.orig.map(q=>[q[0]+dx,q[1]+dy])}
+  if(!VE.raf)VE.raf=requestAnimationFrame(()=>{VE.raf=0;VE.paint(s)});return}
+ if(VE.rect){VE.rect.b=VE.snap(s,p);if(!VE.raf)VE.raf=requestAnimationFrame(()=>{VE.raf=0;VE.paint(s)});return}
+ if(VE.cur){const prev=VE.cur.pts[VE.cur.pts.length-1];VE.hover=VE.snap(s,p,prev);if(!VE.raf)VE.raf=requestAnimationFrame(()=>{VE.raf=0;VE.paint(s)})}};
+VE.up=(e,s)=>{if(VE.drag){const d2=VE.drag;VE.drag=null;if(d2.k==="m"&&!d2.moved)UP.hist.pop();UP.after(s);return}
+ if(VE.rect){const r2=VE.rect;VE.rect=null;const w=Math.abs(r2.b[0]-r2.a[0]),h=Math.abs(r2.b[1]-r2.a[1]);if(w>s.vec.ppf*2&&h>s.vec.ppf*2){UP.snap(s);const x0=Math.min(r2.a[0],r2.b[0]),y0=Math.min(r2.a[1],r2.b[1]),r={id:vid(),pts:[[x0,y0],[x0+w,y0],[x0+w,y0+h],[x0,y0+h]],name:"Room "+(s.vec.rooms.length+1)};s.vec.rooms.push(r);VE.sel=r.id;VE.tool="select"}UP.after(s)}};
 
 /* ---------- the Floor plan view ---------- */
 const TABS=[["layout","Layout"],["fire","Fire evacuation"],["cool","Protected space"],["add","Additional residents"],["fam","Family sheltering"]];
@@ -2309,8 +2721,8 @@ const FV={el:null,tab:"layout",tool:"sel",sel:null,hist:[],drag:null,
  S:()=>{const s=ST("floor");s.mode=s.mode||(s.plan||s.skOpen?"build":"upload");s.opts=s.opts||{};const o=s.opts,b=n("beds")||6;if(o.bedrooms===undefined)o.bedrooms=Math.ceil(b/2)+1;if(o.baths===undefined)o.baths=Math.max(2,Math.ceil(o.bedrooms/2));if(!o.garage)o.garage="No";if(!o.sqft)o.sqft=2400;s.maps=s.maps||{};s.how=s.how||"sketch";return s},
  snap:()=>{const s=FV.S();FV.hist.push(JSON.stringify({plan:s.plan,maps:s.maps}));if(FV.hist.length>40)FV.hist.shift()},
  render:()=>{const el=FV.el;if(!el)return;const s=FV.S();
-  el.innerHTML=`<div class="vhead"><p class="eyebrow">Appendix E, F and G</p><h1>Floor plan and evacuation maps</h1><p class="lead">The county needs four separate, titled maps of your building. Upload your floor plan, mark the exits, rooms and hallway once, and we draw every escape route and make all four maps.</p></div>
-  <div class="seg" role="group" aria-label="How to make the maps"><button type="button" data-fpmode="upload" aria-pressed="${s.mode==="upload"}"><b>Upload my floor plan</b><small>Recommended · PDF, photo or scan</small></button><button type="button" data-fpmode="build" aria-pressed="${s.mode==="build"}"><b>No floor plan? Sketch one</b><small>Simple drawing tool</small></button></div>
+  el.innerHTML=`<div class="vhead"><p class="eyebrow">Appendix E, F and G</p><h1>Floor plan and evacuation maps</h1><p class="lead">The county needs four titled maps of your building. Upload your plan or draw it here, mark the exits once, and we draw every escape route and all four maps.</p></div>
+  ${s.mode==="build"?`<p class="hint">You're using the older sketch tool. <button type="button" class="link" data-fpmode="upload">Switch to the new floor plan tool</button></p>`:""}
   <div id="fpBody"></div>`;
   const body=el.querySelector("#fpBody");
   if(s.mode==="upload"){UP.render(body,s);return}
@@ -2590,11 +3002,11 @@ G.floor={app:"Appendix E / F / G",title:"Floor plan maps (all four)",kind:"floor
  mount:async(box,s)=>{box.innerHTML=`<div class="card"><p>${s.mode==="upload"?"Mark up your uploaded floor plan":"Change rooms, doors and highlighted areas"} in the floor plan builder. The preview here updates from it.</p><button type="button" class="btn ghost sm" data-nav="floor">Open the floor plan builder</button></div>`},
  render:s=>{if(s.mode!=="upload"&&s.plan)return fpPages(s);
   if(s.mode!=="upload")return `<div class="pg">${head("Appendix E / F / G","Floor plan maps")}<p>No floor plan yet. Open the floor plan builder to draw one from public records, or upload yours.</p>${foot("Appendix E","Floor plan maps")}</div>`;
-  if(!s.img)return `<div class="pg">${head("Appendix E / F / G","Floor plan maps")}<p>No floor plan yet. Open the floor plan builder and upload yours.</p>${foot("Appendix E","Floor plan maps")}</div>`;
+  if(!UP.has(s))return `<div class="pg">${head("Appendix E / F / G","Floor plan maps")}<p>No floor plan yet. Open the floor plan builder and upload or draw yours.</p>${foot("Appendix E","Floor plan maps")}</div>`;
   return upPages(s)}};
 
 /* ================= LIST & WORKSPACE ================= */
-const ORDER=[["Cover letter",["cover"]],["Appendix B · People",["org"]],["Appendix C · Procedures",["sop"]],["Appendix D · Agreements",["mutual1","mutual2","transport","vendor"]],["Appendix E · Maps",["locmap","route1","route2","floor"]],["Appendix G · Power",["eecp"]],["Appendix H · Records",["log","train","proof"]]];
+const ORDER=[["Cover letter",["cover"]],["Appendix B · People",["org"]],["Appendix C · Procedures",["sop"]],["Appendix D · Agreements",["mutual1","mutual2","transport","vendor"]],["Appendix E · Maps",["locmap","route1","route2","floor"]],["Appendix H · Records",["log","train","proof"]]];
 const fname=id=>{const s=fac().short;const m={cover:"Cover Letter",org:"B - Org Chart",sop:"C - SOPs",mutual1:"D - Mutual Aid 1",mutual2:"D - Mutual Aid 2",transport:"D - Transport Agreements",vendor:"D - Vendor Agreement",locmap:"E - Location Map",route1:"E - Routes to Host 1",route2:"E - Routes to Host 2",floor:"E F G - Floor Plan Maps",eecp:"G - EECP",log:"H - Emergency Log",train:"H - Training and Exercise Records",proof:"H - Proof of Registration"};return `${s} - ${m[id]} - ${year}`};
 let FILT="all";
 const allIds=()=>ORDER.flatMap(o=>o[1]);
@@ -2604,7 +3016,7 @@ function list(){const box=$("#att");if(!box)return;const done=D().attDone||{},st
  const cnt=$("#attCount");if(cnt)cnt.innerHTML=`<span><b>${st.ready}</b> of ${st.total} ready</span><div class="meter"><i style="width:${Math.round(st.ready/st.total*100)}%"></i></div><span><b>${st.up}</b> marked uploaded</span>`;
  const ch=$("#attChips");if(ch)ch.innerHTML=[["all","All"],["need","Needs info"],["ready","Ready"],["up","Uploaded"]].map(([k,l])=>`<button type="button" data-filt="${k}" aria-pressed="${FILT===k}">${l}</button>`).join("");
  const keep=id=>{const r=G[id].ready(),u=!!done[id];return FILT==="all"||(FILT==="need"&&!r&&!u)||(FILT==="ready"&&r&&!u)||(FILT==="up"&&u)};
- box.innerHTML=ORDER.map(([g,ids])=>{const sh=ids.filter(keep);return sh.length?`<div class="ag"><h3>${esc(g)}</h3><div class="acards">${sh.map(id=>{const x=G[id],r=x.ready();return `<button type="button" class="acard${id==="floor"?" feat":""}" data-open="${id}"><span class="st ${done[id]?"up":r?"ok":"no"}">${done[id]?"Uploaded":r?"Ready":"Needs info"}</span><b>${esc(x.title)}</b><small>${esc(x.why)}</small><code>${esc(fname(id))}.pdf</code></button>`}).join("")}</div></div>`:""}).join("")||`<p class="hint">Nothing here yet.</p>`}
+ box.innerHTML=ORDER.map(([g,ids])=>{const sh=ids.filter(keep);return sh.length?`<section class="sec"><div class="sechead"><h2>${esc(g.replace(/ · /," – "))}</h2></div><div class="list">${sh.map(id=>{const x=G[id],r=x.ready(),u=!!done[id];return `<button type="button" class="row${u?" done":""}" data-open="${id}"><span class="rc${!u&&r?" rdy":""}" aria-hidden="true">${u?"✓":""}</span><span class="rt"><b>${esc(x.title)}</b><small>${esc(x.why)}</small></span><span class="tag ${u?"":r?"ok":"no"}">${u?"Uploaded":r?"Ready":"Needs info"}</span><span class="chev" aria-hidden="true">›</span></button>`}).join("")}</div></section>`:""}).join("")+`<section class="sec"><div class="sechead"><h2>Separate plans you attach</h2></div><div class="list"><button type="button" class="row" data-nav="plan" data-step="6"><span class="rc" aria-hidden="true"></span><span class="rt"><b>Fire safety plan and approval letter (Appendix F)</b><small>A separate plan, approved by your fire authority. Surveyday will offer it as its own service.</small></span><span class="tag">Separate</span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="row" data-nav="plan" data-step="3"><span class="rc" aria-hidden="true"></span><span class="rt"><b>EECP and approval letter (Appendix G)</b><small>A separate plan, approved by the county. Surveyday will offer it as its own service.</small></span><span class="tag">Separate</span><span class="chev" aria-hidden="true">›</span></button></div></section>`||`<p class="hint">Nothing here yet.</p>`}
 const WS={id:null,map:null,
  open:async id=>{WS.id=id;const x=G[id],s=ST(id);const ws=$("#ws");ws.hidden=false;ws.classList.toggle("wide",!!x.kind);document.body.classList.add("wsopen");
   $("#wsTitle").textContent=`${x.app} · ${x.title}`;$("#wsPng").hidden=x.kind!=="floor";$("#wsWord").hidden=!!x.kind;$("#wsMsg").textContent="";$("#wsFile").textContent=fname(id)+".pdf";$("#wsDone").checked=!!(D().attDone||{})[id];
@@ -2629,7 +3041,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest("button,[da
    setTimeout(()=>{document.body.classList.remove("printing");if(x.kind==="map"){const src=document.getElementById("mapA");const home=$("#wsMount");if(src&&home&&!home.contains(src)){home.appendChild(src);WS.map&&WS.map.invalidateSize()}}},800);return}
  if(t.id==="wsWord"){const html=`<html><head><meta charset="utf-8"><title>${esc(fname(WS.id))}</title><style>${docCSS()}</style></head><body>${$("#paper").innerHTML}</body></html>`;const ok=await saveFile(fname(WS.id)+".doc",new Blob([html],{type:"application/msword"}));$("#wsMsg").textContent=ok?"Word file saved. Open it, check it, and save as PDF to upload.":"Download was blocked.";return}
  if(t.id==="wsPng"){const s=ST(WS.id);if(G[WS.id].kind==="floor"&&s.mode!=="upload"&&s.plan){const an=analyze(s.plan);let k2=0;for(const [k,f] of Object.entries(FP)){try{const b=await svgToPng(svgPlan(s,k,{A:an}));if(await saveFile(`${fac().short} - ${f[0]} - ${year}.png`,b))k2++}catch(err){}}$("#wsMsg").textContent=k2?`${k2} map images saved.`:"Images couldn't be made here; use Print / Save PDF.";return}
- if(G[WS.id].kind!=="floor"||!s.img){$("#wsMsg").textContent="PNG export is for floor plan maps.";return}let k3=0;for(const [k,f] of Object.entries(FP)){try{const b=await svgToPng(upSvg(s,k));if(await saveFile(`${fac().short} - ${f[0]} - ${year}.png`,b))k3++}catch(err){}}$("#wsMsg").textContent=k3?`${k3} map images saved.`:"Images couldn't be made here; use Print / Save PDF.";return}});
+ if(G[WS.id].kind!=="floor"||!UP.has(s)){$("#wsMsg").textContent="PNG export is for floor plan maps.";return}let k3=0;for(const [k,f] of Object.entries(FP)){try{const b=await svgToPng(upSvg(s,k));if(await saveFile(`${fac().short} - ${f[0]} - ${year}.png`,b))k3++}catch(err){}}$("#wsMsg").textContent=k3?`${k3} map images saved.`:"Images couldn't be made here; use Print / Save PDF.";return}});
 document.addEventListener("change",e=>{if(e.target.id==="wsDone"&&WS.id){const d=D();d.attDone=d.attDone||{};d.attDone[WS.id]=e.target.checked;A.save();list()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&WS.id)WS.close()});
 let H2P=null;const loadPDF=()=>H2P||(H2P=new Promise((ok,no)=>{if(window.html2pdf)return ok(window.html2pdf);const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";sc.onload=()=>window.html2pdf?ok(window.html2pdf):no(new Error("pdf"));sc.onerror=()=>{H2P=null;no(new Error("pdf library blocked"))};document.head.appendChild(sc)}));
