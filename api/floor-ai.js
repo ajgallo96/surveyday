@@ -38,6 +38,7 @@ Reply with JSON only, no other text, in this shape:
       body: JSON.stringify({
         model: MODEL,
         max_tokens: 1500,
+        thinking: { type: "disabled" },
         messages: [{ role: "user", content: [
           { type: "image", source: { type: "base64", media_type: m[1], data: m[2] } },
           { type: "text", text: prompt }
