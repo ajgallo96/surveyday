@@ -788,7 +788,8 @@ async function lookup(addr,mk){
   const jobs={
    zone:pbc?getJ("https://pbcmaps.pbcgov.org/arcgis/rest/services/PSD/Evacuation_Zones/MapServer/0/query?"+ptQ(p,"FCODE,FNAME")):getJ(EVAC_FL+ptQ(p,"EZone,County_Nam")),
    flood:getJ("https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?"+ptQ(p,"FLD_ZONE,ZONE_SUBTY,SFHA_TF")),
-   elev:getJ(`https://epqs.nationalmap.gov/v1/json?x=${p.x}&y=${p.y}&units=Feet&wkid=4326`),
+   elev:getJ(`https://epqs.nationalmap.gov/v1/json?x=${p.x}&y=${p.y}&units=Feet&wkid=4326`,{ms:6000}).then(j=>{if(!(j.value>-100))throw new Error("no value");return j})
+     .catch(()=>getJ(`https://api.open-meteo.com/v1/elevation?latitude=${p.y}&longitude=${p.x}`,{ms:5000}).then(j=>({value:j.elevation[0]*3.28084,om:true}))),
    parcel:pbc?getJ(AGO+"Parcels_and_Property_Details_WebMercator/FeatureServer/0/query?"+ptQ(p,"PARCEL_NUMBER,SITE_ADDR_STR,MUNICIPALITY,PROPERTY_USE,YRBLT")+"&distance=60&units=esriSRUnit_Meter")
      :cadQ(p,"PARCEL_ID,PHY_ADDR1,PHY_CITY,ACT_YR_BLT,EFF_YR_BLT,TOT_LVG_AR,NO_BULDNG,CONST_CLAS,LND_SQFOOT,DOR_UC"),
    fire:pbc?getJ(AGO+"FIRE_STATION_BOUNDARY/FeatureServer/14/query?"+ptQ(p,"SERVED_BY")):Promise.reject(new Error("not covered")),
@@ -809,6 +810,7 @@ async function lookup(addr,mk){
      :getJ(FDOT_RAIL+fdotNear(p,20,"LINETYPE='MAINLINE'","RRCO,RRCLASS,LINETYPE"),{ms:15000}).then(j=>{if(j.error)throw new Error("FDOT rail");return {features:(j.features||[]).map(f=>{const nm=RAILCO[f.attributes.RRCO]||f.attributes.RRCO||"Railroad";return {attributes:{name:nm,operator:nm,RRCO:f.attributes.RRCO},geometry:f.geometry}})}})
        .catch(()=>overpass(`[out:json][timeout:20];way(around:32000,${p.y},${p.x})[railway=rail][!service];out tags geom;`).then(j=>({features:osmPaths(j.elements)})))
   };
+  for(const k in jobs)jobs[k]=Promise.race([jobs[k],new Promise((_,no)=>setTimeout(()=>no(new Error("timed out")),k==="ahca"?12000:9500))]);
   const keys=Object.keys(jobs),out=await Promise.allSettled(Object.values(jobs)),R=Object.fromEntries(keys.map((k,i)=>[k,out[i]]));
   const zf=R.zone.status==="fulfilled"?R.zone.value.features:null;
   if(zf&&pbc){d.zone=zf.length?String(zf[0].attributes.FCODE||"").replace(/zone\s*/i,"").trim()||"None":"None";put(true,"Hurricane evacuation zone",d.zone==="None"?"Not in an evacuation zone":"Zone "+d.zone,"Palm Beach County Emergency Management")}
@@ -818,7 +820,7 @@ async function lookup(addr,mk){
   const ff=R.flood.status==="fulfilled"?R.flood.value.features:null;
   if(ff&&ff.length){const z=ff[0].attributes;d.flood=z.FLD_ZONE==="X"&&/0\.2/.test(z.ZONE_SUBTY||"")?"X500":z.FLD_ZONE;put(true,"FEMA flood zone",`${z.FLD_ZONE}${z.ZONE_SUBTY?" – "+title(z.ZONE_SUBTY):""}`,"FEMA National Flood Hazard Layer")}
   else put(false,"FEMA flood zone","Couldn't look it up; check msc.fema.gov","");
-  if(R.elev.status==="fulfilled"&&R.elev.value.value>-100){const e=Math.round(R.elev.value.value*10)/10;d.elev=`Ground elevation about ${e} ft above sea level (USGS)${d.elev&&/pad|slab|step|above grade/i.test(d.elev)?"; "+d.elev.split(";").slice(-1)[0].trim():""}`;put(true,"Ground elevation",`${e} ft above sea level`,"USGS National Map")}
+  if(R.elev.status==="fulfilled"&&R.elev.value.value>-100){const e=Math.round(R.elev.value.value*10)/10;d.elev=`Ground elevation about ${e} ft above sea level (${R.elev.value.om?"elevation model":"USGS"})${d.elev&&/pad|slab|step|above grade/i.test(d.elev)?"; "+d.elev.split(";").slice(-1)[0].trim():""}`;put(true,"Ground elevation",`${e} ft above sea level`,R.elev.value.om?"Copernicus elevation model (Open-Meteo)":"USGS National Map")}
   else put(false,"Ground elevation","Couldn't look it up","");
   const pf=R.parcel.status==="fulfilled"?R.parcel.value.features:null;
   const norm=v=>String(v||"").toUpperCase().replace(/\./g,"").replace(/\s+/g," ").trim(),want=norm(A.StAddr);
