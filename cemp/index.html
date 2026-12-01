@@ -373,6 +373,15 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .trust2{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .trust2 span{display:inline-flex;align-items:center;gap:9px;padding:9px 14px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:14px;font-weight:600}
 .trust2 i{width:10px;height:10px;border-radius:50%;background:#14B8A6;box-shadow:0 0 0 4px #14B8A633}.trust2 i.b{background:#FFB627;box-shadow:0 0 0 4px #FFB62733}.trust2 i.c{background:#FF6B57;box-shadow:0 0 0 4px #FF6B5733}
+
+/* address autocomplete */
+.acbox{position:absolute;z-index:1000;list-style:none;margin:0;padding:6px;background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -16px rgba(15,23,42,.35)}
+.acbox li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:15px;line-height:1.3}
+.acbox li svg{flex:none;color:var(--g)}
+.acbox li[aria-selected=true],.acbox li[data-i]:hover{background:color-mix(in srgb,var(--g) 10%,transparent)}
+.acbox li span{color:var(--mut)}.acbox li b{color:var(--ink);font-weight:600}
+.acbox .acfoot{cursor:default;font-size:11.5px;color:var(--mut);padding:6px 12px 2px;justify-content:flex-end}
+.pendaddr{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:12px 16px;border-radius:14px;background:var(--card,#fff);border:1px solid var(--line);max-width:640px;font-size:15px}.pendaddr svg{flex:none;width:20px;height:20px;color:var(--g);margin-top:2px}
 </style>
 </head>
 <body>
@@ -637,8 +646,9 @@ const CALERT=()=>CTY().alert||(CN()+"'s emergency alert system");
 const isPBC=()=>CTY().n==="Palm Beach";
 const AHCA=()=>{const n=CTY().n,a=AHCA_AREAS.find(x=>x[2].split(",").includes(n))||AHCA_AREAS[8];const names=a[2].split(",");return {no:a[0],city:a[1],ph:(a[3]||{}).ph||"",label:`#${a[0]} - ${a[1]} (${names.length>1?names.slice(0,-1).join(", ")+" and "+names.slice(-1):names[0]})`}};
 const coAddr=()=>CO_ADDR[CTY().n]||["",""];
+const BIG=()=>(+d.beds||0)>16,FUELH=()=>BIG()?72:48;
 
-const ROLES=["Incident commander (administrator)","Alternate incident commander","Third in command","Logistics coordinator","Records and medication coordinator","Direct care staff"];
+const ROLES=["Incident commander (administrator)","Alternate incident commander","Third in command","Logistics coordinator","Records and medication coordinator","Direct care staff","Nursing / medication lead","Maintenance and generator lead","Dietary lead","Housekeeping and laundry lead","Activities / resident accountability lead"];
 const VROLES=["Generator service","Fuel supplier","Food and water","Pharmacy","Transportation","Oxygen / medical equipment","Electric utility","Water and sewer","Phone and internet","Other"];
 const XTYPES=["Fire drill","Evacuation exercise","Shelter-in-place drill","Tabletop exercise","Power outage drill","Elopement drill","Severe weather / tornado drill"];
 const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -652,15 +662,15 @@ const STEPS=[
   {id:"zone",l:"Hurricane evacuation zone",type:"select",o:["None","A","B","C","D","E","F","L"],h:"From the county's Know Your Zone tool or the portal facility page. Don't confuse the evacuation instructions with the zone letter."},
   {id:"flood",l:"FEMA flood zone",type:"select",o:["X","X500","A","AE","AH","AO","VE"]},
   {id:"epz",l:"Nuclear power plant planning zone",type:"select",o:["Not within the 50-mile zone","Within the 50-mile zone","Within the 10-mile zone"],h:"Florida's operating plants are St. Lucie and Turkey Point; Alabama's Farley plant reaches part of the Panhandle. The address lookup measures the distance."},
-  {id:"built",l:"Year built",type:"number"},{id:"constr",l:"Construction",type:"select",o:["CBS (concrete block)","Wood frame","Mixed"]},
-  {id:"reno",l:"Major renovations (year and what)",h:"Leave blank if none."},{id:"elev",l:"First-floor elevation",h:"From the portal facility page, e.g., about 15 ft above sea level, 5 ft pad."},
+  {id:"built",l:"Year built",type:"number"},{id:"constr",l:"Construction",type:"select",o:["CBS (concrete block)","Wood frame","Reinforced concrete","Steel frame","Mixed"]},{id:"livArea",l:"Building size (sq ft under air)",type:"number",h:"From the property appraiser record. Used to size the floor plan."},
+  {id:"stories",l:"Floors (stories)",type:"number",h:"1 for a single-story home."},{id:"reno",l:"Major renovations (year and what)",h:"Leave blank if none."},{id:"elev",l:"First-floor elevation",h:"From the portal facility page, e.g., about 15 ft above sea level, 5 ft pad."},
   {id:"roadN",l:"First major road to the north (name, miles)",h:"Straight-line distance; hazmat clouds travel with the wind, not along roads."},{id:"roadS",l:"First major road to the south (name, miles)"},
   {id:"roadE",l:"First major road to the east (name, miles)"},{id:"roadW",l:"First major road to the west (name, miles)"},
   {id:"hwy",l:"Interstates and Turnpike (miles, direction)",h:"e.g., I-95 0.8 east; Turnpike 6.1 west"},
   {id:"railFEC",l:"FEC Railway: miles",type:"number"},{id:"railTri",l:"CSX line (also Tri-Rail / Amtrak / SunRail): miles",type:"number"},{id:"railOther",l:"Other rail lines nearby",h:"e.g., Florida Central Railroad 2.1 mi north"},
-  {id:"parcel",l:"Parcel number (PCN)"},{id:"fireAHJ",l:"Fire plan reviewed and inspected by"},
+  {id:"parcel",l:"Parcel number (PCN)"},{id:"police",l:"Law enforcement agency",h:"Filled from the address lookup; change it if a different agency covers you."},{id:"hospital",l:"Nearest hospital emergency department"},{id:"fireStn",l:"Nearest fire station"},{id:"fireAHJ",l:"Fire plan reviewed and inspected by"},
   {id:"licensee",l:"Licensee name (as on the license application)"},{id:"licEmail",l:"Licensee email"}]},
- {t:"Team",nh:"Even a 6-bed home needs a clear chain of command: the administrator, then an alternate who works at the facility. Still hiring? Enter the roles now and the names later.",lead:"Enter each person once. Every section that names people (1.6 to 1.9, 3.1, 3.5.1, 5.2.2) is filled from this list, so roles never conflict.",f:[
+ {t:"Team",nh:"Whether you have 6 beds or 160, you need a clear chain of command: the administrator, then an alternate who works at the facility. Still hiring? Enter the roles now and the names later.",lead:"Enter each person once. Every section that names people (1.6 to 1.9, 3.1, 3.5.1, 5.2.2) is filled from this list, so roles never conflict.",f:[
   {id:"team",type:"rows",cols:[{k:"name",l:"Name"},{k:"role",l:"Role during a disaster",type:"select",o:ROLES},{k:"phone",l:"Cell phone"},{k:"email",l:"Email"},{k:"home",l:"Home address"},{k:"onsite",l:"Works at this facility?",type:"select",o:YN}],add:"Add person"},
   {id:"liaison",l:"Safety liaison (s. 408.821, F.S.)",type:"pick"},{id:"dev",l:"Plan developer",type:"pick"},{id:"hfrs",l:"Updates AHCA's HFRS system",type:"pick"},
   {id:"minStaff",l:"Minimum staff to keep operating",type:"number"}]},
@@ -684,7 +694,7 @@ const STEPS=[
   {id:"host1Date",g:"h1",l:"Agreement signed or renewed",type:"date"},{id:"host1Ok",g:"h1",l:"Agreement names THIS facility and address?",type:"select",o:YN,w:1},
   {id:"host2",g:"h2",l:"Facility name",w:1,h:"Must be different from the primary, also an assisted living facility."},{id:"host2Street",g:"h2",l:"Street address",w:1},{id:"host2City",g:"h2",l:"City"},{id:"host2Zip",g:"h2",l:"ZIP"},{id:"host2Ph",g:"h2",l:"Phone"},
   {id:"host2Date",g:"h2",l:"Agreement signed or renewed",type:"date"},{id:"host2Ok",g:"h2",l:"Agreement names THIS facility and address?",type:"select",o:YN,w:1},
-  {id:"trans",g:"tr",l:"Transportation",type:"select",o:["Staff-owned vehicles under signed agreements","Facility-owned vehicle","Contracted transport company"],w:1},
+  {id:"trans",g:"tr",l:"Transportation",type:"select",o:["Staff-owned vehicles under signed agreements","Facility-owned vehicle","Facility-owned bus or vans","Contracted transport company","Contracted buses and wheelchair vans","Facility vehicles plus contracted buses"],w:1},
   {id:"transName",g:"tr",l:"Drivers or company"},{id:"transDate",g:"tr",l:"Transport agreements signed or renewed",type:"date"},{id:"transWc",g:"tr",l:"Vehicles can carry wheelchairs?",type:"select",o:["No","Yes"]},
   {id:"evacHrs",g:"tm",l:"Hours to evacuate everyone",type:"number"},{id:"relocMin",g:"tm",l:"Minutes to move everyone to the safe area inside",type:"number"},
   {id:"receive",g:"rc",l:"Will you receive evacuees from other facilities?",type:"select",o:["Yes","No"]},{id:"receiveN",g:"rc",l:"How many extra residents",type:"number"},
@@ -738,9 +748,9 @@ const kyzURL=a=>"https://floridadisaster.maps.arcgis.com/apps/instant/lookup/ind
 const overpass=async q=>{const body="data="+encodeURIComponent(q);for(const u of ["https://overpass-api.de/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"]){try{return await getJ(u,{method:"POST",body})}catch(e){}}throw new Error("map data service busy")};
 const osmPaths=els=>(els||[]).filter(w=>w.geometry).map(w=>({attributes:{...w.tags,STREET:(w.tags||{}).name||(w.tags||{}).ref||""},geometry:{paths:[w.geometry.map(q=>[q.lon,q.lat])]}}));
 let LOOK_PA="";
-async function lookup(addr){
+async function lookup(addr,mk){
   const res=[],put=(ok,label,val,src,html)=>res.push({ok,label,val,src,html});
-  const g=await getJ("https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&maxLocations=1&outFields=Match_addr,StAddr,City,Subregion,Region,Postal,Score&SingleLine="+encodeURIComponent(addr));
+  const g=await getJ("https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&maxLocations=1&outFields=Match_addr,StAddr,City,Subregion,Region,Postal,Score&SingleLine="+encodeURIComponent(addr)+(mk?"&magicKey="+encodeURIComponent(mk):""));
   const c=g.candidates&&g.candidates[0];if(!c||c.score<80)throw new Error("We couldn't find that address. Check the spelling and include the city and ZIP.");
   const p=c.location,A=c.attributes;
   if(A.Region&&!/florida/i.test(A.Region))throw new Error("That address isn't in Florida. Surveyday's CEMP Builder covers Florida for now.");
@@ -760,6 +770,8 @@ async function lookup(addr){
    roads:pbc?getJ(rx(AGO+"MajorRoads/FeatureServer/0/query?"+ptQ(p,"STREET,NAME,FUNC_CLASS"),"6&units=esriSRUnit_StatuteMile"))
      :overpass(`[out:json][timeout:20];way(around:9700,${p.y},${p.x})[highway~"^(trunk|primary)$"];out tags geom;`).then(j=>({features:osmPaths(j.elements)})),
    hwy:overpass(`[out:json][timeout:15];way(around:25000,${p.y},${p.x})[highway=motorway];out tags geom;`),
+   cad:pbc?getJ(FLCAD+ptQ(p,"PARCEL_ID,PHY_ADDR1,ACT_YR_BLT,EFF_YR_BLT,TOT_LVG_AR,NO_BULDNG,CONST_CLAS,LND_SQFOOT")+"&inSR=4326&distance=40&units=esriSRUnit_Meter"):Promise.reject(new Error("same as parcel")),
+   poi:overpass(`[out:json][timeout:20];(nwr(around:16000,${p.y},${p.x})[amenity=fire_station];nwr(around:16000,${p.y},${p.x})[amenity=police];nwr(around:30000,${p.y},${p.x})[amenity=hospital][emergency!=no];);out center tags;`),
    rail:pbc?getJ(rx(AGO+"Railroads_WFL1/FeatureServer/1/query?"+ptQ(p,"*"),"20&units=esriSRUnit_StatuteMile"))
      :overpass(`[out:json][timeout:20];way(around:32000,${p.y},${p.x})[railway=rail][!service];out tags geom;`).then(j=>({features:osmPaths(j.elements)}))
   };
@@ -780,9 +792,22 @@ async function lookup(addr){
   if(pick&&pbc){const a=pick.attributes;if(a.YRBLT)d.built=a.YRBLT;d.parcel=a.PARCEL_NUMBER;put(true,"Property record",`Parcel ${a.PARCEL_NUMBER} · built ${a.YRBLT||"?"} · ${title(a.PROPERTY_USE)} · ${title(a.MUNICIPALITY)}`,"Palm Beach County Property Appraiser data");LOOK_PCN=a.PARCEL_NUMBER;LOOK_PA="https://pbcpao.gov/Property/Details?parcelId="+encodeURIComponent(a.PARCEL_NUMBER)}
   else if(pick){const a=pick.attributes;if(a.ACT_YR_BLT>1800)d.built=a.ACT_YR_BLT;d.parcel=a.PARCEL_ID;if(a.TOT_LVG_AR>200)d.livArea=a.TOT_LVG_AR;put(true,"Property record",`Parcel ${a.PARCEL_ID}${a.ACT_YR_BLT>1800?" · built "+a.ACT_YR_BLT:""}${a.TOT_LVG_AR>200?" · "+Math.round(a.TOT_LVG_AR).toLocaleString()+" sq ft living area":""}`,"Florida Department of Revenue statewide parcels");LOOK_PCN=a.PARCEL_ID}
   else put(false,"Year built","Couldn't match the parcel; check the property appraiser","");
+  {const cf=pbc?(R.cad.status==="fulfilled"?R.cad.value.features:null):pf;const ca=cf&&(cf.find(f=>norm(f.attributes.PHY_ADDR1)===want)||(cf.length===1?cf[0]:null)),a=ca&&ca.attributes;
+   if(a){const CC={1:"Steel frame",2:"Reinforced concrete",3:"CBS (concrete block)",4:"Wood frame",5:"Steel frame"}[+a.CONST_CLAS];if(CC)d.constr=CC;if(a.TOT_LVG_AR>200)d.livArea=Math.round(a.TOT_LVG_AR);if(a.NO_BULDNG>0)d.nBldg=a.NO_BULDNG;if(!d.built&&a.ACT_YR_BLT>1800)d.built=a.ACT_YR_BLT;
+    if(a.EFF_YR_BLT>a.ACT_YR_BLT+4&&!d.reno)d.renoHint=a.EFF_YR_BLT;
+    put(true,"Building",[CC?CC.replace(/ \(.*/,"")+" construction":"",a.TOT_LVG_AR>200?Math.round(a.TOT_LVG_AR).toLocaleString()+" sq ft under air":"",a.NO_BULDNG>1?a.NO_BULDNG+" buildings":"",a.LND_SQFOOT>0?"lot "+(a.LND_SQFOOT/43560).toFixed(2)+" acres":"",a.EFF_YR_BLT>a.ACT_YR_BLT+4?`updated around ${a.EFF_YR_BLT} (check renovations)`:""].filter(Boolean).join(" · ")||"Found the parcel","Florida Department of Revenue statewide parcels")}}
   const fr=R.fire.status==="fulfilled"?R.fire.value.features:null;
   if(fr&&fr.length){d.fireAHJ=title(fr[0].attributes.SERVED_BY).replace(/\bPbc\b/,"PBC");put(true,"Fire plan and inspections",d.fireAHJ,"Palm Beach County fire service areas")}
-  else put(false,"Fire authority",pbc?"Couldn't look it up; ask your city":"Enter the fire department that approves your fire safety plan (your city or county fire rescue).","");
+  else if(pbc)put(false,"Fire authority","Couldn't look it up; ask your city","");
+  if(R.poi.status==="fulfilled"){const P=(R.poi.value.elements||[]).map(e=>({t:e.tags||{},y:e.lat??(e.center||{}).lat,x:e.lon??(e.center||{}).lon})).filter(e=>e.y).map(e=>({...e,m:miles(p,e)})).sort((a,b)=>a.m-b.m);
+   const near=k=>P.find(e=>e.t.amenity===k&&(e.t.name||e.t.operator));const nm=e=>(e.t.name||e.t.operator||"").replace(/\s+/g," ").trim();
+   const fs=near("fire_station"),po=near("police"),ho=near("hospital"),out=[];
+   if(fs){d.fireStn=`${nm(fs)}${fs.t.operator&&!nm(fs).includes(fs.t.operator)?" ("+fs.t.operator+")":""}, ${fs.m.toFixed(1)} mi`;if(!d.fireAHJ)d.fireAHJ=fs.t.operator||(/fire (rescue|district|department)/i.test(nm(fs))?nm(fs).replace(/\s*(station|sta\.?)\s*#?\d+.*$/i,""):"");out.push("fire: "+d.fireStn)}
+   if(po){d.police=po.t.operator||nm(po);out.push("police: "+d.police)}
+   if(ho){d.hospital=`${nm(ho)}, ${ho.m.toFixed(1)} mi`;out.push("hospital: "+d.hospital)}
+   put(out.length>0,"Nearest emergency services",out.join(" · ")||"None found nearby; enter them by hand","OpenStreetMap")}
+  else put(false,"Nearest emergency services","Map service busy; enter them by hand","");
+  if(!pbc)put(!!d.fireAHJ,"Fire plan and inspections",d.fireAHJ?d.fireAHJ+" (nearest fire station's department; confirm who approves your fire plan)":"Enter the fire department that approves your fire safety plan.","OpenStreetMap");
   const nk=NUKES.map(z=>({...z,m:miles(p,z)})).sort((a,b)=>a.m-b.m)[0];d.nucMi=nk.m.toFixed(1);d.nucName=nk.n;d.epz=nk.m<=10?"Within the 10-mile zone":nk.m<=50?"Within the 50-mile zone":"Not within the 50-mile zone";
   put(true,"Nearest nuclear plant",`${nk.n}, ${nk.m.toFixed(1)} miles away (${nk.m<=10?"inside the 10-mile zone":nk.m<=50?"within the 50-mile zone":"outside the 50-mile zone"})`,"Calculated");
   const segDist=(geom)=>{let mn=1e9,mp=null;const k=Math.cos(p.y*Math.PI/180);for(const path of geom.paths||[])for(let i=1;i<path.length;i++){const ax=(path[i-1][0]-p.x)*k,ay=path[i-1][1]-p.y,bx=(path[i][0]-p.x)*k,by=path[i][1]-p.y,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let t=L?-(ax*dx+ay*dy)/L:0;t=Math.max(0,Math.min(1,t));const cx=ax+t*dx,cy=ay+t*dy,m=Math.hypot(cx,cy)*69.05;if(m<mn){mn=m;mp=[cx,cy]}}return {m:mn,dir:mp?(Math.abs(mp[0])>Math.abs(mp[1])?(mp[0]>0?"E":"W"):(mp[1]>0?"N":"S")):"N"}};
@@ -865,7 +890,7 @@ function checks(){
   add(d.gen!=="None yet","stop","Rule 59A-36.025 requires an alternate power source.","gen");
   add(beds>0&&num("cooled")>=needSq,"stop",`Cooled area must be at least ${needSq||"—"} sq ft for ${plan||"—"} planned residents.`,"cooled");
   const gas=val("fuel").startsWith("Piped");
-  add(gas||num("fuelHrs")>=48,"stop","Store at least 48 hours of fuel on site, or use piped natural gas.","fuelHrs");
+  add(gas||num("fuelHrs")>=FUELH(),"stop",`Store at least ${FUELH()} hours of fuel on site (${BIG()?"17 or more beds":"16 beds or fewer"}, Rule 59A-36.025), or use piped natural gas.`,"fuelHrs");
   const fuelV=vend.filter(x=>x.role==="Fuel supplier");
   add(gas||fuelV.length,"stop",`You use ${val("fuel").toLowerCase()}; list your fuel supplier and agreement.`,"vend");
   add(!(gas&&fuelV.some(x=>/propane|diesel|gas/i.test(x.org||""))),"fix","3.3.1 says piped natural gas, but a fuel supplier is listed. Make the generator fuel the same everywhere, including the EECP.","fuel");
@@ -1000,7 +1025,7 @@ BIOLOGICAL HAZARDS
 
 PAST EXPERIENCE AND LESSONS LEARNED
 ${llTxt||need("at least one recent event or drill, what happened, and what you changed")}`,"rn"],
-   ["2.2.1","Year built and type of construction",`Year built: ${v("built","year built")}\nType of construction: ${v("constr","construction")}`],
+   ["2.2.1","Year built and type of construction",`Year built: ${v("built","year built")}\nType of construction: ${v("constr","construction")}${has(d.livArea)?`\nBuilding size: approximately ${Number(d.livArea).toLocaleString()} square feet under air`:""}${has(d.nBldg)&&+d.nBldg>1?`\nBuildings on the property: ${d.nBldg}`:""}${num("stories")>1?`\nStories: ${num("stories")}`:""}`],
    ["2.2.1.1","Subsequent construction or renovation",val("reno")?val("reno"):"No substantial construction or renovation since the facility was built."],
    ["2.2.2","First finished floor elevation",`${v("elev","elevation")}${/^X/.test(val("flood"))?` The facility is in FEMA flood zone ${val("flood")}, outside the 1% annual-chance (100-year) floodplain.`:""}`],
    ["2.2.3","Hurricane evacuation zone",val("zone")&&val("zone")!=="None"?"Zone "+val("zone"):"None"],
@@ -1037,7 +1062,7 @@ ${logi&&logi.name?`Logistics Coordinator (${logi.name}): checks and restocks foo
 Duties by hazard, before, during and after an emergency, are in the SOPs (Appendix C).`,"rn"],
    ["3.2.2","Activating 24-hour emergency staffing",`When the plan is activated, the Administrator or Alternate Administrator calls every staff member using the roster in Appendix B, with a text message follow-up, and confirms who will report and when. Staff on duty remain until relieved. The schedule changes to 12-hour shifts with at least ${staffMin} trained staff on site around the clock, plus extra staff before, during and after the storm. If staff cannot report, the Administrator fills the gap with off-duty staff and staff from affiliated facilities. Staffing continues 24 hours a day until the emergency has ended and normal schedules resume.`,"n"],
    ["3.2.3","Reporting to work during an emergency",`Reporting to work during an emergency is a condition of employment and is in every job description, which staff sign when hired. Staff are told their assigned shift when the plan is activated. Staff who must stay on site are given meals, water and a place to rest, and may shelter their immediate family at the facility as described in Section 3.6.3. Staff who cannot report must call the Administrator as early as possible.`,"n"],
-   ["3.3.1","Emergency power and fuel source (EECP)",`The facility has a ${val("gen").toLowerCase()||need("generator type")} generator${val("genMake")?` (${val("genMake")})`:""} that powers the ${(val("genCover")||need("what it powers")).toLowerCase()}, fueled by ${val("fuel").toLowerCase()||need("fuel")}${val("fuelDist")?` supplied by ${val("fuelDist")}`:""}. ${gas?`Piped natural gas meets the on-site fuel requirement. If gas service is interrupted, the facility will ${(val("gasBackup")||"evacuate residents under this plan").replace(/^./,c=>c.toLowerCase())}.`:`At least ${num("fuelHrs")||48} hours of fuel are kept on site, and the fuel supplier in Appendix D delivers more so the generator can run at least 96 hours.`} The generator keeps the cooled area of ${num("cooled")||need("square feet")} sq ft${fp&&fp.cool.length&&fp.cool.length<fp.all?` (${rlist(fp.cool)})`:fp&&fp.cool.length?" (the entire building)":""} at or below 81°F for at least 96 hours after loss of power, which is more than the ${needSq||need("required")} sq ft required for ${plan80||"—"} residents (20 sq ft each at 80% of licensed capacity). The generator is serviced under agreement and tested regularly. Full details are in the Emergency Environmental Control Plan (Appendix G).`,"n"],
+   ["3.3.1","Emergency power and fuel source (EECP)",`The facility has a ${val("gen").toLowerCase()||need("generator type")} generator${val("genMake")?` (${val("genMake")})`:""} that powers the ${(val("genCover")||need("what it powers")).toLowerCase()}, fueled by ${val("fuel").toLowerCase()||need("fuel")}${val("fuelDist")?` supplied by ${val("fuelDist")}`:""}. ${gas?`Piped natural gas meets the on-site fuel requirement. If gas service is interrupted, the facility will ${(val("gasBackup")||"evacuate residents under this plan").replace(/^./,c=>c.toLowerCase())}.`:`At least ${num("fuelHrs")||FUELH()} hours of fuel are kept on site, and the fuel supplier in Appendix D delivers more so the generator can run at least 96 hours.`} The generator keeps the cooled area of ${num("cooled")||need("square feet")} sq ft${fp&&fp.cool.length&&fp.cool.length<fp.all?` (${rlist(fp.cool)})`:fp&&fp.cool.length?" (the entire building)":""} at or below 81°F for at least 96 hours after loss of power, which is more than the ${needSq||need("required")} sq ft required for ${plan80||"—"} residents (20 sq ft each at 80% of licensed capacity). The generator is serviced under agreement and tested regularly. Full details are in the Emergency Environmental Control Plan (Appendix G).`,"n"],
    ["3.3.2","3-day supplies and sleeping arrangements",`The facility keeps at least a ${Math.max(3,num("days")||3)}-day supply of everything residents and staff need, stored in the ${(val("storage")||need("storage location")).replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())}:
 • Food: non-perishable food and drinks that meet residents' therapeutic diets and textures, with a manual can opener and paper goods.
 • Water: ${water} gallon(s) of drinking water per person per day, ${gal||need("total")} gallons for ${beds||"—"} residents and ${staffMin} staff for 3 days, dated and rotated.
@@ -1066,9 +1091,9 @@ Transportation agreements: ${val("trans")||need("transportation")}${val("transNa
    ["3.5.2.2","Pre-determined evacuation locations",`Primary receiving facility: ${host1}\n${v("host1Addr","address")}\nPhone: ${v("host1Ph","phone")}${r1.mi1?`\nAbout ${r1.mi1} miles, ${r1.min1} minutes by car.`:""}\n\nAlternate receiving facility: ${host2}\n${v("host2Addr","address")}\nPhone: ${v("host2Ph","phone")}${r2.mi1?`\nAbout ${r2.mi1} miles, ${r2.min1} minutes by car.`:""}`,"r"],
    ["3.5.2.3","Primary and secondary evacuation routes",`${rt([val("route1"),val("route2")],val("host1Addr")||"address",host1)}\n\n${rt([val("route3"),val("route4")],val("host2Addr")||"address",host2)}\n\nThe alternate routes avoid the primary route so one closure cannot block both. Drivers are given street-level maps with turn-by-turn directions for both routes to each location (Appendix E) and check road conditions before leaving.`,"r"],
    ["3.5.3.1","Time needed to evacuate all residents",`About ${num("evacHrs")||need("hours")} hours to evacuate all residents, including loading residents, medications, records and supplies and driving to the receiving facility. For hurricanes, the decision is made early enough that all movement is finished before tropical-storm-force winds (39 mph) arrive, as forecast by the National Hurricane Center (nhc.noaa.gov).`],
-   ["3.5.3.2","Time needed to relocate residents inside the facility",`About ${num("relocMin")||need("minutes")} minutes to move all residents to the designated safe area inside the facility${fp&&fp.interior.length?` (${rlist(fp.interior)}, away from windows)`:""}, as marked on the floor plan.`],
-   ["3.5.4.1","Transportation arrangements",`${val("trans")||need("transportation")}${val("transName")?`: ${val("transName")}`:""}. ${d.transWc==="Yes"?"Vehicles can carry wheelchairs and walkers.":"Residents who use wheelchairs transfer to a seat with staff help, and the wheelchair travels with them."} Each vehicle's capacity is listed in its signed agreement, which is reviewed and renewed every year and attached in Appendix D. If these vehicles are unavailable, the receiving facility or a contracted transport company is called.`,"r"],
-   ["3.5.4.2","Staff accompanying evacuating residents",`At least one staff member rides in every vehicle with residents and carries a copy of the emergency log and a charged cell phone. Staff stay with residents until each one is checked in at the receiving facility, then continue caring for them there, working the shifts set by the Administrator. Accompanying residents is a condition of employment.`,"n"],
+   ["3.5.3.2","Time needed to relocate residents inside the facility",`About ${num("relocMin")||need("minutes")} minutes to move all residents to the designated safe area inside the facility${num("stories")>1?". Residents on upper floors are brought down by stairway with staff assistance and evacuation chairs; elevators are not used during a fire or when power is unstable":""}${fp&&fp.interior.length?` (${rlist(fp.interior)}, away from windows)`:""}, as marked on the floor plan.`],
+   ["3.5.4.1","Transportation arrangements",`${val("trans")||need("transportation")}${val("transName")?`: ${val("transName")}`:""}. ${d.transWc==="Yes"?"Vehicles can carry wheelchairs and walkers.":"Residents who use wheelchairs transfer to a seat with staff help, and the wheelchair travels with them."} Each vehicle's capacity is listed in its signed agreement, which is reviewed and renewed every year and attached in Appendix D. If these vehicles are unavailable, the receiving facility or a contracted transport company is called.${BIG()?` Transportation is planned for all ${num("beds")} licensed beds${num("wc")?`, including ${num("wc")} wheelchair positions`:""}. Residents leave in planned groups: those who need the most help and those on oxygen or other equipment travel first, with their medications and records, followed by residents who can walk on their own. Each vehicle has a manifest that is checked against the emergency log on departure and arrival.`:""}`,"r"],
+   ["3.5.4.2","Staff accompanying evacuating residents",`At least one staff member rides in every vehicle with residents${BIG()?", with at least one staff member for every 10 residents on buses,":""} and carries a copy of the emergency log and a charged cell phone. Staff stay with residents until each one is checked in at the receiving facility, then continue caring for them there, working the shifts set by the Administrator. Accompanying residents is a condition of employment.`,"n"],
    ["3.5.4.3","Accounting for all residents before leaving",`Before leaving, the Administrator or person in charge walks every room, bathroom, closet and outdoor area and checks each resident off the emergency log as they board. The log also lists any resident on a leave of absence, in the hospital, or picked up by a responsible party, with where they are and a phone number; those residents are called to confirm they are safe. A final head count is taken in each vehicle before it leaves.`,"n"],
    ["3.5.4.4","Tracking residents after relocation",`On arrival, staff count residents against the emergency log, record the arrival time and report the arrival to the Administrator. Each resident wears a name tag with the facility's name, and an emergency information sheet (name, date of birth, photo, medications, allergies, diagnoses, physician and responsible party; no Social Security numbers) travels with them. The log is updated whenever a resident is hospitalized, discharged or picked up, with the time and destination, and reported in HFRS.`,"n"],
    ["3.5.4.5","Provisions that go with each resident",`The Records and Medication Coordinator${recs&&recs.name?` (${recs.name})`:""} and direct care staff pack, for each resident: at least a 7-day supply of medications with the medication records; clothing for at least 3 days; toiletries and personal care and incontinence supplies; a pillow and blanket; glasses, hearing aids, dentures and mobility aids; and the emergency information sheet. Staff bring 3 days of food, water and supplies from the facility. If the stay is extended, the Administrator reorders medications through the pharmacy and restocks supplies from the vendors in Appendix D.`,"n"],
@@ -1097,7 +1122,7 @@ Transportation agreements: ${val("trans")||need("transportation")}${val("transNa
    ["5.1.1","Legal authorities","Chapter 252, Florida Statutes (Emergency Management)\nChapter 408, Part II, Florida Statutes, including s. 408.821\nChapter 429, Part I, Florida Statutes\nChapter 419, Florida Statutes\nChapter 59A-35, Florida Administrative Code\nChapter 59A-36, Florida Administrative Code, including Rules 59A-36.019 and 59A-36.025"],
    ["5.1.2","Reference materials","AHCA Minimum Emergency Management Planning Criteria for Assisted Living Facilities (AHCA Form 3180-5006)\n"+CEM()+", healthcare CEMP program guidance\nNational Hurricane Center (nhc.noaa.gov) and National Weather Service\nFlorida Division of Emergency Management Know Your Zone and FEMA Flood Map Service Center"],
    ["5.2.2","Roster of key disaster roles",team.map(p=>`${p.name||need("name")} – ${p.role}\nPhone: ${p.phone||need("phone")}  Email: ${p.email||need("email")}${p.home?"\nAddress: "+p.home:""}`).join("\n\n"),"r"],
-   ["5.2.3","Emergency service contacts",`${vRows.join("\n")||need("vendors")}\n${CEM()}${CTY().ph?": "+CTY().ph:""}\nAHCA area office, ${AHCA().city}${AHCA().ph?": "+AHCA().ph:""}\nPolice, fire and EMS: 911`,"r"]]]];
+   ["5.2.3","Emergency service contacts",`${vRows.join("\n")||need("vendors")}\n${CEM()}${CTY().ph?": "+CTY().ph:""}\nAHCA area office, ${AHCA().city}${AHCA().ph?": "+AHCA().ph:""}${val("police")?`\nLaw enforcement: ${val("police")} (non-emergency line on file at the facility)`:""}${val("fireStn")?`\nNearest fire station: ${val("fireStn")}`:""}${val("hospital")?`\nNearest hospital emergency department: ${val("hospital")}`:""}\nPolice, fire and EMS: 911`,"r"]]]];
   if(!raw&&d.custom)S.forEach(sc=>sc[1].forEach(it=>{const c=d.custom[it[0]];if(c&&c.text)it[2]=c.text}));
   return S;
 }
@@ -1215,7 +1240,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-plandoc]")
 function renderCards(){
   const beds=num("beds"),plan=Math.ceil(beds*.8),needSq=plan*20,gas=val("fuel").startsWith("Piped");
   const appr=has(d.appr)?new Date(Date.parse(d.appr)):null,due=appr?new Date(appr.getFullYear()+1,appr.getMonth(),appr.getDate()):null;
-  $("#cards").innerHTML=`<div class="card"><h3>Generator math</h3><p>${plan||"—"} planned residents (80% of ${beds||"—"} beds) × 20 sq ft</p><div class="big ${beds&&num("cooled")>=needSq?"good":"bad"}">${num("cooled")} / ${needSq||"—"} sq ft</div><p>Fuel: <b class="${gas||num("fuelHrs")>=48?"good":"bad"}">${gas?"piped natural gas":num("fuelHrs")+" of 48 hours on site"}</b></p></div>
+  $("#cards").innerHTML=`<div class="card"><h3>Generator math</h3><p>${plan||"—"} planned residents (80% of ${beds||"—"} beds) × 20 sq ft</p><div class="big ${beds&&num("cooled")>=needSq?"good":"bad"}">${num("cooled")} / ${needSq||"—"} sq ft</div><p>Fuel: <b class="${gas||num("fuelHrs")>=FUELH()?"good":"bad"}">${gas?"piped natural gas":num("fuelHrs")+" of "+FUELH()+" hours on site"}</b></p></div>
   <div class="card"><h3>Fees and dates</h3><div class="big">${isPBC()?"$93.75":"Review fee"}</div><p>${isPBC()?"CEMP review (3 hours), effective April 1, 2026. EECP review: $62.50.":esc(CTY().fee||"Each county sets its own review fee under Chapter 27P-20, F.A.C. Ask when you submit.")}</p><p>${has(d.planExp)?`Plan expires <b>${fdate(d.planExp)}</b>. Submit by <b>${new Date(Date.parse(d.planExp)-75*864e5).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</b>: first reviews take up to 60 days, revisions up to 15.`:due?`Next renewal: <b>${due.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</b>`:"New facility: EECP must be approved before the CEMP."}</p><p>The EECP must be fully rewritten for each review.</p></div>
   <div class="card"><h3>Where it goes</h3>${whereCard()}</div>`;
 }
@@ -1243,7 +1268,7 @@ const copy=async(txt,msg)=>{try{await navigator.clipboard.writeText(txt);$("#sta
 $("#items").addEventListener("click",async e=>{const t=e.target;
   if(t.dataset.copy!==undefined){const j=+t.dataset.copy;copy($("#a-"+j).textContent,"Copied "+answers()[sec][1][j][0]+".");t.textContent="Copied";setTimeout(()=>t.textContent="Copy",1500)}
   if(t.dataset.ai!==undefined&&AI){const j=+t.dataset.ai,[n,q,a]=answers()[sec][1][j],box=$("#a-"+j);if(t.disabled)return;t.disabled=true;const old=box.textContent;box.textContent="Thinking...";
-    const prompt=`You are helping a small Florida assisted living facility (${num("beds")||6} beds, ${CN()}) answer item ${n} ("${q}") of its Comprehensive Emergency Management Plan under AHCA's Minimum Emergency Management Planning Criteria. Improve this answer so it is specific, clear and complete for a county reviewer. Rules: keep it under 170 words; plain text, no markdown; do not invent names, phone numbers, dates, vendors or agreements; keep any [needs: ...] text as is; use the facility facts given.\nFacts: incident commander ${byRole(ROLES[0])?.name||"unknown"}, alternate ${byRole(ROLES[1])?.name||"unknown"}, evacuation zone ${val("zone")}, fuel ${val("fuel")}, receiving facility ${val("host1")||"unknown"}.\nCurrent answer:\n${old}`;
+    const prompt=`You are helping a Florida assisted living facility (${num("beds")||6} beds, ${CN()}) answer item ${n} ("${q}") of its Comprehensive Emergency Management Plan under AHCA's Minimum Emergency Management Planning Criteria. Improve this answer so it is specific, clear and complete for a county reviewer. Rules: keep it under 170 words; plain text, no markdown; do not invent names, phone numbers, dates, vendors or agreements; keep any [needs: ...] text as is; use the facility facts given.\nFacts: incident commander ${byRole(ROLES[0])?.name||"unknown"}, alternate ${byRole(ROLES[1])?.name||"unknown"}, evacuation zone ${val("zone")}, fuel ${val("fuel")}, receiving facility ${val("host1")||"unknown"}.\nCurrent answer:\n${old}`;
     try{const r=await AI(prompt,{modelTier:"default",onText:({text})=>{box.textContent=text}});box.textContent=r.text;$("#status").textContent="Claude's version is shown; review it before copying."}
     catch(err){box.textContent=old;$("#status").textContent=err&&err.code==="rate_limited"?"Too many requests; try again shortly.":"Claude couldn't help with this item right now.";if(err&&err.code==="not_granted")AI=null}
     t.disabled=false}});
@@ -1252,9 +1277,35 @@ $("#att").addEventListener("change",e=>{const fn=e.target.dataset.att;if(!fn)ret
 
 /* ---------- guided app shell ---------- */
 let LOOKING=false,VIEW="home";
-function runLookup(a){
-  a=String(a||"").trim();if(!a||LOOKING)return;d.lookAddr=a;
-  const KEYS=["addr","city","zip","zone","flood","epz","built","elev","roadN","roadS","roadE","roadW","hwy","railFEC","railTri","parcel","fireAHJ"];
+
+/* ---------- address autocomplete (Esri suggest, Florida only) ---------- */
+const AC={box:null,inp:null,items:[],idx:-1,t:0,cache:{},
+ url:q=>"https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/suggest?f=json&maxSuggestions=7&countryCode=USA&category=Address,Postal,Subaddress&searchExtent=-87.7,24.3,-79.8,31.1&text="+encodeURIComponent(q)+(d&&d.lat?`&location=${d.lon},${d.lat}`:""),
+ ensure(){if(this.box)return;const b=document.createElement("ul");b.id="acList";b.className="acbox";b.setAttribute("role","listbox");b.hidden=true;document.body.appendChild(b);this.box=b;
+  b.addEventListener("mousedown",e=>{const li=e.target.closest("li[data-i]");if(li){e.preventDefault();this.pick(+li.dataset.i)}})},
+ place(){const r=(this.inp.closest(".search")||this.inp).getBoundingClientRect();Object.assign(this.box.style,{left:r.left+scrollX+"px",top:r.bottom+scrollY+6+"px",width:Math.max(r.width,280)+"px"})},
+ close(){if(this.box)this.box.hidden=true;if(this.inp)this.inp.setAttribute("aria-expanded","false");this.idx=-1},
+ show(){const b=this.box;if(!this.items.length){this.close();return}b.innerHTML=this.items.map((x,i)=>{const [st,...rest]=x.text.replace(/,\s*FL,\s*(\d{5})/,", FL $1").split(", ");return `<li role="option" id="ac${i}" data-i="${i}" aria-selected="${i===this.idx}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span><b>${esc(st)}</b> ${esc(rest.filter(r=>r!=="USA").join(", "))}</span></li>`}).join("")+`<li class="acfoot">Florida addresses · Esri</li>`;
+  this.place();b.hidden=false;this.inp.setAttribute("aria-expanded","true");if(this.idx>=0)this.inp.setAttribute("aria-activedescendant","ac"+this.idx);else this.inp.removeAttribute("aria-activedescendant")},
+ async query(inp){const q=inp.value.trim();this.inp=inp;delete inp.dataset.mk;if(q.length<3||!/\d|[a-z]{4}/i.test(q)){this.close();return}this.ensure();
+  try{const j=this.cache[q]||(this.cache[q]=await fetch(this.url(q)).then(r=>r.json()));if(inp!==document.activeElement||inp.value.trim()!==q)return;
+   this.items=(j.suggestions||[]).filter(x=>!x.isCollection&&/,\s*(FL|Florida)\b/i.test(x.text));this.idx=-1;this.show()}catch(e){this.close()}},
+ pick(i){const x=this.items[i],inp=this.inp;if(!x||!inp)return;const parts=x.text.replace(/,\s*USA$/,"").split(/,\s*/);this.close();
+  const k=inp.dataset.k||"",hm=k.match(/^host([12])Street$/);
+  if(hm){const n=hm[1],set=(f,v)=>{const el=document.querySelector(`[data-k="host${n}${f}"]`);if(el){el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}))}};set("Street",parts[0]||"");set("City",parts[1]||"");set("Zip",(x.text.match(/\b(\d{5})\b(?!.*\b\d{5}\b)/)||[])[1]||"");return}
+  inp.value=x.text.replace(/,\s*USA$/,"").replace(/,\s*FL,\s*(\d{5})/,", FL $1");inp.dataset.mk=x.magicKey;
+  if(inp.dataset.ac==="go")runLookup(inp.value,x.magicKey);else inp.dispatchEvent(new Event("input",{bubbles:true}))}};
+document.addEventListener("input",e=>{const t=e.target;if(!(t.dataset&&(t.dataset.ac||/^host[12]Street$/.test(t.dataset.k||""))))return;clearTimeout(AC.t);AC.t=setTimeout(()=>AC.query(t),170)});
+document.addEventListener("keydown",e=>{const t=e.target;if(!AC.box||AC.box.hidden||t!==AC.inp)return;
+ if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const n=AC.items.length;AC.idx=(AC.idx+(e.key==="ArrowDown"?1:-1)+n)%n;AC.show()}
+ else if(e.key==="Enter"&&AC.idx>=0){e.preventDefault();AC.pick(AC.idx)}
+ else if(e.key==="Enter"&&AC.items.length&&t.dataset.ac==="go"){e.preventDefault();AC.pick(0)}
+ else if(e.key==="Escape"){AC.close()}},true);
+document.addEventListener("focusout",e=>{if(e.target===AC.inp)setTimeout(()=>AC.close(),120)});
+addEventListener("resize",()=>AC.box&&!AC.box.hidden&&AC.place());
+function runLookup(a,mk){
+  a=String(a||"").trim().replace(/,\s*USA$/i,"").replace(/,\s*(FL|Florida),\s*(\d{5})/i,", FL $2");if(!a||LOOKING)return;d.lookAddr=a;
+  const KEYS=["addr","city","zip","county","zone","flood","epz","built","constr","livArea","elev","roadN","roadS","roadE","roadW","hwy","railFEC","railTri","railOther","parcel","fireAHJ","fireStn","police","hospital"];
   const before=Object.fromEntries(KEYS.map(k=>[k,d[k]]));
   const m=a.match(/^\s*(.+?)\s*,\s*([A-Za-z .'-]+?)\s*,?\s*(?:FL|Florida)?\s*(\d{5})?\s*$/i);
   if(m){d.addr=m[1];d.city=m[2].replace(/\s*(FL|Florida)$/i,"").trim();if(m[3])d.zip=m[3]}else d.addr=a;
@@ -1262,7 +1313,7 @@ function runLookup(a){
   mark();if(isSample){isSample=false}d.started=true;LOOKING=true;
   LOOK_HTML="<li><span></span><span>Street, city and ZIP filled in. Checking county, FEMA, USGS and property records for the rest (about 10 seconds)…</span></li>";
   renderForm();refresh();
-  lookup(a).then(r=>{d._auto=KEYS.filter(k=>has(d[k]));LOOK_HTML=`<p class="filled">Filled ${d._auto.length} answers automatically. They're marked in green on Facility details; change anything that looks wrong.</p>`+foundHTML(r)})
+  lookup(a,mk).then(r=>{d._auto=KEYS.filter(k=>has(d[k]));LOOK_HTML=`<p class="filled">Filled ${d._auto.length} answers automatically. They're marked in green on Facility details; change anything that looks wrong.</p>`+foundHTML(r)})
    .catch(err=>{mark();LOOK_HTML=`<li><span class="no">!</span><span>Filled street, city and ZIP. ${esc(err.name==="AbortError"?"A records source took too long; click Look it up again.":/fetch|network|Failed/i.test(err.message)?"The public-records lookup is blocked when the tool runs inside Claude. Open the downloaded ALF-CEMP-Builder.html file (or the hosted website) to fill the rest automatically.":err.message)}</span></li>`})
    .finally(()=>{LOOKING=false;renderForm();refresh();window.ATT&&window.ATT.autoRoutes&&window.ATT.autoRoutes()});
 }
@@ -1274,12 +1325,12 @@ const FLOOR_OK=()=>!!(window.ATT&&window.ATT.floorReady&&window.ATT.floorReady()
 const ROAD=[
  {t:"Choose and check the house",s:"Location decides how hard everything else will be.",i:[
   ["Look up the address","Evacuation zone, flood zone, fire authority, nearby roads and the building outline come from public records in about 10 seconds.",{go:"home",l:"Look up my address"},()=>!!d.lat],
-  ["Confirm zoning and spacing","Florida generally treats a licensed home with 6 or fewer residents as a single-family use, but it can't be within 1,000 feet of another such home (s. 419.001, F.S.). Confirm with your city or county zoning office before you buy or sign a lease.",{url:"https://www.flsenate.gov/Laws/Statutes/2025/419.001",l:"Read s. 419.001"}],
+  [(+d.beds||0)<=6?"Confirm zoning and spacing":"Confirm zoning for your size",(+d.beds||0)<=6?"Florida generally treats a licensed home with 6 or fewer residents as a single-family use, but it can't be within 1,000 feet of another such home (s. 419.001, F.S.). Confirm with your city or county zoning office before you buy or sign a lease.":(+d.beds||0)<=14?"Homes for 7 to 14 residents are community residential homes under s. 419.001, F.S. You must notify your city or county before opening, and spacing rules apply. Confirm with your local zoning office before you buy or sign a lease.":"Facilities for more than 14 residents need the zoning your city or county requires for assisted living, often a commercial, institutional or special-exception approval. Confirm with your local zoning office before you buy or sign a lease.",{url:"https://www.flsenate.gov/Laws/Statutes/2025/419.001",l:"Read s. 419.001"}],
   ["Review the evacuation and flood zone","A home in a storm-surge zone evacuates for many storms, so it needs strong host agreements and practiced evacuations. The zones fill in on Facility details.",{go:"plan",step:0,l:"See my zones"},()=>!!d.lat]]},
  {t:"Make the house safe and ready",s:"Talk to the fire authority before you spend money.",i:[
   ["Meet your fire authority early","The fire marshal sets alarm, smoke detection, sprinkler and exit requirements based on how quickly your residents can get out. Ask for a walk-through or plan review before you renovate.",{go:"plan",step:0,l:"Who is my fire authority?"}],
   ["Draw the floor plan","No plans for the house? We draw one from your building's outline in public records. It becomes all four required maps and measures your cooled area.",{go:"floor",l:"Open the floor plan builder"},()=>FLOOR_OK()],
-  ["Install the generator, fuel and CO alarm","Rule 59A-36.025: keep a cooled area at or below 81°F for 96 hours (20 sq ft per resident, figured at 80% of licensed beds) and keep 48 hours of fuel on site unless you use piped natural gas. Pull the electrical and gas permits.",{go:"plan",step:3,l:"Enter generator details"}]]},
+  ["Install the generator, fuel and CO alarm","Rule 59A-36.025: keep a cooled area at or below 81°F for 96 hours (20 sq ft per resident, figured at 80% of licensed beds) and keep 48 hours of fuel on site (72 hours for 17 or more beds) unless you use piped natural gas. Pull the electrical and gas permits.",{go:"plan",step:3,l:"Enter generator details"}]]},
  {t:"Get the emergency power plan (EECP) approved",s:"Its approval letter goes into the CEMP as Appendix G.",i:[
   ["Write the EECP","The tool writes it from your generator, fuel and cooled-area answers.",{open:"eecp",l:"Open the EECP"}],
   ["Submit it to county emergency management","Review fee $62.50. Keep the approval letter; AHCA also needs proof the plan was approved.",{go:"plan",step:3,l:"Enter the approval date"},()=>has(d.eecp)]]},
@@ -1339,17 +1390,18 @@ function renderSteps(){const C=checks().filter(c=>!c.ok&&c.lvl!=="tip");$("#step
 function renderView(k){if(k==="home")renderHome();if(k==="roadmap")renderRoadmap();if(k==="plan"){renderForm();renderPanel()}if(k==="floor"&&window.ATT)window.ATT.floorView($("#floorView"));if(k==="files"&&window.ATT)window.ATT.list();if(k==="answers")renderItems();if(k==="submit"){renderSubmit();renderCards()}}
 function go(k,noFocus){if(!visViews().some(v=>v[0]===k))k="home";VIEW=k;document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+k);renderView(k);renderNav();try{history.replaceState(null,"","#"+k)}catch(e){}window.scrollTo(0,0);
   if(!noFocus){const h=document.querySelector("#v-"+k+" h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
-function startPath(mode){d=blankData(mode);isSample=false;LOOK_HTML="";step=0;sec=0;save();renderForm();refresh();go("home")}
+let PEND=null;try{const q=new URLSearchParams(location.search);if(q.get("addr"))PEND={a:q.get("addr"),mk:q.get("mk")||""};if(PEND)history.replaceState(null,"",location.pathname)}catch(e){}
+function startPath(mode){d=blankData(mode);isSample=false;{const P=PEND;PEND=null;if(P)setTimeout(()=>{go("home");runLookup(P.a,P.mk)},60)}LOOK_HTML="";step=0;sec=0;save();renderForm();refresh();go("home")}
 document.addEventListener("click",e=>{const t=e.target.closest("button,a");if(!t)return;
   if(t.dataset.start){startPath(t.dataset.start);return}
   if(t.dataset.nav){if(window.ATT&&window.ATT.WS&&window.ATT.WS.id)window.ATT.WS.close();if(t.dataset.step!==undefined){step=+t.dataset.step}go(t.dataset.nav);return}
   if(t.dataset.setmode){d.mode=t.dataset.setmode;save();renderForm();refresh();go("home");return}
-  if(t.id==="homeLook"){runLookup($("#homeAddr").value);return}
+  if(t.id==="homeLook"){runLookup($("#homeAddr").value,$("#homeAddr").dataset.mk);return}
   if(t.id==="focusAddr"){const i=$("#homeAddr");i.focus();i.select();return}
   if(t.id==="resetAsk"){$("#resetBox").innerHTML=`<div class="confirm"><span class="warn">Erase everything entered on this computer?</span><button type="button" class="btn sm" id="resetYes">Yes, erase it</button><button type="button" class="btn ghost sm" id="resetNo">Keep it</button></div>`;return}
   if(t.id==="resetNo"){$("#resetBox").innerHTML="";return}
   if(t.id==="resetYes"){try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+"-att")}catch(x){}d=blankData("new");d.started=false;isSample=false;LOOK_HTML="";step=0;save();renderForm();refresh();go("home")}});
-document.addEventListener("keydown",e=>{if(e.target.id==="homeAddr"&&e.key==="Enter"){e.preventDefault();runLookup(e.target.value)}});
+document.addEventListener("keydown",e=>{if(e.target.id==="homeAddr"&&e.key==="Enter"&&!e.defaultPrevented){e.preventDefault();runLookup(e.target.value,e.target.dataset.mk)}});
 document.addEventListener("change",e=>{const k=e.target.dataset.road;if(!k)return;d.road=d.road||{};d.road[k]=e.target.checked;save();renderRoadmap();renderNav();const n=document.getElementById("rm-"+k);if(n)n.focus()});
 
 
@@ -1373,14 +1425,14 @@ function renderChrome(){const R=readiness();$("#tbPct").textContent=R.pct+"%";co
  $("#planLead").textContent=d.mode==="new"?"Seven short groups. Answer what you know; anything blank shows up as a gap on the right, so you can come back to it.":"Enter each fact once. The tool writes every answer, keeps names and roles consistent, and flags what county reviewers send back.";renderNav()}
 function renderHome(){
   const el=$("#v-home");
-  if(!d.started){el.innerHTML=`<div class="vhead hero2"><p class="eyebrow">Florida · Assisted living · All 67 counties</p><h1>Your CEMP, done in an afternoon.</h1><p class="lead">Type your address and we pull your zones, roads and building outline from public records. Then we write every plan answer and every attachment for you, written for your county.</p></div>
+  if(!d.started){el.innerHTML=`<div class="vhead hero2"><p class="eyebrow">Florida · Assisted living · All 67 counties</p><h1>Your CEMP, made simple.</h1><p class="lead">Type your address and we pull your zones, roads and building outline from public records. Then we write every plan answer and every attachment for you, written for your county.</p>${PEND?`<p class="pendaddr">${ICON("pin")}<span><b>${esc(PEND.a)}</b><br>Choose new facility or renewal below and we'll look it up.</span></p>`:""}</div>
    <div class="paths"><button type="button" class="path" data-start="new"><span class="ic">${ICON("build",28)}</span><h2>I'm opening a new facility</h2><p>A guided path from picking the house to submitting your first plan.</p><ul><li>Step-by-step startup roadmap</li><li>Floor plan traced from your appraiser's sketch</li><li>Every agreement, map and log written for you</li></ul><span class="go">Start the guided setup →</span></button>
    <button type="button" class="path alt" data-start="renew"><span class="ic">${ICON("refresh",28)}</span><h2>I'm renewing my plan</h2><p>Update what changed and resubmit with confidence.</p><ul><li>Flags anything that expires before review</li><li>Walks you through every item, in your county's order</li><li>Fresh attachments with this year's dates</li></ul><span class="go">Start my renewal →</span></button></div>
-   <div class="trust2"><span><i></i>Built from plans that passed county review and AHCA inspections</span><span><i class="b"></i>Run by an assisted living owner and administrator</span><span><i class="c"></i>Written for your county, all 67 in Florida</span></div><p class="hint" style="margin-top:20px">Everything you enter stays in this browser (<a href="/privacy/" target="_blank" rel="noopener">privacy</a>). Never enter resident names or health records.</p>`;return}
+   <div class="trust2"><span><i></i>Written to Florida's AHCA criteria (Form 3180-5006)</span><span><i class="b"></i>Built by an ALF owner and administrator in Palm Beach County</span><span><i class="c"></i>Written for your county, all 67 in Florida</span></div><p class="hint" style="margin-top:20px">Everything you enter stays in this browser (<a href="/privacy/" target="_blank" rel="noopener">privacy</a>). Never enter resident names or health records.</p>`;return}
   const L=pathSteps(),nx=L.find(x=>!x.done)||L[L.length-1],isNew=d.mode==="new",st=navState();
   const title={roadmap:"Startup roadmap",plan:"Facility details",floor:"Floor plan and maps",files:"Documents to upload",answers:CTY().portalAnswers?"Portal answers":"Your written plan",submit:"Submit to the county"};
   el.innerHTML=`<div class="hero"><div class="vhead" style="margin:0"><p class="eyebrow">${isNew?"New facility":"Annual renewal"}</p><h1>${val("name")?esc(val("name")):d.lat?"Your facility":"Let's start with your address."}</h1><p class="lead">${d.lat?"Pick up where you left off. Every section updates the others, so nothing gets typed twice.":"One address fills in about 16 answers from public records."}</p></div>
-   <div class="search">${ICON("pin")}<input id="homeAddr" type="text" placeholder="Street, city, FL ZIP" value="${esc(d.lookAddr||(val("addr")?`${val("addr")}, ${val("city")}, FL ${val("zip")}`:""))}" aria-label="Facility address"><button type="button" class="btn" id="homeLook" ${LOOKING?"disabled":""}>${LOOKING?"Looking up…":d.lat?"Look up again":"Look it up"}</button></div>
+   <div class="search">${ICON("pin")}<input id="homeAddr" type="text" data-ac="go" autocomplete="off" placeholder="Start typing your address" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="acList" value="${esc(d.lookAddr||(val("addr")?`${val("addr")}, ${val("city")}, FL ${val("zip")}`:""))}" aria-label="Facility address"><button type="button" class="btn" id="homeLook" ${LOOKING?"disabled":""}>${LOOKING?"Looking up…":d.lat?"Look up again":"Look it up"}</button></div>
    ${LOOK_HTML&&!LOOKING&&d._auto?`<details class="foundd"><summary>✓ Filled ${d._auto.length} answers from public records · see what we found</summary><ul class="found" id="foundHome">${LOOK_HTML}</ul></details>`:`<ul class="found" id="foundHome">${LOOK_HTML}</ul>`}</div>
   <div class="hubnext"><div><small>Up next</small><h2>${esc(nx.t)}</h2><p>${esc(nx.s)}</p></div>${nx.k==="home"?`<button type="button" class="btn big" id="focusAddr">Type your address</button>`:`<button type="button" class="btn big" data-nav="${nx.k}">Continue →</button>`}</div>
   <h2 class="h2">Your plan</h2>
@@ -1441,7 +1493,7 @@ name:"Type it exactly as printed on your AHCA license, including words like “I
 short:"Any short nickname, like SP1. It's only used to name your files, for example “SP1 - Org Chart - 2026.pdf.”",
 lic:"Printed on your AHCA license. New facility without a license yet? Leave it blank; the plan will say “Pending.” Also enter it on the facility page in the county portal.",
 beds:"The number of beds on your AHCA license, not how many residents you have today.",
-spec:"Only if your license includes Extended Congregate Care, Limited Nursing Services or Limited Mental Health. Most small homes choose None.",
+spec:"Only if your license includes Extended Congregate Care, Limited Nursing Services or Limited Mental Health. Most facilities without a specialty license choose None.",
 zone:"The county's hurricane evacuation zone (A to E, or None). The address lookup fills it in. Outside Palm Beach County, use the Know Your Zone link the lookup gives you.",
 flood:"Your FEMA flood zone. X means minimal flood risk; A, AE and VE are higher-risk zones. The address lookup fills it in from FEMA's flood map.",
 epz:"Whether the facility is within 10 or 50 miles of a nuclear power plant (St. Lucie, Turkey Point, or Farley in Alabama). The address lookup measures the distance for you.",
@@ -1455,18 +1507,18 @@ team:"List everyone with a job in an emergency, once. The chain of command, org 
 "team.onsite":"Only people who actually work at this facility can be in the chain of command.",
 liaison:"The person AHCA contacts during emergencies (s. 408.821, F.S.). Usually the administrator.",
 hfrs:"The person who logs into AHCA's Health Facility Reporting System (HFRS) to report your status during an emergency, such as power, evacuation and number of residents.",
-minStaff:"The fewest trained staff needed on site to keep caring for residents. For a small home this is usually 1 or 2.",
+minStaff:"The fewest trained staff needed on site to keep caring for residents. Usually 1 or 2 for a 6-bed home; for larger facilities, base it on your overnight staffing.",
 noElec:"Do you accept residents who need electrically powered medical equipment to stay alive, such as a ventilator? Most small assisted living homes answer No.",
 gen:"Permanent standby generators are wired into the building and start on their own. Portable ones are rolled out and plugged in.",
 fuel:"Use the same answer everywhere, including your EECP. A mismatch, such as piped gas here and propane in the EECP, gets plans sent back.",
-fuelHrs:"Florida requires at least 48 hours of fuel stored on site for facilities your size, unless you use piped natural gas. Your installer or fuel company can tell you how long your tank lasts.",
+fuelHrs:"Florida requires at least 48 hours of fuel stored on site for 16 beds or fewer, and 72 hours for 17 or more, unless you use piped natural gas. Your installer or fuel company can tell you how long your tank lasts.",
 cooled:"Square feet kept at 81°F or cooler by the generator. You need 20 sq ft per resident, counted at 80% of your licensed beds. The floor plan builder measures this for you.",
 eecp:"The date on the county's approval letter for your Emergency Environmental Control Plan (your generator plan). New facility? Leave it blank until it's approved.",
 water:"Gallons of drinking water stored per person per day. The county uses 2; many facilities store 3.",
 host1:"Another assisted living facility that has signed an agreement to take your residents in an emergency. The county requires two, both assisted living facilities.",
 host2:"A second assisted living facility, different from the primary, for when the primary is full, damaged or in the storm's path. Choose one farther away if you can.",
 host1Ok:"Open the signed agreement and check that it names YOUR facility and YOUR address. Reviewers have sent plans back for agreements that named a different home.",host2Ok:"Open the signed agreement and check that it names YOUR facility and YOUR address.",host2Date:"The date the agreement was signed. Agreements are good for one year and can't expire within 60 days of when you submit.",
-evacHrs:"From the decision to leave until everyone has arrived. For a small home this is usually 2 to 3 hours.",
+evacHrs:"From the decision to leave until everyone has arrived. Usually 2 to 3 hours for a small home; larger facilities moving residents in several trips often need 8 to 12.",
 relocMin:"How long it takes to move everyone to the safe interior area, such as a hallway or interior bathroom, away from windows.",
 vend:"Every company you rely on in an emergency: generator service, fuel, food and water, and pharmacy at minimum. Each needs a signed agreement that names this facility.",
 "vend.ok":"Check the agreement itself. It must name this facility and this address, not another location.",
@@ -2275,7 +2327,7 @@ FV.setup=(body,s)=>{const o=s.opts,rec=s.rec;if(!rec&&v("addr")&&!FV.autoRec){FV
    <button type="button" class="btn" id="fpRec" ${v("addr")?"":"disabled"}>${rec&&rec.geo?"Look it up again":"Get my building outline"}</button> <span class="status" id="fpRecMsg">${rec&&rec.geo?`Found: ${rec.geo.W} × ${rec.geo.H} ft${rec.sqft?`, about ${rec.sqft.toLocaleString()} sq ft under roof`:""}.`:"Optional. You can also sketch without it."}</span>
    ${rec&&rec.geo?`<div class="mini">${svgPlan({plan:{W:rec.geo.W,H:rec.geo.H,outline:rec.geo.outline,lot:rec.geo.lot,north:rec.geo.north,rooms:[],doors:[],meet:[rec.geo.W/2,rec.geo.H+10]},maps:{}},"outline",{A:{info:new Map(),res:{}}})}</div>`:""}</div></section>
   <section class="card step"><span class="num">2</span><div><h3>How do you want to make it?</h3>
-   <div class="how3"><button type="button" class="how${s.how==="trace"?" on":""}" data-fphow="trace"><span class="tagp">Most accurate</span><b>Trace my property appraiser sketch</b><small>Screenshot the building drawing from your county's property record. We scale it to your building, and you box in the rooms on top.</small></button>
+   ${(+D().beds||0)>16?`<p class="warnbox" style="margin:0 0 12px">Larger buildings usually have architect's drawings. Choose <b>Upload my floor plan</b> above, add one page per floor, and mark the exits. The sketch tools work best for single-story buildings.</p>`:""}<div class="how3"><button type="button" class="how${s.how==="trace"?" on":""}" data-fphow="trace"><span class="tagp">Most accurate</span><b>Trace my property appraiser sketch</b><small>Screenshot the building drawing from your county's property record. We scale it to your building, and you box in the rooms on top.</small></button>
    <button type="button" class="how${s.how==="sketch"?" on":""}" data-fphow="sketch"><b>Sketch it myself</b><small>Drag boxes for rooms over your building outline. Rough is fine; walls snap square.</small></button>
    <button type="button" class="how${s.how==="auto"?" on":""}" data-fphow="auto"><b>Draw a typical layout for me</b><small>A standard single-family layout from your room counts. Good if you're still picking a house.</small></button></div>
    ${s.how==="auto"?`<div class="fields three"><div class="f"><label for="fpBeds">Bedrooms</label><input id="fpBeds" type="number" min="1" max="10" value="${esc(o.bedrooms)}"></div><div class="f"><label for="fpBaths">Bathrooms</label><input id="fpBaths" type="number" min="1" max="6" value="${esc(o.baths)}"></div>
