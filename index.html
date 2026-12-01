@@ -69,7 +69,7 @@ p{max-width:62ch}
 .board-body{display:grid;grid-template-columns:1fr 1fr}
 .plan{padding:18px;border-right:1px solid var(--line);background:linear-gradient(180deg,#FBFCFC,#F3F7F5)}
 .plan figcaption{font-size:13px;color:var(--mut);margin-top:8px}
-.route{stroke-dasharray:300;stroke-dashoffset:300}
+.route{stroke-dasharray:400;stroke-dashoffset:400}.route.r2{stroke-dasharray:7 6;stroke-dashoffset:0;opacity:0;transition:opacity .6s 1.6s}.loaded .route.r2{opacity:1;animation:none}
 .checks{list-style:none;padding:14px}
 .checks li{display:flex;gap:12px;align-items:flex-start;padding:11px 8px;font-size:14.5px;line-height:1.35;border-radius:10px}
 .checks li+li{border-top:1px dashed var(--line)}
@@ -230,6 +230,52 @@ footer{padding:80px 0 50px}
   .owner-tag{border-radius:16px;align-items:flex-start}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.route{stroke-dashoffset:0}html{scroll-behavior:auto}}
+
+/* ===== vibrant layer ===== */
+:root{--coral:#FF6B57;--sky:#2F9BEA;--sunb:#FFB627;--grape:#7B61FF}
+.hero::before,.hero::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(60px);opacity:.85;pointer-events:none}
+.hero{isolation:isolate;overflow:hidden;overflow:clip}
+.hero::before{width:560px;height:560px;right:-120px;top:40px;background:radial-gradient(circle,#5EEAD4,transparent 65%)}
+.hero::after{width:520px;height:520px;left:-160px;top:260px;background:radial-gradient(circle,#FFD37A,transparent 65%)}
+.hero .wrap{position:relative}
+.hero .wrap::before{content:"";position:absolute;z-index:-1;width:380px;height:380px;right:22%;top:-90px;border-radius:50%;filter:blur(80px);opacity:.6;background:radial-gradient(circle,#FF9F8F,transparent 65%)}
+.btn-main{background:linear-gradient(135deg,#0F766E,#14958A);box-shadow:0 10px 24px -10px rgba(15,118,110,.7)}
+.btn-main:hover{background:linear-gradient(135deg,#0B5F58,#0F766E)}
+.nav .btn-main{box-shadow:none}
+.proofline{display:flex;align-items:center;gap:10px;margin-top:22px;font-size:15px;font-weight:600;color:var(--ink)}
+.pdot{width:22px;height:22px;border-radius:50%;flex:none;background:var(--sunb) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-5' fill='none' stroke='%230F2622' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/15px no-repeat}
+.board{box-shadow:0 0 0 1px rgba(15,38,34,.06),0 50px 90px -30px rgba(15,118,110,.45),0 20px 40px -24px rgba(255,107,87,.35)}
+.checks li:nth-child(2).done .box{background:var(--sky)}.checks li:nth-child(3).done .box{background:var(--coral)}.checks li:nth-child(4).done .box{background:var(--grape)}
+.loaded .route.r2{animation-delay:1.4s}
+.board-foot{background:linear-gradient(90deg,#0F2622,#0B3B36)}
+.strip{background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,#14B8A6,#FFB627,#FF6B57) border-box;border:2px solid transparent;box-shadow:none}
+.mono{background:linear-gradient(135deg,#0B3B36,#0F766E)}
+.proof{padding:96px 0 10px}
+.proofgrid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:16px;align-items:stretch}
+.proofhead h2{font-size:clamp(30px,3.4vw,44px)}
+.proofhead p{color:var(--mut);margin-top:12px;font-size:17px}
+.ptile{border-radius:22px;padding:26px 22px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;min-height:190px;position:relative;overflow:hidden}
+.ptile::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.16)}
+.ptile b{font:780 26px/1.1 var(--disp);letter-spacing:-.03em;margin-bottom:8px}
+.ptile span{font-size:15px;opacity:.92;line-height:1.4}
+.t1{background:linear-gradient(150deg,#0F766E,#14B8A6)}.t2{background:linear-gradient(150deg,#E8503D,#FF8A5B)}.t3{background:linear-gradient(150deg,#1F7BD8,#5BB6F5)}
+.new{background:linear-gradient(160deg,#E9FBF6,#fff 60%)}
+.compare h3{color:var(--ink)}
+.cemp{background:radial-gradient(90% 120% at 0% 0%,#13615A,transparent 55%),radial-gradient(70% 90% at 100% 100%,#3B2A7A33,transparent 60%),#0B3B36}
+.cemp dt{display:flex;align-items:center;gap:8px}.cemp dt::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--sunb)}
+.cemp dl div:nth-child(2) dt::before{background:#5EEAD4}.cemp dl div:nth-child(3) dt::before{background:#FF9F8F}.cemp dl div:nth-child(4) dt::before{background:#9DB8FF}
+.next div{position:relative}
+.next div::before{content:"";display:block;height:5px;width:42px;border-radius:5px;margin-bottom:14px;background:var(--c,#14B8A6)}
+.next div:nth-child(1){--c:#2F9BEA}.next div:nth-child(2){--c:#FF6B57}.next div:nth-child(3){--c:#7B61FF}.next div:nth-child(4){--c:#FFB627}.next div:nth-child(5){--c:#14B8A6}
+.soon-h{display:flex;align-items:center;gap:10px}
+.steps li:nth-child(1)::before{color:#14B8A6}.steps li:nth-child(2)::before{color:#2F9BEA}.steps li:nth-child(3)::before{color:#FF6B57}
+.steps li{border-top:4px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,var(--c),transparent) border-box}
+.steps li:nth-child(1){--c:#14B8A6}.steps li:nth-child(2){--c:#2F9BEA}.steps li:nth-child(3){--c:#FF6B57}
+.creds span:nth-child(1){background:#E3F8F3}.creds span:nth-child(2){background:#E6F1FD}.creds span:nth-child(3){background:#FFECE8}.creds span:nth-child(4){background:#FFF4DA}
+.join{background:radial-gradient(80% 120% at 0% 100%,#0F766E,transparent 60%),radial-gradient(60% 80% at 100% 0%,#FF6B5733,transparent 60%),#0F2622}
+.faq summary:hover{color:var(--teal)}
+@media(max-width:1020px){.proofgrid{grid-template-columns:1fr 1fr}.proofhead{grid-column:1/-1}}
+@media(max-width:640px){.proofgrid{grid-template-columns:1fr}.ptile{min-height:140px}}
 </style>
 </head>
 <body>
@@ -248,6 +294,7 @@ footer{padding:80px 0 50px}
       <h1>Be ready before survey day.</h1>
       <p class="lede">Licensing and compliance for care facilities, done in guided steps. Spend less time on portals and binders, and more time with residents.</p>
       <div class="ctas"><a class="btn btn-main" href="/cemp/">Build your CEMP free</a><a class="btn btn-line" href="#join">Join the waitlist</a></div>
+      <p class="proofline"><span class="pdot"></span>The same plan template our homes use to pass county review and AHCA inspections</p>
     </div>
 
     <figure class="board" id="board" aria-label="Example of a facility's readiness board in Surveyday">
@@ -259,37 +306,42 @@ footer{padding:80px 0 50px}
       <div class="board-body">
         <div class="plan">
           <svg viewBox="0 0 240 190" width="100%" aria-hidden="true">
-            <rect x="20" y="20" width="200" height="150" rx="4" fill="#fff" stroke="#0F2622" stroke-width="2.5"/>
-            <path d="M20 90h70M90 20v150M150 20v70M150 90h70M90 125h60" stroke="#0F2622" stroke-width="1.6"/>
-            <rect x="20" y="20" width="70" height="70" fill="#D3EFE6"/><rect x="150" y="20" width="70" height="70" fill="#D3EFE6"/><rect x="20" y="90" width="70" height="80" fill="#D3EFE6"/>
-            <rect x="20" y="20" width="200" height="150" rx="4" fill="none" stroke="#0F2622" stroke-width="2.5"/>
-            <path d="M20 90h70M90 20v150M150 20v70M150 90h70M90 125h60" stroke="#0F2622" stroke-width="1.6"/>
-            <text x="55" y="58" font-size="10" text-anchor="middle" fill="#55665F" font-family="Public Sans, Arial, sans-serif">Bed 1</text>
-            <text x="185" y="58" font-size="10" text-anchor="middle" fill="#55665F" font-family="Public Sans, Arial, sans-serif">Bed 2</text>
-            <text x="55" y="134" font-size="10" text-anchor="middle" fill="#55665F" font-family="Public Sans, Arial, sans-serif">Bed 3</text>
-            <text x="185" y="132" font-size="10" text-anchor="middle" fill="#55665F" font-family="Public Sans, Arial, sans-serif">Living</text>
-            <path class="route" d="M55 70 V105 H120 V170" fill="none" stroke="#0F766E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path class="route" d="M185 70 V105 H120" fill="none" stroke="#0F766E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <rect x="106" y="166" width="28" height="8" rx="2" fill="#F2B33D"/>
-            <text x="120" y="186" font-size="9.5" font-weight="700" text-anchor="middle" fill="#0F2622" font-family="Public Sans, Arial, sans-serif">EXIT</text>
+            <rect x="0" y="0" width="240" height="190" rx="10" fill="#EEF6F3"/>
+            <path d="M0 52H240M0 128H240M64 0V190M170 0V190" stroke="#fff" stroke-width="9"/>
+            <path d="M0 52H240M0 128H240M64 0V190M170 0V190" stroke="#D5E3DE" stroke-width="1"/>
+            <path d="M112 0V190M0 92H240" stroke="#fff" stroke-width="5"/>
+            <path class="route" d="M64 150 V128 H170 V52 H214" fill="none" stroke="#0F766E" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="route r2" d="M64 150 V92 H112 V24 H214" fill="none" stroke="#FF6B57" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="64" cy="152" r="9" fill="#0F2622"/><path d="M60 152l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <circle cx="214" cy="52" r="8" fill="#0F766E"/><text x="214" y="56" font-size="9" font-weight="700" text-anchor="middle" fill="#fff" font-family="Public Sans, Arial, sans-serif">1</text>
+            <circle cx="214" cy="24" r="8" fill="#FF6B57"/><text x="214" y="28" font-size="9" font-weight="700" text-anchor="middle" fill="#fff" font-family="Public Sans, Arial, sans-serif">2</text>
           </svg>
-          <figcaption>Floor plan drawn from public records, exit routes marked</figcaption>
+          <figcaption>Primary and alternate routes to both receiving facilities</figcaption>
         </div>
         <ol class="checks">
           <li><span class="box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span><div>Facility details<small>Found from your address</small></div></li>
           <li><span class="box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span><div>Evacuation routes<small>Primary and alternate, both facilities</small></div></li>
-          <li><span class="box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span><div>Floor plan and maps<small>Ready to attach</small></div></li>
-          <li><span class="box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span><div>Portal answers<small>In the order the county asks</small></div></li>
+          <li><span class="box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span><div>Attachments<small>Agreements, procedures and maps</small></div></li>
+          <li><span class="box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span><div>Plan answers<small>In your county's format</small></div></li>
         </ol>
       </div>
-      <figcaption class="board-foot"><span class="dot"></span><span><b>Ready to submit.</b> Copy each answer into the county portal.</span></figcaption>
+      <figcaption class="board-foot"><span class="dot"></span><span><b>Ready to submit.</b> Download the plan, or paste each answer into your county's portal.</span></figcaption>
     </figure>
   </div>
 
   <div class="strip">
     <div class="who"><div class="mono"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></div></div>
-    <p><b>Built by operators, for operators.</b> Surveyday is owned and run by an assisted living owner and administrator who files these plans every year for their own homes.</p>
+    <p><b>Built by administrators, for administrators.</b> Surveyday is owned and run by an assisted living owner and administrator who files these plans every year for their own homes.</p>
     <div class="facts"><div><b>6</b>licensed homes we operate</div><div><b>Florida</b>where our homes are</div></div>
+  </div>
+</div></section>
+
+<section class="proof"><div class="wrap">
+  <div class="proofgrid">
+    <div class="proofhead"><h2>Proven in real reviews, not on a whiteboard.</h2><p>Every answer in Surveyday comes from the plans our own homes submit every year. They've passed county emergency management review and held up in AHCA inspections.</p></div>
+    <div class="ptile t1"><b>Approved</b><span>by county emergency management, year after year</span></div>
+    <div class="ptile t2"><b>Inspection-tested</b><span>on the shelf when AHCA surveyors walk in</span></div>
+    <div class="ptile t3"><b>67 counties</b><span>written in each Florida county's format</span></div>
   </div>
 </div></section>
 
@@ -300,7 +352,7 @@ footer{padding:80px 0 50px}
       <h3>The way it's usually done</h3>
       <ul>
         <li>Retyping facility details into every section of the portal</li>
-        <li>Drawing a floor plan by hand or paying someone to</li>
+        <li>Guessing what your county wants, and in what format</li>
         <li>Mapping routes to two facilities and writing out each turn</li>
         <li>Guessing what a reviewer wants to see, then waiting for comments</li>
       </ul>
@@ -309,7 +361,7 @@ footer{padding:80px 0 50px}
       <h3>With Surveyday</h3>
       <ul>
         <li>Enter your address once. Public records fill in the building details</li>
-        <li>Floor plan drawn from the building footprint, or sketched in minutes</li>
+        <li>Written in your county's format, in all 67 Florida counties</li>
         <li>Primary and alternate routes built for you, with maps</li>
         <li>Answers written from plans that passed review, ready to paste</li>
       </ul>
@@ -321,11 +373,11 @@ footer{padding:80px 0 50px}
   <div class="sec-head"><h2>Starting with the CEMP. Building toward your whole license.</h2><p>Each new tool reuses what you've already entered, so you never describe your facility twice.</p></div>
   <article class="cemp">
     <div class="cemp-copy">
-      <span class="live">Available now</span>
+      <span class="live">Available now · All 67 Florida counties</span>
       <h3>CEMP Builder</h3>
-      <p>Your Comprehensive Emergency Management Plan, built around the Palm Beach County portal, with more Florida counties to follow.</p>
+      <p>Your Comprehensive Emergency Management Plan, written for your county's reviewers in all 67 Florida counties.</p>
       <dl>
-        <div><dt>Floor plans</dt><dd>Upload yours, sketch a rough layout, or have one drawn from public records.</dd></div>
+        <div><dt>Every Florida county</dt><dd>Portal-ready answers in Palm Beach, and a complete written plan with AHCA's crosswalk everywhere else.</dd></div>
         <div><dt>Evacuation routes</dt><dd>Primary and alternate routes to both receiving facilities, mapped for you.</dd></div>
         <div><dt>Portal answers</dt><dd>Every question answered for your facility, in the portal's own order.</dd></div>
         <div><dt>AI write-ups</dt><dd>Describe an incident in a sentence and get a complete lessons-learned entry.</dd></div>
@@ -356,7 +408,7 @@ footer{padding:80px 0 50px}
   <div class="sec-head"><h2>Three steps from address to finished plan.</h2><p>Most of what a regulator asks for is already in public records. We gather it, draft it, and show you only what still needs you.</p></div>
   <ol class="steps">
     <li><h3>Tell us about your facility</h3><p>Name, address and bed count. That's the whole starting form.</p></li>
-    <li><h3>Review what we found</h3><p>Building details, nearby hazards, floor plan and routes, drafted and ready for you to check.</p></li>
+    <li><h3>Review what we found</h3><p>Building details, nearby hazards and evacuation routes, drafted and ready for you to check.</p></li>
     <li><h3>Copy, attach, submit</h3><p>Answers come out in the portal's order, with every attachment already built.</p></li>
   </ol>
 </div></section>
@@ -365,21 +417,21 @@ footer{padding:80px 0 50px}
   <aside><h2>Made by people who run care homes.</h2><p>Surveyday isn't a software company guessing at your job. It's the tool we built for our own facilities.</p></aside>
   <div class="note">
     <p>We own and run six assisted living homes in Palm Beach County. Every year we rebuild our emergency plans, map our routes by hand and answer the same portal questions from scratch, all while running homes that need us on the floor.</p>
-    <p>Surveyday started as the fix for our own paperwork. The answers come from plans that passed county review. The routes come from the drives our staff actually make. Now we're opening it to every operator who'd rather spend that time on care.</p>
+    <p>Surveyday started as the fix for our own paperwork. The answers come from plans that passed county review. The routes come from the drives our staff actually make. Now we're opening it to every administrator who'd rather spend that time on care.</p>
     <div class="creds"><span>Assisted living owner</span><span>Facility administrator</span><span>Six licensed homes</span><span>Palm Beach County, Florida</span></div>
     <div class="sign"><div class="mono" style="width:48px;height:48px;border-radius:14px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-7h6v7"/></svg></div><div><b>The Surveyday founders</b><span>Owner and administrator, assisted living</span></div></div>
   </div>
 </div></section>
 
 <section class="sec" id="faq" style="padding-top:0"><div class="wrap faq">
-  <h2>Questions operators ask us.</h2>
+  <h2>Questions administrators ask us.</h2>
   <div>
     <details><summary>What does it cost?</summary><p>The CEMP Builder is free while we're in early access. We'll tell everyone on the waitlist before any paid plans begin.</p></details>
     <details><summary>Where is my facility's information stored?</summary><p>Everything you type into the CEMP Builder is saved in your own browser on your own device. We don't keep a copy on our servers. Never enter resident names or health records. See our <a href="/privacy/">privacy policy</a> for details.</p></details>
-    <details><summary>Which counties and states do you support?</summary><p>The CEMP Builder follows the Palm Beach County portal today. Other Florida counties are next, and the licensing tools will expand state by state. Join the waitlist to tell us where you operate.</p></details>
+    <details><summary>Which counties and states do you support?</summary><p>All 67 Florida counties. In Palm Beach County you get answers in the portal's own order. Everywhere else you get a complete written plan in AHCA's criteria order with the crosswalk filled in, plus your county's submission steps and contacts. Other states come next; join the waitlist to tell us where you are.</p></details>
     <details><summary>Will my plan be approved?</summary><p>The answers are based on plans that passed county review and are written to cover a wide range of facilities. Your county makes the final decision, so review every answer before you submit.</p></details>
-    <details><summary>Are you part of the county or the state?</summary><p>No. Surveyday is independent. We're operators who built the tool we wanted for our own homes.</p></details>
-    <details><summary>Do I need a floor plan already?</summary><p>No. Upload one if you have it, sketch a rough layout, or have one drawn from your building's public records.</p></details>
+    <details><summary>Are you part of the county or the state?</summary><p>No. Surveyday is independent. We're an assisted living owner and administrator who built the tool we wanted for our own homes.</p></details>
+    <details><summary>Do I need a floor plan already?</summary><p>No. Paste the building sketch from your county property appraiser and box in the rooms, or upload a floor plan you already have.</p></details>
   </div>
 </div></section>
 
