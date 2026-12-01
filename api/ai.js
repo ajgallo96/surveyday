@@ -116,15 +116,21 @@ export default async function handler(req, res) {
 
   try {
     const content = P.imgs && P.imgs.length ? [...P.imgs, { type: "text", text: P.text }] : P.text;
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": KEY, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: MODEL_FOR[task], max_tokens: MAX_TOKENS[task], system: SYSTEM, messages: [{ role: "user", content }] })
-    });
-    const j = await r.json();
-    if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || "AI error" });
-    const text = (j.content || []).filter(c => c.type === "text").map(c => c.text).join("").trim();
-    if (!P.json) return res.status(200).json({ text });
+    const call = async model => {
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-api-key": KEY, "anthropic-version": "2023-06-01" },
+        body: JSON.stringify({ model, max_tokens: MAX_TOKENS[task], system: SYSTEM, messages: [{ role: "user", content }] })
+      });
+      const j = await r.json();
+      return { ok: r.ok, j, text: (j.content || []).filter(c => c.type === "text").map(c => c.text).join("").trim() };
+    };
+    let out = await call(MODEL_FOR[task]), retried = "";
+    // if the low-cost model comes back empty, try once with the stronger model
+    if (out.ok && !out.text && MODEL_FOR[task] !== BIG) { retried = String(out.j.stop_reason || "empty"); console.log("empty", task, retried); out = await call(BIG) }
+    if (!out.ok) return res.status(502).json({ error: (out.j.error && out.j.error.message) || "AI error" });
+    const text = out.text;
+    if (!P.json) return res.status(200).json(retried ? { text, retried } : { text });
     try { return res.status(200).json({ json: JSON.parse((text.match(/\{[\s\S]*\}/) || ["{}"])[0]) }) }
     catch (e) { return res.status(502).json({ error: "AI reply couldn't be read; try again." }) }
   } catch (e) {
