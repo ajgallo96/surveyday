@@ -35,7 +35,7 @@ export default async function handler(req, res) {
       })
     });
     const j = await r.json();
-    if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || "AI error", keyShape: KEY.startsWith("sk-ant-api") ? "looks like an API key" : KEY.startsWith("sk-ant-admin") ? "this is an Admin key, not an API key" : KEY.startsWith("sk-ant-oat") ? "this is a Claude subscription sign-in token, not an API key" : "doesn't start with sk-ant-api", keyType: (KEY.match(/^[A-Za-z]{1,6}(?:[-_][A-Za-z]{1,6}){0,2}/) || [""])[0], keyLength: KEY.length });
+    if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || "AI error", ...(/x-api-key/i.test((j.error && j.error.message) || "") ? { keyType: (KEY.match(/^[A-Za-z]{1,6}(?:[-_][A-Za-z]{1,6}){0,2}/) || [""])[0], keyLength: KEY.length } : {}) });
     const text = (j.content || []).filter(c => c.type === "text").map(c => c.text).join("").trim();
     return res.status(200).json({ text });
   } catch (e) {
