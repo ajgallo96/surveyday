@@ -120,7 +120,7 @@ export default async function handler(req, res) {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: { "content-type": "application/json", "x-api-key": KEY, "anthropic-version": "2023-06-01" },
-        body: JSON.stringify({ model, max_tokens: MAX_TOKENS[task], thinking: { type: "disabled" }, system: SYSTEM, messages: [{ role: "user", content }] })
+        body: JSON.stringify({ model, max_tokens: MAX_TOKENS[task], ...(model === SMALL ? { thinking: { type: "disabled" } } : {}), system: SYSTEM, messages: [{ role: "user", content }] })
       });
       const j = await r.json();
       return { ok: r.ok, j, text: (j.content || []).filter(c => c.type === "text").map(c => c.text).join("").trim() };
