@@ -804,7 +804,7 @@ async function lookup(addr,mk){
    efire:esriCat(p,"Fire Station",10),
    epol:esriCat(p,"Police Station",12),
    ahca:AHCA_API?getJ(`${AHCA_API}?addr=${encodeURIComponent(A.StAddr||"")}&zip=${encodeURIComponent(A.Postal||"")}&lat=${p.y}&lon=${p.x}`):Promise.reject(new Error("offline")),
-   poi:overpass(`[out:json][timeout:20];(nwr(around:16000,${p.y},${p.x})[amenity=fire_station];nwr(around:16000,${p.y},${p.x})[amenity=police];nwr(around:30000,${p.y},${p.x})[amenity=hospital][emergency!=no];);out center tags;`),
+   poi:Promise.race([overpass(`[out:json][timeout:8];(nwr(around:16000,${p.y},${p.x})[amenity=fire_station];nwr(around:30000,${p.y},${p.x})[amenity=hospital][emergency!=no];);out center tags;`),new Promise((_,no)=>setTimeout(()=>no(new Error("slow")),6000))]),
    rail:pbc?getJ(rx(AGO+"Railroads_WFL1/FeatureServer/1/query?"+ptQ(p,"*"),"20&units=esriSRUnit_StatuteMile"))
      :getJ(FDOT_RAIL+fdotNear(p,20,"LINETYPE='MAINLINE'","RRCO,RRCLASS,LINETYPE"),{ms:15000}).then(j=>{if(j.error)throw new Error("FDOT rail");return {features:(j.features||[]).map(f=>{const nm=RAILCO[f.attributes.RRCO]||f.attributes.RRCO||"Railroad";return {attributes:{name:nm,operator:nm,RRCO:f.attributes.RRCO},geometry:f.geometry}})}})
        .catch(()=>overpass(`[out:json][timeout:20];way(around:32000,${p.y},${p.x})[railway=rail][!service];out tags geom;`).then(j=>({features:osmPaths(j.elements)})))
