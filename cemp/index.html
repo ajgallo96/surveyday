@@ -576,6 +576,28 @@ details.more{margin-top:40px}details.more summary{font-weight:500;font-size:14.5
 .nh{background:var(--bg);border-radius:14px;padding:14px 18px;font-size:15px}.nh b{text-transform:none;letter-spacing:0;font:600 14px var(--ft);color:var(--ink)}
 .intro .big{font:400 19px/1.5 var(--ft)}
 .panel .score b{font-size:44px}.gaps li{border-left-width:2px;font-size:14px}.gaps small{font-weight:500}
+
+/* AI */
+.spark{vertical-align:-2px;color:var(--g)}
+.aicard{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 18px}.aicard b{display:block;font-weight:600}.aicard span{display:block;color:var(--mut);font-size:14px;margin-top:2px}.aicard .btn{flex:none}
+@media(max-width:560px){.aicard{flex-direction:column;align-items:flex-start}}
+.aistat{color:var(--mut);font-size:14.5px;margin:0}.pad{padding:16px 18px}
+.irow{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start;padding:10px 18px;border-top:1px solid var(--line);cursor:pointer}.irow input{margin-top:3px;width:18px;height:18px;accent-color:var(--g)}
+.inotes{margin:0;padding:4px 18px 14px 36px;color:var(--mut);font-size:14px}
+.adl{display:grid;grid-template-columns:140px minmax(0,1fr);gap:4px 12px;margin:0;font-size:14.5px}.adl dt{color:var(--mut)}.adl dd{margin:0}
+.aprob{margin:10px 0 0;padding:10px 14px 10px 30px;border-radius:12px;background:color-mix(in srgb,var(--amber) 10%,transparent);font-size:14px}
+.frow{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;padding:14px 18px;border-top:1px solid var(--line)}
+.flev{font-size:11.5px;font-weight:600;border-radius:980px;padding:3px 9px;white-space:nowrap;background:var(--fill);color:var(--mut)}.frow.stop .flev{background:color-mix(in srgb,var(--coral) 12%,transparent);color:var(--coral)}.frow.fix .flev{background:color-mix(in srgb,var(--amber) 12%,transparent);color:var(--amber)}
+.frow .rt b{font-weight:500}.frow details summary{color:var(--g);font-size:13.5px;cursor:pointer;margin-top:4px}.frow details p{white-space:pre-wrap;font-size:14px;color:var(--ink);background:var(--page);border-radius:10px;padding:10px 12px;margin:6px 0 0}
+.facts2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:700px){.frow{grid-template-columns:minmax(0,1fr)}.facts2{justify-content:flex-start}}
+.askfab{position:fixed;right:20px;bottom:20px;z-index:60;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:980px;padding:11px 18px;font:500 15px var(--ft);background:var(--ink);color:var(--bg);box-shadow:0 8px 28px rgba(0,0,0,.18);cursor:pointer}.askfab .spark{color:inherit}
+.askp{position:fixed;right:20px;bottom:76px;z-index:61;width:min(400px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 120px));display:flex;flex-direction:column;background:var(--bg);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.22);overflow:hidden}
+.askp header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.askmsgs{flex:1;overflow:auto;padding:14px 16px;font-size:14.5px}.askmsgs .q{margin:12px 0 6px auto;max-width:85%;width:fit-content;background:var(--g);color:#fff;padding:8px 12px;border-radius:16px 16px 4px 16px}.askmsgs .a{background:var(--page);padding:10px 12px;border-radius:16px 16px 16px 4px;max-width:92%}
+.asksug{display:grid;gap:6px}.asksug button{all:unset;cursor:pointer;background:var(--page);border-radius:12px;padding:9px 12px;font-size:14px}.asksug button:hover{background:var(--fill)}
+#askForm{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid var(--line)}#askForm textarea{flex:1;min-height:40px;resize:none;font-size:15px;padding:9px 11px}
+@media print{.askfab,.askp{display:none!important}}
 </style>
 </head>
 <body>
@@ -1130,7 +1152,7 @@ function renderForm(){
   const GT={h1:["1","Primary receiving facility","Where residents go first."],h2:["2","Alternate receiving facility","Used if the primary can't take residents."],tr:["🚐","Transportation",""],tm:["⏱","Evacuation times",""],rt:["🗺","Evacuation routes","Built automatically. A primary and a different alternate route to each facility."],rc:["🏠","Receiving evacuees and staff families",""]};
   const rtInfo=i=>{const r=(d.att||{})["route"+i]||{};return r.mi1&&r.dest===val("host"+i+"Addr")?`<p class="gstat">✓ Routes ready: primary ${r.mi1} mi (about ${r.min1} min) · alternate ${r.mi2} mi (about ${r.min2} min) · <button type="button" class="link" data-open="route${i}">See the map</button></p>`:val("host"+i+"Addr")?`<p class="gstat muted">${esc(window.RT_STATUS&&/Finding/.test(window.RT_STATUS)?"Finding routes…":"Routes build automatically once the full address is in.")}</p>`:""};
   const rtBox=s.t==="Evacuation"?`<div class="nh" style="background:color-mix(in srgb,#2563eb 7%,var(--bg))"><b>Evacuation routes · automatic</b>${esc(window.RT_STATUS||"Enter each receiving facility's address. We build a primary route and a different alternate route to each one, with maps and turn-by-turn directions, and fill in the route boxes below.")} ${(val("host1Addr")||val("host2Addr"))?`<button type="button" class="link" data-open="route1">See the route maps</button>`:""}</div>`:"";
-  $("#form").innerHTML=(isNew&&s.nh?`<div class="nh"><b>First facility?</b>${esc(s.nh)}</div>`:"")+look+`<fieldset><legend>${step+1}. ${esc(s.t)}</legend><p class="lead">${esc(s.lead)}</p><div class="fields">${fields.map((f,fi)=>{const pre=f.g&&(fi===0||fields[fi-1].g!==f.g)?`</div><section class="fgroup"><header><span class="gn">${GT[f.g][0]}</span><div><h4>${GT[f.g][1]}</h4>${GT[f.g][2]?`<small>${GT[f.g][2]}</small>`:""}</div></header>${f.g==="h1"?rtInfo(1):f.g==="h2"?rtInfo(2):""}<div class="fields">`:"",post=f.g&&(fi===fields.length-1||fields[fi+1].g!==f.g)?`</div></section><div class="fields">`:"";return pre+(()=>{
+  $("#form").innerHTML=(isNew&&s.nh?`<div class="nh"><b>First facility?</b>${esc(s.nh)}</div>`:"")+look+agreeCard()+`<fieldset><legend>${step+1}. ${esc(s.t)}</legend><p class="lead">${esc(s.lead)}</p><div class="fields">${fields.map((f,fi)=>{const pre=f.g&&(fi===0||fields[fi-1].g!==f.g)?`</div><section class="fgroup"><header><span class="gn">${GT[f.g][0]}</span><div><h4>${GT[f.g][1]}</h4>${GT[f.g][2]?`<small>${GT[f.g][2]}</small>`:""}</div></header>${f.g==="h1"?rtInfo(1):f.g==="h2"?rtInfo(2):""}<div class="fields">`:"",post=f.g&&(fi===fields.length-1||fields[fi+1].g!==f.g)?`</div></section><div class="fields">`:"";return pre+(()=>{
     if(f.type==="rows"){const rows=arr(f.id);return `${HELP[f.id]?`<p class="rowhelp">${esc(HELP[f.id])}</p>`:""}<div class="rows" id="f-${f.id}">${rows.map((r,i)=>`<div class="row">${f.cols.map(c=>`<div class="f"><div class="lrow"><label for="r-${f.id}-${i}-${c.k}">${esc(c.l)}</label>${qbtn(f.id+"."+c.k,f.id+i+c.k)}</div>${qbox(f.id+"."+c.k,f.id+i+c.k)}${ctl(c,r[c.k]??"",{id:`r-${f.id}-${i}-${c.k}`,data:`data-r="${f.id}" data-i="${i}" data-c="${c.k}"`})}</div>`).join("")}${f.id==="ll"?`<div class="aiwrap"><div class="row2"><button type="button" class="btn ai sm" data-aill="${i}">✨ Write it up for the CEMP</button><span class="status" id="llS-${i}"></span></div><textarea id="llF-${i}" data-llfull="${i}" placeholder="Your notes become a complete lesson-learned entry (what happened, lesson learned, corrective action) for items 2.1 and 4.6." aria-label="Written lesson learned">${esc(r.full||"")}</textarea></div>`:""}<button type="button" class="btn ghost sm x" data-del="${f.id}" data-i="${i}">Remove</button></div>`).join("")}<div><button type="button" class="btn ghost sm" data-add="${f.id}">${esc(f.add)}</button></div></div>`}
     const au=(d._auto||[]).includes(f.id);
     return `<div class="f${f.w?" wide":""}${au?" auto":""}"><div class="lrow"><label for="f-${f.id}">${esc(f.l)}${au?' <span class="autotag">· filled automatically</span>':""}</label>${qbtn(f.id,f.id)}</div>${qbox(f.id,f.id)}${ctl(f,d[f.id]??"",{id:"f-"+f.id,data:`data-k="${f.id}"`})}${f.h&&!HELP[f.id]?`<span class="hint">${esc(f.h)}</span>`:""}</div>`})()+post}).join("")}</div>
@@ -1448,12 +1470,12 @@ document.addEventListener("click",async e=>{const t=e.target.closest("button");i
   if(t.dataset.cureset!==undefined){const j=+t.dataset.cureset,n=answers()[sec][1][j][0];if(d.custom)delete d.custom[n];save();renderItems();return}
   if(t.dataset.cuw!==undefined){const j=+t.dataset.cuw,note=($("#cuT-"+j).value||"").trim(),st=$("#cuS-"+j);if(!note){st.textContent="Type a few words first.";return}
     const [n,q,base]=answers(true)[sec][1][j],out=$("#a-"+j);t.disabled=true;st.textContent="Writing…";out.textContent="";let text;
-    try{text=await aiWrite(custPrompt(n,q,base,note),x=>{out.textContent=x});st.textContent="Done. Read it over before you paste it."}
+    try{text=await aiWrite(custPrompt(n,q,base,note),x=>{out.textContent=x},["rewrite",{item:n,question:q,base,note}]);st.textContent="Done. Read it over before you paste it."}
     catch(err){text=custOffline(base,note);st.textContent=err.code==="offline"?"AI isn't connected in this copy, so your note was added to the standard answer. On the live website, AI writes the full answer.":err.code==="rate_limited"?"Too many requests; try again in a minute.":"AI couldn't answer right now; your note was added to the standard answer.";if(err.code==="not_granted")AI=null}
     d.custom=d.custom||{};d.custom[n]={note,text};save();t.disabled=false;out.innerHTML=markNeeds(text);renderNav();return}
   if(t.dataset.aill!==undefined){const i=+t.dataset.aill,r=arr("ll")[i],st=$("#llS-"+i),ta=$("#llF-"+i);if(!r||!(r.lesson||r.action||r.event)){st.textContent="Add a few words about what happened and what you changed first.";return}
     t.disabled=true;st.textContent="Writing…";
-    try{r.full=await aiWrite(llPrompt(r),x=>{ta.value=x});st.textContent="Done. Edit anything that isn't quite right."}
+    try{r.full=await aiWrite(llPrompt(r),x=>{ta.value=x},["lesson",{date:r.date,event:r.event,lesson:r.lesson,action:r.action}]);st.textContent="Done. Edit anything that isn't quite right."}
     catch(err){r.full=llOffline(r);st.textContent=err.code==="offline"?"AI isn't connected in this copy, so we used a standard write-up. On the live website, AI writes it from your notes.":"AI couldn't answer right now; we used a standard write-up."}
     ta.value=r.full;t.disabled=false;save();refresh();return}});
 document.addEventListener("input",e=>{const k=e.target.dataset.llfull;if(k===undefined)return;arr("ll")[+k].full=e.target.value;save();renderItems()});
@@ -1663,7 +1685,7 @@ let INTRO=0;
 function introPanes(){const isNew=d.mode!=="renew",fa=val("fireAHJ");return [
  {h:isNew?"Let's build your CEMP.":"Let's renew your CEMP.",b:`<p class="big">${isNew?"A Comprehensive Emergency Management Plan is how your facility keeps residents safe through hurricanes, fires, power outages and other emergencies.":"Your plan is reviewed again each year. We'll carry forward what hasn't changed and flag what has."}</p><ul class="facts"><li><b>Required</b><span>Every Florida assisted living facility, under Rule 59A-36.025, F.A.C.</span></li><li><b>Reviewed by</b><span>${d.county?esc(CN())+" Emergency Management":"Your county emergency management office"}, every year</span></li><li><b>Written to</b><span>AHCA's planning criteria, Form 3180-5006</span></li></ul>`},
  {h:"How it works",b:`<ol class="steps5"><li><b>Address</b><span>We fill in what public records know: zones, roads, parcel, hospital, fire station.</span></li><li><b>Details</b><span>Answer what only you know, in short groups.</span></li><li><b>Floor plan</b><span>Upload it. We draw the escape routes and all four maps.</span></li><li><b>Documents</b><span>Every attachment, written from your answers.</span></li><li><b>Submit</b><span>A final check, the upload list and PDFs.</span></li></ol>`},
- {h:"Have these handy",b:`<ul class="checks">${(isNew?["License details, or “pending” if you're still applying","Staff names and phone numbers","Generator size and fuel type","Two facilities that agreed to take your residents","A transportation agreement","Your floor plan (PDF, photo or scan)"]:["Last year's plan","Changes to staff, residents or vendors","New dates on agreements and approval letters","Your current floor plan"]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="muted">You can stop at any time. Everything saves in this browser.</p>`},
+ {h:"Have these handy",b:`<ul class="checks">${(isNew?["License details, or “pending” if you're still applying","Staff names and phone numbers","Generator size and fuel type","Two facilities that agreed to take your residents","A transportation agreement","Your floor plan (PDF, photo or scan)"]:["Last year's plan","Changes to staff, residents or vendors","New dates on agreements and approval letters","Your current floor plan"]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="muted">${isNew?"":"On the Overview you can upload last year's plan and AI fills in what it finds. "}You can stop at any time. Everything saves in this browser.</p>`},
  {h:"Two plans you attach",b:`<p class="big">These are separate plans with their own approvals. The CEMP needs both attached.</p><div class="sep2"><div><b>Fire safety plan</b><span>Approved by ${fa?esc(fa):"your local fire authority"}, good for one year. Attached as Appendix F with its approval letter.</span></div><div><b>EECP</b><span>Your Emergency Environmental Control Plan for generator power and cooling, approved by the county. Attached as Appendix G with its approval letter.</span></div></div><p class="muted">Surveyday will offer both as separate services. Until then, use your own; we'll remind you to attach them.</p>`}]}
 function renderIntro(){const P=introPanes(),i=Math.min(INTRO,P.length-1),p=P[i];
  $("#v-intro").innerHTML=`<div class="intro"><div class="dots" aria-hidden="true">${P.map((x,j)=>`<i class="${j===i?"on":""}"></i>`).join("")}</div><h1>${p.h}</h1>${p.b}
@@ -1683,7 +1705,7 @@ function renderSubmit(){const R=readiness(),items=window.ATT&&window.ATT.items?w
   const mine=[["x_lic",`AHCA license${d.mode==="new"?" (once issued)":""}`,"A copy of the current license"],["x_fire","Fire safety plan and approval letter",`Appendix F · separate plan, approved by ${val("fireAHJ")||"your fire authority"}`],["x_eecp","EECP and approval letter","Appendix G · separate plan, approved by the county"],["x_alert",`${CALERT()} registration`,"Screenshot of the confirmation"],["x_hfrs","HFRS registration","Screenshot of the confirmation"],...(CTY().extras||[]).filter(e=>!/fire safety plan/i.test(e)).map((e,i)=>["x_c"+i,e,`${CN()} asks for this`])];
   const all=items.length+mine.length,ck=items.filter(x=>x.up).length+mine.filter(m=>done[m[0]]).length,nm=x=>x.file.replace(/^.*? - (.*) - \d{4}$/,"$1");
   const row=(id,title,sub,on,pdf)=>`<div class="urow${on?" on":""}"><button type="button" class="uck" data-upt="${id}" role="checkbox" aria-checked="${on}" aria-label="Uploaded: ${esc(title)}"></button><span class="rt"><b>${esc(title)}</b><small>${esc(sub)}</small></span>${pdf||""}</div>`;
-  $("#submitBody").innerHTML=`<section class="sec"><div class="sechead"><h2>Upload list</h2><span class="muted">${ck} of ${all} uploaded</span></div><p class="muted" style="margin:-6px 0 14px">Upload in this order, then check each one off.</p>
+  $("#submitBody").innerHTML=revHTML()+`<section class="sec"><div class="sechead"><h2>Upload list</h2><span class="muted">${ck} of ${all} uploaded</span></div><p class="muted" style="margin:-6px 0 14px">Upload in this order, then check each one off.</p>
   <div class="list ulist"><div class="ugh">Made for you</div>${items.map(x=>row(x.id,nm(x),x.up?"Uploaded":x.ready?x.file+".pdf":"Needs information first",x.up,x.ready?`<button type="button" class="pdfl" data-pdf="${x.id}" title="Download ${esc(x.file)}.pdf"><span id="pdfS-${x.id}">PDF</span></button>`:"")).join("")}
   <div class="ugh">From you</div>${mine.map(m=>row(m[0],m[1],done[m[0]]?"Uploaded":m[2],!!done[m[0]])).join("")}</div>
   <p class="muted pdfline">PDF copies: <button type="button" class="link" id="pdfAll">Download all</button> · <button type="button" class="link" data-plandoc="print">Full CEMP (print to PDF)</button> <span class="status" id="pdfAllS"></span></p></section>
@@ -1700,7 +1722,7 @@ const VIEWS=[["home","Overview"],["plan","Details"],["floor","Floor plan"],["fil
 const visViews=()=>VIEWS.filter(([k])=>d.started||k==="home").map(([k,l])=>[k,k==="answers"&&!CTY().portalAnswers?"Your plan":l]);
 function renderSteps(){const C=checks().filter(c=>!c.ok&&c.lvl!=="tip");$("#steps").innerHTML=STEPS.map((x,i)=>{const k=C.filter(c=>FSTEP[c.k]===i).length;return `<button type="button" data-s="${i}" aria-current="${i===step}"><span class="n">${i+1}</span>${esc(x.t)}${k?`<span class="cnt" title="${k} to fix">${k}</span>`:""}</button>`}).join("")}
 function renderView(k){if(k==="home")renderHome();if(k==="intro")renderIntro();if(k==="plan"){renderForm();renderPanel()}if(k==="floor"&&window.ATT)window.ATT.floorView($("#floorView"));if(k==="files"&&window.ATT)window.ATT.list();if(k==="answers")renderItems();if(k==="submit"){renderSubmit();renderCards()}}
-function go(k,noFocus){if(k==="roadmap"){go("home",noFocus);const c=$("#checklist");c&&c.scrollIntoView({block:"start"});return}if(!(k==="intro"&&d.started)&&!visViews().some(v=>v[0]===k))k="home";VIEW=k;document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+k);renderView(k);renderNav();try{history.replaceState(null,"","#"+k)}catch(e){}window.scrollTo(0,0);
+function go(k,noFocus){if(d.started)askMount();if(k==="roadmap"){go("home",noFocus);const c=$("#checklist");c&&c.scrollIntoView({block:"start"});return}if(!(k==="intro"&&d.started)&&!visViews().some(v=>v[0]===k))k="home";VIEW=k;document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+k);renderView(k);renderNav();try{history.replaceState(null,"","#"+k)}catch(e){}window.scrollTo(0,0);
   if(!noFocus){const h=document.querySelector("#v-"+k+" h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
 let PEND=null;try{const q=new URLSearchParams(location.search);if(q.get("addr"))PEND={a:q.get("addr"),mk:q.get("mk")||""};if(PEND)history.replaceState(null,"",location.pathname)}catch(e){}
 function startPath(mode){d=blankData(mode);isSample=false;{const P=PEND;PEND=null;if(P)setTimeout(()=>runLookup(P.a,P.mk),60)}LOOK_HTML="";step=0;sec=0;INTRO=0;save();renderForm();refresh();go("intro")}
@@ -1748,6 +1770,7 @@ function renderHome(){
    <div class="search">${ICON("pin")}<input id="homeAddr" type="text" data-ac="go" autocomplete="off" placeholder="Start typing your address" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="acList" value="${esc(d.lookAddr||(val("addr")?`${val("addr")}, ${val("city")}, FL ${val("zip")}`:""))}" aria-label="Facility address"><button type="button" class="btn" id="homeLook" ${LOOKING?"disabled":""}>${LOOKING?"Looking up…":d.lat?"Look up again":"Look it up"}</button></div>
    ${LOOK_HTML&&!LOOKING&&d._auto?`<details class="foundd"><summary>Filled ${d._auto.length} answers from public records</summary><ul class="found" id="foundHome">${LOOK_HTML}</ul></details>`:`<ul class="found" id="foundHome">${LOOK_HTML}</ul>`}
   <div class="next"><div><small>Up next</small><b>${esc(nx.t)}</b><span>${esc(nx.s)}</span></div>${nx.k==="home"?`<button type="button" class="btn" id="focusAddr">Type your address</button>`:`<button type="button" class="btn" data-nav="${nx.k}">Continue</button>`}</div>
+  ${impHTML()||impCard()}
   <section class="sec"><div class="sechead"><h2>Your plan</h2><span class="muted">${readiness().pct}% of reviewer checks met</span></div>
   <div class="list">${visViews().filter(([k])=>k!=="home").map(([k])=>`<button type="button" class="row${st.done[k]?" done":""}" data-nav="${k}"><span class="rc" aria-hidden="true">${st.done[k]?"✓":""}</span><span class="rt"><b>${esc(title[k])}</b><small>${esc(st.sub[k])}</small></span><span class="rp"><i style="width:${st.pct[k]}%"></i></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div></section>
   <section class="sec"><div class="sechead"><h2>Separate plans you attach</h2><span class="muted">Their own approvals</span></div>
@@ -1771,10 +1794,9 @@ function facts(){const t=arr("team").filter(p=>p.name).map(p=>`${p.name} (${p.ro
  `Vendors: ${arr("vend").filter(x=>x.org).map(x=>x.role+": "+x.org).join("; ")||"none listed"}.`,
  `Exercises: ${arr("ex").map(x=>x.month+" "+x.type).join("; ")||"none"}. Training month: ${val("trainMonth")}.`].join("\n")}
 /* ---------- AI: Claude inside claude.ai, your own endpoint on the website, a plain composer offline ---------- */
-const AI_URL=(()=>{try{return /^https?:/.test(location.protocol)&&!/claude|anthropic|localhost$/.test(location.hostname)?"/api/cemp-ai":""}catch(e){return ""}})();
-async function aiWrite(prompt,onText){
+async function aiWrite(prompt,onText,task){
  if(AI){const r=await AI(prompt,{modelTier:"default",onText:({text})=>onText&&onText(text)});return r.text.trim()}
- if(AI_URL){try{const r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});if(r.ok){const j=await r.json();if(j.text)return j.text.trim()}}catch(e){}}
+ if(task){const r=await aiTask(task[0],task[1]);if(r.text)return r.text.trim()}
  const e=new Error("offline");e.code="offline";throw e}
 const AI_RULES="Rules: plain text only, no markdown, no headings, no bullet symbols unless the current answer uses them; write in the third person about the facility, present tense, the way a county plan reviewer expects; keep every specific name, number, address and date that still applies; do not invent names, phone numbers, dates, vendors, quantities, equipment or agreements that are not in the facts or the note; keep any text in [needs: ...] exactly as is.";
 const sentence=t=>{t=String(t||"").trim().replace(/\s+/g," ");if(!t)return "";t=t[0].toUpperCase()+t.slice(1);return /[.!?]$/.test(t)?t:t+"."};
@@ -1850,6 +1872,127 @@ planExp:"In the county portal, the “Expires On” date of your current plan.",
 submit:"When you plan to submit. Every agreement, contract and approval must still be valid 60 days after this date."};
 const qbtn=(k,uid)=>HELP[k]?`<button type="button" class="qhelp" data-help="${uid}" aria-expanded="false" aria-controls="hb-${uid}" title="What is this?">?</button>`:"";
 const qbox=(k,uid)=>HELP[k]?`<div class="helpbox" id="hb-${uid}" hidden>${esc(HELP[k])}</div>`:"";
+
+/* ---------- Surveyday AI: fixed tasks on our server (/api/ai) ---------- */
+const AI_ON=(()=>{try{return /^https?:/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)}catch(e){return false}})();
+async function aiTask(task,payload){if(!AI_ON){const e=new Error("offline");e.code="offline";throw e}
+ let r;try{r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task,county:CN(),facts:facts(),...payload})})}catch(e){const x=new Error("offline");x.code="offline";throw x}
+ const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||"AI couldn't answer right now.");e.code=r.status===429?"rate_limited":r.status===501||r.status===404?"offline":"error";throw e}return j}
+const aiErr=err=>err&&err.code==="offline"?"AI isn't available in this copy. On mysurveyday.com it's built in.":err&&err.code==="rate_limited"?"That's a lot of requests in a short time; try again in a few minutes.":(err&&err.message)||"AI couldn't answer right now; try again.";
+const SPARK=`<svg class="spark" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 15l.9 2.1 2.1.9-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>`;
+
+/* reading a document on this device: PDF text, scanned PDF pages, Word, photos */
+const loadJS=(src,ok2)=>new Promise((ok,no)=>{if(ok2())return ok();const s=document.createElement("script");s.src=src;s.onload=()=>ok2()?ok():no(new Error("load"));s.onerror=()=>no(new Error("A reader couldn't load. Check your connection and try again."));document.head.appendChild(s)});
+const toJpeg=(src,max,q)=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",q||.75))};im.onerror=()=>no(new Error("That picture couldn't be read."));im.src=src});
+async function readDoc(file,say){const name=file.name||"document";say=say||(()=>{});
+ if(/pdf$/i.test(file.type)||/\.pdf$/i.test(name)){await loadJS("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",()=>window.pdfjsLib);window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const doc=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,n=Math.min(doc.numPages,80);let text="";
+  for(let i=1;i<=n;i++){say(`Reading page ${i} of ${n}…`);const pg=await doc.getPage(i),tc=await pg.getTextContent();text+=tc.items.map(x=>x.str+(x.hasEOL?"\n":" ")).join("")+"\n\n"}
+  if(text.replace(/\s/g,"").length>=Math.min(n,4)*250)return {text,name,pages:n};
+  const imgs=[];for(let i=1;i<=Math.min(n,8);i++){say(`Scanning page ${i}…`);const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(2.5,1400/Math.max(v0.width,v0.height))}),c=document.createElement("canvas");c.width=v.width;c.height=v.height;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;imgs.push(c.toDataURL("image/jpeg",.72))}
+  return {images:imgs,name,pages:n,scanned:true}}
+ if(/\.docx$/i.test(name)||/officedocument\.wordprocessingml/.test(file.type)){await loadJS("https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js",()=>window.mammoth);const r=await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});return {text:r.value,name}}
+ if(/^image\//.test(file.type)){const src=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)});return {images:[await toJpeg(src,1600,.8)],name}}
+ if(/^text\//.test(file.type)||/\.(txt|md|csv)$/i.test(name))return {text:await file.text(),name};
+ throw new Error("Upload a PDF, a Word file (.docx) or a photo of the pages.")}
+const PRIV_NOTE=`To read it, the document is sent to our AI provider (Anthropic) and isn't kept by Surveyday. Don't upload anything with resident names or health records.`;
+
+/* 1. Import last year's plan */
+let IMP=null;
+function importSchema(){const L=[];STEPS.forEach(st=>st.f.forEach(f=>{if(f.type==="rows"||f.type==="pick"||f.id==="county")return;L.push(`${f.id}: ${f.l}${f.type==="select"?` [${f.o.filter(Boolean).join(" | ")}]`:f.type==="number"?" [number]":f.type==="date"?" [date]":""}`)}));
+ L.push(`team: list of {name, role [${ROLES.join(" | ")}], phone, email}`,`vend: list of {role [${VROLES.join(" | ")}], org, contact, phone, date}`,`ex: list of {month [${MONTHS.filter(Boolean).join(" | ")}], type [${XTYPES.join(" | ")}]}`,`ll: list of {date, event, lesson, action}`);return L.join("\n")}
+const GL={h1:"Primary receiving facility",h2:"Alternate receiving facility"},TODAY=()=>new Date().toLocaleDateString("en-CA");
+const FLD={};STEPS.forEach(st=>st.f.forEach(f=>FLD[f.id]=f));
+function impClean(j){const out={fields:[],team:[],vend:[],ex:[],ll:[],notes:(j.notes||[]).slice(0,5).map(x=>S2(x,200))};
+ for(const [k,v] of Object.entries(j.fields||{})){const f=FLD[k];if(!f||f.type==="rows"||f.type==="pick"||!has(v))continue;let val2=String(v).trim();if(f.type==="select"){const m=f.o.find(o=>o.toLowerCase()===val2.toLowerCase());if(!m)continue;val2=m}if(f.type==="number"){const n2=parseFloat(val2.replace(/,/g,""));if(!isFinite(n2))continue;val2=n2}if(f.type==="date"&&!/^\d{4}-\d{2}-\d{2}$/.test(val2))continue;
+  const cur=d[k];out.fields.push({k,label:(GL[f.g]?GL[f.g]+": ":"")+f.l,v:val2,cur,on:!has(cur)})}
+ const pick=(o,list)=>list.find(x=>x.toLowerCase()===String(o||"").toLowerCase())||"";
+ for(const p of j.team||[]){if(!p||!p.name)continue;const dup=arr("team").some(q=>q.name&&q.name.toLowerCase()===String(p.name).toLowerCase());out.team.push({v:{name:S2(p.name,80),role:pick(p.role,ROLES)||ROLES[ROLES.length-1],phone:S2(p.phone,40),email:S2(p.email,80)},on:!dup,dup})}
+ for(const x of j.vend||[]){if(!x||!x.org)continue;const dup=arr("vend").some(q=>q.org&&q.org.toLowerCase()===String(x.org).toLowerCase());out.vend.push({v:{role:pick(x.role,VROLES)||VROLES[0],org:S2(x.org,100),contact:S2(x.contact,80),phone:S2(x.phone,40),date:/^\d{4}-\d{2}-\d{2}$/.test(x.date||"")?x.date:""},on:!dup,dup})}
+ for(const x of j.ex||[]){const m=pick(x&&x.month,MONTHS),t=pick(x&&x.type,XTYPES);if(m&&t)out.ex.push({v:{month:m,type:t},on:!arr("ex").some(q=>q.month===m&&q.type===t)})}
+ for(const x of j.ll||[]){if(x&&(x.lesson||x.event))out.ll.push({v:{date:S2(x.date,40),event:S2(x.event,120),lesson:S2(x.lesson,600),action:S2(x.action,600)},on:d.mode!=="new"})}
+ return out}
+const S2=(v,n)=>String(v??"").slice(0,n);
+function impCount(I){return I.fields.filter(x=>x.on).length+I.team.filter(x=>x.on).length+I.vend.filter(x=>x.on).length+I.ex.filter(x=>x.on).length+I.ll.filter(x=>x.on).length}
+function impHTML(){if(!IMP)return "";if(IMP.busy)return `<section class="sec aisec" id="impBox"><div class="list pad"><p class="aistat">${SPARK} ${esc(IMP.busy)}</p></div></section>`;
+ if(IMP.err)return `<section class="sec aisec" id="impBox"><div class="list pad"><p class="bad" style="margin:0 0 8px">${esc(IMP.err)}</p><button type="button" class="btn ghost sm" data-imp="close">Close</button></div></section>`;
+ const I=IMP.res,groups=[["fields","Answers"],["team","People"],["vend","Vendors"],["ex","Exercises"],["ll","Past events"]],tot=I.fields.length+I.team.length+I.vend.length+I.ex.length+I.ll.length;
+ const row=(g,i,x)=>{const t=g==="fields"?`<b>${esc(x.label)}</b><small>${esc(String(x.v))}${has(x.cur)&&String(x.cur)!==String(x.v)?` · replaces “${esc(String(x.cur))}”`:has(x.cur)?" · same as now":""}</small>`:g==="team"?`<b>${esc(x.v.name)}</b><small>${esc([x.v.role,x.v.phone,x.v.email].filter(Boolean).join(" · "))}${x.dup?" · already on your team":""}</small>`:g==="vend"?`<b>${esc(x.v.org)}</b><small>${esc([x.v.role,x.v.contact,x.v.phone,x.v.date].filter(Boolean).join(" · "))}${x.dup?" · already listed":""}</small>`:g==="ex"?`<b>${esc(x.v.month)}</b><small>${esc(x.v.type)}</small>`:`<b>${esc(x.v.event||"Event")}${x.v.date?" · "+esc(x.v.date):""}</b><small>${esc(x.v.lesson)}</small>`;
+  return `<label class="irow"><input type="checkbox" data-impk="${g}:${i}" ${x.on?"checked":""}><span class="rt">${t}</span></label>`};
+ return `<section class="sec aisec" id="impBox"><div class="sechead"><h2>${SPARK} Found in ${esc(IMP.name)}</h2><span class="muted">${tot} item${tot===1?"":"s"}</span></div>
+  <div class="list">${tot?groups.filter(([g])=>I[g].length).map(([g,l])=>`<div class="ugh">${l}</div>${I[g].map((x,i)=>row(g,i,x)).join("")}`).join(""):`<p class="pad muted">We couldn't find facility details in this document. Try last year's full CEMP.</p>`}
+  ${I.notes.length?`<div class="ugh">Worth knowing</div><ul class="inotes">${I.notes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div>
+  <div class="row2" style="margin-top:12px"><button type="button" class="btn" data-imp="apply" ${impCount(I)?"":"disabled"}>Add ${impCount(I)} to my plan</button><button type="button" class="btn ghost" data-imp="close">Cancel</button><span class="muted" style="font-size:13.5px">Checked items fill in. Nothing changes until you add them.</span></div></section>`}
+function impCard(){return `<section class="sec"><div class="list"><div class="aicard"><div><b>${SPARK} ${d.mode==="new"?"Have an existing plan or paperwork?":"Bring last year's plan"}</b><span>${d.mode==="new"?"Upload any emergency plan, license or agreement you already have. AI reads it and fills in what it finds.":"Upload last year's CEMP (PDF, Word or photos). AI reads it and fills in your team, vendors, generator, hosts, drills and more. You check everything before it's added."}</span></div><label class="btn ghost sm" for="impFile">Upload a plan</label><input type="file" id="impFile" accept=".pdf,.docx,image/*,.txt" hidden></div></div></section>`}
+async function runImport(file){IMP={name:file.name,busy:"Opening the document…"};renderHome();const say=x=>{IMP.busy=x;const b=$("#impBox .aistat");if(b)b.innerHTML=SPARK+" "+esc(x)};
+ try{const doc=await readDoc(file,say);say(doc.scanned?"Reading the scanned pages with AI (about 30 seconds)…":"Reading your plan with AI (about 20 seconds)…");
+  const r=await aiTask("import",{text:doc.text?doc.text.slice(0,60000):"",images:doc.images||[],fields:importSchema()});IMP={name:file.name,res:impClean(r.json||{})}}
+ catch(err){IMP={name:file.name,err:err.code?aiErr(err):(err.message||"Couldn't read that file.")}}
+ renderHome();const b=$("#impBox");b&&b.scrollIntoView({block:"start",behavior:"smooth"})}
+document.addEventListener("change",e=>{if(e.target.id==="impFile"&&e.target.files[0])runImport(e.target.files[0]);const k=e.target.dataset.impk;if(k&&IMP&&IMP.res){const [g,i]=k.split(":");IMP.res[g][+i].on=e.target.checked;const b=$('[data-imp="apply"]');if(b){const n2=impCount(IMP.res);b.textContent=`Add ${n2} to my plan`;b.disabled=!n2}}});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-imp]");if(!t)return;
+ if(t.dataset.imp==="close"){IMP=null;renderHome();return}
+ if(t.dataset.imp==="apply"&&IMP&&IMP.res){const I=IMP.res;let n2=0;for(const x of I.fields)if(x.on){d[x.k]=x.v;n2++}
+  for(const g of ["team","vend","ex","ll"])for(const x of I[g])if(x.on){arr(g).push(x.v);n2++}
+  d.importedFrom={name:IMP.name,at:TODAY(),n:n2};IMP=null;save();refresh();renderHome();const s2=$("#status");if(s2)s2.textContent=`Added ${n2} items from your document. Check them on Facility details.`}});
+
+/* 2. Read a signed agreement */
+let AGR=null;
+function agreeCard(){const s=STEPS[step];if(!["Evacuation","Vendors"].includes(s.t))return "";
+ const body=!AGR?`<div class="aicard"><div><b>${SPARK} Read a signed agreement</b><span>Upload a host facility, transportation or vendor agreement. AI fills in the details and flags anything a reviewer would reject.</span></div><label class="btn ghost sm" for="agrFile">Upload agreement</label><input type="file" id="agrFile" accept=".pdf,.docx,image/*" hidden></div>`
+ :AGR.busy?`<p class="aistat pad">${SPARK} ${esc(AGR.busy)}</p>`:AGR.err?`<div class="pad"><p class="bad" style="margin:0 0 8px">${esc(AGR.err)}</p><button type="button" class="btn ghost sm" data-agr="close">Close</button></div>`
+ :(()=>{const a=AGR.res,use=AGR.use;const T=[["host1","Primary receiving facility"],["host2","Alternate receiving facility"],["trans","Transportation"],["vend","Vendor"]];
+  const facts2=[["Other party",a.otherParty],["Address",[a.street,a.city,a.zip].filter(Boolean).join(", ")],["Phone",a.phone],["Signed by",a.contact],["Type",a.licenseType],["Signed",a.signedDate],["Expires",a.expiresDate],["Names your facility",a.namesOurFacility===false?"No":a.namesOurFacility?"Yes":""]].filter(x=>has(x[1]));
+  return `<div class="pad"><div class="sechead" style="padding:0;margin-bottom:8px"><h2 style="font-size:17px">${SPARK} ${esc(AGR.name)}</h2></div><dl class="adl">${facts2.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+   ${(a.problems||[]).length?`<ul class="aprob">${a.problems.slice(0,6).map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:`<p class="good" style="margin:8px 0">No problems a reviewer would raise.</p>`}
+   <p class="muted" style="margin:10px 0 6px;font-size:13.5px">Use it for</p><div class="chips2">${T.map(([k,l])=>`<label><input type="radio" name="agrUse" value="${k}" ${use===k?"checked":""}><span>${l}</span></label>`).join("")}</div>
+   <div class="row2" style="margin-top:12px"><button type="button" class="btn" data-agr="apply">Fill it in</button><button type="button" class="btn ghost" data-agr="close">Cancel</button></div></div>`})();
+ return `<section class="sec" style="margin-top:0;margin-bottom:18px"><div class="list" id="agrBox">${body}</div></section>`}
+async function runAgree(file){AGR={name:file.name,busy:"Opening the agreement…"};renderForm();const say=x=>{AGR.busy=x;const b=$("#agrBox .aistat");if(b)b.innerHTML=SPARK+" "+esc(x)};
+ try{const doc=await readDoc(file,say);say("Reading the agreement with AI…");const r=await aiTask("agreement",{text:doc.text?doc.text.slice(0,30000):"",images:doc.images||[],facility:`${val("name")||"(name not set)"}, ${val("addr")}, ${val("city")}, FL ${val("zip")}`,submit:val("submit"),vroles:VROLES.join(", ")});
+  const a=r.json||{};const nm=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]/g,""),op=nm(a.otherParty);const use=a.kind==="host"?(op&&op===nm(val("host2"))?"host2":op&&op===nm(val("host1"))?"host1":val("host1")&&!val("host2")?"host2":"host1"):a.kind==="transport"?"trans":"vend";AGR={name:file.name,res:a,use}}
+ catch(err){AGR={name:file.name,err:err.code?aiErr(err):(err.message||"Couldn't read that file.")}}renderForm()}
+document.addEventListener("change",e=>{if(e.target.id==="agrFile"&&e.target.files[0])runAgree(e.target.files[0]);if(e.target.name==="agrUse"&&AGR)AGR.use=e.target.value});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-agr]");if(!t)return;if(t.dataset.agr==="close"){AGR=null;renderForm();return}
+ if(t.dataset.agr==="apply"&&AGR&&AGR.res){const a=AGR.res,u=AGR.use,ok=a.namesOurFacility===false?"No":a.namesOurFacility?"Yes":"";
+  if(u==="host1"||u==="host2"){const p=u;if(a.otherParty)d[p]=a.otherParty;if(a.street)d[p+"Street"]=a.street;if(a.city)d[p+"City"]=a.city;if(a.zip)d[p+"Zip"]=a.zip;if(a.phone)d[p+"Ph"]=a.phone;if(a.signedDate)d[p+"Date"]=a.signedDate;if(ok)d[p+"Ok"]=ok;d[p+"Addr"]=[d[p+"Street"],d[p+"City"],"FL "+(d[p+"Zip"]||"")].filter(Boolean).join(", ")}
+  else if(u==="trans"){if(a.otherParty)d.transName=a.otherParty;if(a.signedDate)d.transDate=a.signedDate}
+  else arr("vend").push({role:VROLES.find(x=>x.toLowerCase()===String(a.vendorRole||"").toLowerCase())||VROLES[0],org:a.otherParty||"",contact:a.contact||"",phone:a.phone||"",date:a.signedDate||"",ok});
+  AGR=null;save();refresh();renderForm()}});
+
+/* 3. Reviewer check */
+let REV=null;
+function revHTML(){const R=d.aiReview,busy=REV&&REV.busy;
+ const head=`<div class="aicard"><div><b>${SPARK} ${R?"Checked like a county reviewer":"Check it like a county reviewer"}</b><span>${busy?esc(REV.busy):R?`Last checked ${fdate(R.at)}. ${R.findings.filter(f=>!f.done).length} open item${R.findings.filter(f=>!f.done).length===1?"":"s"}.`:"AI reads your whole plan the way a county reviewer does and flags what would get it sent back, with a suggested fix."}</span></div><button type="button" class="btn ${R?"ghost ":""}sm" data-rev="run" ${busy?"disabled":""}>${busy?"Checking…":R?"Check again":"Check my plan"}</button></div>`;
+ const F=R?R.findings.filter(f=>!f.done):[],ord={stop:0,fix:1,tip:2},lab={stop:"Would be sent back",fix:"Fix",tip:"Tip"};
+ return `<section class="sec" id="revSec"><div class="sechead"><h2>Reviewer check</h2>${R?`<span class="muted">${F.filter(f=>f.level==="stop").length} would be sent back · ${F.filter(f=>f.level==="fix").length} to fix · ${F.filter(f=>f.level==="tip").length} tips</span>`:""}</div><div class="list">${head}
+  ${F.sort((a,b)=>ord[a.level]-ord[b.level]).map(f=>{const i=R.findings.indexOf(f);return `<div class="frow ${f.level}"><span class="flev">${lab[f.level]||"Fix"}</span><div class="rt"><b>${esc(f.n)} · ${esc(f.issue)}</b>${f.fix?`<details><summary>Suggested answer</summary><p>${esc(f.fix)}</p></details>`:""}</div><div class="facts2">${f.fix?`<button type="button" class="btn sm" data-rev="use:${i}">Use it</button>`:""}<button type="button" class="btn ghost sm" data-rev="open:${i}">Open</button><button type="button" class="link" data-rev="done:${i}">Dismiss</button></div></div>`}).join("")}
+  ${R&&!F.length?`<p class="pad good" style="margin:0">No open items. Nice work.</p>`:""}</div></section>`}
+async function runReview(){const S=answers();REV={busy:"Starting…"};d.aiReview=d.aiReview||null;renderSubmit();const out=[];let fails=0;
+ for(let i=0;i<S.length;i++){const [h,its]=S[i];REV.busy=`Reading section ${i+1} of ${S.length}: ${h}…`;const b=$("#revSec .aicard span");if(b)b.textContent=REV.busy;
+  try{const r=await aiTask("review",{section:h,items:its.map(([n,q,a])=>({n,q,a}))});const ns=new Set(its.map(x=>x[0]));for(const f of (r.json&&r.json.findings)||[])if(f&&f.n&&f.issue&&ns.has(String(f.n))&&!out.some(o=>o.n===String(f.n)&&o.issue===f.issue))out.push({n:S2(f.n,20),level:["stop","fix","tip"].includes(f.level)?f.level:"fix",issue:S2(f.issue,300),fix:S2(f.fix,3000),sec:i})}
+  catch(err){fails++;if(err.code==="offline"||err.code==="rate_limited"){REV=null;const b2=$("#revSec .aicard span");d.aiReview=null;renderSubmit();const s3=$("#revSec .aicard span");if(s3)s3.textContent=aiErr(err);return}}}
+ d.aiReview={at:TODAY(),findings:out,fails};REV=null;save();renderSubmit()}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-rev]");if(!t)return;const [a,i]=t.dataset.rev.split(":");
+ if(a==="run"){runReview();return}const R=d.aiReview,f=R&&R.findings[+i];if(!f)return;
+ if(a==="use"){d.custom=d.custom||{};d.custom[f.n]={note:"Suggested by the reviewer check",text:f.fix};f.done=true;save();refresh();renderSubmit();return}
+ if(a==="done"){f.done=true;save();renderSubmit();return}
+ if(a==="open"){d.ansMode="list";sec=f.sec||0;save();go("answers");setTimeout(()=>{const el=[...document.querySelectorAll("#items .num")].find(x=>x.textContent.trim()===f.n);el&&el.closest("article").scrollIntoView({block:"center"})},120)}});
+
+/* 4. Ask Surveyday */
+const ASKH=[];
+function askMount(){if($("#askFab"))return;const b=document.createElement("div");b.innerHTML=`<button type="button" class="askfab" id="askFab" aria-expanded="false" aria-controls="askPanel">${SPARK}<span>Ask</span></button>
+ <section class="askp" id="askPanel" hidden aria-label="Ask Surveyday"><header><b>${SPARK} Ask Surveyday</b><button type="button" class="link" id="askClose">Close</button></header><div class="askmsgs" id="askMsgs" aria-live="polite"></div>
+ <form id="askForm"><textarea id="askQ" rows="2" placeholder="Ask about your plan, the county's review, generators, evacuation…" aria-label="Your question"></textarea><button type="submit" class="btn sm">Ask</button></form></section>`;document.body.append(...b.children);askRender()}
+const ASKS=()=>({home:["What do I need before I submit?","How long does county review take?"],plan:["What does the county check in this section?","Do both host facilities need to be ALFs?"],floor:["What must the fire evacuation map show?","How big must the cooled area be?"],files:["Which attachments get plans sent back most?","Who signs the cover letter?"],answers:["Is this answer strong enough for a reviewer?","What does item 3.5.2 require?"],submit:["What happens after I submit?","What if the county sends it back?"]}[VIEW]||["What do I need before I submit?"]);
+function askRender(){const m=$("#askMsgs");if(!m)return;m.innerHTML=ASKH.length?ASKH.map(h=>`<div class="q">${esc(h.q)}</div><div class="a">${h.a===null?`<span class="aistat">${SPARK} Thinking…</span>`:esc(h.a).replace(/\n/g,"<br>")}</div>`).join(""):`<p class="muted" style="margin:0 0 10px">Ask anything about emergency planning for your facility. Answers use your facility's details and ${esc(CN())} rules.</p><div class="asksug">${ASKS().map(s=>`<button type="button" data-asks="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;m.scrollTop=m.scrollHeight}
+async function askSend(q){q=String(q||"").trim();if(!q)return;const h={q,a:null};ASKH.push(h);askRender();$("#askQ").value="";
+ try{const r=await aiTask("ask",{question:q,history:ASKH.filter(x=>x!==h&&x.a).map(x=>({q:x.q,a:x.a}))});h.a=r.text||"No answer came back; try asking another way."}catch(err){h.a=aiErr(err)}askRender()}
+document.addEventListener("click",e=>{if(e.target.closest("#askFab")){const p=$("#askPanel"),open=p.hidden;p.hidden=!open;$("#askFab").setAttribute("aria-expanded",String(open));if(open){askRender();$("#askQ").focus()}return}
+ if(e.target.closest("#askClose")){$("#askPanel").hidden=true;$("#askFab").setAttribute("aria-expanded","false");$("#askFab").focus();return}
+ const s=e.target.closest("[data-asks]");if(s)askSend(s.dataset.asks)});
+document.addEventListener("submit",e=>{if(e.target.id==="askForm"){e.preventDefault();askSend($("#askQ").value)}});
+document.addEventListener("keydown",e=>{if(e.target.id==="askQ"&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();askSend(e.target.value)}if(e.key==="Escape"&&$("#askPanel")&&!$("#askPanel").hidden){$("#askPanel").hidden=true;$("#askFab").setAttribute("aria-expanded","false")}});
 
 let AI=null;
 window.APP={get d(){return d},CN,CEM,CALERT,CTY,coAddr,AHCA,isPBC,esc,has,arr,ROLES,sops,save,answers,refresh,go};

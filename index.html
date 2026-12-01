@@ -47,6 +47,17 @@ a{color:var(--g)}h1,h2,h3{font-family:var(--fd);font-weight:600;letter-spacing:-
 #fl small{margin-left:auto;color:var(--mut);font-size:12.5px;font-variant-numeric:tabular-nums}
 .tick{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--line);transition:background .35s}#fl li.on .tick{background:var(--g)}
 .fill-foot{padding:16px 22px;background:var(--page);font-size:14.5px;color:var(--mut)}.fill-foot b{color:var(--ink);font-weight:600}
+/* AI band */
+.ai{background:#1d1d1f;color:#f5f5f7}.ai .head p{color:#a1a1a6}
+.aig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.ail{list-style:none;margin:0;padding:0}.ail li{padding:20px 0;border-top:1px solid #3a3a3c}.ail li:first-child{border-top:0}.ail b{display:block;font:600 20px var(--fd);letter-spacing:-.01em;margin-bottom:4px}.ail span{color:#a1a1a6;font-size:16px}
+.rv{background:#fff;color:var(--ink);border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.rv-top{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px}.rv-top b{font-weight:600}.rv-top small{color:var(--mut);font-size:13px}
+.rv-i{padding:16px 22px;border-top:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;font-size:15px}.rv-i:first-of-type{border-top:0}
+.rv-l{font-size:11.5px;font-weight:600;border-radius:980px;padding:3px 9px;white-space:nowrap}.rv-l.s{background:#fdecea;color:#b3261e}.rv-l.x{background:#fdf3e1;color:#8a5a00}
+.rv-i p{margin:6px 0 0;background:var(--page);border-radius:10px;padding:9px 11px;color:var(--mut);font-size:14px}
+.ai-note{color:#a1a1a6;font-size:14px;text-align:center;margin:40px auto 0;max-width:640px}
+@media(max-width:860px){.aig{grid-template-columns:minmax(0,1fr)}}
 /* sections */
 .sec{padding:96px 0}.sec.gray{background:var(--page)}
 .head{text-align:center;max-width:680px;margin:0 auto 44px}.head h2{font-size:clamp(32px,4.6vw,52px);line-height:1.06}.head p{color:var(--mut);font-size:19px;margin:14px 0 0}
@@ -136,6 +147,24 @@ footer{background:var(--page);padding:50px 0 30px;font-size:13px;color:var(--mut
     <li><h3>Download and submit</h3><p>Every attachment and a final check, with your county's submission steps.</p></li>
   </ol>
 </div></section>
+<section class="sec ai" id="ai"><div class="wrap">
+  <div class="head"><h2>It reads the paperwork, so you don't have to.</h2><p>AI is built into every step, trained on what county reviewers look for.</p></div>
+  <div class="aig">
+    <ul class="ail">
+      <li><b>Bring last year's plan</b><span>Upload the PDF, Word file or phone photos. Your team, generator, host facilities, vendors and drills fill in for you to check.</span></li>
+      <li><b>Read signed agreements</b><span>Upload a host or transportation agreement. It fills in the details and flags an expired date or the wrong facility name.</span></li>
+      <li><b>A reviewer's check before you submit</b><span>Your whole plan is read section by section, the way the county reads it, with a suggested fix for anything that would send it back.</span></li>
+      <li><b>Answers in plain English</b><span>Type what happened last hurricane season, or a quick note on an answer. It becomes wording a surveyor approves.</span></li>
+      <li><b>Ask anything</b><span>Questions about generators, receiving facilities or the review process, answered with your facility and county in mind.</span></li>
+    </ul>
+    <div class="rv" aria-label="Example reviewer check">
+      <div class="rv-top"><b>Reviewer check</b><small>1 would be sent back · 1 to fix</small></div>
+      <div class="rv-i"><span class="rv-l s">Would be sent back</span><div>Alternate receiving facility agreement expired in October.</div></div>
+      <div class="rv-i"><span class="rv-l x">Fix</span><div>Fuel supply covers 48 hours; 72 hours is required for your bed count.<p>Suggested: The facility keeps 72 hours of fuel on site and has a priority delivery agreement with…</p></div></div>
+    </div>
+  </div>
+  <p class="ai-note">You review every suggestion before it changes your plan. Documents are read and not kept. Never upload resident names or health records.</p>
+</div></section>
 <section class="sec" id="features"><div class="wrap">
   <div class="head"><h2>Everything the reviewer asks for.</h2><p>The full plan and its attachments, not just the questions.</p></div>
   <div class="feats">
@@ -164,6 +193,7 @@ footer{background:var(--page);padding:50px 0 30px;font-size:13px;color:var(--mut
     <details><summary>Is it only for small homes?</summary><p>No. It works for any licensed ALF, from 6-bed homes to large communities. Fuel rules, transportation, staffing and multi-story evacuation adjust to your bed count and building.</p></details>
     <details><summary>Do you write the fire safety plan and EECP?</summary><p>Not inside the CEMP Builder. They're separate plans with their own approvals, and Surveyday will offer each as its own service. The CEMP Builder reminds you to attach them and checks their approval dates.</p></details>
     <details><summary>Where is my information stored?</summary><p>In your own browser, on your own device. We don't keep a copy on our servers. Never enter resident names or health records. See the <a href="/privacy/">privacy policy</a>.</p></details>
+    <details><summary>How does the AI use my documents?</summary><p>When you ask it to read a document or check your plan, the text is sent through our server to Anthropic, our AI provider, to produce the answer. We don't keep the document or the answer on our servers, and Anthropic doesn't use it to train models. Leave out resident names and health records.</p></details>
     <details><summary>Will my plan be approved?</summary><p>Answers are written to AHCA's criteria and your county's format, but your county makes the final decision. Review every answer before you submit.</p></details>
     <details><summary>Are you part of the county or the state?</summary><p>No. Surveyday is independent and isn't affiliated with any government agency.</p></details>
   </div>

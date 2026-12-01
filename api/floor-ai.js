@@ -11,6 +11,7 @@ export const config = { api: { bodyParser: { sizeLimit: "6mb" } } };
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
+  { const o = String(req.headers.origin || req.headers.referer || ""); if (o && !(/^https:\/\/([a-z0-9-]+\.)*(mysurveyday\.com|vercel\.app)(\/|$)/i.test(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(o))) return res.status(403).json({ error: "Not allowed" }); }
   if (!KEY) return res.status(501).json({ error: "AI is not set up on this site" });
 
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0] || "anon";
