@@ -7,6 +7,7 @@
 const MODEL = "claude-sonnet-5-5";
 const hits = new Map(); // simple per-visitor limit: 30 write-ups per hour
 
+const KEY = String(process.env.ANTHROPIC_API_KEY || "").trim().replace(/^["'](.*)["']$/, "$1").replace(/^ANTHROPIC_API_KEY\s*=\s*/, "").trim();
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
 
@@ -23,7 +24,7 @@ export default async function handler(req, res) {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        "x-api-key": process.env.ANTHROPIC_API_KEY,
+        "x-api-key": KEY,
         "anthropic-version": "2023-06-01"
       },
       body: JSON.stringify({
@@ -34,7 +35,7 @@ export default async function handler(req, res) {
       })
     });
     const j = await r.json();
-    if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || "AI error" });
+    if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || "AI error", keyShape: KEY.startsWith("sk-ant-api") ? "looks like an API key" : KEY.startsWith("sk-ant-admin") ? "this is an Admin key, not an API key" : "doesn't start with sk-ant-api" });
     const text = (j.content || []).filter(c => c.type === "text").map(c => c.text).join("").trim();
     return res.status(200).json({ text });
   } catch (e) {

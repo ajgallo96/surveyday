@@ -6,11 +6,12 @@
 const MODEL = process.env.FLOOR_AI_MODEL || "claude-sonnet-5-5";
 const hits = new Map();
 
+const KEY = String(process.env.ANTHROPIC_API_KEY || "").trim().replace(/^["'](.*)["']$/, "$1").replace(/^ANTHROPIC_API_KEY\s*=\s*/, "").trim();
 export const config = { api: { bodyParser: { sizeLimit: "6mb" } } };
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
-  if (!process.env.ANTHROPIC_API_KEY) return res.status(501).json({ error: "AI is not set up on this site" });
+  if (!KEY) return res.status(501).json({ error: "AI is not set up on this site" });
 
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0] || "anon";
   const now = Date.now(), list = (hits.get(ip) || []).filter(t => now - t < 3600e3);
@@ -32,7 +33,7 @@ Reply with JSON only, no other text, in this shape:
   try {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+      headers: { "content-type": "application/json", "x-api-key": KEY, "anthropic-version": "2023-06-01" },
       body: JSON.stringify({
         model: MODEL,
         max_tokens: 1500,
@@ -43,7 +44,7 @@ Reply with JSON only, no other text, in this shape:
       })
     });
     const j = await r.json();
-    if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || "AI error" });
+    if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || "AI error", keyShape: KEY.startsWith("sk-ant-api") ? "looks like an API key" : KEY.startsWith("sk-ant-admin") ? "this is an Admin key, not an API key" : "doesn't start with sk-ant-api" });
     const text = (j.content || []).filter(c => c.type === "text").map(c => c.text).join("");
     const json = JSON.parse((text.match(/\{[\s\S]*\}/) || ["{}"])[0]);
     const ok = p => p && isFinite(p.x) && isFinite(p.y) && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1;
