@@ -190,6 +190,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g);box-s
 .path .go{margin-top:auto;font-weight:700;color:var(--g)}
 .tagp{align-self:flex-start;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--g) 12%,var(--bg));color:var(--g);border-radius:99px;padding:4px 10px}
 details.more{margin-top:28px;max-width:900px}details.more summary{cursor:pointer;font-weight:600;padding:8px 0;color:var(--mut)}
+.updrop{text-align:center;padding:42px 24px;border:2px dashed var(--line);max-width:640px;margin:8px auto 12px}.updrop h3{margin:6px 0;font:700 22px "Inter Tight",Inter,sans-serif}.upic{width:60px;height:60px;margin:0 auto;border-radius:18px;display:grid;place-items:center;font-size:28px;color:#fff;background:linear-gradient(135deg,var(--g),#22c55e)}
+@media(min-width:961px){.upgrid .fpstage{position:sticky;top:160px;align-self:start}}
+.upstage svg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:12px;background:#fff;touch-action:none}.upstage.edit svg{cursor:crosshair}
+.upside h3{margin:0 0 4px;font:700 18px "Inter Tight",Inter,sans-serif}.upstep{border-top:1px solid var(--line);padding:10px 0}.uph{display:flex;gap:10px;align-items:flex-start}.uph small{display:block;color:var(--mut);font-size:13px}
+.upn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px Inter,sans-serif;border:1.5px solid var(--line);color:var(--mut)}.upstep.isok .upn{background:var(--g);border-color:var(--g);color:#fff}
+.uprow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.uprow input{flex:1 1 140px;min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:14px Inter,sans-serif}
+.chipsUp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chipU{font:500 13px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 11px;min-height:32px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}.chipU.on{border-color:var(--g);background:color-mix(in srgb,var(--g) 12%,var(--bg));font-weight:700}
+.chipU i{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:50%;color:#fff;font:800 8.5px Inter,sans-serif;font-style:normal;padding:0 2px}
 .upcard h3{margin:0 0 4px;font:700 19px "Inter Tight",Inter,sans-serif}.uphead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-bottom:6px}.upcount{font-size:14px;min-width:200px}.upcount .meter{margin-top:6px}
 .ugh{margin:18px 0 8px;font:700 13px Inter,sans-serif;color:var(--mut)}
 .ububs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
@@ -694,7 +702,7 @@ const STEPS=[
   {id:"oxy",l:"Residents using oxygen",type:"number"},{id:"dem",l:"Residents with dementia",type:"number"},
   {id:"wc",l:"Residents using wheelchairs or walkers",type:"number"},{id:"ins",l:"Residents on insulin",type:"number"},
   {id:"mh",l:"Residents with a mental health diagnosis",type:"number"}]},
- {t:"Power and supplies",nh:"This is the biggest startup cost. The cooled area must fit 20 sq ft per resident at 80% of your licensed beds; the floor plan builder measures it for you.",lead:"Section 3.3. One fuel answer here feeds 3.3.1, the vendor checks and the EECP reminder.",f:[
+ {t:"Power and supplies",nh:"This is the biggest startup cost. The cooled area must fit 20 sq ft per resident at 80% of your licensed beds; mark the cooled rooms on your floor plan.",lead:"Section 3.3. One fuel answer here feeds 3.3.1, the vendor checks and the EECP reminder.",f:[
   {id:"gen",l:"Generator",type:"select",o:["Permanent standby","Portable","None yet"]},{id:"genCover",l:"Generator powers",type:"select",o:["Entire facility","Cooled area and essential circuits"]},
   {id:"genMake",l:"Generator make, model and size",h:"Copy it from the generator's nameplate, e.g., 22 kW natural gas standby generator."},
   {id:"fuel",l:"Fuel (use the same answer everywhere, including the EECP)",type:"select",o:["Piped natural gas","Propane","Diesel","Gasoline"]},{id:"fuelHrs",l:"Hours of fuel stored on site",type:"number",h:"Not needed for piped natural gas."},
@@ -1553,7 +1561,7 @@ function renderChrome(){const R=readiness();$("#tbPct").textContent=R.pct+"%";co
 function renderHome(){
   const el=$("#v-home");
   if(!d.started){el.innerHTML=`<div class="vhead hero2"><p class="eyebrow">Florida · Assisted living · All 67 counties</p><h1>Your CEMP, made simple.</h1><p class="lead">Type your address and we pull your zones, roads and building outline from public records. Then we write every plan answer and every attachment for you, written for your county.</p>${PEND?`<p class="pendaddr">${ICON("pin")}<span><b>${esc(PEND.a)}</b><br>Choose new facility or renewal below and we'll look it up.</span></p>`:""}</div>
-   <div class="paths"><button type="button" class="path" data-start="new"><span class="ic">${ICON("build",28)}</span><h2>I'm opening a new facility</h2><p>A guided path from picking the house to submitting your first plan.</p><ul><li>Step-by-step startup roadmap</li><li>Floor plan traced from your appraiser's sketch</li><li>Every agreement, map and log written for you</li></ul><span class="go">Start the guided setup →</span></button>
+   <div class="paths"><button type="button" class="path" data-start="new"><span class="ic">${ICON("build",28)}</span><h2>I'm opening a new facility</h2><p>A guided path from picking the house to submitting your first plan.</p><ul><li>Step-by-step startup roadmap</li><li>Upload your floor plan; we draw the escape routes and all four maps</li><li>Every agreement, map and log written for you</li></ul><span class="go">Start the guided setup →</span></button>
    <button type="button" class="path alt" data-start="renew"><span class="ic">${ICON("refresh",28)}</span><h2>I'm renewing my plan</h2><p>Update what changed and resubmit with confidence.</p><ul><li>Flags anything that expires before review</li><li>Walks you through every item, in your county's order</li><li>Fresh attachments with this year's dates</li></ul><span class="go">Start my renewal →</span></button></div>
    <div class="trust2"><span><i></i>Written to Florida's AHCA criteria (Form 3180-5006)</span><span><i class="b"></i>Built by an ALF owner and administrator in Palm Beach County</span><span><i class="c"></i>Written for your county, all 67 in Florida</span></div><p class="hint" style="margin-top:20px">Everything you enter stays in this browser (<a href="/privacy/" target="_blank" rel="noopener">privacy</a>). Never enter resident names or health records.</p>`;return}
   const L=pathSteps(),nx=L.find(x=>!x.done)||L[L.length-1],isNew=d.mode==="new",st=navState();
@@ -2154,42 +2162,158 @@ function fpSummary(s,m,A,cool){const P=s.plan,ids=new Set((s.maps||{})[m]||[]),r
  return `<p><b>${esc(rs.map(r=>r.name).join(", ")||"No area highlighted")}</b>${tot?` · ${tot} sq ft`:""}. Families of critical staff bring their own food, water, bedding and medications for 3 days and stay out of resident areas.</p>`}
 function fpPages(s){const {A,cool}=fpNotes(s);return Object.entries(FP).map(([k,f])=>`<div class="pg">${head(f[3],f[0],esc(f[2]))}<div class="fpDoc">${svgPlan(s,k,{A})}</div><div class="leg">${fpLegend(k)}<span>Street at bottom · ▲ N shows north</span></div>${fpSummary(s,k,A,cool)}<p class="small">Building outline from public records (${esc((s.rec&&s.rec.src)||"facility measurements")}); room layout drawn and checked by the facility. Not to exact scale for construction.</p>${foot(f[3],f[0])}</div>`).join("")}
 
-/* ---------- upload mode (existing annotator) ---------- */
-async function mountUpload(box,s){s.shapes=s.shapes||{add:[],fam:[],cool:[],fire:[]};s.cur=s.cur||"fire";
- box.innerHTML=`<div class="card upl"><div class="wf"><label for="fpImg">Floor plan picture or scan</label><input type="file" id="fpImg" accept="image/*"><small>A photo of a hand sketch works. It stays on this computer.</small></div>
- <div class="tabsF">${Object.entries(FP).map(([k,f])=>`<button type="button" data-fp="${k}" style="--c:${f[1]}">${f[0].replace(" Map","")}</button>`).join("")}</div>
- <div class="mapbar"><button type="button" class="mk on" data-tool="area">▭ Area</button><button type="button" class="mk" data-tool="arrow">➜ Exit route</button><button type="button" class="mk" data-tool="label">T Label</button><button type="button" class="mk" data-tool="ext">F Extinguisher</button><button type="button" class="mk" data-tool="undo">Undo</button></div>
- <div class="wf"><label for="fpTxt">Label for the next area or label</label><input id="fpTxt" value="Living room"></div><canvas id="fpC" class="fpC" width="900" height="650"></canvas><p class="hint">Drag to draw. Areas and labels go on the map selected above.</p></div>`;
- const c=box.querySelector("#fpC"),x=c.getContext("2d");let img=null,tool="area",start=null;
- const load=src=>new Promise(r=>{const im=new Image();im.onload=()=>{img=im;r()};im.src=src});
- if(s.img)await load(s.img);
- const paint=()=>{x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);if(img){const sc=Math.min(c.width/img.width,c.height/img.height);x.drawImage(img,(c.width-img.width*sc)/2,(c.height-img.height*sc)/2,img.width*sc,img.height*sc)}else{x.fillStyle="#566661";x.font="18px Inter, sans-serif";x.fillText("Upload a floor plan picture to start",290,320)}
-  const col=FP[s.cur][1];for(const sh of s.shapes[s.cur]){x.strokeStyle=col;x.fillStyle=col;x.lineWidth=4;
-   if(sh.t==="area"){x.globalAlpha=.25;x.fillRect(sh.x,sh.y,sh.w,sh.h);x.globalAlpha=1;x.strokeRect(sh.x,sh.y,sh.w,sh.h);x.font="bold 22px Inter, sans-serif";const tw=x.measureText(sh.txt||"").width;if(sh.txt){x.fillStyle="#ffffffdd";x.fillRect(sh.x+4,sh.y+4,tw+12,30)}x.fillStyle="#0f1f1b";x.fillText(sh.txt||"",sh.x+10,sh.y+27)}
-   if(sh.t==="arrow"){x.beginPath();x.moveTo(sh.x,sh.y);x.lineTo(sh.x2,sh.y2);x.stroke();const a=Math.atan2(sh.y2-sh.y,sh.x2-sh.x);x.beginPath();x.moveTo(sh.x2,sh.y2);x.lineTo(sh.x2-14*Math.cos(a-.4),sh.y2-14*Math.sin(a-.4));x.lineTo(sh.x2-14*Math.cos(a+.4),sh.y2-14*Math.sin(a+.4));x.closePath();x.fill()}
-   if(sh.t==="label"){x.font="bold 20px Inter, sans-serif";const w=x.measureText(sh.txt).width;x.fillStyle="#fff";x.fillRect(sh.x-6,sh.y-22,w+12,30);x.strokeRect(sh.x-6,sh.y-22,w+12,30);x.fillStyle="#0f1f1b";x.fillText(sh.txt,sh.x,sh.y)}
-   if(sh.t==="ext"){x.fillStyle="#dc2626";x.beginPath();x.arc(sh.x,sh.y,14,0,7);x.fill();x.fillStyle="#fff";x.font="bold 15px Inter, sans-serif";x.fillText("F",sh.x-5,sh.y+5)}}
-  s.png=s.png||{};s.png[s.cur]=c.toDataURL("image/png")};
- const pos=e=>{const r=c.getBoundingClientRect();return {x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}};
- c.onpointerdown=e=>{start=pos(e);if(tool==="label"||tool==="ext"){s.shapes[s.cur].push({t:tool,x:start.x,y:start.y,txt:box.querySelector("#fpTxt").value});start=null;A.save();paint();FV.side()}};
- c.onpointerup=e=>{if(!start)return;const p=pos(e);if(tool==="area")s.shapes[s.cur].push({t:"area",x:Math.min(start.x,p.x),y:Math.min(start.y,p.y),w:Math.abs(p.x-start.x),h:Math.abs(p.y-start.y),txt:box.querySelector("#fpTxt").value});if(tool==="arrow")s.shapes[s.cur].push({t:"arrow",x:start.x,y:start.y,x2:p.x,y2:p.y});start=null;A.save();paint();FV.side()};
- box.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{if(b.dataset.tool==="undo"){s.shapes[s.cur].pop();A.save();paint();return}tool=b.dataset.tool;box.querySelectorAll("[data-tool]").forEach(z=>z.classList.toggle("on",z===b))});
- const tabs=()=>box.querySelectorAll("[data-fp]").forEach(b=>b.classList.toggle("on",b.dataset.fp===s.cur));
- box.querySelectorAll("[data-fp]").forEach(b=>b.onclick=()=>{s.cur=b.dataset.fp;tabs();paint()});tabs();
- box.querySelector("#fpImg").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{const sc=Math.min(1,1400/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=im.width*sc;cv.height=im.height*sc;cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);s.img=cv.toDataURL("image/jpeg",.85);await load(s.img);A.save();const keep=s.cur;for(const k of Object.keys(FP)){s.cur=k;paint()}s.cur=keep;tabs();paint()};im.src=r.result};r.readAsDataURL(f)};
- const keep=s.cur;for(const k of Object.keys(FP)){s.cur=k;paint()}s.cur=keep;paint()}
+/* ---------- upload studio: the facility's own floor plan, marked once, four maps out ---------- */
+const UPK={exit:["#dc2626","EXIT","Exit to outside"],ext:["#dc2626","F","Fire extinguisher"],smoke:["#ea580c","S","Smoke alarm"],pull:["#9f1239","P","Fire alarm pull station"],aid:["#16a34a","+","First aid kit"],supply:["#7c3aed","ES","Emergency supplies"],panel:["#334155","EP","Electrical panel"],gas:["#a16207","G","Gas shutoff"],water:["#0284c7","W","Water shutoff"],gen:["#0f766e","GEN","Generator"],meet:["#d97706","M","Outdoor meeting point"]};
+const UPSHOW={fire:["ext","smoke","pull","aid","panel","gas","water","meet"],cool:["gen","supply","aid","panel"],add:["supply","aid","meet"],fam:["supply","aid","meet"],layout:Object.keys(UPK)};
+const ROOMCH=["Bedroom","Bathroom","Living room","Dining room","Kitchen","Family room","Office","Laundry","Garage","Porch"];
+const UPMAP={cool:["Cooled area","Rooms the generator keeps at or below 81°F"],add:["Additional residents","Where evacuees from other facilities stay"],fam:["Family sheltering","Where families of key staff stay"]};
+const UPTABS=[["layout","Mark up"],["fire","Fire evacuation"],["cool","Protected space"],["add","Additional residents"],["fam","Family sheltering"]];
+const UP={tool:"exit",room:"Bedroom",equip:"ext",amap:"cool",tab:"layout",hallCur:null,hist:[],drag:null,box:null,msg:"",
+ S:s=>{s.up=s.up||{};const U=s.up;U.pins=U.pins||[];U.hall=U.hall||[];U.areas=U.areas||{};for(const k of Object.keys(UPMAP))U.areas[k]=U.areas[k]||[];return U},
+ snap:s=>{UP.hist.push(JSON.stringify(UP.S(s)));if(UP.hist.length>50)UP.hist.shift()},
+ ready:s=>{if(!s.img)return false;const U=UP.S(s);return U.pins.some(p=>p.t==="exit")&&U.pins.some(p=>p.t==="room")&&Object.keys(UPMAP).every(k=>U.areas[k].length)}};
+
+/* Escape routes: rooms and exits join the hallway lines; shortest walk to each exit. */
+function upRoutes(s){const U=UP.S(s),ex=U.pins.filter(p=>p.t==="exit"),rooms=U.pins.filter(p=>p.t==="room"&&!/^(hall|porch|garage)/i.test(p.label||""));if(!ex.length)return [];
+ const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),tol=Math.max(s.iw,s.ih)*.035,N=[],E=[],segs=[];
+ const node=p=>{N.push(p);E.push([]);return N.length-1},link=(a,b)=>{const w=D(N[a],N[b]);E[a].push([b,w]);E[b].push([a,w])};
+ U.hall.forEach((line,li)=>{let pv=null;line.forEach(p=>{const i=node(p);if(pv!==null){link(pv,i);segs.push([pv,i,li])}pv=i})});
+ const proj=(p,skip)=>{let best=null;for(const [a,b,li] of segs){if(li===skip)continue;const A=N[a],B=N[b],vx=B[0]-A[0],vy=B[1]-A[1],L2=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((p[0]-A[0])*vx+(p[1]-A[1])*vy)/L2)),q=[A[0]+t*vx,A[1]+t*vy],dd=D(p,q);if(!best||dd<best.d)best={d:dd,q,a,b}}return best};
+ const join=(p,skip)=>{const b=proj(p,skip);if(!b)return null;const i=node(b.q);link(i,b.a);link(i,b.b);return {i,d:b.d,q:b.q}};
+ // hallway lines that touch or nearly touch each other become one network
+ let base=0;U.hall.forEach((line,li)=>{const ends=[base,base+line.length-1];base+=line.length;if(line.length<2)return;for(const e of ends){const b=proj(N[e],li);if(b&&b.d<=tol){const i=node(b.q);link(i,b.a);link(i,b.b);link(i,e)}}});
+ const hasHall=segs.length>0,exJ=ex.map(x=>hasHall?join([x.x,x.y]):null);
+ const dijk=src=>{const dist=N.map(()=>Infinity),prev=N.map(()=>-1),done=N.map(()=>false);dist[src]=0;for(;;){let u=-1;for(let i=0;i<N.length;i++)if(!done[i]&&dist[i]<Infinity&&(u<0||dist[i]<dist[u]))u=i;if(u<0)break;done[u]=true;for(const [v,w] of E[u])if(dist[u]+w<dist[v]){dist[v]=dist[u]+w;prev[v]=u}}return {dist,prev}};
+ const walk=(prev,to)=>{const out=[];for(let i=to;i>=0;i=prev[i])out.unshift(N[i]);return out};
+ return rooms.map(r=>{const rp=[r.x,r.y],opts=[];const rj=hasHall?join(rp):null,dj=rj?dijk(rj.i):null;
+  ex.forEach((x,k)=>{const xp=[x.x,x.y],direct=D(rp,xp);if(direct<=tol*2.2||!hasHall){opts.push({x:k,cost:direct,path:[rp,xp]});return}
+   const j=exJ[k];if(!j||!dj||dj.dist[j.i]===Infinity){opts.push({x:k,cost:direct*1.6,path:[rp,xp]});return}
+   opts.push({x:k,cost:rj.d+dj.dist[j.i]+j.d,path:[rp,...walk(dj.prev,j.i),xp]})});
+  opts.sort((a,b)=>a.cost-b.cost);const p1=opts[0],p2=opts.find(o=>o.x!==p1.x)||null;
+  return {room:r,primary:p1.path,secondary:p2?p2.path:null,exit:ex[p1.x]}})}
+
+function upSvg(s,m,o={}){const U=UP.S(s),W=s.iw||1000,H=s.ih||700,u=Math.max(W,H)/100,edit=!!o.edit,R=[];
+ const pts=a=>a.map(p=>p.map(v=>Math.round(v)).join(",")).join(" ");
+ const arrow=(path,col,dash,id)=>{if(!path||path.length<2)return "";const a=path[path.length-2],b=path[path.length-1],an=Math.atan2(b[1]-a[1],b[0]-a[0]),L=u*2.2,tip=[b[0]-Math.cos(an)*u*1.1,b[1]-Math.sin(an)*u*1.1];
+  const p2=[...path.slice(0,-1),tip],head=(q,a2,sz)=>`<polygon points="${pts([q,[q[0]-sz*Math.cos(a2-.5),q[1]-sz*Math.sin(a2-.5)],[q[0]-sz*Math.cos(a2+.5),q[1]-sz*Math.sin(a2+.5)]])}" fill="${col}"/>`;
+  let chev="";for(let i=0;i<p2.length-1;i++){const A2=p2[i],B2=p2[i+1],len=Math.hypot(B2[0]-A2[0],B2[1]-A2[1]);if(len<u*9)continue;const a2=Math.atan2(B2[1]-A2[1],B2[0]-A2[0]),k=Math.floor(len/(u*14))||1;for(let j=1;j<=k;j++){const t=j/(k+1);chev+=head([A2[0]+(B2[0]-A2[0])*t+Math.cos(a2)*u*.6,A2[1]+(B2[1]-A2[1])*t+Math.sin(a2)*u*.6],a2,u*1.5)}}
+  return `<polyline points="${pts(p2)}" fill="none" stroke="${col}" stroke-width="${u*.55}" stroke-linejoin="round" stroke-linecap="round" ${dash?`stroke-dasharray="${u*1.4} ${u*1}"`:""} opacity=".92"/>${chev}${head(tip,an,L)}`};
+ const offset=(path,dd)=>path.map((p,i)=>{const a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)],an=Math.atan2(b[1]-a[1],b[0]-a[0]);return [p[0]-Math.sin(an)*dd,p[1]+Math.cos(an)*dd]});
+ let g=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${H}" font-family="Inter,Arial,sans-serif" class="upsvg"><rect width="${W}" height="${H}" fill="#fff"/>${s.img?`<image href="${s.img}" xlink:href="${s.img}" x="0" y="0" width="${W}" height="${H}" opacity="${m==="layout"?1:.85}"/>`:""}`;
+ // highlighted areas
+ const areaKeys=m==="layout"?Object.keys(UPMAP):UPMAP[m]?[m]:[];
+ for(const k of areaKeys){const col=FP[k][1];U.areas[k].forEach((a,i)=>{g+=`<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" rx="${u*.8}" fill="${col}" fill-opacity="${m==="layout"?.16:.3}" stroke="${col}" stroke-width="${u*.45}" ${m==="layout"?`stroke-dasharray="${u} ${u*.6}"`:""} data-area="${k}:${i}"/>`;
+  if(m!=="layout"){const t=a.label||UPMAP[k][0],fs=u*2;g+=`<g><rect x="${a.x+u*.6}" y="${a.y+u*.6}" width="${t.length*fs*.56+u*1.6}" height="${fs*1.5}" rx="${u*.5}" fill="${col}"/><text x="${a.x+u*1.4}" y="${a.y+u*.6+fs*1.08}" font-size="${fs}" font-weight="700" fill="#fff">${esc(t)}</text></g>`}})}
+ // hallway lines (mark-up only)
+ if(m==="layout")U.hall.forEach((line,i)=>{if(line.length)g+=`<polyline points="${pts(line.map(p=>[p[0],p[1]]))}" fill="none" stroke="#0f766e" stroke-width="${u*.5}" stroke-dasharray="${u*.9} ${u*.6}" stroke-linecap="round" data-hall="${i}"/>`+line.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${u*.55}" fill="#0f766e"/>`).join("")});
+ // escape routes
+ if(m==="fire"||(m==="layout"&&o.routes)){const rs=upRoutes(s);for(const r of rs)if(r.secondary)g+=arrow(offset(r.secondary,u*1.1),"#2563eb",true);for(const r of rs)g+=arrow(r.primary,"#dc2626",false)}
+ // pins
+ const show=UPSHOW[m]||UPSHOW.layout;
+ U.pins.forEach((p,i)=>{const tag=edit?` data-pin="${i}" style="cursor:move"`:"";
+  if(p.t==="room"){const t=p.label||"Room",fs=u*1.9,w=t.length*fs*.55+u*1.6;g+=`<g${tag}><rect x="${p.x-w/2}" y="${p.y-fs*.85}" width="${w}" height="${fs*1.6}" rx="${u*.5}" fill="#ffffffee" stroke="#0f1f1b" stroke-width="${u*.18}"/><text x="${p.x}" y="${p.y+fs*.32}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="#0f1f1b">${esc(t)}</text></g>`;return}
+  if(p.t==="exit"){const fs=u*1.7,w=fs*2.9;g+=`<g${tag}><rect x="${p.x-w/2}" y="${p.y-fs*.8}" width="${w}" height="${fs*1.6}" rx="${u*.35}" fill="#dc2626" stroke="#fff" stroke-width="${u*.25}"/><text x="${p.x}" y="${p.y+fs*.36}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="#fff">EXIT</text></g>`;return}
+  if(!show.includes(p.t))return;const k=UPK[p.t]||["#334155","?",""],r=u*1.6,fs=k[1].length>2?u*1.05:u*1.5;
+  g+=`<g${tag}><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${k[0]}" stroke="#fff" stroke-width="${u*.3}"/><text x="${p.x}" y="${p.y+fs*.36}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="#fff">${esc(k[1])}</text></g>`});
+ if(o.draft)g+=`<rect x="${o.draft.x}" y="${o.draft.y}" width="${o.draft.w}" height="${o.draft.h}" fill="${FP[UP.amap][1]}" fill-opacity=".2" stroke="${FP[UP.amap][1]}" stroke-width="${u*.4}"/>`;
+ return g+"</svg>"}
+
+function upLegend(s,m){const U=UP.S(s),used=new Set(U.pins.map(p=>p.t)),L=[];
+ L.push(`<span><i style="background:#dc2626">EXIT</i>Exit to outside</span>`);
+ if(m==="fire"){L.push(`<span><svg width="34" height="10"><line x1="1" y1="5" x2="33" y2="5" stroke="#dc2626" stroke-width="3"/></svg>Primary escape route</span><span><svg width="34" height="10"><line x1="1" y1="5" x2="33" y2="5" stroke="#2563eb" stroke-width="3" stroke-dasharray="6 4"/></svg>Secondary escape route</span>`)}
+ if(UPMAP[m])L.push(`<span><i style="background:${FP[m][1]}"></i>${esc(UPMAP[m][0])}</span>`);
+ for(const k of UPSHOW[m]||[])if(used.has(k))L.push(`<span><i style="background:${UPK[k][0]};border-radius:50%">${esc(UPK[k][1])}</i>${esc(UPK[k][2])}</span>`);
+ return L.join("")}
+
+function upSummary(s,m){const U=UP.S(s),c=t=>U.pins.filter(p=>p.t===t).length,rs=upRoutes(s),one=rs.filter(r=>!r.secondary).length;
+ if(m==="fire")return `<p class="small">${c("exit")} exit${c("exit")===1?"":"s"} to the outside. Every resident room shows a primary escape route (solid red) and, where the building has a second exit, a secondary route (dashed blue) to a different exit.${c("ext")?` ${c("ext")} fire extinguisher${c("ext")>1?"s":""}.`:""}${c("smoke")?` ${c("smoke")} smoke alarm${c("smoke")>1?"s":""}.`:""}${v("meet")?` Outdoor meeting point: ${esc(v("meet"))}.`:c("meet")?" The outdoor meeting point is marked M.":""}${one?` <b>${one} room${one>1?"s have":" has"} only one way out; mark a second exit.</b>`:""}</p>`;
+ if(m==="cool")return `<p class="small">Highlighted rooms are kept at or below 81°F on generator power for at least 96 hours${n("cooled")?`: about ${n("cooled").toLocaleString()} sq ft`:""}${n("beds")?`, enough for ${Math.ceil(n("beds")*.8)} residents at 20 sq ft each`:""}. See the EECP (Appendix G).</p>`;
+ if(m==="add")return `<p class="small">Highlighted area is where residents received from other facilities stay${n("receiveN")?`: up to ${n("receiveN")} additional residents`:""}.</p>`;
+ if(m==="fam")return `<p class="small">Highlighted area is where families of key staff shelter${v("famShelter")?`: ${esc(v("famShelter"))}`:""}. They stay out of resident rooms and care areas.</p>`;return ""}
+
+function upPages(s){return Object.entries(FP).map(([k,f])=>`<div class="pg">${head(f[3],f[0],esc(f[2]))}<div class="fpDoc">${upSvg(s,k)}</div><div class="leg">${upLegend(s,k)}</div>${upSummary(s,k)}${foot(f[3],f[0])}</div>`).join("")}
+
+const loadPDFJS=()=>new Promise((ok,no)=>{if(window.pdfjsLib)return ok(window.pdfjsLib);const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";sc.onload=()=>{if(!window.pdfjsLib)return no(new Error("pdf"));window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";ok(window.pdfjsLib)};sc.onerror=()=>no(new Error("The PDF reader couldn't load. Upload a picture (PNG or JPG) of the floor plan instead."));document.head.appendChild(sc)});
+async function upLoadFile(f,s){let src;
+ if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){const lib=await loadPDFJS(),doc=await lib.getDocument({data:await f.arrayBuffer()}).promise,pg=await doc.getPage(1),vp0=pg.getViewport({scale:1}),sc=Math.min(3,1800/Math.max(vp0.width,vp0.height)),vp=pg.getViewport({scale:sc}),c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;src=c.toDataURL("image/jpeg",.9)}
+ else src=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(new Error("Couldn't read that file."));r.readAsDataURL(f)});
+ const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error("That file isn't a picture or PDF we can read."));i.src=src});
+ const sc=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+ s.img=c.toDataURL("image/jpeg",.88);s.iw=c.width;s.ih=c.height;s.up={pins:[],hall:[],areas:{cool:[],add:[],fam:[]}};UP.hist=[];UP.hallCur=null;UP.tab="layout";UP.tool="exit"}
+function upRotate(s){return new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.height;c.height=im.width;const x=c.getContext("2d");x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(im,0,0);const W=s.iw;s.img=c.toDataURL("image/jpeg",.88);s.iw=c.width;s.ih=c.height;const U=UP.S(s),r=(px,py)=>[s.iw-py,px];
+  U.pins.forEach(p=>{[p.x,p.y]=r(p.x,p.y)});U.hall=U.hall.map(l=>l.map(p=>r(p[0],p[1])));for(const k of Object.keys(UPMAP))U.areas[k]=U.areas[k].map(a=>{const [x1,y1]=r(a.x,a.y+a.h);return {...a,x:x1,y:y1,w:a.h,h:a.w}});void W;ok()};im.src=s.img})}
+
+UP.render=(body,s)=>{UP.body=body;const U=UP.S(s);
+ if(!s.img){body.innerHTML=`<div class="updrop card" id="upDrop"><div class="upic" aria-hidden="true">⇪</div><h3>Upload your floor plan</h3><p class="hint">A PDF, a photo or a scan. Your licensing floor plan, an architect's drawing, the property appraiser's sketch, or a clear photo of a hand drawing all work. It stays in this browser.</p>
+  <label class="btn" for="upFile">Choose a file</label><input type="file" id="upFile" accept="image/*,application/pdf,.pdf" hidden><p class="hint" id="upMsg">${esc(UP.msg||"Or drag the file onto this box.")}</p>
+  <p class="small" style="margin-top:14px">You mark the exits, rooms and hallway once. We draw every escape route and make all four titled maps the county requires.</p></div>
+  <p class="hint" style="text-align:center">No floor plan at all? <button type="button" class="link" data-fpmode="build">Sketch a simple one instead</button></p>`;return}
+ const rs=upRoutes(s),cnt=t=>U.pins.filter(p=>p.t===t).length,bed=U.pins.filter(p=>p.t==="room"&&/bed/i.test(p.label||"")).length,one=rs.filter(r=>!r.secondary).length;
+ const step=(ok,nm,title,sub,inner)=>`<div class="upstep${ok?" isok":""}"><div class="uph"><span class="upn">${ok?"✓":nm}</span><div><b>${title}</b><small>${sub}</small></div></div>${inner||""}</div>`;
+ const tb=(k,l)=>`<button type="button" class="mk${UP.tool===k?" on":""}" data-uptool="${k}">${l}</button>`;
+ const side=`<div class="card upside"><h3>Mark your plan once</h3><p class="hint" style="margin:0 0 10px">Pick a step, then tap the plan. Everything you mark feeds all four maps.</p>
+  ${step(cnt("exit")>=2,1,"Exits",`${cnt("exit")} marked · tap each door that leads outside`,`<div class="uprow">${tb("exit","Mark exits")}</div>`)}
+  ${step(cnt("room")>0,2,"Rooms",`${cnt("room")} labeled${bed?` · ${bed} bedroom${bed>1?"s":""}`:""} · pick a name, tap inside the room`,`<div class="chipsUp">${ROOMCH.map(r=>`<button type="button" class="chipU${UP.tool==="room"&&UP.room===r?" on":""}" data-uproom="${r}">${r}</button>`).join("")}</div><div class="uprow"><input id="upCustom" placeholder="Other name, e.g., Medication room" aria-label="Other room name"><button type="button" class="mk" data-uproom="custom">Use</button></div>`)}
+  ${step(U.hall.some(l=>l.length>1),3,"Hallway",U.hall.length?"Tap along the hall the way people walk out, then Finish":"Tap along the hall the way people walk out; we route every room through it",`<div class="uprow">${tb("hall",UP.hallCur!==null?"Drawing… tap the plan":"Draw hallway")}${UP.hallCur!==null?`<button type="button" class="mk" data-upact="hallEnd">Finish line</button>`:""}</div>`)}
+  ${step(cnt("ext")>0,4,"Safety equipment","Extinguishers, smoke alarms, shutoffs, meeting point",`<div class="chipsUp">${Object.entries(UPK).filter(([k])=>k!=="exit").map(([k,f])=>`<button type="button" class="chipU${UP.tool==="equip"&&UP.equip===k?" on":""}" data-upequip="${k}"><i style="background:${f[0]}">${esc(f[1])}</i>${esc(f[2])}</button>`).join("")}</div>`)}
+  ${step(Object.keys(UPMAP).every(k=>U.areas[k].length),5,"Areas for the other three maps","Pick one, then drag a box over the area",`<div class="chipsUp">${Object.entries(UPMAP).map(([k,a])=>`<button type="button" class="chipU${UP.tool==="area"&&UP.amap===k?" on":""}" data-uparea="${k}"><i style="background:${FP[k][1]}"></i>${esc(a[0])} (${U.areas[k].length})</button>`).join("")}</div>`)}
+  <div class="uprow" style="margin-top:12px">${tb("move","Move")}${tb("erase","Erase")}<button type="button" class="mk" data-upact="undo" ${UP.hist.length?"":"disabled"}>Undo</button><button type="button" class="mk" data-upact="rotate">Rotate</button><label class="mk" for="upFile2">Replace plan</label><input type="file" id="upFile2" accept="image/*,application/pdf,.pdf" hidden></div>
+  <p class="hint" style="margin-top:10px">${UP.ready(s)?`<b style="color:var(--ok)">✓ All four maps are ready.</b> ${one?`${one} room${one>1?"s have":" has"} one way out; add a second exit if the building has one.`:""}`:"The four maps fill in as you mark the plan."}</p>
+  <button type="button" class="btn" data-fpact="print" ${UP.ready(s)?"":"disabled"}>Print or save the four maps</button></div>`;
+ const hints={exit:"Tap each door to the outside, including sliding doors from bedrooms.",room:`Tap inside each room to label it “${UP.room==="Bedroom"?`Bedroom ${U.pins.filter(p=>p.t==="room"&&/^Bedroom/.test(p.label||"")).length+1}`:UP.room}”.`,hall:"Tap points along the middle of the hallway, from the far rooms to the exits. Finish the line, then draw any branch the same way.",equip:`Tap where each ${UPK[UP.equip][2].toLowerCase()} is.`,area:`Drag a box over the ${UPMAP[UP.amap][0].toLowerCase()} area.`,move:"Drag any marker to move it.",erase:"Tap a marker, hallway line or box to remove it."};
+ body.innerHTML=`<div class="fptabs" role="tablist">${UPTABS.map(([k,l])=>`<button type="button" role="tab" data-uptab="${k}" aria-selected="${UP.tab===k}" style="--c:${FP[k]?FP[k][1]:"#00463c"}">${l}</button>`).join("")}</div>
+  <div class="fpgrid upgrid"><div class="fpstage"><div id="upSvg" class="fpsvg upstage${UP.tab==="layout"?" edit":""}"></div><p class="hint" id="upHint">${UP.tab==="layout"?esc(hints[UP.tool]||""):`Preview of the ${esc(FP[UP.tab][0])}. Switch to “Mark up” to change it.`}</p>${UP.tab!=="layout"?`<div class="leg">${upLegend(s,UP.tab)}</div>${upSummary(s,UP.tab)}`:""}</div><aside class="fpside">${side}</aside></div>`;
+ UP.paint(s)};
+UP.paint=(s,draft)=>{const box=UP.body&&UP.body.querySelector("#upSvg");if(!box)return;box.innerHTML=upSvg(s,UP.tab,{edit:UP.tab==="layout",routes:UP.tab==="layout",draft})};
+UP.pt=(e,s)=>{const sv=UP.body.querySelector("#upSvg svg"),r=sv.getBoundingClientRect();return [clamp((e.clientX-r.left)/r.width*s.iw,0,s.iw),clamp((e.clientY-r.top)/r.height*s.ih,0,s.ih)]};
+UP.hit=(s,p)=>{const U=UP.S(s),u=Math.max(s.iw,s.ih)/100;let best=null;U.pins.forEach((q,i)=>{const d=Math.hypot(q.x-p[0],q.y-p[1]);if(d<u*4&&(!best||d<best.d))best={d,i}});return best};
+function bindUpload(el){
+ el.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t||!UP.body||!el.contains(UP.body))return;const s=FV.S();
+  const toPlan=()=>{if(innerWidth<961){const sv=UP.body.querySelector("#upSvg");sv&&sv.scrollIntoView({block:"center",behavior:"smooth"})}};
+  if(t.closest("[data-uptool],[data-uproom],[data-upequip],[data-uparea]"))setTimeout(toPlan,30);
+  if(t.dataset.uptab){UP.tab=t.dataset.uptab;UP.render(UP.body,s);return}
+  if(t.dataset.uptool){UP.tool=t.dataset.uptool;if(UP.tool!=="hall")UP.hallCur=null;UP.tab="layout";UP.render(UP.body,s);return}
+  if(t.dataset.uproom){let r=t.dataset.uproom;if(r==="custom"){r=(UP.body.querySelector("#upCustom").value||"").trim();if(!r)return}UP.room=r;UP.tool="room";UP.hallCur=null;UP.tab="layout";UP.render(UP.body,s);return}
+  if(t.dataset.upequip){UP.equip=t.dataset.upequip;UP.tool="equip";UP.hallCur=null;UP.tab="layout";UP.render(UP.body,s);return}
+  if(t.dataset.uparea){UP.amap=t.dataset.uparea;UP.tool="area";UP.hallCur=null;UP.tab="layout";UP.render(UP.body,s);return}
+  if(t.dataset.upact==="hallEnd"){const U=UP.S(s);if(UP.hallCur!==null&&U.hall[UP.hallCur]&&U.hall[UP.hallCur].length<2)U.hall.splice(UP.hallCur,1);UP.hallCur=null;A.save();UP.render(UP.body,s);return}
+  if(t.dataset.upact==="undo"){const h=UP.hist.pop();if(h){s.up=JSON.parse(h);UP.hallCur=null;UP.after(s)}return}
+  if(t.dataset.upact==="rotate"){await upRotate(s);UP.after(s);return}});
+ el.addEventListener("change",async e=>{if(!/^upFile2?$/.test(e.target.id))return;const f=e.target.files[0];if(!f)return;const s=FV.S();UP.msg="Reading the floor plan…";const m=UP.body&&UP.body.querySelector("#upMsg");if(m)m.textContent=UP.msg;
+  try{await upLoadFile(f,s);UP.msg="";A.save();FV.render()}catch(err){UP.msg=err.message||"Couldn't read that file.";FV.render()}});
+ el.addEventListener("dragover",e=>{if(e.target.closest("#upDrop")){e.preventDefault()}});
+ el.addEventListener("drop",async e=>{if(!e.target.closest("#upDrop"))return;e.preventDefault();const f=e.dataTransfer.files[0];if(!f)return;const s=FV.S();try{await upLoadFile(f,s);UP.msg="";A.save();FV.render()}catch(err){UP.msg=err.message;FV.render()}});
+ el.addEventListener("pointerdown",e=>{const sv=e.target.closest("#upSvg svg");if(!sv||UP.tab!=="layout")return;const s=FV.S(),U=UP.S(s),p=UP.pt(e,s);e.preventDefault();
+  if(UP.tool==="move"){const h=UP.hit(s,p);if(h){UP.snap(s);UP.drag={i:h.i};sv.setPointerCapture&&sv.setPointerCapture(e.pointerId)}return}
+  if(UP.tool==="area"){UP.box={x0:p[0],y0:p[1]};return}
+  if(UP.tool==="erase"){const h=UP.hit(s,p);UP.snap(s);if(h){U.pins.splice(h.i,1);return UP.after(s)}
+   const ar=e.target.closest("[data-area]");if(ar){const [k,i]=ar.dataset.area.split(":");U.areas[k].splice(+i,1);return UP.after(s)}
+   const hl=e.target.closest("[data-hall]");if(hl){U.hall.splice(+hl.dataset.hall,1);UP.hallCur=null;return UP.after(s)}UP.hist.pop();return}
+  UP.snap(s);
+  if(UP.tool==="exit"){U.pins.push({t:"exit",x:p[0],y:p[1]});return UP.after(s)}
+  if(UP.tool==="equip"){U.pins.push({t:UP.equip,x:p[0],y:p[1]});return UP.after(s)}
+  if(UP.tool==="room"){let lb=UP.room;if(lb==="Bedroom")lb="Bedroom "+(U.pins.filter(q=>q.t==="room"&&/^Bedroom/.test(q.label||"")).length+1);U.pins.push({t:"room",x:p[0],y:p[1],label:lb});return UP.after(s)}
+  if(UP.tool==="hall"){if(UP.hallCur===null||!U.hall[UP.hallCur]){U.hall.push([]);UP.hallCur=U.hall.length-1}U.hall[UP.hallCur].push([p[0],p[1]]);return UP.after(s)}
+  UP.hist.pop()});
+ el.addEventListener("pointermove",e=>{if(!UP.drag&&!UP.box)return;const s=FV.S(),p=UP.pt(e,s);
+  if(UP.drag){const q=UP.S(s).pins[UP.drag.i];if(q){q.x=p[0];q.y=p[1]}if(!UP.raf)UP.raf=requestAnimationFrame(()=>{UP.raf=0;UP.paint(s)});return}
+  const b=UP.box;UP.paint(s,{x:Math.min(b.x0,p[0]),y:Math.min(b.y0,p[1]),w:Math.abs(p[0]-b.x0),h:Math.abs(p[1]-b.y0)})});
+ el.addEventListener("pointerup",e=>{const s=FV.S();if(UP.drag){UP.drag=null;UP.after(s);return}
+  if(UP.box){const p=UP.pt(e,s),b=UP.box;UP.box=null;const r={x:Math.min(b.x0,p[0]),y:Math.min(b.y0,p[1]),w:Math.abs(p[0]-b.x0),h:Math.abs(p[1]-b.y0)};if(r.w>s.iw*.02&&r.h>s.ih*.02){UP.snap(s);UP.S(s).areas[UP.amap].push(r)}UP.after(s)}});
+ el.addEventListener("dblclick",e=>{if(UP.tool==="hall"&&e.target.closest("#upSvg")){UP.hallCur=null;A.save();UP.render(UP.body,FV.S())}})}
+UP.after=s=>{if(UP.ready(s)){const d=D();d.maps="Yes"}A.save();UP.render(UP.body,s)};
 
 /* ---------- the Floor plan view ---------- */
 const TABS=[["layout","Layout"],["fire","Fire evacuation"],["cool","Protected space"],["add","Additional residents"],["fam","Family sheltering"]];
 const FV={el:null,tab:"layout",tool:"sel",sel:null,hist:[],drag:null,
- S:()=>{const s=ST("floor");s.mode=s.mode||"build";s.opts=s.opts||{};const o=s.opts,b=n("beds")||6;if(o.bedrooms===undefined)o.bedrooms=Math.ceil(b/2)+1;if(o.baths===undefined)o.baths=Math.max(2,Math.ceil(o.bedrooms/2));if(!o.garage)o.garage="No";if(!o.sqft)o.sqft=2400;s.maps=s.maps||{};s.how=s.how||"sketch";return s},
+ S:()=>{const s=ST("floor");s.mode=s.mode||(s.plan||s.skOpen?"build":"upload");s.opts=s.opts||{};const o=s.opts,b=n("beds")||6;if(o.bedrooms===undefined)o.bedrooms=Math.ceil(b/2)+1;if(o.baths===undefined)o.baths=Math.max(2,Math.ceil(o.bedrooms/2));if(!o.garage)o.garage="No";if(!o.sqft)o.sqft=2400;s.maps=s.maps||{};s.how=s.how||"sketch";return s},
  snap:()=>{const s=FV.S();FV.hist.push(JSON.stringify({plan:s.plan,maps:s.maps}));if(FV.hist.length>40)FV.hist.shift()},
  render:()=>{const el=FV.el;if(!el)return;const s=FV.S();
-  el.innerHTML=`<div class="vhead"><p class="eyebrow">Appendix E, F and G</p><h1>Floor plan and evacuation maps</h1><p class="lead">The county needs four separate, titled maps of your building. Start from your property appraiser's building sketch so every wall lands in the right place, then box in the rooms. We add exits, routes and all four maps.</p></div>
-  <div class="seg" role="group" aria-label="How to make the maps"><button type="button" data-fpmode="build" aria-pressed="${s.mode==="build"}"><b>Sketch or build it here</b><small>No floor plan needed</small></button><button type="button" data-fpmode="upload" aria-pressed="${s.mode==="upload"}"><b>Upload my floor plan</b><small>Mark up a picture or scan</small></button></div>
+  el.innerHTML=`<div class="vhead"><p class="eyebrow">Appendix E, F and G</p><h1>Floor plan and evacuation maps</h1><p class="lead">The county needs four separate, titled maps of your building. Upload your floor plan, mark the exits, rooms and hallway once, and we draw every escape route and make all four maps.</p></div>
+  <div class="seg" role="group" aria-label="How to make the maps"><button type="button" data-fpmode="upload" aria-pressed="${s.mode==="upload"}"><b>Upload my floor plan</b><small>Recommended · PDF, photo or scan</small></button><button type="button" data-fpmode="build" aria-pressed="${s.mode==="build"}"><b>No floor plan? Sketch one</b><small>Simple drawing tool</small></button></div>
   <div id="fpBody"></div>`;
   const body=el.querySelector("#fpBody");
-  if(s.mode==="upload"){body.innerHTML=`<div class="fpgrid"><div id="fpUp"></div><aside class="fpside"><div class="card"><h3>Four maps, one picture</h3><p class="hint">Pick each map above the picture and mark its areas. Reviewers reject one unlabeled floor plan reused for all four.</p><button type="button" class="btn" data-fpact="print">Print or save the four maps</button></div></aside></div>`;mountUpload(body.querySelector("#fpUp"),s);return}
+  if(s.mode==="upload"){UP.render(body,s);return}
   if(!s.plan){if(s.skOpen){if(!["pen","box","line","erase","door","window"].includes(FV.tool))FV.tool="box";SK.render(body,s);return}FV.setup(body,s);return}
   body.innerHTML=`<div class="fptabs" role="tablist">${TABS.map(([k,l])=>`<button type="button" role="tab" data-fptab="${k}" aria-selected="${FV.tab===k}" style="--c:${FP[k]?FP[k][1]:"#00463c"}">${l}</button>`).join("")}</div>
   <div class="fpgrid"><div class="fpstage"><div class="fptools" id="fpTools"></div><div id="fpSvg" class="fpsvg" tabindex="0" aria-label="Floor plan editor"></div><p class="hint" id="fpHint"></p></div><aside class="fpside" id="fpSide"></aside></div>`;
@@ -2290,7 +2414,7 @@ function bindFloor(el){
  window.addEventListener("pointerup",()=>{const g=FV.drag;if(!g)return;FV.drag=null;if(g.k==="ink"){SKP.up(g);return}if(g.k==="move"&&!g.moved)FV.hist.pop();if(g.k==="new")FV.tool="sel";FV.changed()});
  document.addEventListener("keydown",e=>{if(!FV.el||!FV.sel||FV.el.closest("[hidden]"))return;if((e.key==="Delete"||e.key==="Backspace")&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();FV.el.querySelector('[data-fpact="del"]')?.click()}});
 }
-function floorView(el){if(FV.el!==el){FV.el=el;bindFloor(el)}FV.render()}
+function floorView(el){if(FV.el!==el){FV.el=el;bindFloor(el);bindUpload(el)}FV.render()}
 const svgToPng=svg=>new Promise((res,rej)=>{const vb=svg.match(/viewBox="([^"]+)"/)[1].split(" ").map(Number),W=2000,H=Math.round(W*vb[3]/vb[2]);const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);x.drawImage(im,0,0,W,H);c.toBlob(b=>b?res(b):rej(new Error("png")),"image/png")};im.onerror=rej;im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg.replace("<svg ",`<svg width="${W}" height="${H}" `))});
 
 
@@ -2461,12 +2585,13 @@ FV.setup=(body,s)=>{const o=s.opts,rec=s.rec;if(!rec&&v("addr")&&!FV.autoRec){FV
    <div class="f"><label for="fpGar">Attached garage</label><select id="fpGar">${["No","Yes"].map(x=>`<option${o.garage===x?" selected":""}>${x}</option>`).join("")}</select></div>${rec&&rec.geo?"":`<div class="f"><label for="fpSqft">Heated sq ft</label><input type="number" id="fpSqft" min="600" value="${esc(o.sqft)}"></div>`}</div>
    <button type="button" class="btn big" id="fpBuild" style="margin-top:14px">Draw my floor plan</button>`:""}</div></section></div>`};
 
-G.floor={app:"Appendix E / F / G",title:"Floor plan maps (all four)",kind:"floor",why:"Four titled maps: fire evacuation, protected space, additional residents and family sheltering. No floor plan? We draw one from public records.",
- spec:()=>[],ready:()=>{const s=ST("floor");return s.mode==="upload"?Object.keys(FP).every(k=>((s.shapes||{})[k]||[]).length):!!s.plan},
+G.floor={app:"Appendix E / F / G",title:"Floor plan maps (all four)",kind:"floor",why:"Four titled maps: fire evacuation, protected space, additional residents and family sheltering. Upload your floor plan and mark it once in the floor plan builder.",
+ spec:()=>[],ready:()=>{const s=ST("floor");return s.mode==="upload"?UP.ready(s):!!s.plan},
  mount:async(box,s)=>{box.innerHTML=`<div class="card"><p>${s.mode==="upload"?"Mark up your uploaded floor plan":"Change rooms, doors and highlighted areas"} in the floor plan builder. The preview here updates from it.</p><button type="button" class="btn ghost sm" data-nav="floor">Open the floor plan builder</button></div>`},
  render:s=>{if(s.mode!=="upload"&&s.plan)return fpPages(s);
   if(s.mode!=="upload")return `<div class="pg">${head("Appendix E / F / G","Floor plan maps")}<p>No floor plan yet. Open the floor plan builder to draw one from public records, or upload yours.</p>${foot("Appendix E","Floor plan maps")}</div>`;
-  return Object.entries(FP).map(([k,f])=>`<div class="pg">${head(f[3],f[0],esc(f[2]))}${s.png&&s.png[k]?`<img class="fpImg" src="${s.png[k]}" alt="${esc(f[0])}">`:`<p class="small">Mark this map in the floor plan builder.</p>`}<div class="leg"><span><i style="background:${f[1]}"></i>${esc(f[2])}</span>${k==="fire"?`<span><i style="background:#dc2626;border-radius:50%"></i>Fire extinguisher</span>`:""}</div>${foot(f[3],f[0])}</div>`).join("")}};
+  if(!s.img)return `<div class="pg">${head("Appendix E / F / G","Floor plan maps")}<p>No floor plan yet. Open the floor plan builder and upload yours.</p>${foot("Appendix E","Floor plan maps")}</div>`;
+  return upPages(s)}};
 
 /* ================= LIST & WORKSPACE ================= */
 const ORDER=[["Cover letter",["cover"]],["Appendix B · People",["org"]],["Appendix C · Procedures",["sop"]],["Appendix D · Agreements",["mutual1","mutual2","transport","vendor"]],["Appendix E · Maps",["locmap","route1","route2","floor"]],["Appendix G · Power",["eecp"]],["Appendix H · Records",["log","train","proof"]]];
@@ -2504,7 +2629,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest("button,[da
    setTimeout(()=>{document.body.classList.remove("printing");if(x.kind==="map"){const src=document.getElementById("mapA");const home=$("#wsMount");if(src&&home&&!home.contains(src)){home.appendChild(src);WS.map&&WS.map.invalidateSize()}}},800);return}
  if(t.id==="wsWord"){const html=`<html><head><meta charset="utf-8"><title>${esc(fname(WS.id))}</title><style>${docCSS()}</style></head><body>${$("#paper").innerHTML}</body></html>`;const ok=await saveFile(fname(WS.id)+".doc",new Blob([html],{type:"application/msword"}));$("#wsMsg").textContent=ok?"Word file saved. Open it, check it, and save as PDF to upload.":"Download was blocked.";return}
  if(t.id==="wsPng"){const s=ST(WS.id);if(G[WS.id].kind==="floor"&&s.mode!=="upload"&&s.plan){const an=analyze(s.plan);let k2=0;for(const [k,f] of Object.entries(FP)){try{const b=await svgToPng(svgPlan(s,k,{A:an}));if(await saveFile(`${fac().short} - ${f[0]} - ${year}.png`,b))k2++}catch(err){}}$("#wsMsg").textContent=k2?`${k2} map images saved.`:"Images couldn't be made here; use Print / Save PDF.";return}
- if(G[WS.id].kind!=="floor"||!s.png){$("#wsMsg").textContent="PNG export is for floor plan maps.";return}for(const [k,f] of Object.entries(FP)){if(!s.png[k])continue;const b=await (await fetch(s.png[k])).blob();await saveFile(`${fac().short} - ${f[0]} - ${year}.png`,b)}$("#wsMsg").textContent="Map images saved.";return}});
+ if(G[WS.id].kind!=="floor"||!s.img){$("#wsMsg").textContent="PNG export is for floor plan maps.";return}let k3=0;for(const [k,f] of Object.entries(FP)){try{const b=await svgToPng(upSvg(s,k));if(await saveFile(`${fac().short} - ${f[0]} - ${year}.png`,b))k3++}catch(err){}}$("#wsMsg").textContent=k3?`${k3} map images saved.`:"Images couldn't be made here; use Print / Save PDF.";return}});
 document.addEventListener("change",e=>{if(e.target.id==="wsDone"&&WS.id){const d=D();d.attDone=d.attDone||{};d.attDone[WS.id]=e.target.checked;A.save();list()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&WS.id)WS.close()});
 let H2P=null;const loadPDF=()=>H2P||(H2P=new Promise((ok,no)=>{if(window.html2pdf)return ok(window.html2pdf);const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";sc.onload=()=>window.html2pdf?ok(window.html2pdf):no(new Error("pdf"));sc.onerror=()=>{H2P=null;no(new Error("pdf library blocked"))};document.head.appendChild(sc)}));
