@@ -44,7 +44,7 @@ Reply with JSON only, no other text, in this shape:
       })
     });
     const j = await r.json();
-    if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || "AI error", keyShape: KEY.startsWith("sk-ant-api") ? "looks like an API key" : KEY.startsWith("sk-ant-admin") ? "this is an Admin key, not an API key" : "doesn't start with sk-ant-api" });
+    if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || "AI error", keyShape: KEY.startsWith("sk-ant-api") ? "looks like an API key" : KEY.startsWith("sk-ant-admin") ? "this is an Admin key, not an API key" : KEY.startsWith("sk-ant-oat") ? "this is a Claude subscription sign-in token, not an API key" : "doesn't start with sk-ant-api", keyType: (KEY.match(/^[A-Za-z]{1,6}(?:[-_][A-Za-z]{1,6}){0,2}/) || [""])[0], keyLength: KEY.length });
     const text = (j.content || []).filter(c => c.type === "text").map(c => c.text).join("");
     const json = JSON.parse((text.match(/\{[\s\S]*\}/) || ["{}"])[0]);
     const ok = p => p && isFinite(p.x) && isFinite(p.y) && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1;
