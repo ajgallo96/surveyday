@@ -44,6 +44,8 @@ const meters = (a, b, c, d) => { const k = Math.cos(a * Math.PI / 180); return M
 function score(f, q) {
   const a = norm(f.addr).split(" "), b = q.addr.split(" ");
   let s = 0;
+  const near = q.lat && f.lat ? meters(q.lat, q.lon, f.lat, f.lon) : 1e9;
+  if (/^\d+$/.test(b[0] || "") && a[0] !== b[0] && near > 25) return 0; // different house number: a neighbor, not this facility
   if (a[0] && a[0] === b[0]) s += 3; // house number
   const core = w => w.filter(x => !/^\d+$/.test(x) && !/^(N|S|E|W|NW|NE|SW|SE|ST|AVE|RD|DR|BLVD|LN|CT|CIR|PL|TER|WAY)$/.test(x));
   const ca = core(a), cb = core(b);
