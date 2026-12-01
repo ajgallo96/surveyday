@@ -847,7 +847,8 @@ async function lookup(addr,mk){
   // Nearest fire station, hospital emergency department and law enforcement agency.
   {const osm=R.poi.status==="fulfilled"?(R.poi.value.elements||[]).map(e=>({t:e.tags||{},y:e.lat??(e.center||{}).lat,x:e.lon??(e.center||{}).lon})).filter(e=>e.y):[];
    const oname=e=>(e.t.name||e.t.operator||"").replace(/\s+/g," ").trim(),oaddr=t=>[[t["addr:housenumber"],t["addr:street"]].filter(Boolean).join(" "),t["addr:city"]].filter(Boolean).join(", ");
-   const clean=a=>String(a||"").replace(/, Florida(, \d{5}(-\d{4})?)?$/,"");
+   const AB={Northwest:"NW",Northeast:"NE",Southwest:"SW",Southeast:"SE",North:"N",South:"S",East:"E",West:"W",Avenue:"Ave",Street:"St",Road:"Rd",Drive:"Dr",Boulevard:"Blvd",Lane:"Ln",Court:"Ct",Circle:"Cir",Place:"Pl",Terrace:"Ter",Parkway:"Pkwy",Highway:"Hwy",Trail:"Trl"};
+   const clean=a=>String(a||"").replace(/, Florida(, \d{5}(-\d{4})?)?$/,"").replace(/^([^,]*)/,m=>m.replace(/\b[A-Z][a-z]+\b/g,w=>AB[w]||w));
    let fires=(R.efire.status==="fulfilled"?R.efire.value:[]).filter(c=>/fire|rescue/i.test(c.n)&&/station|district|rescue|department|\bfd\b|\bdept\b/i.test(c.n)&&!/equipment|extinguisher|protection|sprinkler|safety|alarm|supply|& more|training|academy|marshal|inspect|admin|headquarters|hq\b|logistic|museum/i.test(c.n));
    if(!fires.length)fires=osm.filter(e=>e.t.amenity==="fire_station"&&oname(e)).map(e=>({n:oname(e)+(e.t.operator&&!oname(e).includes(e.t.operator)?" ("+e.t.operator+")":""),a:oaddr(e.t),ph:e.t.phone||"",x:e.x,y:e.y,op:e.t.operator}));
    fires=fires.map(c=>({...c,m:miles(p,c)})).sort((u,v)=>u.m-v.m).filter((c,i,arr)=>arr.findIndex(o=>miles(o,c)<0.15)===i).slice(0,3);
@@ -860,7 +861,7 @@ async function lookup(addr,mk){
    const trip=c=>c.d?`${c.d.mi.toFixed(1)} mi${c.d.min!=null?`, about ${Math.max(1,Math.round(c.d.min))} min drive`:" (estimate)"}`:`${c.m.toFixed(1)} mi`;
    const fs=fires.sort(rank)[0],ho=hosps.sort(rank)[0];
    if(ho&&ho.src==="hifld"){try{const cur=(await esriCat(ho,"Hospital",15)).filter(c=>c.dm<500&&/hospital|medical center|health|emergency/i.test(c.n)&&!/urgent|breast|imaging|pediatric|clinic|physician|\blab|rehab|cancer|wound|surgery center|surgical|medical group|office|pharmacy|institute|outpatient|diagnostic|foundation|auxiliary|parking|gift|cafe|pavilion|tower|plaza|park\b|building|medical arts|associates|center for/i.test(c.n));
-     const e=cur.find(c=>/emergency/i.test(c.n))||cur.find(c=>/hospital/i.test(c.n))||cur[0];if(e){ho.n=e.n.replace(/\s*[-–]\s*Emergency (Department|Room)$/i,"");if(e.a)ho.a=clean(e.a);if(e.ph)ho.ph=e.ph}}catch(e){}}
+     const e=cur.find(c=>/emergency/i.test(c.n))||cur.find(c=>/hospital/i.test(c.n))||cur[0];if(e){ho.n=e.n.replace(/\s*[-–]?\s*(Emergency (Department|Room)|ER)$/i,"").trim();if(e.a)ho.a=clean(e.a);if(e.ph)ho.ph=e.ph}}catch(e){}}
    const line=c=>[c.n,clean(c.a),c.ph].filter(Boolean).join(", ")+" · "+trip(c);
    const out=[];
    if(fs){d.fireStn=line(fs);out.push("Fire station: "+d.fireStn);if(!pbc||!d.fireAHJ){const ahj=(fs.op||fs.n.replace(/\s*[-–,]?\s*(fire\s+)?(station|sta\.?)\s*#?\s*\d+\w*.*$/i,"")).replace(/^Saint\b/,"St.").trim();if(ahj&&!/^(fire )?station/i.test(ahj))d.fireAHJ=ahj}}
