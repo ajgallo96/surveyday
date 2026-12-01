@@ -4,11 +4,14 @@
 // Tasks: rewrite, lesson, import, agreement, review, ask
 // Needs ANTHROPIC_API_KEY in the Vercel project settings.
 
-const MODEL = process.env.AI_MODEL || "claude-sonnet-5-5";
+// Small jobs use the low-cost model; reading whole plans and the reviewer check use the stronger one.
+const SMALL = process.env.AI_MODEL_SMALL || "claude-haiku-5-5";
+const BIG = process.env.AI_MODEL || "claude-sonnet-5-5";
+const MODEL_FOR = { rewrite: SMALL, lesson: SMALL, ask: SMALL, agreement: SMALL, import: BIG, review: BIG };
 const KEY = String(process.env.ANTHROPIC_API_KEY || "").trim().replace(/^["'](.*)["']$/, "$1").trim();
-const PER_HOUR = { rewrite: 40, lesson: 30, import: 6, agreement: 20, review: 8, ask: 40 };
-const MAX_TOKENS = { rewrite: 900, lesson: 500, import: 6000, agreement: 1200, review: 4000, ask: 800 };
-const DAILY_CAP = +process.env.AI_DAILY_CAP || 3000;
+const PER_HOUR = { rewrite: 30, lesson: 20, import: 4, agreement: 10, review: 30, ask: 20 };
+const MAX_TOKENS = { rewrite: 700, lesson: 450, import: 5000, agreement: 1000, review: 2500, ask: 600 };
+const DAILY_CAP = +process.env.AI_DAILY_CAP || 500;
 const hits = new Map();
 let day = "", dayCount = 0;
 
@@ -116,7 +119,7 @@ export default async function handler(req, res) {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": KEY, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: MODEL, max_tokens: MAX_TOKENS[task], system: SYSTEM, messages: [{ role: "user", content }] })
+      body: JSON.stringify({ model: MODEL_FOR[task], max_tokens: MAX_TOKENS[task], system: SYSTEM, messages: [{ role: "user", content }] })
     });
     const j = await r.json();
     if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || "AI error" });

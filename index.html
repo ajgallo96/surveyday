@@ -24,7 +24,19 @@ a{color:var(--g)}h1,h2,h3{font-family:var(--fd);font-weight:600;letter-spacing:-
 .mark{display:inline-flex;align-items:center;gap:8px;font:600 17px var(--fd);color:var(--ink);text-decoration:none}.mark svg{width:24px;height:24px}
 .nav nav{display:flex;gap:22px;margin-left:auto}.nav nav a{color:var(--ink);opacity:.75;text-decoration:none;font-size:13.5px}.nav nav a:hover{opacity:1}
 .nav .btn{font-size:13.5px;padding:6px 14px;min-height:30px}
-@media(max-width:720px){.nav nav{display:none}.nav .btn{margin-left:auto}}
+.tbtn{all:unset;cursor:pointer;color:var(--ink);opacity:.75;font-size:13.5px;display:inline-flex;align-items:center;gap:5px}.tbtn:hover,.tbtn[aria-expanded="true"]{opacity:1}.tbtn svg{transition:transform .2s}.tbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.tbtn:focus-visible,.mbtn:focus-visible{outline:2px solid var(--g);outline-offset:4px;border-radius:4px}
+.tools{border-top:1px solid var(--line);background:rgba(255,255,255,.96);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);box-shadow:0 30px 60px rgba(0,0,0,.08);animation:tdrop .22s ease-out}
+@keyframes tdrop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.tools{animation:none}}
+.tgrid{display:grid!important;align-items:start!important;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:40px;height:auto!important;padding:30px 22px 36px}
+.tl{font-size:12.5px;color:var(--mut);margin:0 0 12px}
+.tools a{text-decoration:none;color:var(--ink)}.tools a b{display:block;font-weight:600;font-size:17px;letter-spacing:-.01em}.tools a span{display:block;color:var(--mut);font-size:13.5px;margin-top:2px}
+.tool.live{display:block;padding:18px;border-radius:16px;background:var(--page)}.tool.live:hover{background:var(--fill)}.tool.live b::after{content:"Open";margin-left:8px;font-size:11.5px;font-weight:600;color:#fff;background:var(--g);border-radius:980px;padding:2px 8px;vertical-align:2px}
+.tsoon{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px}.tsoon a{padding:10px 0;border-bottom:1px solid var(--line)}.tsoon a b{font-size:15px;font-weight:500}.tsoon a:hover b{color:var(--g)}
+.tmob{display:none}
+.mbtn{all:unset;display:none;cursor:pointer;width:30px;height:30px;position:relative}.mbtn span{position:absolute;left:7px;right:7px;height:1.5px;background:var(--ink);transition:transform .2s}.mbtn span:first-child{top:11px}.mbtn span:last-child{top:18px}
+.mbtn[aria-expanded="true"] span:first-child{transform:translateY(3.5px) rotate(45deg)}.mbtn[aria-expanded="true"] span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+@media(max-width:720px){.nav nav{display:none}.nav .btn{margin-left:auto}.mbtn{display:block}.tgrid{grid-template-columns:minmax(0,1fr);gap:22px;max-height:calc(100vh - 52px);overflow:auto}.tsoon{grid-template-columns:minmax(0,1fr)}.tmob{display:grid;gap:0}.tmob a{padding:12px 0;border-bottom:1px solid var(--line);font-size:17px}}
 /* hero */
 .hero{text-align:center;padding:clamp(56px,10vh,110px) 0 40px}
 .eyebrow{font-size:17px;color:var(--mut);margin:0 0 10px}
@@ -92,7 +104,7 @@ a{color:var(--g)}h1,h2,h3{font-family:var(--fd);font-weight:600;letter-spacing:-
 @media(max-width:760px){.join{grid-template-columns:minmax(0,1fr)}.wl{grid-template-columns:minmax(0,1fr)}}
 footer{background:var(--page);padding:50px 0 30px;font-size:13px;color:var(--mut)}footer a{color:var(--mut);text-decoration:none}footer a:hover{color:var(--ink)}
 .foot{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px}.foot h4{margin:0 0 10px;color:var(--ink);font-weight:500}.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}.foot .mark{font-size:15px}
-.legal{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:30px;padding-top:18px}
+.legal{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:30px;padding-top:18px}.legal span:nth-child(3){flex-basis:100%}
 @media(max-width:760px){.foot{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -100,9 +112,22 @@ footer{background:var(--page);padding:50px 0 30px;font-size:13px;color:var(--mut
 <body>
 <header class="nav" id="nav"><div class="wrap">
   <a class="mark" href="/" aria-label="Surveyday home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1d1d1f"/><path d="M16 6l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V9z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M12.5 15.5l2.5 2.5 4.5-4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Surveyday</a>
-  <nav aria-label="Main"><a href="#how">How it works</a><a href="#features">What you get</a><a href="#about">About</a><a href="#faq">FAQ</a></nav>
+  <nav aria-label="Main"><button type="button" class="tbtn" id="toolsBtn" aria-expanded="false" aria-controls="tools">Tools<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg></button><a href="#how">How it works</a><a href="#ai">AI</a><a href="#about">About</a><a href="#faq">FAQ</a></nav>
   <a class="btn" href="/cemp/">Open CEMP Builder</a>
-</div></header>
+  <button type="button" class="mbtn" id="menuBtn" aria-expanded="false" aria-controls="tools" aria-label="Menu"><span></span><span></span></button>
+</div>
+<div class="tools" id="tools" hidden><div class="wrap tgrid">
+  <div><p class="tl">Available now</p><a class="tool live" href="/cemp/"><b>CEMP Builder</b><span>Your county-ready emergency plan, every attachment and all four maps.</span></a></div>
+  <div><p class="tl">Coming soon</p><div class="tsoon">
+    <a href="#join"><b>Fire safety plan</b><span>For your fire authority's yearly approval</span></a>
+    <a href="#join"><b>EECP</b><span>Generator power and cooling plan</span></a>
+    <a href="#join"><b>License roadmap</b><span>Opening a new ALF, step by step</span></a>
+    <a href="#join"><b>Inspection readiness</b><span>Be ready for your AHCA survey</span></a>
+    <a href="#join"><b>Policies and procedures</b><span>Written for your facility</span></a>
+    <a href="#join"><b>Staff compliance</b><span>Training, background checks and renewals</span></a>
+  </div></div>
+  <div class="tmob"><a href="#how">How it works</a><a href="#ai">AI</a><a href="#about">About</a><a href="#faq">FAQ</a></div>
+</div></div></header>
 <main>
 <section class="hero"><div class="wrap">
   <p class="eyebrow">For Florida assisted living · All 67 counties</p>
@@ -194,6 +219,7 @@ footer{background:var(--page);padding:50px 0 30px;font-size:13px;color:var(--mut
     <details><summary>Do you write the fire safety plan and EECP?</summary><p>Not inside the CEMP Builder. They're separate plans with their own approvals, and Surveyday will offer each as its own service. The CEMP Builder reminds you to attach them and checks their approval dates.</p></details>
     <details><summary>Where is my information stored?</summary><p>In your own browser, on your own device. We don't keep a copy on our servers. Never enter resident names or health records. See the <a href="/privacy/">privacy policy</a>.</p></details>
     <details><summary>How does the AI use my documents?</summary><p>When you ask it to read a document or check your plan, the text is sent through our server to Anthropic, our AI provider, to produce the answer. We don't keep the document or the answer on our servers, and Anthropic doesn't use it to train models. Leave out resident names and health records.</p></details>
+    <details><summary>Who is responsible for my plan?</summary><p>You are. Surveyday is a drafting tool. It doesn't replace the administrator, professional advice or the agencies that review your plan. You review every answer, adopt the plan, train your staff on it and make the decisions in an emergency. See the <a href="/terms/">terms of use</a>.</p></details>
     <details><summary>Will my plan be approved?</summary><p>Answers are written to AHCA's criteria and your county's format, but your county makes the final decision. Review every answer before you submit.</p></details>
     <details><summary>Are you part of the county or the state?</summary><p>No. Surveyday is independent and isn't affiliated with any government agency.</p></details>
   </div>
@@ -223,11 +249,18 @@ footer{background:var(--page);padding:50px 0 30px;font-size:13px;color:var(--mut
     <div><h4>Company</h4><ul><li><a href="#about">About</a></li><li><a href="#faq">FAQ</a></li><li><a href="mailto:andrewjgallo96@gmail.com">Contact</a></li></ul></div>
     <div><h4>Legal</h4><ul><li><a href="/privacy/">Privacy policy</a></li><li><a href="/terms/">Terms of use</a></li></ul></div>
   </div>
-  <div class="legal"><span>© <span id="yr">2026</span> Surveyday</span><span>Independent. Not affiliated with any state agency, county emergency management office or licensing authority.</span></div>
+  <div class="legal"><span>© <span id="yr">2026</span> Surveyday</span><span>Independent. Not affiliated with any state agency, county emergency management office or licensing authority.</span><span>Surveyday is a drafting tool, not legal or professional advice, and doesn't replace your administrator or your own judgment. You're responsible for reviewing, adopting and carrying out your plan. See the <a href="/terms/">terms of use</a>.</span></div>
 </div></footer>
 <script>
 document.getElementById('yr').textContent=new Date().getFullYear();
-const nav=document.getElementById('nav');addEventListener('scroll',()=>nav.classList.toggle('s',scrollY>8),{passive:true});
+const nav=document.getElementById('nav');
+{const P=document.getElementById('tools'),B=[document.getElementById('toolsBtn'),document.getElementById('menuBtn')];
+ const set=(o,from)=>{P.hidden=!o;B.forEach(b=>b.setAttribute('aria-expanded',String(o)));if(!o&&from)from.focus()};
+ B.forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();set(P.hidden)}));
+ P.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
+ document.addEventListener('click',e=>{if(!P.hidden&&!e.target.closest('#nav'))set(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden)set(false,B.find(b=>b.offsetParent))})}
+addEventListener('scroll',()=>nav.classList.toggle('s',scrollY>8),{passive:true});
 (()=>{const li=[...document.querySelectorAll('#fl li')];if(matchMedia('(prefers-reduced-motion: reduce)').matches){li.forEach(x=>x.classList.add('on'));return}li.forEach((x,i)=>setTimeout(()=>x.classList.add('on'),400+i*260))})();
 (()=>{
   const f=document.getElementById('find'),inp=document.getElementById('addr'),box=document.getElementById('acl');let items=[],idx=-1,t=0;const cache={};

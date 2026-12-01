@@ -597,6 +597,33 @@ details.more{margin-top:40px}details.more summary{font-weight:500;font-size:14.5
 .askmsgs{flex:1;overflow:auto;padding:14px 16px;font-size:14.5px}.askmsgs .q{margin:12px 0 6px auto;max-width:85%;width:fit-content;background:var(--g);color:#fff;padding:8px 12px;border-radius:16px 16px 4px 16px}.askmsgs .a{background:var(--page);padding:10px 12px;border-radius:16px 16px 16px 4px;max-width:92%}
 .asksug{display:grid;gap:6px}.asksug button{all:unset;cursor:pointer;background:var(--page);border-radius:12px;padding:9px 12px;font-size:14px}.asksug button:hover{background:var(--fill)}
 #askForm{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid var(--line)}#askForm textarea{flex:1;min-height:40px;resize:none;font-size:15px;padding:9px 11px}
+.askp[hidden]{display:none!important}
+/* Documents shelf */
+.attbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:8px 0 34px}
+.dsum{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.dring{width:46px;height:46px;flex:none}.dsum b{display:block;font:600 19px var(--fd);letter-spacing:-.015em}.dsum span{color:var(--mut);font-size:14.5px}.dsum .btn{margin-left:8px}
+.dsec{margin:0 0 44px}.dsec h2{font:600 22px var(--fd);letter-spacing:-.02em;margin:0 0 14px}.dnote{color:var(--mut);margin:-8px 0 16px;font-size:15px}
+.dlist{background:var(--bg);border-radius:18px;overflow:hidden}
+.drow{all:unset;box-sizing:border-box;cursor:pointer;color:var(--ink);display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:16px;align-items:center;width:100%;padding:14px 18px}.drow+.drow{border-top:1px solid var(--line)}
+.drow:hover{background:var(--page)}.drow:focus-visible{outline:2px solid var(--g);outline-offset:-2px}
+.drow .rt b{display:block;font-weight:500}.drow .rt small{display:block;color:var(--mut);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dmini{width:34px;height:46px;border-radius:5px;background:#fff;box-shadow:0 0 0 1px var(--line),0 2px 6px rgba(0,0,0,.05);color:var(--ink);display:grid;place-items:center;overflow:hidden}.dmini svg{width:100%;height:100%}
+.dgo{font-size:14px;font-weight:500;color:var(--g)}.dgo::after{content:" ›"}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:30px 22px}
+.dcard{all:unset;box-sizing:border-box;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:2px;min-width:0}
+.dpage{position:relative;display:block;aspect-ratio:8.5/11;background:#fff;border-radius:8px;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 10px 24px rgba(0,0,0,.07);color:var(--ink);margin-bottom:12px;transition:transform .25s ease,box-shadow .25s ease;overflow:hidden}
+.dpage svg{position:absolute;left:0;right:0;top:9%;width:100%;height:91%}
+.dcard:hover .dpage{transform:translateY(-3px);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 18px 36px rgba(0,0,0,.11)}.dcard:focus-visible .dpage{outline:2px solid var(--g);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.dpage{transition:none}.dcard:hover .dpage{transform:none}}
+.dapp{position:absolute;bottom:9px;right:10px;font:600 12px var(--fd);color:var(--mut)}
+.dok{position:absolute;left:9px;top:9px;font-size:11.5px;font-weight:600;border-radius:980px;padding:3px 9px 3px 22px;background:var(--g);color:#fff}.dok::before{content:"";position:absolute;left:9px;top:50%;width:7px;height:4px;border:solid #fff;border-width:0 0 1.6px 1.6px;transform:translate(0,-70%) rotate(-45deg)}
+.dcard.up .dok{background:var(--ink)}
+.dcard .dt{font-weight:500;font-size:15px;line-height:1.3;color:var(--ink);text-transform:none;letter-spacing:0;margin:0}.dcard .dm{margin:0}.dcard .dm{color:var(--mut);font-size:13px}
+.dmini.dash{background:transparent;box-shadow:none;border:1.5px dashed var(--line);color:var(--mut);font-size:18px;box-sizing:border-box}.dpage.dash{background:transparent;box-shadow:none;border:1.5px dashed var(--line);display:grid;place-items:center}.dplus{font:300 34px var(--fd);color:var(--mut)}
+.dcard.ext:hover .dpage{transform:none;box-shadow:none;border-color:var(--mut)}
+@media(max-width:560px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}.dsum .btn{margin-left:0}.drow{grid-template-columns:34px minmax(0,1fr)}.dgo{display:none}}
+
+.ackov{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}.ackbox{background:var(--bg);border-radius:22px;max-width:520px;width:100%;padding:30px;box-shadow:0 30px 80px rgba(0,0,0,.25);max-height:calc(100vh - 32px);overflow:auto}.ackbox h2{font:600 26px var(--fd);letter-spacing:-.02em;margin:0 0 10px}.ackbox p{color:var(--mut);margin:0 0 12px}.ackbox ul{margin:0 0 16px;padding-left:20px;font-size:15px}.ackbox li{margin:6px 0}.ackc{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:0 0 18px;cursor:pointer}.ackc input{appearance:auto;-webkit-appearance:checkbox;width:18px;height:18px;min-height:0;padding:0;border:0;box-shadow:none;margin-top:3px;flex:none;accent-color:var(--g)}.ackc a{color:var(--g)}
+.polopts{display:flex;gap:8px;flex-wrap:wrap}.polink{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:12px;cursor:pointer}.polink input{width:17px;height:17px;accent-color:var(--g)}.ainm{font-size:13.5px;color:var(--mut);background:var(--page);border-radius:10px;padding:8px 10px;margin:0 0 10px}.askx{width:30px;height:30px;border:0;border-radius:50%;background:var(--fill);color:var(--ink);display:grid;place-items:center;cursor:pointer}.askx:hover{background:var(--line)}
 @media print{.askfab,.askp{display:none!important}}
 </style>
 </head>
@@ -626,7 +653,7 @@ details.more{margin-top:40px}details.more summary{font-weight:500;font-size:14.5
 </section>
 <section class="view" id="v-floor" hidden><div id="floorView"></div><div class="nextbar"><button type="button" class="btn ghost" data-nav="plan">Back: Facility details</button><button type="button" class="btn" data-nav="files">Next: Documents →</button></div></section>
 <section class="view" id="v-files" hidden>
-  <div class="vhead"><p class="eyebrow">Your attachments</p><h1>Documents</h1><p class="lead">Every attachment reviewers ask for, written from your answers. Open one, fill in anything missing on the left, then print it to PDF. Each is named the way reviewers expect.</p></div>
+  <div class="vhead"><p class="eyebrow">Your attachments</p><h1>Documents</h1><p class="lead">Every attachment reviewers ask for, written from your answers and named the way they expect.</p></div>
   <div class="attbar"><div class="attmeter" id="attCount"></div><div class="chips" id="attChips" role="group" aria-label="Show"></div></div>
   <div id="att"></div>
   <div class="nextbar"><button type="button" class="btn ghost" data-nav="floor">Back: Floor plan</button><button type="button" class="btn" data-nav="answers">Next: Your answers →</button></div>
@@ -1712,7 +1739,8 @@ function renderSubmit(){const R=readiness(),items=window.ATT&&window.ATT.items?w
   <div class="sgrid"><section class="sec"><div class="sechead"><h2>Final check</h2></div><div class="list pad">
   ${R.stop?`<p class="bad" style="margin:0 0 4px"><b>${R.stop} item${R.stop>1?"s":""} would get the plan sent back.</b></p>`:`<p class="good" style="margin:0 0 4px"><b>Nothing that would get the plan sent back.</b></p>`}
   <p class="muted" style="margin:0 0 10px">${R.fix} more to check</p>${R.stop||R.fix?`<button type="button" class="btn sm" data-nav="plan">Review them</button>`:""}</div></section>
-  <section class="sec"><div class="sechead"><h2>How to submit in ${esc(CN())}</h2></div><div class="list pad"><ol class="olist">${subSteps()}</ol></div></section></div>`}
+  <section class="sec"><div class="sechead"><h2>How to submit in ${esc(CN())}</h2></div><div class="list pad"><ol class="olist">${subSteps()}</ol></div></section>
+  <p class="muted" style="font-size:13.5px;margin:22px 4px 0;max-width:68ch">Surveyday is a drafting tool. Before you sign and submit, check every answer, map and attachment against your facility. You're responsible for your plan and for carrying it out. <a href="/terms/" target="_blank" rel="noopener">Terms of use</a></p></div>`}
 document.addEventListener("click",async e=>{const t=e.target.closest("[data-upt],[data-pdf],#pdfAll");if(!t)return;
   if(t.dataset.upt){const k=t.dataset.upt;d.attDone=d.attDone||{};d.attDone[k]=!d.attDone[k];save();renderSubmit();refresh&&refresh();return}
   const one=async id=>{const st=document.getElementById("pdfS-"+id);if(st)st.textContent="…";try{const r=await window.ATT.pdf(id);if(st)st.textContent=r==="print"?"Print":"Saved"}catch(err){if(st)st.textContent="Use Documents"}};
@@ -1722,7 +1750,7 @@ const VIEWS=[["home","Overview"],["plan","Details"],["floor","Floor plan"],["fil
 const visViews=()=>VIEWS.filter(([k])=>d.started||k==="home").map(([k,l])=>[k,k==="answers"&&!CTY().portalAnswers?"Your plan":l]);
 function renderSteps(){const C=checks().filter(c=>!c.ok&&c.lvl!=="tip");$("#steps").innerHTML=STEPS.map((x,i)=>{const k=C.filter(c=>FSTEP[c.k]===i).length;return `<button type="button" data-s="${i}" aria-current="${i===step}"><span class="n">${i+1}</span>${esc(x.t)}${k?`<span class="cnt" title="${k} to fix">${k}</span>`:""}</button>`}).join("")}
 function renderView(k){if(k==="home")renderHome();if(k==="intro")renderIntro();if(k==="plan"){renderForm();renderPanel()}if(k==="floor"&&window.ATT)window.ATT.floorView($("#floorView"));if(k==="files"&&window.ATT)window.ATT.list();if(k==="answers")renderItems();if(k==="submit"){renderSubmit();renderCards()}}
-function go(k,noFocus){if(d.started)askMount();if(k==="roadmap"){go("home",noFocus);const c=$("#checklist");c&&c.scrollIntoView({block:"start"});return}if(!(k==="intro"&&d.started)&&!visViews().some(v=>v[0]===k))k="home";VIEW=k;document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+k);renderView(k);renderNav();try{history.replaceState(null,"","#"+k)}catch(e){}window.scrollTo(0,0);
+function go(k,noFocus){if(d.started&&!isSample&&!ackOk()&&k!=="intro"){ackShow(k,noFocus);return}if(d.started)askMount();if(k==="roadmap"){go("home",noFocus);const c=$("#checklist");c&&c.scrollIntoView({block:"start"});return}if(!(k==="intro"&&d.started)&&!visViews().some(v=>v[0]===k))k="home";VIEW=k;document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+k);renderView(k);renderNav();try{history.replaceState(null,"","#"+k)}catch(e){}window.scrollTo(0,0);
   if(!noFocus){const h=document.querySelector("#v-"+k+" h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
 let PEND=null;try{const q=new URLSearchParams(location.search);if(q.get("addr"))PEND={a:q.get("addr"),mk:q.get("mk")||""};if(PEND)history.replaceState(null,"",location.pathname)}catch(e){}
 function startPath(mode){d=blankData(mode);isSample=false;{const P=PEND;PEND=null;if(P)setTimeout(()=>runLookup(P.a,P.mk),60)}LOOK_HTML="";step=0;sec=0;INTRO=0;save();renderForm();refresh();go("intro")}
@@ -1963,16 +1991,20 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-agr]");if(
 /* 3. Reviewer check */
 let REV=null;
 function revHTML(){const R=d.aiReview,busy=REV&&REV.busy;
- const head=`<div class="aicard"><div><b>${SPARK} ${R?"Checked like a county reviewer":"Check it like a county reviewer"}</b><span>${busy?esc(REV.busy):R?`Last checked ${fdate(R.at)}. ${R.findings.filter(f=>!f.done).length} open item${R.findings.filter(f=>!f.done).length===1?"":"s"}.`:"AI reads your whole plan the way a county reviewer does and flags what would get it sent back, with a suggested fix."}</span></div><button type="button" class="btn ${R?"ghost ":""}sm" data-rev="run" ${busy?"disabled":""}>${busy?"Checking…":R?"Check again":"Check my plan"}</button></div>`;
+ const head=`<div class="aicard"><div><b>${SPARK} ${R?"Checked like a county reviewer":"Check it like a county reviewer"}</b><span>${busy?esc(REV.busy):R?`Last checked ${fdate(R.at)}${R.skipped?`; ${R.skipped} unchanged section${R.skipped>1?"s":""} not re-read`:""}. ${R.findings.filter(f=>!f.done).length} open item${R.findings.filter(f=>!f.done).length===1?"":"s"}.`:"AI reads your whole plan the way a county reviewer does and flags what would get it sent back, with a suggested fix."}</span></div><button type="button" class="btn ${R?"ghost ":""}sm" data-rev="run" ${busy?"disabled":""}>${busy?"Checking…":R?"Check again":"Check my plan"}</button></div>`;
  const F=R?R.findings.filter(f=>!f.done):[],ord={stop:0,fix:1,tip:2},lab={stop:"Would be sent back",fix:"Fix",tip:"Tip"};
  return `<section class="sec" id="revSec"><div class="sechead"><h2>Reviewer check</h2>${R?`<span class="muted">${F.filter(f=>f.level==="stop").length} would be sent back · ${F.filter(f=>f.level==="fix").length} to fix · ${F.filter(f=>f.level==="tip").length} tips</span>`:""}</div><div class="list">${head}
   ${F.sort((a,b)=>ord[a.level]-ord[b.level]).map(f=>{const i=R.findings.indexOf(f);return `<div class="frow ${f.level}"><span class="flev">${lab[f.level]||"Fix"}</span><div class="rt"><b>${esc(f.n)} · ${esc(f.issue)}</b>${f.fix?`<details><summary>Suggested answer</summary><p>${esc(f.fix)}</p></details>`:""}</div><div class="facts2">${f.fix?`<button type="button" class="btn sm" data-rev="use:${i}">Use it</button>`:""}<button type="button" class="btn ghost sm" data-rev="open:${i}">Open</button><button type="button" class="link" data-rev="done:${i}">Dismiss</button></div></div>`}).join("")}
   ${R&&!F.length?`<p class="pad good" style="margin:0">No open items. Nice work.</p>`:""}</div></section>`}
-async function runReview(){const S=answers();REV={busy:"Starting…"};d.aiReview=d.aiReview||null;renderSubmit();const out=[];let fails=0;
- for(let i=0;i<S.length;i++){const [h,its]=S[i];REV.busy=`Reading section ${i+1} of ${S.length}: ${h}…`;const b=$("#revSec .aicard span");if(b)b.textContent=REV.busy;
+const hashOf=x=>{let h=5381;const t=JSON.stringify(x);for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)};
+async function runReview(){const S=answers(),prev=d.aiReview||{findings:[],secs:{}};REV={busy:"Starting…"};renderSubmit();const out=[],secs={};let fails=0,skipped=0;
+ for(let i=0;i<S.length;i++){const [h,its]=S[i],hs=hashOf(its);secs[h]=hs;
+  // a section that hasn't changed since the last check keeps its findings, so it isn't paid for twice
+  if(prev.secs&&prev.secs[h]===hs){for(const f of prev.findings)if(f.sec===i)out.push(f);skipped++;continue}
+  REV.busy=`Reading section ${i+1} of ${S.length}: ${h}…`;const b=$("#revSec .aicard span");if(b)b.textContent=REV.busy;
   try{const r=await aiTask("review",{section:h,items:its.map(([n,q,a])=>({n,q,a}))});const ns=new Set(its.map(x=>x[0]));for(const f of (r.json&&r.json.findings)||[])if(f&&f.n&&f.issue&&ns.has(String(f.n))&&!out.some(o=>o.n===String(f.n)&&o.issue===f.issue))out.push({n:S2(f.n,20),level:["stop","fix","tip"].includes(f.level)?f.level:"fix",issue:S2(f.issue,300),fix:S2(f.fix,3000),sec:i})}
-  catch(err){fails++;if(err.code==="offline"||err.code==="rate_limited"){REV=null;const b2=$("#revSec .aicard span");d.aiReview=null;renderSubmit();const s3=$("#revSec .aicard span");if(s3)s3.textContent=aiErr(err);return}}}
- d.aiReview={at:TODAY(),findings:out,fails};REV=null;save();renderSubmit()}
+  catch(err){fails++;delete secs[h];if(err.code==="offline"||err.code==="rate_limited"){REV=null;const b2=$("#revSec .aicard span");d.aiReview=null;renderSubmit();const s3=$("#revSec .aicard span");if(s3)s3.textContent=aiErr(err);return}}}
+ d.aiReview={at:TODAY(),findings:out,fails,secs,skipped};REV=null;save();renderSubmit()}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-rev]");if(!t)return;const [a,i]=t.dataset.rev.split(":");
  if(a==="run"){runReview();return}const R=d.aiReview,f=R&&R.findings[+i];if(!f)return;
  if(a==="use"){d.custom=d.custom||{};d.custom[f.n]={note:"Suggested by the reviewer check",text:f.fix};f.done=true;save();refresh();renderSubmit();return}
@@ -1982,7 +2014,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-rev]");if(
 /* 4. Ask Surveyday */
 const ASKH=[];
 function askMount(){if($("#askFab"))return;const b=document.createElement("div");b.innerHTML=`<button type="button" class="askfab" id="askFab" aria-expanded="false" aria-controls="askPanel">${SPARK}<span>Ask</span></button>
- <section class="askp" id="askPanel" hidden aria-label="Ask Surveyday"><header><b>${SPARK} Ask Surveyday</b><button type="button" class="link" id="askClose">Close</button></header><div class="askmsgs" id="askMsgs" aria-live="polite"></div>
+ <section class="askp" id="askPanel" hidden aria-label="Ask Surveyday"><header><b>${SPARK} Ask Surveyday</b><button type="button" class="askx" id="askClose" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></header><div class="askmsgs" id="askMsgs" aria-live="polite"></div>
  <form id="askForm"><textarea id="askQ" rows="2" placeholder="Ask about your plan, the county's review, generators, evacuation…" aria-label="Your question"></textarea><button type="submit" class="btn sm">Ask</button></form></section>`;document.body.append(...b.children);askRender()}
 const ASKS=()=>({home:["What do I need before I submit?","How long does county review take?"],plan:["What does the county check in this section?","Do both host facilities need to be ALFs?"],floor:["What must the fire evacuation map show?","How big must the cooled area be?"],files:["Which attachments get plans sent back most?","Who signs the cover letter?"],answers:["Is this answer strong enough for a reviewer?","What does item 3.5.2 require?"],submit:["What happens after I submit?","What if the county sends it back?"]}[VIEW]||["What do I need before I submit?"]);
 function askRender(){const m=$("#askMsgs");if(!m)return;m.innerHTML=ASKH.length?ASKH.map(h=>`<div class="q">${esc(h.q)}</div><div class="a">${h.a===null?`<span class="aistat">${SPARK} Thinking…</span>`:esc(h.a).replace(/\n/g,"<br>")}</div>`).join(""):`<p class="muted" style="margin:0 0 10px">Ask anything about emergency planning for your facility. Answers use your facility's details and ${esc(CN())} rules.</p><div class="asksug">${ASKS().map(s=>`<button type="button" data-asks="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;m.scrollTop=m.scrollHeight}
@@ -1993,6 +2025,17 @@ document.addEventListener("click",e=>{if(e.target.closest("#askFab")){const p=$(
  const s=e.target.closest("[data-asks]");if(s)askSend(s.dataset.asks)});
 document.addEventListener("submit",e=>{if(e.target.id==="askForm"){e.preventDefault();askSend($("#askQ").value)}});
 document.addEventListener("keydown",e=>{if(e.target.id==="askQ"&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();askSend(e.target.value)}if(e.key==="Escape"&&$("#askPanel")&&!$("#askPanel").hidden){$("#askPanel").hidden=true;$("#askFab").setAttribute("aria-expanded","false")}});
+
+/* Acknowledgment: Surveyday is a drafting tool; the facility is responsible for its plan */
+function ackOk(){return !!(d.ack&&d.ack.v==="2026-12-01")}
+function ackShow(k,noFocus){if($("#ackOv"))return;const o=document.createElement("div");o.id="ackOv";o.className="ackov";o.innerHTML=`<div class="ackbox" role="dialog" aria-modal="true" aria-labelledby="ackH"><h2 id="ackH">Before you begin</h2>
+ <p>Surveyday helps you draft your emergency plan. It's a tool, not a replacement for your administrator, professional advice or the agencies that review your plan.</p>
+ <ul><li>You're the author of your plan. Check every answer, map, route and AI suggestion against your own facility.</li><li>You're responsible for adopting the plan, training staff on it and carrying it out.</li><li>In an emergency, follow emergency officials and call 911. Surveyday has no role in how a plan is carried out.</li></ul>
+ <label class="ackc"><input type="checkbox" id="ackChk"><span>I understand and agree to the <a href="/terms/" target="_blank" rel="noopener">terms of use</a>, including the limits on Surveyday's liability.</span></label>
+ <div class="row2"><button type="button" class="btn" id="ackGo" disabled>Agree and continue</button><a class="btn ghost" href="/">Not now</a></div></div>`;
+ document.body.appendChild(o);document.body.style.overflow="hidden";const c=$("#ackChk"),b=$("#ackGo");c.focus();c.addEventListener("change",()=>b.disabled=!c.checked);
+ b.addEventListener("click",()=>{d.ack={v:"2026-12-01",at:new Date().toISOString()};save();o.remove();document.body.style.overflow="";go(k,noFocus)});
+ o.addEventListener("keydown",e=>{if(e.key==="Tab"){const f=[...o.querySelectorAll("input,button:not([disabled]),a")],i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}})}
 
 let AI=null;
 window.APP={get d(){return d},CN,CEM,CALERT,CTY,coAddr,AHCA,isPBC,esc,has,arr,ROLES,sops,save,answers,refresh,go};
@@ -2614,11 +2657,40 @@ function upRotate(s){return new Promise(ok=>{const im=new Image();im.onload=()=>
   if(s.vec){s.vec.W=s.iw;s.vec.H=s.ih;for(const q of [...s.vec.rooms,...s.vec.halls])q.pts=q.pts.map(p=>r(p[0],p[1]));for(const dr of s.vec.doors||[]){[dr.x,dr.y]=r(dr.x,dr.y);dr.a=(dr.a||0)+Math.PI/2}}ok()};im.src=s.img})}
 
 /* Polish: redraw an uploaded plan as clean walls and rooms, on this device. */
+/* Wall lines from a scan: flattens yellowed or uneven paper, keeps faint or blurred lines, drops colored pen marks, bridges small breaks */
+function scanMask(px,W,H,o){o=o||{};const N=W*H,g=new Float32Array(N),sat=new Uint8Array(N);
+ for(let i=0;i<N;i++){const r=px[i*4],gg=px[i*4+1],b=px[i*4+2];g[i]=(r*299+gg*587+b*114)/1000;sat[i]=Math.max(r,gg,b)-Math.min(r,gg,b)}
+ const box=(src,R)=>{const I=new Float64Array((W+1)*(H+1));for(let y=0;y<H;y++){let row=0;for(let x=0;x<W;x++){row+=src[y*W+x];I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+row}}
+  const out=new Float32Array(N);for(let y=0;y<H;y++){const y0=Math.max(0,y-R),y1=Math.min(H,y+R+1);for(let x=0;x<W;x++){const x0=Math.max(0,x-R),x1=Math.min(W,x+R+1);out[y*W+x]=(I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0])/((y1-y0)*(x1-x0))}}return out};
+ // paper level: local mean of the brightest-looking surroundings (two passes so thick walls don't darken it)
+ let bg=box(g,Math.max(8,Math.round(Math.max(W,H)/18)));const g2=new Float32Array(N);for(let i=0;i<N;i++)g2[i]=Math.max(g[i],bg[i]);bg=box(g2,Math.max(8,Math.round(Math.max(W,H)/18)));
+ {const R2=Math.max(8,Math.round(Math.max(W,H)/18)),ch=k=>{const a=new Float32Array(N);for(let i=0;i<N;i++)a[i]=Math.max(px[i*4+k],g2[i]*.6);return box(a,R2)},PR=ch(0),PG=ch(1),PB=ch(2);
+  // how far a pixel's color strays from the paper's color (a gray or black line darkens all channels equally)
+  for(let i=0;i<N;i++){const a=px[i*4]/Math.max(1,PR[i]),b=px[i*4+1]/Math.max(1,PG[i]),cc=px[i*4+2]/Math.max(1,PB[i]);sat[i]=Math.min(255,Math.round((Math.max(a,b,cc)-Math.min(a,b,cc))*255))}}
+ const c=new Uint8Array(N);for(let i=0;i<N;i++)c[i]=Math.max(0,Math.min(255,Math.round((bg[i]-g[i])*255/Math.max(60,bg[i]))));
+ // colored ink is dropped only when most of the drawing isn't colored (a blue-line plan stays)
+ let dark=0,col=0;for(let i=0;i<N;i++)if(c[i]>40){dark++;if(sat[i]>24)col++}const dropInk=o.ink!==false&&col<dark*.35;
+ const hist=new Array(256).fill(0);for(let i=0;i<N;i++)hist[c[i]]++;let sumA=0;for(let i=0;i<256;i++)sumA+=i*hist[i];let wB=0,sB=0,best=0,th=40;for(let t=0;t<256;t++){wB+=hist[t];if(!wB)continue;const wF=N-wB;if(!wF)break;sB+=t*hist[t];const v=wB*wF*(sB/wB-(sumA-sB)/wF)**2;if(v>best){best=v;th=t}}
+ th=Math.max(18,Math.min(th,110));const wall=new Uint8Array(N),ink=new Uint8Array(N);
+ for(let i=0;i<N;i++){if(c[i]<=th)continue;wall[i]=1}
+ if(dropInk){for(let i=0;i<N;i++)if(sat[i]>24&&c[i]>th*.5)ink[i]=1;const R3=Math.max(2,Math.round(Math.max(W,H)/500));for(let it=0;it<R3;it++){const nx=ink.slice();for(let i=0;i<N;i++){if(ink[i])continue;const x=i%W;if((x>0&&ink[i-1])||(x<W-1&&ink[i+1])||(i>=W&&ink[i-W])||(i<N-W&&ink[i+W]))if(sat[i]>12)nx[i]=1}ink.set(nx)}for(let i=0;i<N;i++)if(ink[i])wall[i]=0}
+ // bridge short breaks along a line, including where a pen mark crossed a wall
+ const gp=o.gap||Math.max(2,Math.round(Math.max(W,H)*.004)),out=wall.slice();
+ for(let y=0;y<H;y++){let last=-1;for(let x=0;x<W;x++){const i=y*W+x;if(!wall[i])continue;const gl=x-last-1;if(last>=0&&gl>0&&(gl<=gp||(gl<=gp*4&&(()=>{for(let k=last+1;k<x;k++)if(!ink[y*W+k])return false;return true})())))for(let k=last+1;k<x;k++)out[y*W+k]=1;last=x}}
+ for(let x=0;x<W;x++){let last=-1;for(let y=0;y<H;y++){const i=y*W+x;if(!wall[i])continue;const gl=y-last-1;if(last>=0&&gl>0&&(gl<=gp||(gl<=gp*4&&(()=>{for(let k=last+1;k<y;k++)if(!ink[k*W+x])return false;return true})())))for(let k=last+1;k<y;k++)out[k*W+x]=1;last=y}}
+ return {wall:out,c,th,ink,dropInk}}
+/* Clean up the scan itself: same plan, white paper, crisp dark lines, breaks filled, pen marks removed */
+async function cleanScan(s,o){const im=await loadImg(s.img),M=1800,sc=Math.min(1,M/Math.max(im.width,im.height)),W=Math.round(im.width*sc),H=Math.round(im.height*sc),cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);x.drawImage(im,0,0,W,H);
+ const id=x.getImageData(0,0,W,H),px=id.data;await new Promise(r=>setTimeout(r,0));const m=scanMask(px,W,H,o),N=W*H;
+ let hi=0,n=0;for(let i=0;i<N;i+=7)if(m.wall[i]&&!m.ink[i]){hi+=m.c[i];n++}hi=n?Math.max(m.th+20,hi/n):m.th+60;const lo=m.th*.45;
+ for(let i=0;i<N;i++){let v;if(m.ink[i])v=m.dropInk?255:Math.max(0,255-m.c[i]*2);else if(m.wall[i]&&m.c[i]<=m.th)v=25;else{const t=Math.max(0,Math.min(1,(m.c[i]-lo)/(hi-lo)));v=Math.round(255*(1-Math.pow(t,.75)))}
+  if(m.ink[i]&&!m.dropInk){continue}px[i*4]=px[i*4+1]=px[i*4+2]=v}
+ x.putImageData(id,0,0);return {src:cv.toDataURL("image/jpeg",.9),inkGone:m.dropInk}}
 async function polishPlan(s,say){say=say||(()=>{});say("Finding the walls…");
  const im=await loadImg(s.img),M=720,sc=Math.min(1,M/Math.max(im.width,im.height)),W=Math.round(im.width*sc),H=Math.round(im.height*sc),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);x.drawImage(im,0,0,W,H);
  const px=x.getImageData(0,0,W,H).data,N=W*H,gray=new Uint8Array(N);for(let i=0;i<N;i++)gray[i]=(px[i*4]*299+px[i*4+1]*587+px[i*4+2]*114)/1000;
  const hist=new Array(256).fill(0);for(let i=0;i<N;i++)hist[gray[i]]++;let sumA=0;for(let i=0;i<256;i++)sumA+=i*hist[i];let wB=0,sB=0,best=0,th=128;for(let t=0;t<256;t++){wB+=hist[t];if(!wB)continue;const wF=N-wB;if(!wF)break;sB+=t*hist[t];const mB=sB/wB,mF=(sumA-sB)/wF,v=wB*wF*(mB-mF)**2;if(v>best){best=v;th=t}}
- let wall=new Uint8Array(N);for(let i=0;i<N;i++)wall[i]=gray[i]<Math.min(th,170)?1:0;
+ let wall=scanMask(px,W,H,{ink:!UP.keepInk}).wall;
  await new Promise(r=>setTimeout(r,0));
  // drop text, dimension marks and specks: keep only large or long dark shapes
  const lab=new Int32Array(N).fill(-1),Q=new Int32Array(N);let mainA=-1,mainId=-1;{const minSz=N*.0008,minSpan=Math.max(W,H)*.09;let id=0;for(let i=0;i<N;i++){if(!wall[i]||lab[i]>=0)continue;let h=0,t=0;Q[t++]=i;lab[i]=id;let x0=W,x1=0,y0=H,y1=0;const mem=[];
@@ -2742,12 +2814,16 @@ UP.side=s=>{const U=UP.S(s),V=UP.vec(s),rs=upRoutes(s),cnt=t=>U.pins.filter(p=>p
   <p class="hint" style="margin-top:10px">${UP.ready(s)?`<b style="color:var(--ok)">All four maps are ready.</b> ${one?`${one} room${one>1?"s have":" has"} one way out; add a second exit if the building has one.`:""}`:"The four maps fill in as you mark the plan."}</p>
   <button type="button" class="btn" data-fpact="print" ${UP.ready(s)?"":"disabled"}>Print or save the four maps</button></div>`};
 UP.planSide=s=>{const V=s.vec&&s.base==="vec"?s.vec:null;
- if(!V){const q=s.q||{};return `<div class="card upside"><h3>Polish this plan</h3><p class="hint" style="margin:0 0 12px">${q.low?"This copy is hard to read. ":""}We redraw it as a clean floor plan: straight walls, every room outlined, doors and exits found. You can fix anything after.</p>
-  <button type="button" class="btn" data-upact="polish">Polish my plan</button><p class="hint" id="polMsg" style="margin:10px 0 0">${esc(UP.msg||"")}</p>
+ if(!V){const q=s.q||{};return `<div class="card upside"><h3>Polish this plan</h3><p class="hint" style="margin:0 0 12px">${q.low?"This copy is hard to read. ":""}Faded scans, blurry lines and old pen edits are fine. Both options run on your device.</p>
+  <div class="polopts"><button type="button" class="btn" data-upact="polish">Redraw it cleanly</button><button type="button" class="btn ghost" data-upact="clean">${s.orig?"Clean up again":"Clean up my scan"}</button></div>
+  <p class="hint" style="margin:10px 0 0"><b>Redraw</b> makes a new drawing you can edit. <b>Clean up</b> keeps your own plan: whiter paper, darker lines, small breaks filled${s.orig?". <button type=\"button\" class=\"link\" data-upact=\"restore\">Restore the original</button>":""}.</p>
+  <label class="polink"><input type="checkbox" id="polInk" ${UP.keepInk?"":"checked"}> Remove colored pen marks and notes</label>
+  <p class="hint" id="polMsg" style="margin:8px 0 0">${esc(UP.msg||"")}</p>
   <div class="uprow" style="margin-top:14px"><button type="button" class="mk" data-upact="rotate">Rotate</button><label class="mk" for="upFile2">Replace plan</label><input type="file" id="upFile2" accept="image/*,application/pdf,.pdf" hidden><button type="button" class="mk" data-uptab="layout">Use it as is</button></div></div>`}
  const sel=VE.sel&&(V.rooms.find(r=>r.id===VE.sel)||V.halls.find(h=>h.id===VE.sel)),isHall=sel&&V.halls.includes(sel),total=Math.round(V.rooms.reduce((t,r)=>t+G2.area(r.pts),0)/(V.ppf*V.ppf)),liv=+D().livArea||0;
  const T=(k,l,h)=>`<button type="button" class="mk${VE.tool===k?" on":""}" data-vtool="${k}" title="${esc(h)}">${l}</button>`;
- return `<div class="card upside"><h3>Your drawing</h3><p class="hint" style="margin:0 0 10px">${{select:"Tap a room to rename or reshape it. Drag a corner to move it; double-click a wall to add a corner.",rect:"Drag to draw a square-cornered room.",room:"Click each corner, at any angle. Click the first corner (or press Enter) to close the room.",hall:"Click along the middle of the hallway. Press Enter or Finish when done.",door:"Click a wall to add a door between rooms.",exit:"Click an outside wall to add an exit door.",erase:"Click a room, hallway or door to remove it."}[VE.tool]||""}</p>
+ const unnamed=V.rooms.filter(r=>/^Room \d+$/.test(r.name)).length;
+ return `<div class="card upside"><h3>Your drawing</h3>${unnamed&&s.img?`<div class="ainm">${unnamed} room${unnamed>1?"s":""} still numbered. <button type="button" class="link" data-upact="ainames">Read names from my plan with AI</button></div>`:""}<p class="hint" style="margin:0 0 10px">${{select:"Tap a room to rename or reshape it. Drag a corner to move it; double-click a wall to add a corner.",rect:"Drag to draw a square-cornered room.",room:"Click each corner, at any angle. Click the first corner (or press Enter) to close the room.",hall:"Click along the middle of the hallway. Press Enter or Finish when done.",door:"Click a wall to add a door between rooms.",exit:"Click an outside wall to add an exit door.",erase:"Click a room, hallway or door to remove it."}[VE.tool]||""}</p>
   <div class="uprow">${T("select","Select","Select and reshape")}${T("rect","Room","Square-cornered room")}${T("room","Any shape","Room with any angles")}${T("hall","Hallway","Hallway with a width")}${T("door","Door","Door between rooms")}${T("exit","Exit","Door to the outside")}${T("erase","Erase","Remove")}</div>
   ${VE.cur?`<div class="uprow"><button type="button" class="btn sm" data-vact="finish">Finish ${VE.cur.t==="hall"?"hallway":"room"}</button><button type="button" class="mk" data-vact="cancel">Cancel</button></div>`:""}
   ${VE.tool==="hall"||isHall?`<label class="vlab">Hallway width<input type="number" min="3" max="12" step="0.5" id="vHallW" value="${isHall?sel.w||4:VE.hallW}"> ft</label>`:""}
@@ -2792,15 +2868,20 @@ function bindUpload(el){
   if(t.dataset.upact==="undo"){const h=UP.hist.pop();if(h){const o=JSON.parse(h);s.up=o.up;s.vec=o.vec;s.base=o.base||s.base;UP.hallCur=null;VE.cur=null;UP.after(s)}return}
   if(t.dataset.upact==="rotate"){await upRotate(s);UP.after(s);return}
   if(t.dataset.upact==="draw"){vecNew(s);UP.tab="plan";UP.after(s);return}
+  if(t.dataset.upact==="clean"){t.disabled=true;const m=UP.body.querySelector("#polMsg");if(m)m.textContent="Cleaning up the scan…";
+   try{const r=await cleanScan(s,{ink:!UP.keepInk});if(!s.orig)s.orig=s.img;s.img=r.src;s.q=Object.assign({},s.q||{},{low:false});UP.msg="Cleaned up. Polish again, redraw it, or use it as is.";A.save();UP.after(s)}catch(err){UP.msg=err.message||"Couldn't clean up this plan.";t.disabled=false;UP.render(UP.body,s)}return}
+  if(t.dataset.upact==="restore"){if(s.orig){UP.snap(s);s.img=s.orig;delete s.orig;UP.msg="Original restored.";A.save();UP.after(s)}return}
+  if(t.dataset.upact==="ainames"){t.disabled=true;t.textContent="Reading names…";const k=await Promise.race([aiNames(s,s.vec),new Promise(r=>setTimeout(()=>r(0),25000))]);UP.after(s);const h=UP.body.querySelector("#upHint");if(h)h.textContent=k?`Read ${k} name${k>1?"s":""} from your plan.`:"No names could be read; rename rooms by tapping them.";return}
   if(t.dataset.upact==="polish"){t.disabled=true;const m=UP.body.querySelector("#polMsg"),say=x=>{UP.msg=x;if(m)m.textContent=x};
    try{UP.snap(s);const V=await polishPlan(s,say);if(!V.rooms.length)throw new Error("We couldn't find enclosed rooms in this picture. Try a clearer copy, or draw it here.");
     const used=V.pinsUsed;delete V.pinsUsed;const f=V.found;delete V.found;s.vec=V;s.base="vec";V.under=false;const U=UP.S(s);U.pins=U.pins.filter(p=>!used.has(p)&&!(p.t==="room"&&V.rooms.some(q=>G2.inside([p.x,p.y],q.pts))));U.hall=[];
-    say("Reading room names…");const k=await Promise.race([aiNames(s,V),new Promise(r=>setTimeout(()=>r(0),25000))]);
+    const k=0;
     UP.msg="";VE.tool="select";VE.sel=null;UP.after(s);const h=UP.body.querySelector("#upHint");if(h)h.textContent=`Polished: ${f.rooms} rooms${f.halls?`, ${f.halls} hallway${f.halls>1?"s":""}`:""}, ${f.doors} doors and ${(s.vec.doors||[]).filter(q=>q.ext).length} exits found${k?"; names read from your plan":""}. Tap any room to rename or reshape it.`}
    catch(err){UP.hist.pop();say(err.message||"Couldn't polish this plan.");t.disabled=false}return}});
  el.addEventListener("input",e=>{if(!UP.body||!el.contains(UP.body))return;const s=FV.S(),V=s.vec;if(!V)return;
   if(e.target.id==="vHallW"){const w=+e.target.value;if(w>=2&&w<=14){const h=V.halls.find(q=>q.id===VE.sel);if(h)h.w=w;else VE.hallW=w;A.save();VE.paint(s)}}
   if(e.target.id==="vWidth"){const ft=+e.target.value,bw=VE.bbox(V)[2];if(ft>=8&&bw>0){V.ppf=bw/ft;A.save();VE.paint(s)}}});
+ el.addEventListener("change",e=>{if(e.target.id==="polInk")UP.keepInk=!e.target.checked});
  el.addEventListener("change",async e=>{if(!/^upFile2?$/.test(e.target.id))return;const f=e.target.files[0];if(!f)return;const s=FV.S();UP.msg="Reading the floor plan…";const m=UP.body&&UP.body.querySelector("#upMsg,#polMsg");if(m)m.textContent=UP.msg;
   try{await upLoadFile(f,s);UP.msg="";A.save();FV.render()}catch(err){UP.msg=err.message||"Couldn't read that file.";FV.render()}});
  el.addEventListener("dragover",e=>{if(e.target.closest("#upDrop"))e.preventDefault()});
@@ -3155,11 +3236,37 @@ let FILT="all";
 const allIds=()=>ORDER.flatMap(o=>o[1]);
 function stats(){const done=D().attDone||{},ids=allIds();return {total:ids.length,ready:ids.filter(id=>G[id].ready()).length,up:ids.filter(id=>done[id]).length}}
 function items(){const done=D().attDone||{};return allIds().map(id=>({id,file:fname(id),ready:G[id].ready(),up:!!done[id]}))}
+const DKIND={cover:"letter",org:"chart",sop:"text",mutual1:"agree",mutual2:"agree",transport:"agree",vendor:"agree",locmap:"map",route1:"route",route2:"route",floor:"plan",log:"table",train:"table",proof:"shot"};
+const appOf=id=>{const g=ORDER.find(o=>o[1].includes(id));return g?g[0].replace(/ · .*/,""):""};
+function pageArt(k){const L=(y,w,o)=>`<rect x="14" y="${y}" width="${w}" height="3" rx="1.5" fill="currentColor" opacity="${o||.16}"/>`,txt=(y0,n)=>Array.from({length:n},(_,i)=>L(y0+i*8,[58,64,52,61,44][i%5])).join("");
+ const A={letter:`${L(16,30,.35)}${L(24,22)}${txt(40,5)}${txt(86,3)}<path d="M16 124c6-6 10 4 16-2s8 2 12-1" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".45"/>`,
+  chart:`<rect x="34" y="18" width="24" height="12" rx="3" fill="currentColor" opacity=".3"/><path d="M46 30v10M22 40h48M22 40v8M46 40v8M70 40v8" stroke="currentColor" stroke-width="1.2" fill="none" opacity=".35"/>${[12,36,60].map(x=>`<rect x="${x}" y="48" width="20" height="10" rx="3" fill="currentColor" opacity=".18"/>`).join("")}${txt(72,6)}`,
+  text:`${L(16,40,.35)}${txt(28,4)}${L(64,30,.3)}${txt(74,4)}${L(110,26,.3)}${txt(120,2)}`,
+  agree:`${L(16,46,.35)}${txt(30,9)}<path d="M14 120h26M52 120h26" stroke="currentColor" stroke-width="1" opacity=".4"/><path d="M16 116c5-5 8 3 13-1M54 116c4-4 9 2 12-1" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/>`,
+  map:`<rect x="12" y="16" width="68" height="78" rx="4" fill="currentColor" opacity=".07"/><path d="M12 44h68M30 16v78M58 16v78M12 74h68" stroke="currentColor" stroke-width="1.6" opacity=".18"/><circle cx="44" cy="58" r="4" fill="var(--g)"/>${txt(104,3)}`,
+  route:`<rect x="12" y="16" width="68" height="70" rx="4" fill="currentColor" opacity=".07"/><path d="M20 78C30 60 26 44 44 40s22-10 28-18" fill="none" stroke="var(--g)" stroke-width="2.2" stroke-linecap="round"/><path d="M20 78c14 0 22-8 30-20s14-26 22-36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3" opacity=".35"/>${txt(96,4)}`,
+  plan:`<rect x="14" y="20" width="64" height="58" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/><path d="M14 46h22M46 46h32M40 20v18M40 54v24M60 46v32" stroke="currentColor" stroke-width="1.6" opacity=".45"/><path d="M24 62h30" stroke="var(--coral)" stroke-width="1.8" stroke-dasharray="3 2"/>${txt(92,4)}`,
+  table:`${L(16,40,.35)}<rect x="14" y="28" width="64" height="76" rx="2" fill="none" stroke="currentColor" stroke-width="1" opacity=".25"/>${[38,48,58,68,78,88].map(y=>`<path d="M14 ${y}h64" stroke="currentColor" stroke-width="1" opacity=".18"/>`).join("")}<path d="M34 28v76M56 28v76" stroke="currentColor" stroke-width="1" opacity=".18"/>`,
+  shot:`${L(16,40,.35)}<rect x="14" y="28" width="64" height="40" rx="4" fill="currentColor" opacity=".09"/><rect x="20" y="34" width="30" height="4" rx="2" fill="currentColor" opacity=".2"/><rect x="14" y="76" width="64" height="40" rx="4" fill="currentColor" opacity=".09"/><rect x="20" y="82" width="36" height="4" rx="2" fill="currentColor" opacity=".2"/>`};
+ return `<svg viewBox="0 0 92 136" aria-hidden="true">${A[k]||A.text}</svg>`}
 function list(){const box=$("#att");if(!box)return;const done=D().attDone||{},st=stats();
- const cnt=$("#attCount");if(cnt)cnt.innerHTML=`<span><b>${st.ready}</b> of ${st.total} ready</span><div class="meter"><i style="width:${Math.round(st.ready/st.total*100)}%"></i></div><span><b>${st.up}</b> marked uploaded</span>`;
+ const ids=allIds(),need=ids.filter(id=>!G[id].ready()&&!done[id]),rdy=ids.filter(id=>G[id].ready()||done[id]);
+ const pct=Math.round(st.ready/st.total*100),C=2*Math.PI*21;
+ const cnt=$("#attCount");if(cnt)cnt.innerHTML=`<div class="dsum"><svg class="dring" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="21" fill="none" stroke="var(--fill)" stroke-width="5"/><circle cx="25" cy="25" r="21" fill="none" stroke="var(--g)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 25 25)"/></svg>
+  <div><b>${st.ready} of ${st.total} ready</b><span>${need.length?`${need.length} still need${need.length===1?"s":""} a few answers.`:"Everything is written. Download them on Submit."}${st.up?` ${st.up} marked uploaded.`:""}</span></div>
+  ${need.length?`<button type="button" class="btn sm" data-open="${need[0]}">Fill in the next one</button>`:`<button type="button" class="btn sm" data-nav="submit">Go to Submit</button>`}</div>`;
  const ch=$("#attChips");if(ch)ch.innerHTML=[["all","All"],["need","Needs info"],["ready","Ready"],["up","Uploaded"]].map(([k,l])=>`<button type="button" data-filt="${k}" aria-pressed="${FILT===k}">${l}</button>`).join("");
  const keep=id=>{const r=G[id].ready(),u=!!done[id];return FILT==="all"||(FILT==="need"&&!r&&!u)||(FILT==="ready"&&r&&!u)||(FILT==="up"&&u)};
- box.innerHTML=ORDER.map(([g,ids])=>{const sh=ids.filter(keep);return sh.length?`<section class="sec"><div class="sechead"><h2>${esc(g.replace(/ · /," – "))}</h2></div><div class="list">${sh.map(id=>{const x=G[id],r=x.ready(),u=!!done[id];return `<button type="button" class="row${u?" done":""}" data-open="${id}"><span class="rc${!u&&r?" rdy":""}" aria-hidden="true">${u?"✓":""}</span><span class="rt"><b>${esc(x.title)}</b><small>${esc(x.why)}</small></span><span class="tag ${u?"":r?"ok":"no"}">${u?"Uploaded":r?"Ready":"Needs info"}</span><span class="chev" aria-hidden="true">›</span></button>`}).join("")}</div></section>`:""}).join("")+`<section class="sec"><div class="sechead"><h2>Separate plans you attach</h2></div><div class="list"><button type="button" class="row" data-nav="plan" data-step="6"><span class="rc" aria-hidden="true"></span><span class="rt"><b>Fire safety plan and approval letter (Appendix F)</b><small>A separate plan, approved by your fire authority. Surveyday will offer it as its own service.</small></span><span class="tag">Separate</span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="row" data-nav="plan" data-step="3"><span class="rc" aria-hidden="true"></span><span class="rt"><b>EECP and approval letter (Appendix G)</b><small>A separate plan, approved by the county. Surveyday will offer it as its own service.</small></span><span class="tag">Separate</span><span class="chev" aria-hidden="true">›</span></button></div></section>`||`<p class="hint">Nothing here yet.</p>`}
+ const card=id=>{const x=G[id],u=!!done[id],r=x.ready();return `<button type="button" class="dcard${u?" up":r?" rdy":" need"}" data-open="${id}" aria-label="${esc(x.title)}, ${u?"uploaded":r?"ready":"needs information"}">
+   <span class="dpage">${pageArt(DKIND[id])}<span class="dapp">${esc(appOf(id).replace("Appendix ",""))==="Cover letter"?"":esc(appOf(id).replace("Appendix ",""))}</span>${u||r?`<span class="dok" aria-hidden="true">${u?"Uploaded":"Ready"}</span>`:""}</span>
+   <span class="dt">${esc(x.title)}</span><span class="dm">${esc(appOf(id))}</span></button>`};
+ const N=need.filter(keep),R=rdy.filter(keep);
+ box.innerHTML=(N.length?`<section class="dsec"><h2>Needs your input</h2><div class="dlist">${N.map(id=>{const x=G[id];return `<button type="button" class="drow" data-open="${id}"><span class="dmini">${pageArt(DKIND[id])}</span><span class="rt"><b>${esc(x.title)}</b><small>${esc(appOf(id))} · ${esc(x.why)}</small></span><span class="dgo">Fill in</span></button>`}).join("")}</div></section>`:"")
+  +(R.length?`<section class="dsec"><h2>${FILT==="up"?"Uploaded":"Ready"}</h2><div class="dgrid">${R.map(card).join("")}</div></section>`:"")
+  +(FILT==="all"?`<section class="dsec"><h2>Plans you attach</h2><div class="dlist">
+   <button type="button" class="drow" data-nav="plan" data-step="6"><span class="dmini dash" aria-hidden="true">+</span><span class="rt"><b>Fire safety plan</b><small>Appendix F · A separate plan approved by your fire authority. Attach it with its approval letter.</small></span><span class="dgo">Details</span></button>
+   <button type="button" class="drow" data-nav="plan" data-step="3"><span class="dmini dash" aria-hidden="true">+</span><span class="rt"><b>EECP</b><small>Appendix G · A separate plan approved by the county. Attach it with its approval letter.</small></span><span class="dgo">Details</span></button></div></section>`:"")
+  ||`<p class="hint">Nothing here.</p>`}
 const WS={id:null,map:null,
  open:async id=>{WS.id=id;const x=G[id],s=ST(id);const ws=$("#ws");ws.hidden=false;ws.classList.toggle("wide",!!x.kind);document.body.classList.add("wsopen");
   $("#wsTitle").textContent=`${x.app} · ${x.title}`;$("#wsPng").hidden=x.kind!=="floor";$("#wsWord").hidden=!!x.kind;$("#wsMsg").textContent="";$("#wsFile").textContent=fname(id)+".pdf";$("#wsDone").checked=!!(D().attDone||{})[id];

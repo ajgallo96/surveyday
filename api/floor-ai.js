@@ -3,7 +3,7 @@
 // Returns { rooms: [{ name, x, y }], exits: [{ x, y }] } with x and y as fractions of the picture (0 to 1).
 // Uses ANTHROPIC_API_KEY from the Vercel project settings; without it the builder names rooms on the device.
 
-const MODEL = process.env.FLOOR_AI_MODEL || "claude-sonnet-5-5";
+const MODEL = process.env.FLOOR_AI_MODEL || process.env.AI_MODEL_SMALL || "claude-haiku-5-5";
 const hits = new Map();
 
 const KEY = String(process.env.ANTHROPIC_API_KEY || "").trim().replace(/^["'](.*)["']$/, "$1").replace(/^ANTHROPIC_API_KEY\s*=\s*/, "").trim();
