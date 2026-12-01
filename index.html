@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Surveyday · Licensing and compliance for care facilities</title>
+<meta name="description" content="Surveyday turns the paperwork behind licensing and running an assisted living facility into guided steps. Start with a CEMP built from your address in minutes.">
+<meta property="og:title" content="Surveyday · Ready for survey day">
+<meta property="og:description" content="Licensing and compliance for care facilities, without the binders.">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f766e'/%3E%3Cpath d='M16 6l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V9z' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M12.5 15.5l2.5 2.5 4.5-4.5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b1220;--mut:#566173;--line:#e5e9ef;--page:#fbfcfd;--card:#fff;--g:#0f766e;--g2:#14b8a6;--mint:#e6f6f3;--lime:#d9f99d;--coral:#f43f5e;--r:20px;--sh:0 1px 2px rgba(11,18,32,.04),0 12px 32px rgba(11,18,32,.07)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:16px/1.6 Inter,system-ui,sans-serif;color:var(--ink);background:var(--page);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.025em;line-height:1.08}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:999px;font-weight:600;text-decoration:none;font-size:15px;transition:transform .15s,box-shadow .15s,background .15s;border:0;cursor:pointer}
+.btn.pri{background:var(--g);color:#fff;box-shadow:0 6px 20px rgba(15,118,110,.3)}
+.btn.pri:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(15,118,110,.36)}
+.btn.sec{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn.sec:hover{border-color:#cbd3dd}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--mint);color:var(--g);font-size:13px;font-weight:600}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--g2);box-shadow:0 0 0 4px rgba(20,184,166,.18)}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(251,252,253,.82);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+nav.s{border-color:var(--line)}
+nav .wrap{display:flex;align-items:center;gap:28px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 20px "Inter Tight",sans-serif;letter-spacing:-.03em}
+.logo svg{flex:none}
+.links{display:flex;gap:26px;margin-left:auto;font-size:14.5px;font-weight:500;color:var(--mut)}
+.links a{text-decoration:none}.links a:hover{color:var(--ink)}
+nav .btn{padding:10px 18px;font-size:14px}
+/* hero */
+.hero{padding:76px 0 56px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-30% -10% auto 40%;height:720px;background:radial-gradient(closest-side,rgba(20,184,166,.16),transparent 70%);pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;position:relative}
+.hero h1{font-size:clamp(40px,5.6vw,66px);margin:20px 0 18px}
+.hero h1 em{font-style:normal;color:var(--g);position:relative;white-space:nowrap}
+.hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.06em;height:.22em;background:var(--lime);z-index:-1;border-radius:4px}
+.hero p.lead{font-size:19px;color:var(--mut);max-width:540px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.trust{margin-top:26px;font-size:14px;color:var(--mut);display:flex;align-items:center;gap:10px}
+.trust b{color:var(--ink);font-weight:600}
+/* mock */
+.mock{background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--sh);padding:22px;position:relative}
+.mock .top{display:flex;align-items:center;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.ring{width:58px;height:58px;border-radius:50%;background:conic-gradient(var(--g) 0 86%,#e8eef3 0);display:grid;place-items:center;flex:none}
+.ring span{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;font:700 15px "Inter Tight",Inter,system-ui,sans-serif,Inter,system-ui,sans-serif}
+.mock .top b{display:block;font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:17px}
+.mock .top small{color:var(--mut);font-size:13px}
+.rows{display:grid;gap:10px;margin-top:16px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#f6f8fa;font-size:14.5px}
+.row .ck{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--g);color:#fff}
+.row .ck.p{background:#fff;border:2px dashed #c3ccd6}
+.row em{margin-left:auto;font-style:normal;font-size:12.5px;color:var(--mut)}
+.row.go{background:var(--mint)}
+.float{position:absolute;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:12px 14px;font-size:13px;display:flex;gap:10px;align-items:center}
+.float b{display:block;font-size:13.5px}
+.float small{color:var(--mut)}
+.f1{left:-34px;bottom:-58px}.f2{right:-22px;top:-22px}
+.ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+/* sections */
+section{padding:88px 0}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g)}
+.sh{max-width:680px;margin-bottom:44px}
+.sh h2{font-size:clamp(30px,3.6vw,44px);margin:10px 0 12px}
+.sh p{color:var(--mut);font-size:17.5px}
+.prods{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;display:flex;flex-direction:column;gap:10px;text-decoration:none;transition:transform .2s,box-shadow .2s,border-color .2s;position:relative}
+.prod h3{font-size:20px}
+.prod p{color:var(--mut);font-size:15px}
+.prod .tag{position:absolute;top:22px;right:22px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#f1f4f7;color:var(--mut)}
+.prod.live{border-color:color-mix(in srgb,var(--g) 40%,var(--line));background:linear-gradient(160deg,#f0fbf8,#fff 55%)}
+.prod.live .tag{background:var(--g);color:#fff}
+.prod.live:hover{transform:translateY(-3px);box-shadow:var(--sh)}
+.prod .ico{width:44px;height:44px;border-radius:13px;background:var(--mint);color:var(--g)}
+.prod:not(.live) .ico{background:#f1f4f7;color:#7b8796}
+.prod .more{margin-top:auto;padding-top:8px;font-weight:600;color:var(--g);font-size:14.5px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+.step{padding:28px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--ink);color:#fff;font:700 16px "Inter Tight",Inter,system-ui,sans-serif,Inter,system-ui,sans-serif;margin-bottom:18px}
+.step h3{font-size:19px;margin-bottom:6px}
+.step p{color:var(--mut);font-size:15px}
+.dark{background:var(--ink);color:#e7edf4;border-radius:32px;margin:0 16px}
+.dark .sh p{color:#9fb0c2}
+.dark .eyebrow{color:#5eead4}
+.feats{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.feat{display:flex;gap:16px;padding:22px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.feat .ico{background:rgba(94,234,212,.12);color:#5eead4;width:42px;height:42px}
+.feat h3{font-size:17.5px;margin-bottom:4px;color:#fff}
+.feat p{font-size:14.5px;color:#9fb0c2}
+.dark .cta{margin-top:36px}
+.dark .btn.sec{background:transparent;color:#fff;border-color:rgba(255,255,255,.22)}
+.about{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+.quote{font:600 clamp(22px,2.4vw,28px)/1.35 "Inter Tight",Inter,system-ui,sans-serif,Inter,system-ui,sans-serif;letter-spacing:-.015em}
+.about p{color:var(--mut);font-size:17px;margin-top:14px}
+.vals{display:grid;gap:12px}
+.val{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.val b{display:block;font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:16.5px}
+.val span{color:var(--mut);font-size:14.5px}
+.val .ico{background:var(--mint);color:var(--g)}
+.band{background:linear-gradient(135deg,var(--g),#0d9488 55%,#14b8a6);color:#fff;border-radius:28px;padding:56px;display:flex;align-items:center;gap:32px;flex-wrap:wrap}
+.band h2{font-size:clamp(28px,3.2vw,40px);flex:1 1 380px}
+.band p{opacity:.85;margin-top:8px;font-size:16.5px;font-family:Inter;letter-spacing:0;font-weight:400}
+.band .btn.pri{background:#fff;color:var(--g);box-shadow:none}
+.band .btn.sec{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+footer{padding:44px 0 56px;color:var(--mut);font-size:14px}
+footer .wrap{display:flex;gap:24px;flex-wrap:wrap;align-items:center}
+footer .logo{font-size:17px;color:var(--ink)}
+footer .r{margin-left:auto;display:flex;gap:20px}
+footer a{text-decoration:none}footer a:hover{color:var(--ink)}
+.fine{width:100%;font-size:12.5px;color:#8a95a3;margin-top:6px}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+@media(max-width:940px){.hero .wrap,.about{grid-template-columns:1fr}.prods,.steps{grid-template-columns:1fr 1fr}.feats{grid-template-columns:1fr}.links{display:none}nav .btn{margin-left:auto}.f1{left:8px}.f2{right:8px}}
+@media(max-width:620px){.prods,.steps{grid-template-columns:1fr}section{padding:64px 0}.band{padding:34px}.dark{margin:0;border-radius:0}.hero{padding-top:44px}.float{display:none}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav id="nav"><div class="wrap">
+  <a class="logo" href="/"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0f766e"/><path d="M16 6l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V9z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M12.5 15.5l2.5 2.5 4.5-4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Surveyday</a>
+  <div class="links"><a href="#products">Products</a><a href="#how">How it works</a><a href="#cemp">CEMP Builder</a><a href="#about">About</a></div>
+  <a class="btn pri" href="/cemp/">Build your CEMP</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <span class="pill"><i></i>Now live: CEMP Builder for Florida ALFs</span>
+    <h1>Licensing and compliance, <em>done before</em> survey day.</h1>
+    <p class="lead">Surveyday turns the paperwork behind opening and running a care facility into a few guided steps. Less time on binders and portals. More time with residents.</p>
+    <div class="cta"><a class="btn pri" href="/cemp/">Start your CEMP free <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn sec" href="#products">See everything we're building</a></div>
+    <div class="trust"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg><span>Built by <b>an operator of six licensed assisted living homes</b>, not a software company guessing.</span></div>
+  </div>
+  <div class="rv" style="position:relative">
+    <div class="mock" aria-hidden="true">
+      <div class="top"><div class="ring"><span>86%</span></div><div><b>Sunrise Care Home</b><small>6-bed ALF · CEMP readiness</small></div></div>
+      <div class="rows">
+        <div class="row"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span>Facility details from public records<em>auto</em></div>
+        <div class="row"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span>Floor plan with exits &amp; routes<em>auto</em></div>
+        <div class="row"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span>Evacuation routes, both facilities<em>4 maps</em></div>
+        <div class="row go"><span class="ck p"></span>Portal answers ready to copy<em>62 of 71</em></div>
+      </div>
+    </div>
+    <div class="float f1"><span class="ico" style="background:#e6f6f3;color:#0f766e"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 20l-5-2V4l5 2 6-2 5 2v14l-5-2z"/><path d="M9 6v14M15 4v14"/></svg></span><div><b>Primary route built</b><small>2.2 mi · about 8 min</small></div></div>
+    <div class="float f2"><span class="ico" style="background:#fef3c7;color:#b45309"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/></svg></span><div><b>AI write-up</b><small>Lessons learned, drafted</small></div></div>
+  </div>
+</div></header>
+
+<section id="products"><div class="wrap">
+  <div class="sh rv"><div class="eyebrow">Products</div><h2>One place for everything a license asks of you.</h2><p>We're starting with the emergency plan, the document operators dread most. Each new tool reuses what you've already entered, so you never type your facility in twice.</p></div>
+  <div class="prods">
+    <a class="prod live rv" href="/cemp/"><span class="tag">Live</span><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>CEMP Builder</h3><p>Your Comprehensive Emergency Management Plan, with floor plans, routes and portal-ready answers built from your address.</p><span class="more">Start now →</span></a>
+    <div class="prod rv"><span class="tag">Coming soon</span><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5l8-2 8 2v14"/><path d="M4 12h16M12 3v18"/></svg></span><h3>License Roadmap</h3><p>Every step to open a new facility in your state, in order, with the forms, fees and inspections tracked for you.</p></div>
+    <div class="prod rv"><span class="tag">Coming soon</span><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11l2 2 4-4"/></svg></span><h3>Inspection Ready</h3><p>A self-survey that walks your home like a surveyor would and tells you exactly what to fix first.</p></div>
+    <div class="prod rv"><span class="tag">Coming soon</span><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l5 5v13H6z"/><path d="M14 3v6h6M9 13h8M9 17h6"/></svg></span><h3>Policies &amp; Procedures</h3><p>A complete, state-specific policy manual written for your facility type and services.</p></div>
+    <div class="prod rv"><span class="tag">Coming soon</span><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg></span><h3>Admission Packet</h3><p>Contracts, resident rights and required disclosures, assembled and ready to sign.</p></div>
+    <div class="prod rv"><span class="tag">Coming soon</span><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 11l2 2 4-4"/></svg></span><h3>Staff Compliance</h3><p>Background checks, trainings and certificates tracked per employee, with reminders before anything expires.</p></div>
+  </div>
+</div></section>
+
+<section id="how" style="padding-top:0"><div class="wrap">
+  <div class="sh rv"><div class="eyebrow">How it works</div><h2>Type your address. We do the legwork.</h2><p>Most of what a regulator asks for is already in public records. Surveyday finds it, fills it in and shows you only what still needs you.</p></div>
+  <div class="steps">
+    <div class="step rv"><h3>Enter your facility</h3><p>Name, address and bed count. That's the whole starting form.</p></div>
+    <div class="step rv"><h3>We pull public records</h3><p>Building footprint, county details, nearby hazards and drive routes are gathered and turned into first drafts.</p></div>
+    <div class="step rv"><h3>Review, copy, submit</h3><p>Answers come out in the portal's own order, ready to paste, with the attachments already built.</p></div>
+  </div>
+</div></section>
+
+<section id="cemp" class="dark"><div class="wrap">
+  <div class="sh rv"><div class="eyebrow">CEMP Builder</div><h2>The emergency plan that used to take a weekend.</h2><p>Built around the Palm Beach County portal first, with more Florida counties and states to follow.</p></div>
+  <div class="feats">
+    <div class="feat rv"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-6 9 6v12z"/><path d="M3 13h8v8M11 9v4"/></svg></span><div><h3>Floor plan from public records</h3><p>Upload yours, sketch a rough layout, or let us draw one from the building footprint, with exits and routes marked.</p></div></div>
+    <div class="feat rv"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 20l-5-2V4l5 2 6-2 5 2v14l-5-2z"/><path d="M9 6v14M15 4v14"/></svg></span><div><h3>Evacuation routes, automatically</h3><p>Primary and alternate routes to both receiving facilities, mapped and written out turn by turn.</p></div></div>
+    <div class="feat rv"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></span><div><h3>Portal-ready answers</h3><p>Every question answered for your specific facility, in the order the portal asks. Copy, paste, next.</p></div></div>
+    <div class="feat rv"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><div><h3>AI write-ups</h3><p>Describe an incident in one line. Get a complete lessons-learned answer with corrective actions.</p></div></div>
+  </div>
+  <div class="cta rv"><a class="btn pri" href="/cemp/">Open the CEMP Builder</a><a class="btn sec" href="#how">How it works</a></div>
+</div></section>
+
+<section id="about"><div class="wrap about">
+  <div class="rv"><div class="eyebrow">Why Surveyday</div><p class="quote" style="margin-top:12px">"I run six assisted living homes. The care is the job. The paperwork kept getting in the way of it."</p><p>Surveyday started as the tool we built for our own facilities: the CEMP we had to redo every year, the routes we mapped by hand, the portal questions we answered from scratch. Now it's for every operator who'd rather spend that time with residents.</p></div>
+  <div class="vals">
+    <div class="val rv"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>Minutes, not weekends</b><span>If it's in a public record, you shouldn't have to type it.</span></div></div>
+    <div class="val rv"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><div><b>Written to be approved</b><span>Answers based on plans that passed review, kept broad enough to cover your facility.</span></div></div>
+    <div class="val rv"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v5h-5"/></svg></span><div><b>Starts small, grows with you</b><span>One facility or twenty. Florida today, every state over time.</span></div></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="band rv"><h2>Your next survey day, already handled.<p>Build your CEMP free while we're in early access.</p></h2><div class="cta" style="margin:0"><a class="btn pri" href="/cemp/">Start your CEMP</a><a class="btn sec" href="mailto:hello@mysurveyday.com">Talk to us</a></div></div>
+</div></section>
+
+<footer><div class="wrap">
+  <a class="logo" href="/"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0f766e"/><path d="M16 6l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V9z" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg>Surveyday</a>
+  <span>© <span id="yr">2026</span> Surveyday</span>
+  <div class="r"><a href="/cemp/">CEMP Builder</a><a href="#products">Products</a><a href="mailto:hello@mysurveyday.com">Contact</a></div>
+  <p class="fine">Surveyday is an independent service and is not affiliated with any state agency, county emergency management office or licensing authority. Plans should be reviewed by the facility before submission.</p>
+</div></footer>
+
+<script>
+document.getElementById('yr').textContent=new Date().getFullYear();
+const nav=document.getElementById('nav');addEventListener('scroll',()=>nav.classList.toggle('s',scrollY>8),{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
