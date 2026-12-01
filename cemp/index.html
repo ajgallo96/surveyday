@@ -345,7 +345,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 <div class="app">
 <header class="topbar">
   <a href="/" class="logo" title="Surveyday home" style="text-decoration:none;color:inherit"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></a>
-  <div class="brand"><b>Surveyday · CEMP Builder</b><span id="tbFac">Palm Beach County assisted living</span></div>
+  <div class="brand"><b>Surveyday · CEMP Builder</b><span id="tbFac">Florida assisted living</span></div>
   <div class="tb-r"><span id="sampleNote" hidden></span><span id="tbPath" hidden></span><button type="button" class="ring" id="tbReady" data-nav="plan" title="Share of the county reviewer's checks you meet"><svg width="30" height="30" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="tbArc" cx="18" cy="18" r="15" fill="none" stroke="var(--g)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><span><b id="tbPct">0%</b> ready</span></button></div>
 </header>
 <nav class="bub" id="side" aria-label="Sections" hidden></nav>
@@ -353,7 +353,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 <section class="view" id="v-home"></section>
 <section class="view" id="v-roadmap" hidden></section>
 <section class="view" id="v-plan" hidden>
-  <div class="vhead"><p class="eyebrow">Answer once, used everywhere</p><h1>Facility details</h1><p class="lead" id="planLead">Enter each fact once. The tool writes every portal answer, keeps names and roles consistent, and flags what county reviewers send back.</p></div>
+  <div class="vhead"><p class="eyebrow">Answer once, used everywhere</p><h1>Facility details</h1><p class="lead" id="planLead">Enter each fact once. The tool writes every answer, keeps names and roles consistent, and flags what county reviewers send back.</p></div>
   <nav class="steps" id="steps" aria-label="Question groups"></nav>
   <div class="grid">
     <form id="form" novalidate></form>
@@ -367,15 +367,15 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 </section>
 <section class="view" id="v-floor" hidden><div id="floorView"></div><div class="nextbar"><button type="button" class="btn ghost" data-nav="plan">Back: Facility details</button><button type="button" class="btn" data-nav="files">Next: Documents →</button></div></section>
 <section class="view" id="v-files" hidden>
-  <div class="vhead"><p class="eyebrow">Upload these to the portal</p><h1>Documents</h1><p class="lead">Every file the portal asks for, written from your answers. Open one, fill in anything missing on the left, then print it to PDF. Each is named the way reviewers expect.</p></div>
+  <div class="vhead"><p class="eyebrow">Your attachments</p><h1>Documents</h1><p class="lead">Every attachment reviewers ask for, written from your answers. Open one, fill in anything missing on the left, then print it to PDF. Each is named the way reviewers expect.</p></div>
   <div class="attbar"><div class="attmeter" id="attCount"></div><div class="chips" id="attChips" role="group" aria-label="Show"></div></div>
   <div id="att"></div>
-  <div class="nextbar"><button type="button" class="btn ghost" data-nav="floor">Back: Floor plan</button><button type="button" class="btn" data-nav="answers">Next: Portal answers →</button></div>
+  <div class="nextbar"><button type="button" class="btn ghost" data-nav="floor">Back: Floor plan</button><button type="button" class="btn" data-nav="answers">Next: Your answers →</button></div>
 </section>
 <section class="view" id="v-answers" hidden>
-  <div class="vhead"><p class="eyebrow">Copy and paste</p><h1>Portal answers</h1><p class="lead" id="ansLead"></p></div>
+  <div class="vhead"><p class="eyebrow" id="ansEyebrow">Copy and paste</p><h1 id="ansH1">Portal answers</h1><p class="lead" id="ansLead"></p></div>
   <div class="modes" id="ansModes" role="group" aria-label="View"></div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn ghost" type="button" id="dl" hidden>Download all answers (Word)</button><span class="status" id="status"></span></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" type="button" data-plandoc="word">Download full plan (Word)</button><button class="btn ghost" type="button" data-plandoc="print">Print or save as PDF</button><button class="btn ghost" type="button" id="dl" hidden>Download all answers (Word)</button><span class="status" id="status"></span></div>
   <div class="tabs" id="secTabs"></div>
   <div class="items" id="items"></div>
   <div class="nextbar"><button type="button" class="btn ghost" data-nav="files">Back: Documents</button><button type="button" class="btn" data-nav="submit">Next: Submit →</button></div>
@@ -385,7 +385,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
   <div id="submitBody"></div>
   <h2 class="h2">Numbers and dates</h2>
   <div class="cards" id="cards"></div>
-  <p class="foot" style="margin-top:28px">Planning tool only. It does not replace review by Palm Beach County's Office of Emergency Management, the fire marshal or AHCA, and it is not legal advice. Built on Rules 59A-36.019 and 59A-36.025, F.A.C., AHCA Form 3180-5006, and the county's published guidance: <a href="https://discover.pbc.gov/oem/Pages/Healthcare-CEMP.aspx">Healthcare CEMP program</a> · <a href="https://discover.pbc.gov/oem/PDF/Common%20Mistakes.pdf">Common Mistakes</a> · <a href="https://discover.pbc.gov/oem/Pages/Know-Your-Zone.aspx">Know Your Zone</a>. Your answers stay in this browser only. Never enter resident names, Social Security numbers or health records here.</p>
+  <p class="foot" style="margin-top:28px">Planning tool only. It does not replace review by your county emergency management office, the fire marshal or AHCA, and it is not legal advice. Built on Rules 59A-36.019 and 59A-36.025, F.A.C., AHCA Form 3180-5006, and each county's published healthcare CEMP guidance. Your answers stay in this browser only. Never enter resident names, Social Security numbers or health records here.</p>
 </section>
 </main>
 </div>
@@ -396,6 +396,214 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 </div>
 <script>
 {
+/* Florida county CEMP data. Contacts: FDEM county emergency management directory (Jan 2025).
+   Submission details: each county's healthcare CEMP web page (researched Dec 2026). */
+const CO_BASE=`Alachua|(352) 264-6520|https://alachuacounty.us/Depts/EM/Pages/healthcare-resources.aspx|https://www.acpafl.org/
+Baker|(904) 259-0235|https://baker-county-disaster-preparedness-bcsoem.hub.arcgis.com/|https://www.bakerpa.com/
+Bay|(850) 248-6040|https://www.baycountyfl.gov/166/Emergency-Management|https://baypa.net/
+Bradford|(904) 966-6910|https://www.bradfordsheriff.org/emergency-management/|https://www.bradfordappraiser.com/
+Brevard|(321) 637-6670|https://www.brevardfl.gov/EmergencyManagement/BePrepared/Step3HaveAPlan|https://www.bcpao.us/
+Broward|(954) 831-3908|https://www.broward.org/emergency/HealthcareCEMPs|https://bcpa.net/
+Calhoun|(850) 674-8075|https://www.calhouncountyfl.gov/departments/#emergency-management|https://calhounpa.net/
+Charlotte|(941) 833-4000|https://www.charlottecountyfl.gov/departments/emergency-management/comprehensive-emergency-mangement-plans.stml|https://www.ccappraiser.com/
+Citrus|(352) 249-2703|https://www.sheriffcitrus.org/divisions/emergency_operations.php|https://www.citruspa.org/
+Clay|(904) 946-0446|https://www.claycountygov.com/community/emergency-management|https://ccpao.com/
+Collier|(239) 252-3600|https://www.collier.gov/Public-Safety/Emergency-Management/Healthcare-Facility-Plan-Review|https://www.collierappraiser.com/
+Columbia|(386) 758-1383|https://www.columbiacountyfla.com/EmergencyMgt_911.asp|https://columbia.floridapa.com/
+DeSoto|(863) 993-4831|https://desotobocc.com/184/Emergency-Management|https://www.desotopa.com/
+Dixie|(352) 498-1240|https://www.dixiecounty.us/em/|https://www.qpublic.net/fl/dixie/
+Duval|(904) 255-3110|https://www.jaxready.com/|https://www.coj.net/departments/property-appraiser.aspx
+Escambia|(850) 471-6409|https://myescambia.com/our-services/public-safety/beready|https://www.escpa.org/
+Flagler|(386) 313-4200|https://www.flaglercounty.gov/County-Services/Emergency-Management/Residential-Care-Facilities-Planning|https://flaglerpa.com/
+Franklin|(850) 653-8977|https://www.franklinemergencymanagement.com/|https://franklincountypa.net/
+Gadsden|(850) 627-9233|https://www.gadsdencountyfl.gov/departments/emergency-management|https://gadsdenpa.com/
+Gilchrist|(386) 935-5400|https://gilchristemergency.com/|https://www.qpublic.net/fl/gilchrist/
+Glades|(863) 946-6021|https://www.myglades.com/departments/public_safety/emergency_management/index.php|https://qpublic.net/fl/glades/
+Gulf|(850) 229-9110|http://www.gulfcounty-fl.gov/county_government/emergency_management|https://gulfpa.com/
+Hamilton||https://hamiltoncountyfl.com/emergency-management/|https://hamiltonpa.com/
+Hardee|(863) 473-4792|https://www.hardeecountyfl.gov/emergency-management/dashboard|https://hardeepa.com/
+Hendry|(863) 674-5403|http://www.hendryfla.net/emergency_management.php|https://hendryprop.com/
+Hernando|(352) 754-4083|https://www.hernandocounty.us/public-safety/emergency-management/|https://www.hernandopa-fl.us/PAWEBSITE/Default.aspx
+Highlands|(863) 402-7673|https://highlandsfl.gov/departments/public_safety/emergency_management/index.php|https://www.hcpao.org/
+Hillsborough|(813) 236-3800|https://hcfl.gov/residents/public-safety/emergency-management/health-care-cemp-program|https://www.hcpafl.org/
+Holmes|(850) 547-1112|https://www.holmescosheriff.org/emergency-management.html|https://www.qpublic.net/fl/holmes/
+Indian River|(772) 226-1977|https://indianriver.gov/services/emergency_services/emergency_management/index.php|https://www.ircpa.org/
+Jackson|(850) 718-0007|https://jacksoncountyfl.gov/services/emergency-management/|https://www.qpublic.net/fl/jackson/
+Jefferson|(850) 342-0211|http://www.jeffersoncountyfl.gov/p/county-departments/emergency-management|https://jeffersonpa.net/
+Lafayette|(386) 294-1950|https://lafayetteso.org/emergency-management/|https://www.lafayettepa.com/
+Lake|(352) 343-9420|https://www.lakecountyfl.gov/emergency-management|https://www.lakecopropappr.com/
+Lee|(239) 533-0622|https://www.leegov.com/publicsafety/Pages/hcportal.aspx|https://www.leepa.org/
+Leon|(850) 606-3700|https://cms.leoncountyfl.gov/ei/|https://www.leonpa.gov/
+Levy|(352) 486-5213|https://levydisaster.com/|https://www.qpublic.net/fl/levy/
+Liberty|(850) 643-4960|http://www.libertycountyflem.com/|https://libertypa.org/
+Madison|(850) 973-3698|https://madisoncountyfl.com/emergency-management/|https://madisonpa.com/
+Manatee|(941) 749-3500|https://www.mymanatee.org/departments/public_safety/emergency_management|https://www.manateepao.gov/
+Marion|(352) 369-8100|https://www.marionso.com/healthcare-facilities|https://www.pa.marion.fl.us/
+Martin|(772) 219-4942|https://www.martin.fl.us/HealthcareCEMP|https://www.pa.martin.fl.us/
+Miami-Dade|(305) 468-5400|https://www.miamidade.gov/apps/DEM/RHCF/Welcome/Index|https://www.miamidade.gov/pa/
+Monroe|(305) 289-6012|https://www.monroecounty-fl.gov/782/Emergency-Management|https://mcpafl.org/
+Nassau|(904) 548-0954|https://www.onenassau.com/|https://www.nassauflpa.com/
+Okaloosa|(850) 651-7150|https://myokaloosa.com/emergency-management|https://okaloosapa.com/
+Okeechobee|(863) 763-3212|https://okeechobeecountyfl.gov/departments/public-safety/emergency-management/healthcare-facility-cemp-reviews|https://www.okeechobeepa.com/
+Orange|(407) 836-9140|http://www.ocfl.net/EmergencySafety/DisasterPreparedness.aspx|https://ocpaweb.ocpafl.org/
+Osceola|(407) 742-9012|https://www.osceola.org/Services/Emergency-Management/Emergency-Response-Plans/Health-Care-Facility-Emergency-Management|https://www.property-appraiser.org/
+Palm Beach|(561) 712-6400|https://discover.pbc.gov/oem/Pages/Healthcare-CEMP.aspx|https://pbcpao.gov/
+Pasco|(727) 847-8137|https://www.pascocountyfl.net/services/emergency_management/index.php|https://pascopa.com/
+Pinellas|(727) 464-3800|https://pinellas.gov/healthcare-facility-planning/|https://www.pcpao.org/
+Polk|(863) 298-7000|https://www.polkfl.gov/public-safety/emergency-management/healthcare-facility-management-planning/|https://www.polkpa.org/
+Putnam|(386) 326-2739|https://main.putnam-fl.com/?page_id=48|https://pa.putnam-fl.com/
+St. Johns|(904) 824-5550|https://www.sjcfl.us/departments/emergency-mgmt/|https://www.sjcpa.gov/
+St. Lucie|(772) 462-8100|https://www.stlucieco.gov/departments-and-services/public-safety/healthcare-cemp|https://www.paslc.gov/
+Santa Rosa|(850) 983-4608|https://www.santarosa.fl.gov/666/Emergency-Management|https://srcpa.gov/
+Sarasota|(941) 861-5495|https://www.scgov.net/government/emergency-services/emergency-management/healthcare-facility-comprehensive-emergency-management-plans|https://www.sc-pa.com/
+Seminole|(407) 665-5121|https://www.seminolecountyfl.gov/departments-services/prepare-seminole/emergency-management/healthcare-facility-plan-review|https://www.scpafl.org/
+Sumter|(352) 689-4400|https://www.sumtercountyfl.gov/718/Emergency-Management|https://www.sumterpa.com/
+Suwannee|(386) 364-3405|https://suwanneecountyfl.gov/emergency-management/|https://suwanneepa.com/
+Taylor|(850) 838-3575|https://www.taylorcountygov.com/residents/emergency_operations_center.php|https://qpublic.net/fl/taylor/
+Union|(386) 496-4300|https://unioncounty-fl.gov/emergency-management/|https://union.floridapa.com/
+Volusia|(386) 254-1500|https://www.volusia.org/services/emergency-services/emergency-management/cemp.stml|https://vcpa.vcgov.org/
+Wakulla|(850) 745-7200|http://www.wcso.org/emergency-management/|https://mywakullapa.com/
+Walton|(850) 892-8065|http://www.co.walton.fl.us/index.aspx?nid=1063|https://waltonpa.com/
+Washington|(850) 638-6203|https://www.washingtonfl.com/departments/ems/about/|https://www.qpublic.net/fl/washington/`;
+/* m: portal | email | form | invite | mail | ask   (how plans reach the county) */
+const CO_SUB={
+"Palm Beach":{m:"portal",what:"Palm Beach County CEMP Portal",link:"https://pbc.gov/ex/cemp-portal",
+  fee:"$93.75 per CEMP review and $62.50 per EECP review (effective April 1, 2026)",
+  steps:["New users register at pbc.gov/ecportal and attend portal onboarding before access is granted.","Enter each answer in the portal's question boxes, then upload the attachments."],
+  extras:["Fire plan approved by your fire department before the CEMP is submitted"],portalAnswers:true,alert:"AlertPBC"},
+"Broward":{m:"invite",what:"Broward County electronic CEMP Portal",link:"https://www.broward.org/emergency/HealthcareCEMPs/How-to-Submit-Your-Plan",
+  steps:["Existing facilities are invited into the CEMP Portal by the County CEMP Healthcare Coordinator.","New facilities email the coordinator with the administrator or owner, proposed facility name, facility type, phone and email to get portal access."],
+  extras:["Copy of your AHCA license","Exercise documentation with a signed roster of participating staff","Your full Emergency Environmental Control Plan with its latest approval letter","Completed AHCA criteria form with page numbers"]},
+"Miami-Dade":{m:"portal",what:"Miami-Dade Residential Health Care Facility Portal",link:"https://www.miamidade.gov/apps/DEM/RHCF/Welcome/Index",
+  fee:"Annual CEMP review fee, paid in the portal",
+  steps:["Answer every required field and upload every document before paying the review fee."],
+  extras:["Proof of registration for the county's emergency notification system","Current fire safety plan and its approval letter","Screenshot of your AHCA Health Facility Reporting System registration","Evacuee floor plan if you serve as a receiving facility"]},
+"Hillsborough":{m:"portal",what:"Hillsborough HCEMP Portal",link:"https://hcfl.gov/residents/public-safety/emergency-management/health-care-cemp-program",
+  fee:"Invoiced after your plan passes review; the approval letter is released once paid",
+  steps:["Emergency Management sends each facility its portal login. Call (813) 236-3800 if you don't have one."],
+  extras:["Hillsborough's version of the AHCA criteria (it includes the emergency power plan criteria)","Infection Control Addendum","Current approval letter or signed stamp"]},
+"Pinellas":{m:"portal",what:"Pinellas County Access Portal (Accela)",link:"https://pinellas.gov/healthcare-facility-planning/",
+  fee:"Initial fee at submission plus an hourly review fee",
+  steps:["In-person and email submissions are not accepted.","The AHCA criteria, Pinellas County criteria and acknowledgment form are filled in inside the portal, not attached to your PDF.","If you're a new contact, email EMAHC@pinellas.gov to be linked to your facility."],
+  extras:["Fire plan approval letter from your fire inspector","Copy of your AHCA Health Facility Reporting System page","Pinellas County criteria answers","In the year after a full approval, the ALF Review Form can replace the full plan"]},
+"Seminole":{m:"portal",what:"Seminole County Healthcare Upload Portal",link:"https://hemp.azurewebsites.net/seminolecounty",
+  steps:["Upload one PDF, DOC or DOCX file with numbered pages and no password.","Put the fire plan in its own appendix with the fire marshal's approval letter."],
+  extras:["Two community workshops or exercises each year","Annual review acknowledgment (EMSystems update, NOAA weather radio, Alert Seminole enrollment) signed by the administrator"],alert:"Alert Seminole"},
+"Lee":{m:"portal",what:"Lee County Emergency Plans Upload Portal",link:"https://www.leegov.com/publicsafety/Pages/hcportal.aspx",
+  steps:["Save the entire CEMP as one Word or PDF document and upload it through the portal.","After the first EPP is approved, it becomes an annex of your CEMP."],
+  extras:["Lee County's version of the AHCA criteria (it adds county requirements)"]},
+"Collier":{m:"email",what:"Collier County Emergency Management",email:"Patti.Clemens@collier.gov",link:"https://www.collier.gov/Public-Safety/Emergency-Management/Healthcare-Facility-Plan-Review",
+  steps:["Send it by email, or as a hard copy in a tabbed binder.","Put every supporting document inside the CEMP, not as separate files. No password protection."],
+  extras:["Collier County's version of the AHCA criteria","Emergency power plan information blended into the CEMP"]},
+"St. Lucie":{m:"email",what:"St. Lucie County Emergency Management",email:"CEMPReview@stlucieco.org",link:"https://www.stlucieco.gov/departments-and-services/public-safety/healthcare-cemp",
+  steps:["Email the plan to CEMPReview@stlucieco.org with your facility name in the subject line.","Include the CEMP, the Emergency Environmental Control Plan, and the AHCA criteria crosswalk."],
+  extras:["Completed AHCA criteria crosswalk (required with every submission)","Emergency Environmental Control Plan"]},
+"Sarasota":{m:"email",what:"Sarasota County Emergency Management",email:"HealthcareCEMP@scgov.net",link:"https://www.scgov.net/government/emergency-services/emergency-management/healthcare-facility-comprehensive-emergency-management-plans",
+  steps:["New facilities email HealthcareCEMP@scgov.net to get set up.","For annual updates, your main contact receives an upload link by email 60 days before the plan expires."],extras:[]},
+"Charlotte":{m:"invite",what:"Charlotte County healthcare CEMP portal (invitation only)",email:"HealthcareCEMP@charlottecountyfl.gov",link:"https://www.charlottecountyfl.gov/departments/emergency-management/comprehensive-emergency-mangement-plans.stml",
+  steps:["New facilities, or anyone needing access, contact HealthcareCEMP@charlottecountyfl.gov or (941) 833-4000 for an invitation."],extras:[]},
+"Martin":{m:"portal",what:"Martin County ACA portal",link:"https://www.martin.fl.us/HealthcareCEMP",
+  steps:["Submit the CEMP and EPP, pay fees and check status in the ACA portal."],extras:["Martin County's version of the AHCA criteria"]},
+"Osceola":{m:"portal",what:"Osceola County Health Care Facility Emergency Management Portal",email:"healthcemp@osceola.org",link:"https://www.osceola.org/Services/Emergency-Management/Emergency-Response-Plans/Health-Care-Facility-Emergency-Management",
+  steps:["Register in the portal, then submit your plan there."],extras:[]},
+"Alachua":{m:"form",what:"Alachua County online submission form",link:"https://alachuacounty.us/Depts/EM/Pages/healthcare-resources.aspx",
+  fee:"Invoiced after approval",
+  steps:["Plans are only accepted through the online form. Watch for the automatic confirmation email.","The county has up to 60 days to review. If changes are requested, resubmit within 30 days."],extras:[]},
+"Marion":{m:"form",what:"Marion County healthcare plan submission",link:"https://www.marionso.com/healthcare-facilities",
+  steps:["Submit online from the Healthcare Facilities Plan Review page, or call (352) 369-8100."],extras:["Marion's check-off list for ALFs"]},
+"Polk":{m:"portal",what:"Polk County Emergency Management online review",link:"https://www.polkfl.gov/public-safety/emergency-management/healthcare-facility-management-planning/",
+  steps:["Emergency Management provides one login per facility. Call (863) 298-7000 if you need it.","The county has up to 60 days to review."],extras:[]},
+"Volusia":{m:"form",what:"Volusia County CEMP review submission",link:"https://www.volusia.org/services/emergency-services/emergency-management/cemp.stml",
+  steps:["Submit through the link on Volusia's Healthcare Facilities CEMP Review page."],extras:[]},
+"Okeechobee":{m:"mail",what:"Okeechobee County Emergency Management",link:"https://okeechobeecountyfl.gov/departments/public-safety/emergency-management/healthcare-facility-cemp-reviews",
+  steps:["There is no electronic process. Deliver the plan in person or by mail to 707 NW 6th Street, Okeechobee, FL 34972."],extras:["Facility Contact Information Form","Emergency power plan"]},
+"Orange":{m:"email",what:"Orange County Office of Emergency Management",email:"HCF@ocfl.net",link:"http://www.ocfl.net/EmergencySafety/DisasterPreparedness.aspx",
+  steps:["Email HCF@ocfl.net for current submission instructions before sending your plan."],extras:[]},
+"Brevard":{m:"email",what:"Brevard County Emergency Management",link:"https://www.brevardfl.gov/EmergencyManagement/BePrepared/Step3HaveAPlan",
+  steps:["Brevard takes plans by email. Use the address on its Have a Plan page."],extras:[]},
+"Flagler":{m:"ask",what:"Flagler County Emergency Management",link:"https://www.flaglercounty.gov/County-Services/Emergency-Management/Residential-Care-Facilities-Planning",
+  steps:["Flagler's Residential Care Facilities page has a step-by-step video for developing and submitting your CEMP."],extras:[]}
+};
+const COUNTIES=CO_BASE.split("\n").map(l=>{const [n,ph,em,pa]=l.split("|");return {n,ph,em,pa,...(CO_SUB[n]||{})}});
+const coBy=n=>COUNTIES.find(c=>c.n.toLowerCase()===String(n||"").toLowerCase().replace(/ county$/,"").replace(/^saint /,"st. "));
+
+const CO_ADDR=Object.fromEntries(`Alachua|1100 SE 27th Street|Gainesville, FL 32641
+Baker|1 Sheriff's Office Drive|Macclenny, FL 32063
+Bay|700 Highway 2300|Panama City, FL 32409
+Bradford|PO Box 400|Starke, FL 32091
+Brevard|1746 Cedar Street|Rockledge, FL 32955
+Broward|201 NW 84th Avenue|Plantation, FL 33324
+Calhoun|20859 Central Avenue East, Room G-40|Blountstown, FL 32424
+Charlotte|26571 Airport Road|Punta Gorda, FL 33982
+Citrus|3549 Saunders Way|Lecanto, FL 34461
+Clay|PO Box 1366|Green Cove Springs, FL 32043
+Collier|8075 Lely Cultural Parkway, Suite 445|Naples, FL 34113
+Columbia|263 NW Lake City Avenue|Lake City, FL 32056
+DeSoto|2200 NE Roan Street|Arcadia, FL 34266
+Dixie|17600 SE Highway US 19|Cross City, FL 32628
+Duval|515 North Julia Street|Jacksonville, FL 32202
+Escambia|6575 North W Street|Pensacola, FL 32505
+Flagler|1769 E Moody Boulevard, Bldg 3|Bunnell, FL 32110
+Franklin|28 Airport Road|Apalachicola, FL 32320
+Gadsden|339 E Jefferson Street|Quincy, FL 32351
+Gilchrist|3250 North US Highway 129|Bell, FL 32619
+Glades|1097 Health Park Drive|Moore Haven, FL 33471
+Gulf|1000 Cecil G Costin Sr. Blvd|Port St. Joe, FL 32456
+Hamilton|1133 US Highway 41 NW|Jasper, FL 32052
+Hardee|404 West Orange Street|Wauchula, FL 33873
+Hendry|PO Box 2340|LaBelle, FL 33975
+Hernando|18900 Cortez Boulevard|Brooksville, FL 34601
+Highlands|6850 W. George Boulevard|Sebring, FL 33875
+Hillsborough|9450 E Columbus Drive|Tampa, FL 33619
+Holmes|1001 E Hwy 90|Bonifay, FL 32425
+Indian River|4225 43rd Avenue|Vero Beach, FL 32967
+Jackson|2819 Panhandle Road|Marianna, FL 32446
+Jefferson|169 Industrial Park|Monticello, FL 32344
+Lafayette|PO Box 344|Mayo, FL 32066
+Lake|PO Box 7800|Tavares, FL 34778
+Lee|2675 Ortiz Avenue|Fort Myers, FL 33905
+Leon|911 A Easterwood Drive|Tallahassee, FL 32311
+Levy|7911 NE 90th Street|Bronson, FL 32621
+Liberty|10979 NW Spring Street|Bristol, FL 32321
+Madison|1083 SW Harvey Greene Drive|Madison, FL 32340
+Manatee||
+Marion|PO Box 1987|Ocala, FL 34478
+Martin|800 Monterey Road|Stuart, FL 34994
+Miami-Dade|9300 NW 41st Street|Doral, FL 33178
+Monroe|490 63rd Street Ocean, Suite 150|Marathon, FL 33050
+Nassau|77150 Citizens Circle|Yulee, FL 32097
+Okaloosa|90 College Boulevard East|Niceville, FL 32578
+Okeechobee|707 NW 6th Street|Okeechobee, FL 34972
+Orange|6590 Amory Court|Winter Park, FL 32792
+Osceola|2586 Partin Settlement Road|Kissimmee, FL 34744
+Palm Beach|20 S. Military Trail|West Palm Beach, FL 33415
+Pasco|8744 Government Drive, Bldg A|New Port Richey, FL 34654
+Pinellas|10750 Ulmerton Road, Building 1, Suite 267|Largo, FL 33778
+Polk|1890 Jim Keene Boulevard|Winter Haven, FL 33880
+Putnam|410 S State Road 19|Palatka, FL 32177
+St. Johns|100 EOC Drive|St. Augustine, FL 32092
+St. Lucie|15305 W Midway Road|Fort Pierce, FL 34945
+Santa Rosa|4499 Pine Forest Road|Milton, FL 32583
+Sarasota|6050 Porter Way, Suite 165|Sarasota, FL 34232
+Seminole|150 Eslinger Way|Sanford, FL 32773
+Sumter|7375 Powell Road|Wildwood, FL 34785
+Suwannee|617 Ontario Avenue SW, Suite 200|Live Oak, FL 32064
+Taylor|591 East US Highway 27|Perry, FL 32347
+Union|58 NW 1st Street|Lake Butler, FL 32054
+Volusia|3825 Tiger Bay Road, Suite 102|Daytona Beach, FL 32124
+Wakulla|15 Oak Street|Crawfordville, FL 32327
+Walton|75 South Davis Lane|DeFuniak Springs, FL 32435
+Washington|2300 Pioneer Road|Chipley, FL 32428`.split("\n").map(l=>{const [n,a,c]=l.split("|");return [n,[a,c]]}));
+/* AHCA field offices (areas) */
+const AHCA_AREAS=[[1,"Pensacola","Escambia,Okaloosa,Santa Rosa,Walton"],[2,"Tallahassee","Bay,Calhoun,Franklin,Gadsden,Gulf,Holmes,Jackson,Jefferson,Leon,Liberty,Madison,Taylor,Wakulla,Washington"],[3,"Alachua","Alachua,Bradford,Citrus,Columbia,Dixie,Gilchrist,Hamilton,Hernando,Lafayette,Lake,Levy,Marion,Putnam,Sumter,Suwannee,Union"],[4,"Jacksonville","Baker,Clay,Duval,Flagler,Nassau,St. Johns,Volusia"],[5,"St. Petersburg","Pasco,Pinellas"],[6,"Tampa","Hardee,Highlands,Hillsborough,Manatee,Polk"],[7,"Orlando","Brevard,Orange,Osceola,Seminole"],[8,"Fort Myers","Charlotte,Collier,DeSoto,Glades,Hendry,Lee,Sarasota"],[9,"Delray Beach","Indian River,Martin,Okeechobee,Palm Beach,St. Lucie",{ph:"561-381-5840"}],[10,"Fort Lauderdale","Broward"],[11,"Miami","Miami-Dade,Monroe"]];
+const CTY=()=>coBy(d&&d.county)||coBy("Palm Beach");
+const CN=()=>CTY().n+" County";
+const CEM=()=>CN()+" Emergency Management";
+const CALERT=()=>CTY().alert||(CN()+"'s emergency alert system");
+const isPBC=()=>CTY().n==="Palm Beach";
+const AHCA=()=>{const n=CTY().n,a=AHCA_AREAS.find(x=>x[2].split(",").includes(n))||AHCA_AREAS[8];const names=a[2].split(",");return {no:a[0],city:a[1],ph:(a[3]||{}).ph||"",label:`#${a[0]} - ${a[1]} (${names.length>1?names.slice(0,-1).join(", ")+" and "+names.slice(-1):names[0]})`}};
+const coAddr=()=>CO_ADDR[CTY().n]||["",""];
+
 const ROLES=["Incident commander (administrator)","Alternate incident commander","Third in command","Logistics coordinator","Records and medication coordinator","Direct care staff"];
 const VROLES=["Generator service","Fuel supplier","Food and water","Pharmacy","Transportation","Oxygen / medical equipment","Electric utility","Water and sewer","Phone and internet","Other"];
 const XTYPES=["Fire drill","Evacuation exercise","Shelter-in-place drill","Tabletop exercise","Power outage drill","Elopement drill","Severe weather / tornado drill"];
@@ -404,18 +612,18 @@ const YN=["Yes","No"];
 const STEPS=[
  {t:"Facility",nh:"Type your address above and most of this fills in from public records. No license number yet? Leave it blank; the plan says “Pending.”",lead:"Section 1.3 and 2.2. Look up the address and most of this fills in from public records. Check anything marked green.",f:[
   {id:"name",l:"Facility name as on the AHCA license",w:1},{id:"short",l:"Short code for file names",h:"e.g., the initials of your facility"},{id:"addr",l:"Street address"},
-  {id:"city",l:"City"},{id:"zip",l:"ZIP"},{id:"ph",l:"Main phone"},{id:"ph24",l:"24-hour emergency phone"},
-  {id:"lic",l:"AHCA license number",h:"Also enter it on the portal's facility page, not just in the plan."},{id:"beds",l:"Licensed beds",type:"number"},
+  {id:"city",l:"City"},{id:"zip",l:"ZIP"},{id:"county",l:"County",type:"select",o:["",...COUNTIES.map(c=>c.n)]},{id:"ph",l:"Main phone"},{id:"ph24",l:"24-hour emergency phone"},
+  {id:"lic",l:"AHCA license number",h:"If your county uses an online portal, enter it on the portal's facility page too."},{id:"beds",l:"Licensed beds",type:"number"},
   {id:"spec",l:"Specialty license",type:"select",o:["None","Limited Nursing Services","Extended Congregate Care","Limited Mental Health"]},
-  {id:"zone",l:"Hurricane evacuation zone",type:"select",o:["None","A","B","C","D","E","L"],h:"From the county's Know Your Zone tool or the portal facility page. Don't confuse the evacuation instructions with the zone letter."},
+  {id:"zone",l:"Hurricane evacuation zone",type:"select",o:["None","A","B","C","D","E","F","L"],h:"From the county's Know Your Zone tool or the portal facility page. Don't confuse the evacuation instructions with the zone letter."},
   {id:"flood",l:"FEMA flood zone",type:"select",o:["X","X500","A","AE","AH","AO","VE"]},
-  {id:"epz",l:"St. Lucie nuclear plant 50-mile planning zone",type:"select",o:["Within the 50-mile zone","Not within the 50-mile zone"],h:"Only St. Lucie's 50-mile zone applies in Palm Beach County."},
+  {id:"epz",l:"Nuclear power plant planning zone",type:"select",o:["Not within the 50-mile zone","Within the 50-mile zone","Within the 10-mile zone"],h:"Florida's operating plants are St. Lucie and Turkey Point; Alabama's Farley plant reaches part of the Panhandle. The address lookup measures the distance."},
   {id:"built",l:"Year built",type:"number"},{id:"constr",l:"Construction",type:"select",o:["CBS (concrete block)","Wood frame","Mixed"]},
   {id:"reno",l:"Major renovations (year and what)",h:"Leave blank if none."},{id:"elev",l:"First-floor elevation",h:"From the portal facility page, e.g., about 15 ft above sea level, 5 ft pad."},
   {id:"roadN",l:"First major road to the north (name, miles)",h:"Straight-line distance; hazmat clouds travel with the wind, not along roads."},{id:"roadS",l:"First major road to the south (name, miles)"},
   {id:"roadE",l:"First major road to the east (name, miles)"},{id:"roadW",l:"First major road to the west (name, miles)"},
-  {id:"hwy",l:"I-95 and Turnpike (miles, direction)",h:"e.g., I-95 0.8 east; Turnpike 6.1 west"},
-  {id:"railFEC",l:"FEC Railway (along US-1 / A1A): miles",type:"number"},{id:"railTri",l:"CSX line, Tri-Rail / Amtrak (along I-95): miles",type:"number"},
+  {id:"hwy",l:"Interstates and Turnpike (miles, direction)",h:"e.g., I-95 0.8 east; Turnpike 6.1 west"},
+  {id:"railFEC",l:"FEC Railway: miles",type:"number"},{id:"railTri",l:"CSX line (also Tri-Rail / Amtrak / SunRail): miles",type:"number"},{id:"railOther",l:"Other rail lines nearby",h:"e.g., Florida Central Railroad 2.1 mi north"},
   {id:"parcel",l:"Parcel number (PCN)"},{id:"fireAHJ",l:"Fire plan reviewed and inspected by"},
   {id:"licensee",l:"Licensee name (as on the license application)"},{id:"licEmail",l:"Licensee email"}]},
  {t:"Team",nh:"Even a 6-bed home needs a clear chain of command: the administrator, then an alternate who works at the facility. Still hiring? Enter the roles now and the names later.",lead:"Enter each person once. Every section that names people (1.6 to 1.9, 3.1, 3.5.1, 5.2.2) is filled from this list, so roles never conflict.",f:[
@@ -453,7 +661,7 @@ const STEPS=[
   {id:"trainBy",l:"Who provides staff training"},{id:"trainMonth",l:"Annual all-staff training month",type:"select",o:MONTHS},
   {id:"ex",type:"rows",cols:[{k:"month",l:"Month",type:"select",o:MONTHS},{k:"type",l:"Exercise type",type:"select",o:XTYPES}],add:"Add exercise"},
   {id:"ll",type:"rows",cols:[{k:"date",l:"When (month and year)"},{k:"event",l:"Event or drill"},{k:"lesson",l:"What happened (a few words)",type:"area"},{k:"action",l:"What you changed (a few words)",type:"area"}],add:"Add an incident or lesson learned"},
-  {id:"alert",l:"AlertPBC registration proof ready?",type:"select",o:YN},{id:"hfrsProof",l:"HFRS registration screenshot ready?",type:"select",o:YN},
+  {id:"alert",l:"County emergency alert registration proof ready?",type:"select",o:YN},{id:"hfrsProof",l:"HFRS registration screenshot ready?",type:"select",o:YN},
   {id:"fireDate",l:"Fire plan approval letter date",type:"date"},{id:"maps",l:"Four maps titled by purpose?",type:"select",o:YN,h:"Family sheltering, additional residents, protected (cooled) space, fire evacuation."},
   {id:"appr",ro:1,l:"Date of last county CEMP approval",type:"date"},{id:"planExp",ro:1,l:"Current plan expires (portal “Expires On”)",type:"date"},
   {id:"submit",l:"Planned submission date",type:"date",h:"Agreements, fire plans and contracts can't expire within 60 days of this date."},
@@ -489,27 +697,42 @@ const getJ=async(url,opt)=>{const c=new AbortController(),t=setTimeout(()=>c.abo
 const ptQ=(p,fields)=>`geometry=${encodeURIComponent(JSON.stringify({x:p.x,y:p.y,spatialReference:{wkid:4326}}))}&geometryType=esriGeometryPoint&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&outFields=${fields}`;
 const AGO="https://services1.arcgis.com/ZWOoUZbtaYePLlPw/ArcGIS/rest/services/";
 const title=s=>String(s||"").toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase());
+const NUKES=[{n:"St. Lucie Nuclear Power Plant",y:27.3487,x:-80.2464},{n:"Turkey Point Nuclear Generating Station",y:25.4352,x:-80.3311},{n:"Joseph M. Farley Nuclear Plant (Alabama)",y:31.2228,x:-85.1125}];
+const nucN=()=>d.nucName||"St. Lucie Nuclear Power Plant";
+const FLCAD="https://services9.arcgis.com/Gh9awoU677aKree0/arcgis/rest/services/Florida_Statewide_Cadastral/FeatureServer/0/query?";
+const kyzURL=a=>"https://floridadisaster.maps.arcgis.com/apps/instant/lookup/index.html?appid=aa18a2d8737c4d66bb6434a09e17203a&find="+encodeURIComponent(a||"");
+const overpass=async q=>{const body="data="+encodeURIComponent(q);for(const u of ["https://overpass-api.de/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"]){try{return await getJ(u,{method:"POST",body})}catch(e){}}throw new Error("map data service busy")};
+const osmPaths=els=>(els||[]).filter(w=>w.geometry).map(w=>({attributes:{...w.tags,STREET:(w.tags||{}).name||(w.tags||{}).ref||""},geometry:{paths:[w.geometry.map(q=>[q.lon,q.lat])]}}));
+let LOOK_PA="";
 async function lookup(addr){
-  const res=[],put=(ok,label,val,src)=>res.push({ok,label,val,src});
+  const res=[],put=(ok,label,val,src,html)=>res.push({ok,label,val,src,html});
   const g=await getJ("https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&maxLocations=1&outFields=Match_addr,StAddr,City,Subregion,Region,Postal,Score&SingleLine="+encodeURIComponent(addr));
   const c=g.candidates&&g.candidates[0];if(!c||c.score<80)throw new Error("We couldn't find that address. Check the spelling and include the city and ZIP.");
-  const p=c.location,A=c.attributes,pbc=/palm beach/i.test(A.Subregion||"");
-  d.lat=p.y;d.lon=p.x;d.addr=title(A.StAddr)||d.addr;d.city=A.City||d.city;d.zip=A.Postal||d.zip;
+  const p=c.location,A=c.attributes;
+  if(A.Region&&!/florida/i.test(A.Region))throw new Error("That address isn't in Florida. Surveyday's CEMP Builder covers Florida for now.");
+  const cty=coBy(String(A.Subregion||"").replace(/ County$/i,""));if(cty)d.county=cty.n;
+  const pbc=cty&&cty.n==="Palm Beach";
+  d.lat=p.y;d.lon=p.x;d.addr=(title(A.StAddr)||d.addr).replace(/\b(Nw|Ne|Sw|Se)\b/g,m=>m.toUpperCase());d.city=A.City||d.city;d.zip=A.Postal||d.zip;
   put(true,"Address",`${A.Match_addr} (${A.Subregion||"county unknown"})`,"Esri World Geocoder");
+  if(cty)put(true,"County",`${cty.n} County. Your plan is written for ${cty.n} County's reviewers.`,"Florida Division of Emergency Management");
+  const rx=(q,m)=>q.replace("returnGeometry=false","returnGeometry=true&outSR=4326")+"&distance="+m;
   const jobs={
-   zone:pbc?getJ("https://pbcmaps.pbcgov.org/arcgis/rest/services/PSD/Evacuation_Zones/MapServer/0/query?"+ptQ(p,"FCODE,FNAME")):Promise.reject(new Error("county not covered yet")),
+   zone:pbc?getJ("https://pbcmaps.pbcgov.org/arcgis/rest/services/PSD/Evacuation_Zones/MapServer/0/query?"+ptQ(p,"FCODE,FNAME")):Promise.reject(new Error("statewide")),
    flood:getJ("https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?"+ptQ(p,"FLD_ZONE,ZONE_SUBTY,SFHA_TF")),
    elev:getJ(`https://epqs.nationalmap.gov/v1/json?x=${p.x}&y=${p.y}&units=Feet&wkid=4326`),
-   parcel:pbc?getJ(AGO+"Parcels_and_Property_Details_WebMercator/FeatureServer/0/query?"+ptQ(p,"PARCEL_NUMBER,SITE_ADDR_STR,MUNICIPALITY,PROPERTY_USE,YRBLT")+"&distance=60&units=esriSRUnit_Meter"):Promise.reject(new Error("county not covered yet")),
-   fire:pbc?getJ(AGO+"FIRE_STATION_BOUNDARY/FeatureServer/14/query?"+ptQ(p,"SERVED_BY")):Promise.reject(new Error("county not covered yet")),
-   roads:pbc?getJ(AGO+"MajorRoads/FeatureServer/0/query?"+ptQ(p,"STREET,NAME,FUNC_CLASS").replace("returnGeometry=false","returnGeometry=true&outSR=4326")+"&distance=6&units=esriSRUnit_StatuteMile"):Promise.reject(new Error("county not covered yet")),
-   hwy:(async()=>{const q="data="+encodeURIComponent(`[out:json][timeout:15];way(around:25000,${p.y},${p.x})[highway=motorway];out tags geom;`);for(const u of ["https://maps.mail.ru/osm/tools/overpass/api/interpreter","https://overpass-api.de/api/interpreter"]){try{return await getJ(u,{method:"POST",body:q})}catch(e){}}throw new Error("highway service busy")})(),
-   rail:pbc?getJ(AGO+"Railroads_WFL1/FeatureServer/1/query?"+ptQ(p,"*").replace("returnGeometry=false","returnGeometry=true&outSR=4326")+"&distance=20&units=esriSRUnit_StatuteMile"):Promise.reject(new Error("county not covered yet"))
+   parcel:pbc?getJ(AGO+"Parcels_and_Property_Details_WebMercator/FeatureServer/0/query?"+ptQ(p,"PARCEL_NUMBER,SITE_ADDR_STR,MUNICIPALITY,PROPERTY_USE,YRBLT")+"&distance=60&units=esriSRUnit_Meter")
+     :getJ(FLCAD+ptQ(p,"PARCEL_ID,PHY_ADDR1,PHY_CITY,ACT_YR_BLT,TOT_LVG_AR,NO_BULDNG,DOR_UC")+"&inSR=4326&distance=40&units=esriSRUnit_Meter"),
+   fire:pbc?getJ(AGO+"FIRE_STATION_BOUNDARY/FeatureServer/14/query?"+ptQ(p,"SERVED_BY")):Promise.reject(new Error("not covered")),
+   roads:pbc?getJ(rx(AGO+"MajorRoads/FeatureServer/0/query?"+ptQ(p,"STREET,NAME,FUNC_CLASS"),"6&units=esriSRUnit_StatuteMile"))
+     :overpass(`[out:json][timeout:20];way(around:9700,${p.y},${p.x})[highway~"^(trunk|primary)$"];out tags geom;`).then(j=>({features:osmPaths(j.elements)})),
+   hwy:overpass(`[out:json][timeout:15];way(around:25000,${p.y},${p.x})[highway=motorway];out tags geom;`),
+   rail:pbc?getJ(rx(AGO+"Railroads_WFL1/FeatureServer/1/query?"+ptQ(p,"*"),"20&units=esriSRUnit_StatuteMile"))
+     :overpass(`[out:json][timeout:20];way(around:32000,${p.y},${p.x})[railway=rail][!service];out tags geom;`).then(j=>({features:osmPaths(j.elements)}))
   };
   const keys=Object.keys(jobs),out=await Promise.allSettled(Object.values(jobs)),R=Object.fromEntries(keys.map((k,i)=>[k,out[i]]));
   const zf=R.zone.status==="fulfilled"?R.zone.value.features:null;
   if(zf){d.zone=zf.length?String(zf[0].attributes.FCODE||"").replace(/zone\s*/i,"").trim()||"None":"None";put(true,"Hurricane evacuation zone",d.zone==="None"?"Not in an evacuation zone":"Zone "+d.zone,"Palm Beach County Emergency Management")}
-  else put(false,"Hurricane evacuation zone","Couldn't look it up; use the county's Know Your Zone tool","");
+  else put(false,"Hurricane evacuation zone",`Check it on <a href="${kyzURL(A.Match_addr)}" target="_blank" rel="noopener">Florida's Know Your Zone map</a> (it opens on your address), then pick the zone under Facility details. Inland facilities usually have none.`,"",true);
   const ff=R.flood.status==="fulfilled"?R.flood.value.features:null;
   if(ff&&ff.length){const z=ff[0].attributes;d.flood=z.FLD_ZONE==="X"&&/0\.2/.test(z.ZONE_SUBTY||"")?"X500":z.FLD_ZONE;put(true,"FEMA flood zone",`${z.FLD_ZONE}${z.ZONE_SUBTY?" – "+title(z.ZONE_SUBTY):""}`,"FEMA National Flood Hazard Layer")}
   else put(false,"FEMA flood zone","Couldn't look it up; check msc.fema.gov","");
@@ -517,14 +740,18 @@ async function lookup(addr){
   else put(false,"Ground elevation","Couldn't look it up","");
   const pf=R.parcel.status==="fulfilled"?R.parcel.value.features:null;
   const norm=v=>String(v||"").toUpperCase().replace(/\./g,"").replace(/\s+/g," ").trim(),want=norm(A.StAddr);
-  const pick=pf&&(pf.find(f=>norm(f.attributes.SITE_ADDR_STR)===want)||pf.find(f=>norm(f.attributes.SITE_ADDR_STR).split(" ")[0]===want.split(" ")[0]&&norm(f.attributes.SITE_ADDR_STR).includes(want.split(" ").slice(-2,-1)[0]||"~"))||null);
-  if(pick){const a=pick.attributes;if(a.YRBLT)d.built=a.YRBLT;d.parcel=a.PARCEL_NUMBER;put(true,"Property record",`Parcel ${a.PARCEL_NUMBER} · built ${a.YRBLT||"?"} · ${title(a.PROPERTY_USE)} · ${title(a.MUNICIPALITY)}`,"Palm Beach County Property Appraiser data");LOOK_PCN=a.PARCEL_NUMBER}
-  else put(false,"Year built","Couldn't look it up; check the property appraiser","");
+  const AK=pbc?"SITE_ADDR_STR":"PHY_ADDR1";
+  const pick=pf&&(pf.find(f=>norm(f.attributes[AK])===want)||pf.find(f=>norm(f.attributes[AK]).split(" ")[0]===want.split(" ")[0]&&norm(f.attributes[AK]).includes(want.split(" ").slice(-2,-1)[0]||"~"))||(pf.length===1?pf[0]:null));
+  LOOK_PCN="";LOOK_PA=cty?cty.pa:"";
+  if(pick&&pbc){const a=pick.attributes;if(a.YRBLT)d.built=a.YRBLT;d.parcel=a.PARCEL_NUMBER;put(true,"Property record",`Parcel ${a.PARCEL_NUMBER} · built ${a.YRBLT||"?"} · ${title(a.PROPERTY_USE)} · ${title(a.MUNICIPALITY)}`,"Palm Beach County Property Appraiser data");LOOK_PCN=a.PARCEL_NUMBER;LOOK_PA="https://pbcpao.gov/Property/Details?parcelId="+encodeURIComponent(a.PARCEL_NUMBER)}
+  else if(pick){const a=pick.attributes;if(a.ACT_YR_BLT>1800)d.built=a.ACT_YR_BLT;d.parcel=a.PARCEL_ID;if(a.TOT_LVG_AR>200)d.livArea=a.TOT_LVG_AR;put(true,"Property record",`Parcel ${a.PARCEL_ID}${a.ACT_YR_BLT>1800?" · built "+a.ACT_YR_BLT:""}${a.TOT_LVG_AR>200?" · "+Math.round(a.TOT_LVG_AR).toLocaleString()+" sq ft living area":""}`,"Florida Department of Revenue statewide parcels");LOOK_PCN=a.PARCEL_ID}
+  else put(false,"Year built","Couldn't match the parcel; check the property appraiser","");
   const fr=R.fire.status==="fulfilled"?R.fire.value.features:null;
   if(fr&&fr.length){d.fireAHJ=title(fr[0].attributes.SERVED_BY).replace(/\bPbc\b/,"PBC");put(true,"Fire plan and inspections",d.fireAHJ,"Palm Beach County fire service areas")}
-  else put(false,"Fire authority","Couldn't look it up; ask your city","");
-  const nuc=miles(p,STLUCIE);d.nucMi=nuc.toFixed(1);d.epz=nuc<=50?"Within the 50-mile zone":"Not within the 50-mile zone";put(true,"St. Lucie nuclear plant",`${nuc.toFixed(1)} miles away (${nuc<=50?"within":"outside"} the 50-mile zone)`,"Calculated");
-  const segDist=(geom)=>{let mn=1e9,mp=null;const k=Math.cos(p.y*Math.PI/180);for(const path of geom.paths||[])for(let i=1;i<path.length;i++){const ax=(path[i-1][0]-p.x)*k,ay=path[i-1][1]-p.y,bx=(path[i][0]-p.x)*k,by=path[i][1]-p.y,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let t=L?-(ax*dx+ay*dy)/L:0;t=Math.max(0,Math.min(1,t));const cx=ax+t*dx,cy=ay+t*dy,m=Math.hypot(cx,cy)*69.05;if(m<mn){mn=m;mp=[cx,cy]}}return {m:mn,dir:mp?(()=>{const ang=Math.atan2(mp[1],mp[0])*180/Math.PI;return ang>=45&&ang<135?"N":ang>=-45&&ang<45?"E":ang>=-135&&ang<-45?"S":"W"})():"E"}};
+  else put(false,"Fire authority",pbc?"Couldn't look it up; ask your city":"Enter the fire department that approves your fire safety plan (your city or county fire rescue).","");
+  const nk=NUKES.map(z=>({...z,m:miles(p,z)})).sort((a,b)=>a.m-b.m)[0];d.nucMi=nk.m.toFixed(1);d.nucName=nk.n;d.epz=nk.m<=10?"Within the 10-mile zone":nk.m<=50?"Within the 50-mile zone":"Not within the 50-mile zone";
+  put(true,"Nearest nuclear plant",`${nk.n}, ${nk.m.toFixed(1)} miles away (${nk.m<=10?"inside the 10-mile zone":nk.m<=50?"within the 50-mile zone":"outside the 50-mile zone"})`,"Calculated");
+  const segDist=(geom)=>{let mn=1e9,mp=null;const k=Math.cos(p.y*Math.PI/180);for(const path of geom.paths||[])for(let i=1;i<path.length;i++){const ax=(path[i-1][0]-p.x)*k,ay=path[i-1][1]-p.y,bx=(path[i][0]-p.x)*k,by=path[i][1]-p.y,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let t=L?-(ax*dx+ay*dy)/L:0;t=Math.max(0,Math.min(1,t));const cx=ax+t*dx,cy=ay+t*dy,m=Math.hypot(cx,cy)*69.05;if(m<mn){mn=m;mp=[cx,cy]}}return {m:mn,dir:mp?(Math.abs(mp[0])>Math.abs(mp[1])?(mp[0]>0?"E":"W"):(mp[1]>0?"N":"S")):"N"}};
   const dn={N:"north",S:"south",E:"east",W:"west"};
   const kx=Math.cos(p.y*Math.PI/180);
   const rayHits=(paths,label)=>{const hits=[];for(const path of paths)for(let i=1;i<path.length;i++){const ax=(path[i-1][0]-p.x)*kx,ay=path[i-1][1]-p.y,bx=(path[i][0]-p.x)*kx,by=path[i][1]-p.y;
@@ -534,23 +761,26 @@ async function lookup(addr){
   if(roadsOK||hwyOK){
     const best={},spec={};const consider=(dir,m,label)=>{if(m<=6&&(!best[dir]||best[dir].m>m))best[dir]={m,label}};
     if(roadsOK)for(const f of R.roads.value.features||[]){const st=String(f.attributes.STREET||f.attributes.NAME||"").trim().replace(/^(N|S|E|W) /,"");if(st)for(const [dir,m,l] of rayHits(f.geometry.paths||[],st))consider(dir,m,l)}
-    if(hwyOK)for(const w of R.hwy.value.elements||[]){const t=w.tags||{},isI95=/\bI ?95\b/.test(t.ref||""),isTpk=/turnpike|tpk/i.test(`${t.name||""} ${t.ref||""}`);if(!isI95&&!isTpk)continue;const label=isI95?"I-95":"Florida's Turnpike",path=(w.geometry||[]).map(q=>[q.lon,q.lat]);
-      const sd=segDist({paths:[path]});const key=isI95?"I95":"TPK";if(!spec[key]||spec[key].m>sd.m)spec[key]=sd;for(const [dir,m,l] of rayHits([path],label))consider(dir,m,l)}
+    if(hwyOK)for(const w of R.hwy.value.elements||[]){const t=w.tags||{},isTpk=/turnpike|tpk|toll 91\b/i.test(`${t.name||""} ${t.ref||""}`),im=String(t.ref||"").match(/\bI ?(\d+)\b/);if(!isTpk&&!im)continue;const label=isTpk?"Florida's Turnpike":"I-"+im[1],path=(w.geometry||[]).map(q=>[q.lon,q.lat]);
+      const sd=segDist({paths:[path]});if(!spec[label]||spec[label].m>sd.m)spec[label]=sd;for(const [dir,m,l] of rayHits([path],label))consider(dir,m,l)}
     for(const k of ["N","S","E","W"])d["road"+k]=best[k]?`${best[k].label}, ${best[k].m.toFixed(2)}`:"";
-    d.hwy=[spec.I95?`I-95 ${spec.I95.m.toFixed(2)} mi ${dn[spec.I95.dir]}`:"",spec.TPK?`Turnpike ${spec.TPK.m.toFixed(2)} mi ${dn[spec.TPK.dir]}`:""].filter(Boolean).join("; ");
-    put(true,"First major road in each direction",["N","S","E","W"].map(k=>best[k]?`${dn[k]}: ${best[k].label} ${best[k].m.toFixed(2)} mi`:`${dn[k]}: none within 6 mi`).join(" · "),"Palm Beach County major roads, straight-line");
-    put(hwyOK,"I-95 and Turnpike",hwyOK?(d.hwy||"Neither within 10 miles"):"Highway service busy; enter these by hand","OpenStreetMap")}
+    const sk=Object.keys(spec).sort((a,b)=>spec[a].m-spec[b].m).slice(0,3);
+    d.hwy=sk.map(k=>`${k==="Florida's Turnpike"?"Turnpike":k} ${spec[k].m.toFixed(2)} mi ${dn[spec[k].dir]}`).join("; ");
+    put(true,"First major road in each direction",["N","S","E","W"].map(k=>best[k]?`${dn[k]}: ${best[k].label} ${best[k].m.toFixed(2)} mi`:`${dn[k]}: none within 6 mi`).join(" · "),pbc?"Palm Beach County major roads, straight-line":"OpenStreetMap major roads, straight-line");
+    put(hwyOK,"Interstates and Turnpike",hwyOK?(d.hwy||"None within 15 miles"):"Highway service busy; enter these by hand","OpenStreetMap")}
   else put(false,"Major roads","Couldn't look them up; measure on Google Maps","");
   if(R.rail.status==="fulfilled"){
-    const sp={};for(const f of R.rail.value.features||[]){const txt=Object.values(f.attributes).filter(v=>typeof v==="string").join(" ");const k=/east coast/i.test(txt)?"FEC":/seaboard|csx|tri-?rail|sfrc|amtrak/i.test(txt)?"TRI":null;if(!k)continue;const r=segDist(f.geometry);if(!sp[k]||sp[k].m>r.m)sp[k]=r}
+    const sp={},other={};for(const f of R.rail.value.features||[]){const txt=Object.values(f.attributes).filter(v=>typeof v==="string").join(" ");const k=/east coast|\bfec\b/i.test(txt)?"FEC":/seaboard|csx|tri-?rail|sfrc|amtrak|sunrail/i.test(txt)?"TRI":null;const r=segDist(f.geometry);
+      if(k){if(!sp[k]||sp[k].m>r.m)sp[k]=r}else{const nm=String(f.attributes.operator||f.attributes.name||"").replace(/\s*(railroad|railway|line|subdivision)\s*$/i,"").trim()||"freight";if(!other[nm]||other[nm].m>r.m)other[nm]=r}}
     d.railFEC=sp.FEC?+sp.FEC.m.toFixed(2):"";d.railTri=sp.TRI?+sp.TRI.m.toFixed(2):"";
-    put(true,"Railroads",[sp.FEC?`FEC ${sp.FEC.m.toFixed(2)} mi ${dn[sp.FEC.dir]}`:"",sp.TRI?`CSX / Tri-Rail ${sp.TRI.m.toFixed(2)} mi ${dn[sp.TRI.dir]}`:""].filter(Boolean).join(" · ")||"None within 20 miles","Palm Beach County railroads")}
+    d.railOther=Object.entries(other).sort((a,b)=>a[1].m-b[1].m).slice(0,2).filter(x=>x[1].m<=20).map(([nm,r])=>`${nm} ${r.m.toFixed(2)} mi ${dn[r.dir]}`).join("; ");
+    put(true,"Railroads",[sp.FEC?`FEC ${sp.FEC.m.toFixed(2)} mi ${dn[sp.FEC.dir]}`:"",sp.TRI?`CSX ${sp.TRI.m.toFixed(2)} mi ${dn[sp.TRI.dir]}`:"",d.railOther].filter(Boolean).join(" · ")||"None within 20 miles",pbc?"Palm Beach County railroads":"OpenStreetMap")}
   else put(false,"Railroads","Couldn't look them up","");
-  put(false,"AHCA license number",`Not published online in a form we can read. <a href="https://quality.healthfinder.fl.gov/facilitylocator/facloc.aspx">Find it on FloridaHealthFinder</a> and type it in.`,"");
+  put(false,"AHCA license number",`Not published online in a form we can read. <a href="https://quality.healthfinder.fl.gov/facilitylocator/facloc.aspx" target="_blank" rel="noopener">Find it on FloridaHealthFinder</a> and type it in.`,"",true);
   return res;
 }
 let LOOK_PCN="";
-function foundHTML(res){return res.map(r=>`<li><span class="${r.ok?"ok":"no"}">${r.ok?"✓":"!"}</span><span><b>${esc(r.label)}:</b> ${r.label==="AHCA license number"?r.val:esc(r.val)}${r.src?` <small>· ${esc(r.src)}</small>`:""}</span></li>`).join("")+(LOOK_PCN?`<li><span></span><span><small>Verify anything that looks wrong: <a href="https://discover.pbc.gov/oem/Pages/Know-Your-Zone.aspx">Know Your Zone</a> · <a href="https://msc.fema.gov/portal/search">FEMA flood map</a> · <a href="https://pbcpao.gov/Property/Details?parcelId=${encodeURIComponent(LOOK_PCN)}">Property Appraiser</a></small></span></li>`:"")}
+function foundHTML(res){return res.map(r=>`<li><span class="${r.ok?"ok":"no"}">${r.ok?"✓":"!"}</span><span><b>${esc(r.label)}:</b> ${r.html?r.val:esc(r.val)}${r.src?` <small>· ${esc(r.src)}</small>`:""}</span></li>`).join("")+(d.lat?`<li><span></span><span><small>Verify anything that looks wrong: <a href="${kyzURL(val("addr")+", "+val("city"))}" target="_blank" rel="noopener">Know Your Zone</a> · <a href="https://msc.fema.gov/portal/search" target="_blank" rel="noopener">FEMA flood map</a>${LOOK_PA?` · <a href="${LOOK_PA}" target="_blank" rel="noopener">Property appraiser</a>`:""}</small></span></li>`:"")}
 
 /* ---------- form ---------- */
 function ctl(f,value,attrs){
@@ -597,7 +827,7 @@ function checks(){
   add(team.filter(p=>[ROLES[0],ROLES[1],ROLES[2]].includes(p.role)).every(p=>p.onsite!=="No"),"stop","The chain of command must list only people who work at the facility.","team");
   add(val("liaison")&&val("dev")&&val("hfrs"),"fix","Pick the safety liaison, plan developer and HFRS updater from your team.","liaison");
   add(num("minStaff")>0,"fix","State the minimum staff needed to keep operating (2.3.2).","minStaff");
-  add([val("roadN"),val("roadS"),val("roadE"),val("roadW")].every(Boolean)&&(has(d.railFEC)||has(d.railTri)),"fix","Give the first major road in all four directions, plus I-95 / Turnpike and railroads (2.2.5); the county lists this as a common mistake.","roadN");
+  add([val("roadN"),val("roadS"),val("roadE"),val("roadW")].every(Boolean)&&(has(d.railFEC)||has(d.railTri)||has(d.railOther)||!isPBC()),"fix","Give the first major road in all four directions, plus interstates and railroads (2.2.5); the county lists this as a common mistake.","roadN");
   add(d.gen!=="None yet","stop","Rule 59A-36.025 requires an alternate power source.","gen");
   add(beds>0&&num("cooled")>=needSq,"stop",`Cooled area must be at least ${needSq||"—"} sq ft for ${plan||"—"} planned residents.`,"cooled");
   const gas=val("fuel").startsWith("Piped");
@@ -628,7 +858,7 @@ function checks(){
   add(ex.length>=2,"stop",`Schedule at least two exercises a year (you have ${ex.length}).`,"ex");
   add(new Set(ex.map(x=>x.type)).size>=2,"tip","Vary exercise types to cover the hazards in your hazard analysis.","ex");
   add(arr("ll").some(x=>x.lesson&&x.action),"fix","Add at least one recent lesson learned and what you changed (2.1, 4.6).","ll");
-  add(d.alert==="Yes","fix","Attach AlertPBC registration proof (3.4.7).","alert");
+  add(d.alert==="Yes","fix","Attach proof of registration for "+CALERT()+" (3.4.7).","alert");
   add(d.hfrsProof==="Yes","stop","Attach a screenshot of HFRS registration (5.8.1).","hfrsProof");
   add(okThru(d.fireDate),"stop",`Fire plan approval letter ${expTxt(d.fireDate)} (valid one year from the letter date).`,"fireDate");
   add(d.maps==="Yes","fix","Title the four maps by purpose and highlight the areas; reviewers reject unlabeled floor plans.","maps");
@@ -655,7 +885,7 @@ function sops(){
   const ic=byRole(ROLES[0])?.name||"the administrator",alt=byRole(ROLES[1])?.name||"the alternate",gas=val("fuel").startsWith("Piped"),z=val("zone");
   const host=val("host1")||"the primary receiving facility";
   const H=[
-   ["Hurricane and tropical storm",`Trigger: Palm Beach County under a tropical storm or hurricane watch, the facility in the forecast cone, or a county evacuation order${z!=="None"?" for Zone "+z:""}.\n72 hours before winds: ${ic} activates the plan, checks supplies and fuel, refills prescriptions, and confirms ${host} and transportation.\n48 to 36 hours: decide to shelter in place or evacuate; notify families, staff, AHCA (HFRS) and county emergency management.\nEvacuation is finished before tropical-storm winds arrive. Sheltering in place: secure outdoor items, move residents to the safe area, run wellness checks every 2 hours.`],
+   ["Hurricane and tropical storm",`Trigger: ${CN()} under a tropical storm or hurricane watch, the facility in the forecast cone, or a county evacuation order${z!=="None"?" for Zone "+z:""}.\n72 hours before winds: ${ic} activates the plan, checks supplies and fuel, refills prescriptions, and confirms ${host} and transportation.\n48 to 36 hours: decide to shelter in place or evacuate; notify families, staff, AHCA (HFRS) and county emergency management.\nEvacuation is finished before tropical-storm winds arrive. Sheltering in place: secure outdoor items, move residents to the safe area, run wellness checks every 2 hours.`],
    ["Tornado and severe thunderstorm","Trigger: tornado warning for the area or a tornado seen nearby.\nStaff move all residents to interior rooms away from windows (hallway and interior bathrooms), account for everyone, and stay until the warning ends. Afterward, check for injuries and damage and report to the administrator."],
    ["Fire",`Trigger: fire alarm, smoke or flames.\nStaff follow R.A.C.E.: Rescue residents in danger, Alarm (pull the alarm and call 911), Confine (close doors), Extinguish only if small and safe, or Evacuate to the meeting point.${(()=>{const f=fpInfo();return f&&f.exits.length?" Exits: "+f.exits.join(", ")+".":""})()} The person in charge takes a head count against the emergency log and meets the fire department.`],
    ["Power outage and extreme heat",`Trigger: loss of power for more than a few minutes, or indoor temperature above 81°F.\nConfirm the generator started${gas?"":" and check fuel level"}; keep residents in the cooled area; check temperature and residents every 2 hours for dehydration and heat illness; keep insulin and refrigerated medications cold. If cooling cannot be kept at or below 81°F, ${ic} moves residents to ${host}.`],
@@ -664,7 +894,7 @@ function sops(){
    ["Infectious disease outbreak","Trigger: two or more residents or staff with similar symptoms, or a health department alert.\nIsolate sick residents in private rooms or a cohort area, use PPE, increase cleaning, notify the county health department as required, limit visitors, and track staff illness."],
    ["Missing resident (elopement)",`Trigger: a resident cannot be found.\nStaff search the building and grounds immediately; after 15 minutes without finding the resident, call 911 and give a current photo and description. ${ic} notifies the family and AHCA as required.${num("dem")?" Residents with dementia have current photos on their emergency sheets.":""}`],
    ["Active threat, bomb threat or suspicious package","Trigger: a threatening person, a threat call, or a suspicious letter or package.\nCall 911; keep residents in rooms with doors closed and locked; do not touch, shake or open a suspicious item; isolate the area and leave it for law enforcement."],
-   ["Nuclear power plant incident",val("epz").startsWith("Within")?"Trigger: a St. Lucie Nuclear Power Plant emergency announced by county emergency management.\nFollow county instructions; shelter in place with windows and A/C intake closed unless told to evacuate. The facility is within the 50-mile planning zone only.":"Not applicable: the facility is outside the 50-mile planning zone."],
+   ["Nuclear power plant incident",val("epz").startsWith("Within")?`Trigger: a ${nucN()} emergency announced by county emergency management.\nFollow county instructions; ${val("epz").includes("10-mile")?"evacuate or shelter exactly as ordered for the 10-mile zone, and keep the evacuation plan in Section 3.5 ready.":"shelter in place with windows and A/C intake closed unless told to evacuate. The facility is within the 50-mile planning zone only."}`:"Not applicable: the facility is outside the 50-mile planning zone."],
    ["Loss of phones, internet or water","Trigger: phones, internet or water fail.\nSwitch to text messages, cell phones and two-way radios; use stored drinking water (Section 3.3.2); notify the utility; evacuate if water or sanitation can't be restored within 24 hours."]];
   return H.map(([h,t],i)=>[`C-${i+1}`,h,t,"n"]);
 }
@@ -679,9 +909,10 @@ function answers(raw){
   const cnt=(k,txt)=>num(k)?`${num(k)} ${txt}`:"";
   const llTxt=ll.filter(x=>x.full||x.lesson).map(x=>x.full?`${x.event||"Event"} (${x.date||need("date")}):\n${x.full}`:`${x.event||need("event")} (${x.date||need("date")}):\nWhat happened: ${sentence(x.lesson)}\nCorrective action: ${sentence(x.action||need("what you changed"))}`).join("\n\n");
   const roads=[["north","roadN"],["south","roadS"],["east","roadE"],["west","roadW"]].filter(([,k])=>val(k)).map(([dir,k])=>{const [r,m]=val(k).split(/,\s*/);return `${r} is approximately ${m||need("miles")} miles ${dir}`});
-  if(val("hwy"))val("hwy").split(/;\s*/).forEach(h=>roads.push(h.replace(/^I-95 ([\d.]+)(?: mi)? (\w+)/,"I-95 is approximately $1 miles $2").replace(/^Turnpike ([\d.]+)(?: mi)? (\w+)/,"Florida's Turnpike is approximately $1 miles $2")));
-  if(has(d.railFEC))roads.push(`The FEC Railway (freight, along US-1) is approximately ${d.railFEC} miles away`);
-  if(has(d.railTri))roads.push(`The CSX rail line used by Tri-Rail and Amtrak (along I-95) is approximately ${d.railTri} miles away`);
+  if(val("hwy"))val("hwy").split(/;\s*/).filter(h=>!roads.some(r=>r.startsWith(h.split(/ [\d.]+/)[0].replace(/^Turnpike$/,"Florida's Turnpike")+" is"))).forEach(h=>roads.push(h.replace(/^(I-\d+) ([\d.]+)(?: mi)? (\w+)/,"$1 is approximately $2 miles $3").replace(/^Turnpike ([\d.]+)(?: mi)? (\w+)/,"Florida's Turnpike is approximately $1 miles $2")));
+  if(has(d.railFEC))roads.push(`The Florida East Coast (FEC) Railway is approximately ${d.railFEC} miles away`);
+  if(has(d.railTri))roads.push(isPBC()?`The CSX rail line used by Tri-Rail and Amtrak (along I-95) is approximately ${d.railTri} miles away`:`The CSX rail line is approximately ${d.railTri} miles away`);
+  if(val("railOther"))val("railOther").split(/;\s*/).forEach(x=>{const m=x.match(/^(.*?)\s+([\d.]+)\s*mi\s*(\w+)?$/);roads.push(m?`The ${m[1]} rail line is approximately ${m[2]} miles${m[3]?" "+m[3]:""}`:x)});
   const hzl=roads.map(r=>r.split(" is ")[0].replace(/^The /,"the ").replace(/ \(.*?\)/g,""));
   const person=(p,role)=>p?[[`Name`,p.name||need("name")],[`Work phone`,p.phone||need("phone")],[`Cell phone`,p.phone||need("phone")],[`Email`,p.email||need("email")]]:[["Name",need(role)],["Work phone",need("phone")],["Cell phone",need("phone")],["Email",need("email")]];
   const grp=(no,label,p,role,flag)=>person(p,role).map(([k,vv],i)=>[`${no}.${i+1}`,`${label}: ${k}`,vv,flag]);
@@ -696,10 +927,10 @@ function answers(raw){
    ["1.2.1","Date of last approval",d.mode==="new"?"New plan; no previous approval.":fdate(d.appr)||need("last approval date"),"r"],
    ["1.2.2","Dates of approval for significant modifications",val("changes")?`${fdate(new Date().toISOString().slice(0,10))}: ${sentence(val("changes"))}`:"None","r"],
    ["1.3.1","Facility name as it appears on the AHCA license",N],
-   ["1.3.2","Street address, city, county, ZIP",`${v("addr","street")}\n${v("city","city")}, FL ${v("zip","ZIP")}\nPalm Beach County`],
+   ["1.3.2","Street address, city, county, ZIP",`${v("addr","street")}\n${v("city","city")}, FL ${v("zip","ZIP")}\n${CN()}`],
    ["1.3.3","Main phone number",v("ph","main phone")],["1.3.4","Emergency 24-hour phone number",v("ph24","24-hour phone"),"r"],
    ["1.3.5","AHCA license number",val("lic")||"Pending"],["1.3.6","Specialty license(s)",val("spec")&&val("spec")!=="None"?val("spec"):"None"],
-   ["1.3.7","AHCA field office","#9 - Delray Beach (Indian River, Martin, Okeechobee, Palm Beach and St. Lucie)"],
+   ["1.3.7","AHCA field office",AHCA().label],
    ["1.4.1","Licensee name",v("licensee","licensee name"),"r"],["1.4.2","Licensee business address",`${v("addr","street")}, ${v("city","city")}, FL ${v("zip","ZIP")}`],
    ["1.4.3","Licensee work phone",v("ph","phone")],["1.4.4","Licensee cell phone",(ic&&ic.phone)||v("ph24","cell phone")],["1.4.5","Licensee email",v("licEmail","email"),"r"],
    ["1.5","Management company","Not applicable. The facility is operated directly by the licensee; leave items 1.5.1 to 1.5.6 blank or enter NA."],
@@ -707,7 +938,7 @@ function answers(raw){
    ["1.8.1","Safety liaison: Name",pick("liaison")?.name||need("safety liaison"),"r"],["1.8.2","Safety liaison: 24-hour phone",pick("liaison")?.phone||need("phone"),"r"],["1.8.3","Safety liaison: Email",pick("liaison")?.email||need("email"),"r"],
    ["1.9.1","Plan developer: Name and routine position title",pick("dev")?`${pick("dev").name}\nTitle: ${pick("dev").role.replace(/ \(.*\)/,"")}`:need("plan developer"),"r"],["1.9.2","Plan developer: Work phone",pick("dev")?.phone||need("phone")],["1.9.3","Plan developer: Cell phone",pick("dev")?.phone||need("phone")],["1.9.4","Plan developer: Email",pick("dev")?.email||need("email")]]],
   ["2. Situation",[
-   ["2.1","Hazard vulnerability analysis",`${N} is a ${beds||need("beds")}-bed assisted living facility at ${v("addr","street")}, ${v("city","city")}, in Palm Beach County. This analysis is based on the facility's location, its ${val("built")?val("built")+" ":""}${(val("constr")||"").replace(/ \(.*\)/,"")||""} building, the residents it serves, and its past experience. For each hazard, the facility's main protective actions are noted; detailed triggers and steps are in the SOPs (Appendix C).
+   ["2.1","Hazard vulnerability analysis",`${N} is a ${beds||need("beds")}-bed assisted living facility at ${v("addr","street")}, ${v("city","city")}, in ${CN()}. This analysis is based on the facility's location, its ${val("built")?val("built")+" ":""}${(val("constr")||"").replace(/ \(.*\)/,"")||""} building, the residents it serves, and its past experience. For each hazard, the facility's main protective actions are noted; detailed triggers and steps are in the SOPs (Appendix C).
 
 NATURAL HAZARDS
 • Hurricanes and tropical storms (June 1 to November 30): high winds, flooding rain, tornadoes, extended power and water outages, and road closures that can isolate the facility for days. ${zoneTxt}${num("built")&&num("built")<2002?` The building was constructed in ${num("built")}, before the Florida Building Code took effect in 2002, so wind damage is considered when deciding to shelter or evacuate.`:""}
@@ -722,7 +953,7 @@ TECHNOLOGICAL HAZARDS
 • Failure of phones, internet or alert systems: backup methods are in Section 3.4.6.
 • Structure fire, including kitchen and electrical fires: smoke alarms, fire extinguishers and a fire safety plan approved by ${val("fireAHJ")||"the local fire authority"} (Appendix F).
 • Hazardous materials released from a crash or spill on nearby roads and railroads${hzl.length?` (${lj(hzl)}; see Section 2.2.5)`:""}: residents shelter in place with windows, doors and outside air closed unless officials order evacuation.
-• Nuclear power plant incident: the facility is ${val("epz").startsWith("Within")?`within the 50-mile emergency planning zone of the St. Lucie Nuclear Power Plant${has(d.nucMi)?` (about ${d.nucMi} miles away)`:""}, not the 10-mile zone, and follows county instructions`:"outside the 50-mile emergency planning zone of the St. Lucie Nuclear Power Plant"}.
+• Nuclear power plant incident: the facility is ${val("epz").startsWith("Within")?`within the ${val("epz").includes("10-mile")?"10-mile":"50-mile"} emergency planning zone of the ${nucN()}${has(d.nucMi)?` (about ${d.nucMi} miles away)`:""}${val("epz").includes("10-mile")?"":", not the 10-mile zone,"} and follows county instructions`:"outside the 50-mile emergency planning zone of any nuclear power plant"}.
 
 HUMAN-CAUSED HAZARDS
 • Traffic accidents or closures blocking evacuation: a primary and a separate alternate route to each receiving facility are in Appendix E.
@@ -741,7 +972,7 @@ ${llTxt||need("at least one recent event or drill, what happened, and what you c
    ["2.2.3","Hurricane evacuation zone",val("zone")&&val("zone")!=="None"?"Zone "+val("zone"):"None"],
    ["2.2.4","FEMA flood zone",v("flood","flood zone")],
    ["2.2.5","Proximity to railroads and major transportation arteries",roads.length?roads.map((r,i)=>`${i+1}. ${r}`).join("\n")+"\nDistances are straight-line, because hazardous materials clouds travel with the wind, not along roads.":need("nearest major roads and railroads")],
-   ["2.2.6","Nuclear power plant emergency planning zone",val("epz").startsWith("Within")?`Within the 50-mile emergency planning zone of the St. Lucie Nuclear Power Plant${has(d.nucMi)?` (approximately ${d.nucMi} miles)`:""}. Not within the 10-mile emergency planning zone, so no nuclear evacuation zone applies.`:"Not within the 10-mile or 50-mile emergency planning zone of a nuclear power plant."],
+   ["2.2.6","Nuclear power plant emergency planning zone",val("epz").startsWith("Within")?(val("epz").includes("10-mile")?`Within the 10-mile emergency planning zone of the ${nucN()}${has(d.nucMi)?` (approximately ${d.nucMi} miles)`:""}. The facility follows county emergency management instructions for that zone, including evacuation under Section 3.5 when ordered.`:`Within the 50-mile emergency planning zone of the ${nucN()}${has(d.nucMi)?` (approximately ${d.nucMi} miles)`:""}. Not within the 10-mile emergency planning zone, so no nuclear evacuation zone applies.`):"Not within the 10-mile or 50-mile emergency planning zone of a nuclear power plant."],
    ["2.3.1","Licensed resident capacity",v("beds","licensed beds"),"r"],
    ["2.3.2","Minimum staff needed to maintain operations",`${staffMin}. At least ${staffMin} trained staff member${staffMin>1?"s are":" is"} on site at all times; additional staff are called in under Section 3.2.2 whenever the plan is activated.`],
    ["2.3.3","Resident characteristics and dependencies",`${N} serves older adults who need help with activities of daily living, supervision and medication assistance. Residents with the following characteristics are served or may be served, and this plan provides for each:
@@ -759,8 +990,8 @@ ${d.noElec==="Yes"?"Residents who depend on electrically powered medical equipme
 Updates are made: when the plan is activated; at least daily during a declared emergency or as often as AHCA requests; and whenever the facility's status changes, including loss of power or generator operation, sheltering in place, evacuation (with the number of residents and destination), damage, needs for supplies or help, and return to normal operations. If the internet is down, the administrator calls the AHCA area office and enters the update as soon as access returns. Proof of registration is in Appendix H.`,"n"],
    ["3.1.3","How the plan is activated",`The Administrator (${icN}) or, if unavailable, the Alternate Administrator (${altN}) activates this plan. The person in charge on any shift activates it immediately for a no-notice event and then calls the Administrator.
 Activation triggers (detailed for each hazard in the SOPs, Appendix C):
-• Palm Beach County under a tropical storm or hurricane watch or warning, or the facility inside the National Hurricane Center forecast cone.
-• An evacuation order from Palm Beach County Emergency Management${val("zone")&&val("zone")!=="None"?` for Zone ${val("zone")}`:" affecting the facility's area"}, or any instruction from local, state or federal officials.
+• ${CN()} under a tropical storm or hurricane watch or warning, or the facility inside the National Hurricane Center forecast cone.
+• An evacuation order from ${CEM()}${val("zone")&&val("zone")!=="None"?` for Zone ${val("zone")}`:" affecting the facility's area"}, or any instruction from local, state or federal officials.
 • National Weather Service warnings for tornadoes, severe thunderstorms, flooding, high winds or extreme heat.
 • No-notice events: fire, power outage, loss of cooling, gas leak, water or sewer failure, hazardous materials release, infectious disease outbreak, a missing resident, an active threat, or any condition that threatens residents' health or safety.
 The Administrator monitors the alert sources in Section 3.4.1 so the plan is activated early enough to finish every step before conditions become dangerous.`,"n"],
@@ -786,13 +1017,13 @@ Sleeping arrangements: residents sleep in their own rooms or, if the building is
 • Residents who need help walking keep their walkers and wheelchairs with them at all times.
 • Outpatient services such as dialysis are rescheduled with the provider before the storm when possible.
 If more medications, supplies or services are needed, the facility contacts the pharmacy and vendors in Appendix D${vRows.length?` (${lj(vend.filter(x=>x.org).map(x=>x.org))})`:""}. If care can no longer be provided safely, residents are moved to the receiving facility under Section 3.5.`,"n"],
-   ["3.4.1","How key staff receive warnings, including after hours",`The Administrator (${icN}) and the Alternate Administrator (${altN}) ${d.alert==="Yes"?"are registered for AlertPBC and ":""}receive Wireless Emergency Alerts, National Weather Service warnings and Palm Beach County Emergency Management notices on their cell phones 24 hours a day, including nights, weekends and holidays. They also monitor the National Hurricane Center (nhc.noaa.gov), local television and radio, and a battery-powered weather radio. Staff on duty who receive a warning call the Administrator immediately. Once a threat is identified, the Administrator notifies key staff by phone call and text message using the call-down roster in Appendix B.`,"n"],
+   ["3.4.1","How key staff receive warnings, including after hours",`The Administrator (${icN}) and the Alternate Administrator (${altN}) ${d.alert==="Yes"?"are registered for "+CALERT()+" and ":""}receive Wireless Emergency Alerts, National Weather Service warnings and ${CEM()} notices on their cell phones 24 hours a day, including nights, weekends and holidays. They also monitor the National Hurricane Center (nhc.noaa.gov), local television and radio, and a battery-powered weather radio. Staff on duty who receive a warning call the Administrator immediately. Once a threat is identified, the Administrator notifies key staff by phone call and text message using the call-down roster in Appendix B.`,"n"],
    ["3.4.2","Notifying staff and third-party providers",`The Administrator (${icN}), or the Alternate Administrator (${altN}) if unavailable, notifies staff and third-party providers of the emergency and of every decision to shelter in place or evacuate. Notification is by phone call, followed by a text message, using the contact roster in Appendix B; staff are asked to confirm they received it. Updates are sent at least daily during the emergency and whenever plans change.`,"n"],
    ["3.4.3","Notifying vendors, transportation and receiving facilities",`As soon as the plan is activated, and again when the decision to evacuate is made, the Administrator calls ${lj([val("host1"),val("host2")].filter(Boolean))||"the receiving facilities"}, the transportation providers and essential vendors listed in Appendix D, with a text or email follow-up. For an evacuation, the call confirms the number of residents (up to ${beds||"—"}), their care needs, the expected arrival time and the supplies that will be sent; receiving facilities are notified at least 72 hours before tropical-storm-force winds are expected. Providers are called again when residents arrive and when they return home.`,"n"],
    ["3.4.4","Informing residents and responsible parties",`Residents are told in person, calmly and in plain words, what is happening and what to expect${d.interp==="Yes"?", with an interpreter or sign language when needed":""}. The Administrator (${icN}) calls each resident's responsible party, with text or email as backup, when the plan is activated, when a decision is made to shelter in place, evacuate or stop operations, when residents arrive at the receiving facility, and when they return. All inquiries go to the Administrator or the Alternate Administrator, who share information only with authorized responsible parties. If residents are evacuated, responsible parties are given the receiving facility's name, address and phone number.`,"n"],
-   ["3.4.5","Notifying government partners about evacuation",`Before residents are moved, the Administrator reports the decision to evacuate in AHCA's Health Facility Reporting System (HFRS) and calls Palm Beach County Emergency Management (561-712-6400) and the AHCA area office in Delray Beach (561-381-5840), giving the number of residents and the receiving facility. The same partners are updated when residents arrive and when they return home.`,"n"],
+   ["3.4.5","Notifying government partners about evacuation",`Before residents are moved, the Administrator reports the decision to evacuate in AHCA's Health Facility Reporting System (HFRS) and calls ${CEM()}${CTY().ph?` (${CTY().ph})`:""} and the AHCA area office in ${AHCA().city}${AHCA().ph?` (${AHCA().ph})`:""}, giving the number of residents and the receiving facility. The same partners are updated when residents arrive and when they return home.`,"n"],
    ["3.4.6","Backup communication methods",`If the primary method fails, staff use, in order: cell phones (calls, then text messages, which often get through when calls do not), the landline, email over generator-powered internet, and AHCA's HFRS. Phones are kept charged with power banks and car chargers. If all systems fail, a staff member drives to the receiving facility or the nearest fire station to relay information, and the Administrator gathers residents and staff in person to share updates.`,"n"],
-   ["3.4.7","County emergency notification registration",d.alert==="Yes"?"Registered with AlertPBC. Proof of registration is attached.":need("AlertPBC registration proof")],
+   ["3.4.7","County emergency notification registration",d.alert==="Yes"?"Registered with "+CALERT()+". Proof of registration is attached.":need("proof of registration for "+CALERT())],
    ["3.5.1","Who decides to evacuate",`The Administrator (${icN}) decides if and when to evacuate. If unavailable, the Alternate Administrator (${altN})${third&&third.name?`, then ${third.name}`:""}. The facility evacuates when ordered by local officials, and on its own decision when the building is damaged or unsafe, cooling or utilities cannot be maintained, fire or a hazardous materials release threatens residents, or residents' care cannot continue safely.`,"n"],
    ["3.5.2.1","Evacuation agreements",`Written agreements are in place with two assisted living facilities to receive residents, each naming this facility and its address:
 • Primary: ${host1}, ${v("host1Addr","address")}, ${v("host1Ph","phone")}.
@@ -808,7 +1039,7 @@ Transportation agreements: ${val("trans")||need("transportation")}${val("transNa
    ["3.5.4.4","Tracking residents after relocation",`On arrival, staff count residents against the emergency log, record the arrival time and report the arrival to the Administrator. Each resident wears a name tag with the facility's name, and an emergency information sheet (name, date of birth, photo, medications, allergies, diagnoses, physician and responsible party; no Social Security numbers) travels with them. The log is updated whenever a resident is hospitalized, discharged or picked up, with the time and destination, and reported in HFRS.`,"n"],
    ["3.5.4.5","Provisions that go with each resident",`The Records and Medication Coordinator${recs&&recs.name?` (${recs.name})`:""} and direct care staff pack, for each resident: at least a 7-day supply of medications with the medication records; clothing for at least 3 days; toiletries and personal care and incontinence supplies; a pillow and blanket; glasses, hearing aids, dentures and mobility aids; and the emergency information sheet. Staff bring 3 days of food, water and supplies from the facility. If the stay is extended, the Administrator reorders medications through the pharmacy and restocks supplies from the vendors in Appendix D.`,"n"],
    ["3.5.4.6","Transporting records, medications and equipment",`${recs&&recs.name?recs.name+", the Records and Medication Coordinator,":"The Records and Medication Coordinator"} packs resident records, medication observation records, medications and needed medical equipment in labeled, sealed containers. Controlled medications are counted before leaving and on arrival. Refrigerated medications travel in a cooler with ice. These items go in the first vehicle with a staff member and stay in staff custody at all times.`,"n"],
-   ["3.5.4.7","When supplies are pre-positioned",`Pre-positioning begins when Palm Beach County is placed under a tropical storm or hurricane watch, or about 72 hours before expected impact. The Administrator orders early medication refills, checks supplies against the 3-day list, and arranges with the receiving facility to send extra food, water and supplies ahead of residents if evacuation is likely.`,"n"]]],
+   ["3.5.4.7","When supplies are pre-positioned",`Pre-positioning begins when ${CN()} is placed under a tropical storm or hurricane watch, or about 72 hours before expected impact. The Administrator orders early medication refills, checks supplies against the 3-day list, and arranges with the receiving facility to send extra food, water and supplies ahead of residents if evacuation is likely.`,"n"]]],
   ["3. Sheltering and re-entry",[
    ["3.6.1","Receiving residents from another facility",d.receive==="Yes"?`The administrators of both facilities confirm by phone before transport begins, including the number of residents and their care needs. On arrival, staff from both facilities count residents against the sending facility's emergency log, record their arrival, and escort them to the areas shown on the Additional Residents map. Evacuees stay on the sending facility's log, cared for by their own staff with this facility's support.`:"Not applicable; the facility does not receive evacuees from other facilities.","n"],
    ["3.6.2","Where evacuees are housed",d.receive==="Yes"?`Up to ${num("receiveN")||need("number")} additional residents stay in the ${fp&&fp.add.length?`${rlist(fp.add)} (${fp.addA} sq ft)`:"common areas"}, with cots or air mattresses as needed, as shown on the Additional Residents floor plan in Appendix E.`:"Not applicable.","n"],
@@ -816,7 +1047,7 @@ Transportation agreements: ${val("trans")||need("transportation")}${val("transNa
    ["3.6.4","Extra supplies for evacuees",`The facility keeps at least 3 days of food, water, medications and care supplies for its own residents and staff, and the sending facility brings 3 days of supplies for its residents. If more is needed, the facility restocks from the vendors in Appendix D.`,"n"],
    ["3.6.5","24-hour operations while receiving evacuees","Same as Section 3.2.2: 12-hour shifts around the clock, with the sending facility's staff caring for their own residents alongside this facility's staff.","n"],
    ["3.6.6","Notifying AHCA to operate over capacity",`Before or as soon as possible after accepting evacuees that would put the facility over its licensed capacity of ${beds||"—"}, the Administrator notifies the AHCA area office and records the overcapacity status in HFRS, as allowed under s. 408.821, F.S. The facility returns to licensed capacity as soon as evacuees can go home or move to another facility.`,"n"],
-   ["3.7.1","Authorization to re-enter",`Residents return only after Palm Beach County Emergency Management and local officials say the area is safe, and after AHCA approval when required. The Administrator monitors county announcements and calls the AHCA area office before returning.`,"n"],
+   ["3.7.1","Authorization to re-enter",`Residents return only after ${CEM()} and local officials say the area is safe, and after AHCA approval when required. The Administrator monitors county announcements and calls the AHCA area office before returning.`,"n"],
    ["3.7.2","Inspecting the facility for damage",`When local officials say it is safe, the Administrator inspects the building, roof, utilities, water, fire alarm, smoke alarms and generator before residents return. ${val("fireAHJ")||"The fire department"}, the building department or a licensed contractor is asked to inspect any damage. The extent of damage and whether the facility can safely house and care for residents are reported to AHCA through HFRS and to county emergency management.`,"n"],
    ["3.7.3","Bringing residents home",`Residents return by the same transportation used to evacuate (${val("transName")||val("trans")||"see Section 3.5.4.1"}), with the same head count against the emergency log before leaving and on arrival.`,"n"],
    ["3.7.4","Re-contacting staff and contracted workers",`The Administrator calls and texts all staff and contracted workers using the roster in Appendix B to confirm their availability and restore the normal schedule.`,"n"]]],
@@ -830,9 +1061,9 @@ Transportation agreements: ${val("trans")||need("transportation")}${val("transNa
   ["Appendix C: SOPs",sops()],
   ["5. Appendices",[
    ["5.1.1","Legal authorities","Chapter 252, Florida Statutes (Emergency Management)\nChapter 408, Part II, Florida Statutes, including s. 408.821\nChapter 429, Part I, Florida Statutes\nChapter 419, Florida Statutes\nChapter 59A-35, Florida Administrative Code\nChapter 59A-36, Florida Administrative Code, including Rules 59A-36.019 and 59A-36.025"],
-   ["5.1.2","Reference materials","AHCA Minimum Emergency Management Planning Criteria for Assisted Living Facilities (AHCA Form 3180-5006)\nPalm Beach County Division of Emergency Management, Healthcare CEMP program guidance\nNational Hurricane Center (nhc.noaa.gov) and National Weather Service\nPalm Beach County Know Your Zone and FEMA Flood Map Service Center"],
+   ["5.1.2","Reference materials","AHCA Minimum Emergency Management Planning Criteria for Assisted Living Facilities (AHCA Form 3180-5006)\n"+CEM()+", healthcare CEMP program guidance\nNational Hurricane Center (nhc.noaa.gov) and National Weather Service\nFlorida Division of Emergency Management Know Your Zone and FEMA Flood Map Service Center"],
    ["5.2.2","Roster of key disaster roles",team.map(p=>`${p.name||need("name")} – ${p.role}\nPhone: ${p.phone||need("phone")}  Email: ${p.email||need("email")}${p.home?"\nAddress: "+p.home:""}`).join("\n\n"),"r"],
-   ["5.2.3","Emergency service contacts",`${vRows.join("\n")||need("vendors")}\nPalm Beach County Division of Emergency Management: 561-712-6400\nAHCA area office, Delray Beach: 561-381-5840\nPolice, fire and EMS: 911`,"r"]]]];
+   ["5.2.3","Emergency service contacts",`${vRows.join("\n")||need("vendors")}\n${CEM()}${CTY().ph?": "+CTY().ph:""}\nAHCA area office, ${AHCA().city}${AHCA().ph?": "+AHCA().ph:""}\nPolice, fire and EMS: 911`,"r"]]]];
   if(!raw&&d.custom)S.forEach(sc=>sc[1].forEach(it=>{const c=d.custom[it[0]];if(c&&c.text)it[2]=c.text}));
   return S;
 }
@@ -841,8 +1072,9 @@ const markNeeds=a=>esc(a).replace(/\[needs: [^\]]+\]/g,m=>`<mark>${m}</mark>`);
 function custBox(j,n){const c=(d.custom||{})[n];return `<label for="cuT-${j}"><b>What's specific about your facility here?</b> A few words is enough.</label><textarea id="cuT-${j}" rows="3" placeholder="e.g., during Hurricane Milton we moved residents to the hallway and ran the generator for 3 days">${esc(c&&c.note||"")}</textarea><div class="row2"><button type="button" class="btn ai sm" data-cuw="${j}">✨ Write it for me</button>${c&&c.text?`<button type="button" class="btn ghost sm" data-cureset="${j}">Use the standard answer</button>`:""}<span class="status" id="cuS-${j}"></span></div>`}
 function renderItems(){
   const S=answers();if(sec>=S.length)sec=0;const mode=d.ansMode||"walk",renew=d.mode!=="new";
-  $("#ansModes").innerHTML=`<button type="button" data-amode="walk" aria-pressed="${mode==="walk"}">Walk me through the portal</button><button type="button" data-amode="list" aria-pressed="${mode==="list"}">Browse by section</button>`;
-  $("#ansLead").textContent=mode==="walk"?"Open the county portal in another window. We show one item at a time in the portal's order: copy it, paste it, move on. Anything highlighted still needs your input.":renew?"Items tagged “Update yearly” are the ones the county expects you to re-check. Use ✨ Customize to add something specific in a few words; AI writes the full answer.":"Every answer is written from your facility's details. Use ✨ Customize to add something specific in a few words; AI writes the full answer.";
+  const PA=CTY().portalAnswers;$("#ansH1").textContent=PA?"Portal answers":"Your written plan";$("#ansEyebrow").textContent=PA?"Copy and paste":`Written for ${CN()}`;
+  $("#ansModes").innerHTML=`<button type="button" data-amode="walk" aria-pressed="${mode==="walk"}">${PA?"Walk me through the portal":"Go item by item"}</button><button type="button" data-amode="list" aria-pressed="${mode==="list"}">Browse by section</button>`;
+  $("#ansLead").textContent=!PA?`Every answer is written from your facility's details, in the order of AHCA's criteria (Form 3180-5006). Download the full plan as one document with the criteria crosswalk filled in, or review each item and use ✨ Customize to add something specific.`:mode==="walk"?"Open the county portal in another window. We show one item at a time in the portal's order: copy it, paste it, move on. Anything highlighted still needs your input.":renew?"Items tagged “Update yearly” are the ones the county expects you to re-check. Use ✨ Customize to add something specific in a few words; AI writes the full answer.":"Every answer is written from your facility's details. Use ✨ Customize to add something specific in a few words; AI writes the full answer.";
   if(mode==="walk"){const flat=[];S.forEach(([h,its],si)=>its.forEach((it,j)=>flat.push([si,j,h,...it])));let i=Math.max(0,Math.min(d.walkI||0,flat.length-1));d.walkI=i;const [si,j,h,n,q,a]=flat[i];sec=si;const c=(d.custom||{})[n];
     $("#secTabs").innerHTML="";
     $("#items").innerHTML=`<div class="walk card"><div class="wtop"><span>${esc(h)}</span><span>${i+1} of ${flat.length}</span></div><div class="meter"><i style="width:${(i+1)/flat.length*100}%"></i></div><div class="num">${esc(n)}</div><div class="q">${esc(q)}${c&&c.text?'<span class="cbadge">✨ Customized</span>':""}</div><div class="a" id="a-${j}">${markNeeds(a)}</div>
@@ -887,7 +1119,7 @@ function attachments(){
   ["F","Approved fire safety plan (with the Fire Evacuation map)","F - Fire Plan"],["F",`Fire plan approval letter from ${val("fireAHJ")||"your fire authority"}, valid one year from its date`,"F - Fire Plan Approval"],
   ["G","Emergency Environmental Control Plan with the Protected Space map; same fuel, generator and license number as the CEMP; attestation signed","G - EECP"],["G","EECP approval letter","G - EECP Approval"],
   ["H","AHCA license copy","H - AHCA License"],["H","Emergency log template with THIS facility's name (name, date of birth, medications, allergies, diagnoses, responsible party; no Social Security numbers)","H - Emergency Log"],
-  ["H","HFRS registration screenshot","H - HFRS Registration"],["3.4.7","AlertPBC registration proof","AlertPBC Registration"]];
+  ["H","HFRS registration screenshot","H - HFRS Registration"],["3.4.7","Emergency alert registration proof","Alert Registration"]];
   let done={};try{done=JSON.parse(localStorage.getItem(KEY+"-att")||"{}")}catch(e){}
   $("#att").innerHTML=L.map((x,i)=>{const fn=`${s} - ${x[2]} - ${y}.pdf`;return `<label><input type="checkbox" data-att="${esc(fn)}" ${done[fn]?"checked":""}><span><b>${esc(x[0]==="Cover"||x[0]==="3.4.7"?x[0]:"Appendix "+x[0])}</b> · ${esc(x[1])}<br><code>${esc(fn)}</code></span></label>`}).join("");
 }
@@ -895,10 +1127,10 @@ function letter(){
   const ic=byRole(ROLES[0]);const today=new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
   return `${today}
 
-Palm Beach County Office of Emergency Management
-Healthcare CEMP Program
-20 S. Military Trail
-West Palm Beach, FL 33415
+${CEM()}
+Healthcare CEMP Review
+${coAddr()[0]||need("county office address")}
+${coAddr()[1]}
 
 Re: ${d.mode==="new"?"New":"Annual"} Comprehensive Emergency Management Plan – ${val("name")||need("facility")}, AHCA license ${val("lic")||"pending"}
 
@@ -916,12 +1148,42 @@ Sincerely,
 ______________________________
 ${ic?.name||need("administrator")}, Administrator`;
 }
+function subSteps(){const c=CTY(),L=[],lk=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`;
+ if(c.n==="Palm Beach"){L.push(`Sign in to the county's CEMP portal: ${lk("https://pbc.gov/ex/cemp-portal","pbc.gov/ex/cemp-portal")}. First time? Register at pbc.gov/ecportal and complete the county's onboarding.`,`Paste each answer from <button type="button" class="link" data-nav="answers">Portal answers</button> into the matching item.`,"Upload the files in the list, with those names.",`Pay the $93.75 review fee${d.mode==="new"?" (the EECP review, $62.50, is separate)":""}.`)}
+ else{const how={portal:"through the county's online portal",invite:"through the county's invitation-only portal",email:"by email",form:"through the county's online submission form",mail:"in person or by mail",ask:"the way the county's healthcare CEMP page describes"}[c.m]||"to the county emergency management office";
+  L.push(`<button type="button" class="link" data-plandoc="word">Download your full plan</button>. It follows AHCA's criteria (Form 3180-5006) item by item, with the criteria crosswalk filled in.`);
+  (c.steps||[]).forEach(x=>L.push(esc(x)));
+  if(!c.m)L.push(`Call ${esc(CEM())}${c.ph?" at "+esc(c.ph):""} and ask how it takes healthcare CEMPs (portal, email or paper), and whether it has its own version of the AHCA criteria.`);
+  if(!(c.steps||[]).length)L.push(`Send the plan ${how}${c.email?`: ${lk("mailto:"+c.email,c.email)}`:""}.`);L.push(`Check the latest instructions on the ${lk(c.link||c.em,c.link?"county's healthcare CEMP page":"county emergency management website")} before you send it.`);
+  L.push("Include the attachments in the list, in that order. Unless the county asks for separate files, combine everything into one PDF with numbered pages and no password.");
+  L.push(c.fee?`Review fee: ${esc(c.fee)}.`:"Pay the county's review fee when invoiced (counties set it under Chapter 27P-20, F.A.C.).")}
+ L.push("Watch for comments. Counties have up to 60 days for a first review, so answer comments quickly.");
+ return L.map(x=>`<li>${x}</li>`).join("")}
+function whereCard(){const c=CTY();return `<p><b>${esc(CEM())}</b>${c.ph?` · ${esc(c.ph)}`:""}</p><p>${c.what&&c.what!==CEM()?esc(c.what):c.m?"":"Call the office and ask how it takes healthcare CEMPs."}</p><p><a href="${c.link||c.em}" target="_blank" rel="noopener">${c.link?"Healthcare CEMP page":"County emergency management website"}</a>${c.email?` · <a href="mailto:${c.email}">${esc(c.email)}</a>`:""}</p>${c.n==="Palm Beach"?`<p>Plan status and meetings: 561-712-6362</p>`:""}<p class="hint">Wrong county? Change it under Facility details.</p>`}
+function planHTML(){const S=answers(),nm=val("name")||"[Facility name]",y=new Date().getFullYear();
+ const cross=S.flatMap(([h,its])=>its.map(([n,q])=>`<tr><td>${esc(n)}</td><td>${esc(q)}</td><td>Section ${esc(n)}</td></tr>`)).join("");
+ const body=S.map(([h,its])=>`<h2>${esc(h)}</h2>`+its.map(([n,q,a])=>`<h3>${esc(n)} ${esc(q)}</h3><p>${esc(a).replace(/\n/g,"<br>")}</p>`).join("")).join("");
+ const apps=[["A","Legal authorities and references (Section 5.1)"],["B","Organizational chart, key personnel roster and emergency contacts"],["C","Standard operating procedures by hazard"],["D","Agreements: receiving facilities, transportation and vendors"],["E","Maps: location, evacuation routes with directions, floor plan with evacuee space"],["F","Fire safety plan and its approval letter"],["G","Emergency Environmental Control Plan and prior approval letter"],["H","Health Facility Reporting System registration and other support material"]].map(([k,t])=>`<tr><td>Appendix ${k}</td><td>${esc(t)}</td></tr>`).join("");
+ const extras=(CTY().extras||[]).length?`<h3>${esc(CN())} also asks for</h3><ul>${CTY().extras.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
+ return `<html><head><meta charset="utf-8"><title>${esc(nm)} CEMP ${y}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.4;color:#111}h1{font-size:22pt;margin:0 0 6pt}h2{font-size:14pt;margin:18pt 0 6pt;border-bottom:1px solid #999;padding-bottom:3pt;page-break-after:avoid}h3{font-size:11pt;margin:10pt 0 2pt;page-break-after:avoid}p{margin:0 0 6pt}table{border-collapse:collapse;width:100%;font-size:10pt}td,th{border:1px solid #999;padding:3pt 5pt;vertical-align:top;text-align:left}.cover{text-align:center;padding:120pt 0;page-break-after:always}.cover p{font-size:13pt}.pb{page-break-before:always}mark{background:#fde68a}@media print{body{margin:0.6in}}</style></head><body>
+ <div class="cover"><h1>Comprehensive Emergency Management Plan</h1><p><b>${esc(nm)}</b></p><p>${esc(val("addr")||"[Street]")}, ${esc(val("city")||"[City]")}, FL ${esc(val("zip")||"")}</p><p>${esc(CN())} · AHCA license ${esc(val("lic")||"pending")} · ${esc(num("beds")||"")} licensed beds</p><p>Prepared for ${esc(CEM())}, ${y}</p><p style="font-size:10pt;margin-top:40pt">Written to the Minimum Emergency Management Planning Criteria for Assisted Living Facilities, AHCA Form 3180-5006 (Rule 59A-36.019, F.A.C.)</p></div>
+ <h2>Cover letter</h2><p>${esc(letter()).replace(/\n/g,"<br>")}</p>
+ <h2 class="pb">AHCA criteria crosswalk</h2><p>Each planning criterion is answered in the plan section with the same number.</p><table><tr><th>Item</th><th>Planning criteria</th><th>Location in this plan</th></tr>${cross}</table>
+ <div class="pb"></div>${body.replace(/\[needs: [^\]]+\]/g,m=>`<mark>${m}</mark>`)}
+ <h2 class="pb">Appendices</h2><table>${apps}</table>${extras}
+ </body></html>`}
+async function planDoc(kind){const html=planHTML(),nm=(val("short")||val("name")||"Facility")+` - CEMP - ${new Date().getFullYear()}`;
+ if(kind==="print"){const w=window.open("","_blank");if(!w){$("#status").textContent="Your browser blocked the new window. Allow pop-ups for this site, or use Download.";return}w.document.write(html.replace("</body>","<script>setTimeout(()=>print(),400)<\/script></body>"));w.document.close();return}
+ const blob=new Blob([html],{type:"application/msword"}),dl=window.__dl;
+ if(dl){try{await dl.save({filename:nm+".doc",data:blob});$("#status").textContent="Download started.";return}catch(e){}}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nm+".doc";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},600);const st=$("#status");if(st)st.textContent="Word file downloaded. Open it, check anything highlighted, then save it as a PDF."}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-plandoc]");if(b){e.preventDefault();planDoc(b.dataset.plandoc)}});
 function renderCards(){
   const beds=num("beds"),plan=Math.ceil(beds*.8),needSq=plan*20,gas=val("fuel").startsWith("Piped");
   const appr=has(d.appr)?new Date(Date.parse(d.appr)):null,due=appr?new Date(appr.getFullYear()+1,appr.getMonth(),appr.getDate()):null;
   $("#cards").innerHTML=`<div class="card"><h3>Generator math</h3><p>${plan||"—"} planned residents (80% of ${beds||"—"} beds) × 20 sq ft</p><div class="big ${beds&&num("cooled")>=needSq?"good":"bad"}">${num("cooled")} / ${needSq||"—"} sq ft</div><p>Fuel: <b class="${gas||num("fuelHrs")>=48?"good":"bad"}">${gas?"piped natural gas":num("fuelHrs")+" of 48 hours on site"}</b></p></div>
-  <div class="card"><h3>Fees and dates</h3><div class="big">$93.75</div><p>CEMP review (3 hours), effective April 1, 2026. EECP review: $62.50.</p><p>${has(d.planExp)?`Plan expires <b>${fdate(d.planExp)}</b>. Submit by <b>${new Date(Date.parse(d.planExp)-75*864e5).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</b>: first reviews take up to 60 days, revisions up to 15.`:due?`Next renewal: <b>${due.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</b>`:"New facility: EECP must be approved before the CEMP."}</p><p>The EECP must be fully rewritten for each review.</p></div>
-  <div class="card"><h3>Where it goes</h3><p>Submit in the county's online CEMP portal (onboarding required). Returning users: <a href="https://pbc.gov/ex/cemp-portal">pbc.gov/ex/cemp-portal</a>.</p><p>Plan status and meetings: 561-712-6362 · Submission: 561-712-6400</p><p>The portal's facility page also holds your license number and capacity; keep them filled in.</p></div>`;
+  <div class="card"><h3>Fees and dates</h3><div class="big">${isPBC()?"$93.75":"Review fee"}</div><p>${isPBC()?"CEMP review (3 hours), effective April 1, 2026. EECP review: $62.50.":esc(CTY().fee||"Each county sets its own review fee under Chapter 27P-20, F.A.C. Ask when you submit.")}</p><p>${has(d.planExp)?`Plan expires <b>${fdate(d.planExp)}</b>. Submit by <b>${new Date(Date.parse(d.planExp)-75*864e5).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</b>: first reviews take up to 60 days, revisions up to 15.`:due?`Next renewal: <b>${due.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</b>`:"New facility: EECP must be approved before the CEMP."}</p><p>The EECP must be fully rewritten for each review.</p></div>
+  <div class="card"><h3>Where it goes</h3>${whereCard()}</div>`;
 }
 function refresh(fromRoutes){if(fromRoutes===true&&VIEW==="plan"&&STEPS[step].t==="Evacuation"&&!$("#form").contains(document.activeElement))setTimeout(renderForm,0);renderPanel();renderItems();renderCards();save();window.ATT&&window.ATT.list();renderSteps();renderChrome();if(["home","roadmap","submit"].includes(VIEW)&&!(document.activeElement&&document.activeElement.id==="homeAddr"))renderView(VIEW)}
 function render(){renderForm();refresh()}
@@ -947,7 +1209,7 @@ const copy=async(txt,msg)=>{try{await navigator.clipboard.writeText(txt);$("#sta
 $("#items").addEventListener("click",async e=>{const t=e.target;
   if(t.dataset.copy!==undefined){const j=+t.dataset.copy;copy($("#a-"+j).textContent,"Copied "+answers()[sec][1][j][0]+".");t.textContent="Copied";setTimeout(()=>t.textContent="Copy",1500)}
   if(t.dataset.ai!==undefined&&AI){const j=+t.dataset.ai,[n,q,a]=answers()[sec][1][j],box=$("#a-"+j);if(t.disabled)return;t.disabled=true;const old=box.textContent;box.textContent="Thinking...";
-    const prompt=`You are helping a small Florida assisted living facility (${num("beds")||6} beds, Palm Beach County) answer item ${n} ("${q}") of its Comprehensive Emergency Management Plan under AHCA's Minimum Emergency Management Planning Criteria. Improve this answer so it is specific, clear and complete for a county reviewer. Rules: keep it under 170 words; plain text, no markdown; do not invent names, phone numbers, dates, vendors or agreements; keep any [needs: ...] text as is; use the facility facts given.\nFacts: incident commander ${byRole(ROLES[0])?.name||"unknown"}, alternate ${byRole(ROLES[1])?.name||"unknown"}, evacuation zone ${val("zone")}, fuel ${val("fuel")}, receiving facility ${val("host1")||"unknown"}.\nCurrent answer:\n${old}`;
+    const prompt=`You are helping a small Florida assisted living facility (${num("beds")||6} beds, ${CN()}) answer item ${n} ("${q}") of its Comprehensive Emergency Management Plan under AHCA's Minimum Emergency Management Planning Criteria. Improve this answer so it is specific, clear and complete for a county reviewer. Rules: keep it under 170 words; plain text, no markdown; do not invent names, phone numbers, dates, vendors or agreements; keep any [needs: ...] text as is; use the facility facts given.\nFacts: incident commander ${byRole(ROLES[0])?.name||"unknown"}, alternate ${byRole(ROLES[1])?.name||"unknown"}, evacuation zone ${val("zone")}, fuel ${val("fuel")}, receiving facility ${val("host1")||"unknown"}.\nCurrent answer:\n${old}`;
     try{const r=await AI(prompt,{modelTier:"default",onText:({text})=>{box.textContent=text}});box.textContent=r.text;$("#status").textContent="Claude's version is shown; review it before copying."}
     catch(err){box.textContent=old;$("#status").textContent=err&&err.code==="rate_limited"?"Too many requests; try again shortly.":"Claude couldn't help with this item right now.";if(err&&err.code==="not_granted")AI=null}
     t.disabled=false}});
@@ -970,7 +1232,7 @@ function runLookup(a){
    .catch(err=>{mark();LOOK_HTML=`<li><span class="no">!</span><span>Filled street, city and ZIP. ${esc(err.name==="AbortError"?"A records source took too long; click Look it up again.":/fetch|network|Failed/i.test(err.message)?"The public-records lookup is blocked when the tool runs inside Claude. Open the downloaded ALF-CEMP-Builder.html file (or the hosted website) to fill the rest automatically.":err.message)}</span></li>`})
    .finally(()=>{LOOKING=false;renderForm();refresh();window.ATT&&window.ATT.autoRoutes&&window.ATT.autoRoutes()});
 }
-function blankData(mode){return {mode,started:true,team:[{role:ROLES[0],onsite:"Yes"},{role:ROLES[1],onsite:"Yes"}],vend:VROLES.slice(0,4).map(r=>({role:r,ok:"Yes"})),ex:[{month:"January",type:XTYPES[3]},{month:"July",type:XTYPES[1]}],ll:[{}],gen:"Permanent standby",genCover:"Entire facility",fuel:"Piped natural gas",days:3,water:2,epz:"Within the 50-mile zone",zone:"None",interp:"No",flood:"X",trans:"Staff-owned vehicles under signed agreements",receive:"Yes",alert:"No",hfrsProof:"No",maps:"No",noElec:"No",spec:"None",constr:"CBS (concrete block)",trainMonth:"May",beds:6}}
+function blankData(mode){return {mode,started:true,team:[{role:ROLES[0],onsite:"Yes"},{role:ROLES[1],onsite:"Yes"}],vend:VROLES.slice(0,4).map(r=>({role:r,ok:"Yes"})),ex:[{month:"January",type:XTYPES[3]},{month:"July",type:XTYPES[1]}],ll:[{}],gen:"Permanent standby",genCover:"Entire facility",fuel:"Piped natural gas",days:3,water:2,epz:"Not within the 50-mile zone",zone:"None",county:"",interp:"No",flood:"X",trans:"Staff-owned vehicles under signed agreements",receive:"Yes",alert:"No",hfrsProof:"No",maps:"No",noElec:"No",spec:"None",constr:"CBS (concrete block)",trainMonth:"May",beds:6}}
 function readiness(){const C=checks(),real=C.filter(c=>!(c.lvl==="tip"&&["oxy","dem"].includes(c.k)));return {C,pct:Math.round(real.filter(c=>c.ok).length/real.length*100),stop:C.filter(c=>!c.ok&&c.lvl==="stop").length,fix:C.filter(c=>!c.ok&&c.lvl==="fix").length}}
 const ATTS=()=>window.ATT&&window.ATT.stats?window.ATT.stats():{ready:0,total:15,up:0};
 const FLOOR_OK=()=>!!(window.ATT&&window.ATT.floorReady&&window.ATT.floorReady());
@@ -995,7 +1257,7 @@ const ROAD=[
   ["Sign two mutual aid agreements","The county requires two current agreements with other assisted living facilities. Hosts outside your evacuation zone are best.",{open:"mutual1",l:"Write the agreements"},()=>!!(val("host1")&&val("host2"))],
   ["Sign transportation and vendor agreements","Transportation, generator service, fuel, food and water, and pharmacy. Each gets a one-page agreement.",{open:"transport",l:"Write transportation agreements"}]]},
  {t:"Register for alerts and reporting",s:"Both need screenshots in the CEMP.",i:[
-  ["Register with AlertPBC","The county's free emergency alerts. Screenshot the confirmation for item 3.4.7.",{open:"proof",l:"What to capture"},()=>d.alert==="Yes"],
+  ["Register for county emergency alerts","Your county's free emergency alert system. Screenshot the confirmation for item 3.4.7.",{open:"proof",l:"What to capture"},()=>d.alert==="Yes"],
   ["Register in AHCA's Health Facility Reporting System (HFRS)","You report your status here during emergencies. Screenshot your registration for item 5.8.1.",{open:"proof",l:"What to capture"},()=>d.hfrsProof==="Yes"]]},
  {t:"Build and submit the CEMP",s:"First reviews take up to 60 days, so start early.",i:[
   ["Answer the plan questions","Seven short groups. The address lookup fills about 16 answers for you.",{go:"plan",l:"Facility details"},()=>readiness().stop===0],
@@ -1015,7 +1277,7 @@ const actBtn=(a,prim)=>{if(!a)return "";const c=prim?"btn":"btn ghost sm";if(a.o
 function renderRoadmap(){
   d.road=d.road||{};const {t,dn}=roadStats();
   const cur=ROAD.findIndex((p,pi)=>p.i.some((x,ii)=>!roadDone(pi,ii))),nt=cur>=0?ROAD[cur].i.findIndex((x,ii)=>!roadDone(cur,ii)):-1;
-  $("#v-roadmap").innerHTML=`<div class="vhead"><p class="eyebrow">New facility</p><h1>Startup roadmap</h1><p class="lead">The emergency-planning side of opening an assisted living facility in Palm Beach County, in the order that saves you time. Check steps off as you go; each button jumps to the part of this tool that does the work. Some steps check themselves off when you finish them here.</p></div>
+  $("#v-roadmap").innerHTML=`<div class="vhead"><p class="eyebrow">New facility</p><h1>Startup roadmap</h1><p class="lead">The emergency-planning side of opening an assisted living facility in ${CN()}, in the order that saves you time. Check steps off as you go; each button jumps to the part of this tool that does the work. Some steps check themselves off when you finish them here.</p></div>
   <div class="rm-top"><div class="card"><div class="score"><b>${dn}/${t}</b><span>steps done</span></div><div class="meter"><i style="width:${Math.round(dn/t*100)}%"></i></div></div>
   ${cur>=0?`<div class="card"><p class="eyebrow" style="margin:0">Your next step</p><h3 style="font-size:20px;margin:6px 0">${esc(ROAD[cur].i[nt][0])}</h3><p class="hint" style="margin:0 0 12px">${esc(ROAD[cur].i[nt][1])}</p>${actBtn(ROAD[cur].i[nt][2],true)}</div>`:`<div class="card"><h3>Every step is done</h3><p class="hint">Next year, switch to Annual renewal on the Overview.</p></div>`}</div>
   ${ROAD.map((p,pi)=>{const k=p.i.filter((x,ii)=>roadDone(pi,ii)).length,done=k===p.i.length;return `<details class="phase${done?" done":""}${pi===cur?" cur":""}"${pi===cur?" open":""}><summary><span class="pn">${done?"✓":pi+1}</span><span><h3>${esc(p.t)}</h3><small>${esc(p.s)}</small></span><small>${k} of ${p.i.length}</small></summary>${p.i.map((x,ii)=>{const key=pi+"-"+ii,au=roadAuto(pi,ii),on=roadDone(pi,ii);return `<div class="task${on?" done":""}"><input type="checkbox" id="rm-${key}" data-road="${key}" ${on?"checked":""} ${au?"disabled":""}><div><label for="rm-${key}"><b>${esc(x[0])}</b>${au?' <span class="autotag">· done in this tool</span>':""}</label><p>${esc(x[1])}</p>${x[2]?`<div class="acts">${actBtn(x[2])}</div>`:""}</div></div>`}).join("")}</details>`}).join("")}
@@ -1027,18 +1289,18 @@ function pathSteps(){const R=readiness(),S=ATTS(),fl=FLOOR_OK(),rs=roadStats(),L
   L.push({k:"plan",t:"Answer the facility questions",s:`${R.pct}% of reviewer checks met${R.stop?` · ${R.stop} would get the plan sent back`:""}`,done:R.stop===0&&R.fix===0});
   L.push({k:"floor",t:"Draw the floor plan and four maps",s:fl?"Maps ready":"No floor plan? We build one from public records",done:fl});
   L.push({k:"files",t:"Prepare the attachments",s:`${S.ready} of ${S.total} ready · ${S.up} uploaded`,done:S.ready===S.total});
-  L.push({k:"answers",t:"Copy the answers into the portal",s:"In the portal's own numbering, 1.2.1 to 5.8.1",done:false});
-  L.push({k:"submit",t:"Submit and pay",s:"Final check and upload order · $93.75 review fee",done:false});
+  L.push({k:"answers",t:CTY().portalAnswers?"Copy the answers into the portal":"Download your written plan",s:CTY().portalAnswers?"In the portal's own numbering, 1.2.1 to 5.8.1":"In AHCA's criteria order, with the crosswalk filled in",done:false});
+  L.push({k:"submit",t:"Submit and pay",s:isPBC()?"Final check and upload order · $93.75 review fee":`How ${CN()} takes plans, and the final check`,done:false});
   return L}
 function renderSubmit(){const R=readiness(),S=ATTS(),items=window.ATT&&window.ATT.items?window.ATT.items():[];
   $("#submitBody").innerHTML=`<div class="sgrid"><div class="card"><h3 style="font-size:19px;margin-bottom:8px">Final check</h3>
   ${R.stop?`<p class="bad" style="margin:.3em 0"><b>${R.stop} item${R.stop>1?"s":""} would get the plan sent back.</b></p>`:`<p class="good" style="margin:.3em 0"><b>Nothing that would get the plan sent back.</b></p>`}
   <p style="margin:.3em 0">${R.fix} more to check · ${S.ready} of ${S.total} attachments ready · ${S.up} marked uploaded</p>${R.stop||R.fix?`<button type="button" class="btn sm" data-nav="plan">Fix them</button>`:""}
-  <h3 style="font-size:17px;margin:20px 0 6px">How to submit</h3><ol class="olist"><li>Sign in to the county's CEMP portal: <a href="https://pbc.gov/ex/cemp-portal">pbc.gov/ex/cemp-portal</a>. First time? Complete the county's onboarding.</li><li>Paste each answer from <button type="button" class="link" data-nav="answers">Portal answers</button> into the matching item.</li><li>Upload the files in the list, with those names.</li><li>Pay the $93.75 review fee${d.mode==="new"?" (the EECP review, $62.50, is separate)":""}.</li><li>Watch for comments. The first review takes up to 60 days, and each revision up to 15, so answer comments quickly.</li></ol></div>
+  <h3 style="font-size:17px;margin:20px 0 6px">How to submit in ${esc(CN())}</h3><ol class="olist">${subSteps()}</ol></div>
   <div class="card"><h3 style="font-size:19px;margin-bottom:8px">Upload list</h3><ul class="ulist">${items.map(x=>`<li><code>${esc(x.file)}.pdf</code><span class="st ${x.up?"up":x.ready?"ok":"no"}">${x.up?"Uploaded":x.ready?"Ready":"Needs info"}</span></li>`).join("")}</ul>
-  <p class="hint">Also upload what only you have: the AHCA license copy${d.mode==="new"?" (once issued)":""}, the EECP approval letter, the fire plan approval letter, and the AlertPBC and HFRS screenshots.</p><button type="button" class="btn ghost sm" data-nav="files">Open documents</button></div></div>`}
+  <p class="hint">Also upload what only you have: the AHCA license copy${d.mode==="new"?" (once issued)":""}, the EECP approval letter, the fire plan approval letter, and the emergency alert and HFRS screenshots.${(CTY().extras||[]).length?`</p><p class="hint"><b>${esc(CN())} also asks for:</b> ${esc(CTY().extras.join("; "))}.`:""}</p><button type="button" class="btn ghost sm" data-nav="files">Open documents</button></div></div>`}
 const VIEWS=[["home","Overview"],["roadmap","Roadmap"],["plan","Details"],["floor","Floor plan"],["files","Documents"],["answers","Portal answers"],["submit","Submit"]];
-const visViews=()=>VIEWS.filter(([k])=>(k!=="roadmap"||d.mode==="new")&&(d.started||k==="home"));
+const visViews=()=>VIEWS.filter(([k])=>(k!=="roadmap"||d.mode==="new")&&(d.started||k==="home")).map(([k,l])=>[k,k==="answers"&&!CTY().portalAnswers?"Your plan":l]);
 function renderSteps(){const C=checks().filter(c=>!c.ok&&c.lvl!=="tip");$("#steps").innerHTML=STEPS.map((x,i)=>{const k=C.filter(c=>FSTEP[c.k]===i).length;return `<button type="button" data-s="${i}" aria-current="${i===step}"><span class="n">${i+1}</span>${esc(x.t)}${k?`<span class="cnt" title="${k} to fix">${k}</span>`:""}</button>`}).join("")}
 function renderView(k){if(k==="home")renderHome();if(k==="roadmap")renderRoadmap();if(k==="plan"){renderForm();renderPanel()}if(k==="floor"&&window.ATT)window.ATT.floorView($("#floorView"));if(k==="files"&&window.ATT)window.ATT.list();if(k==="answers")renderItems();if(k==="submit"){renderSubmit();renderCards()}}
 function go(k,noFocus){if(!visViews().some(v=>v[0]===k))k="home";VIEW=k;document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+k);renderView(k);renderNav();try{history.replaceState(null,"","#"+k)}catch(e){}window.scrollTo(0,0);
@@ -1070,19 +1332,19 @@ function navState(){const R=readiness(),S=ATTS(),fl=FLOOR_OK(),rs=roadStats(),A2
  const done={home:!!(d.started&&d.lat),roadmap:rs.dn===rs.t,plan:R.stop===0&&R.fix===0,floor:fl,files:S.ready===S.total,answers:A2.done===A2.total,submit:false};
  return {R,S,pct,sub,done}}
 function renderNav(){const vs=visViews(),st=navState();$("#side").hidden=!d.started;
- $("#side").innerHTML=vs.map(([k])=>`<button type="button" class="bb${st.done[k]?" done":""}" data-nav="${k}" aria-current="${VIEW===k?"page":"false"}" title="${esc(st.sub[k])}"><span class="c">${ICON(VICON[k])}</span>${st.done[k]&&VIEW!==k?'<span class="tick" aria-label="done">✓</span>':""}<span class="l">${esc(SHORT[k])}</span></button>`).join("")}
+ $("#side").innerHTML=vs.map(([k])=>`<button type="button" class="bb${st.done[k]?" done":""}" data-nav="${k}" aria-current="${VIEW===k?"page":"false"}" title="${esc(st.sub[k])}"><span class="c">${ICON(VICON[k])}</span>${st.done[k]&&VIEW!==k?'<span class="tick" aria-label="done">✓</span>':""}<span class="l">${esc(k==="answers"&&!CTY().portalAnswers?"Your plan":SHORT[k])}</span></button>`).join("")}
 function renderChrome(){const R=readiness();$("#tbPct").textContent=R.pct+"%";const arc=$("#tbArc");if(arc)arc.setAttribute("stroke-dasharray",`${R.pct} 100`);
- $("#tbFac").textContent=val("name")?`${val("name")}${val("city")?" · "+val("city"):""}`:d.started?(d.mode==="new"?"New facility":"Annual renewal"):"Palm Beach County assisted living";
+ $("#tbFac").textContent=val("name")?`${val("name")}${val("city")?" · "+val("city"):""}`:d.started?(d.mode==="new"?"New facility":"Annual renewal"):(d.county?CN()+" assisted living":"Florida assisted living");
  $("#tbReady").hidden=!d.started;$("#sampleNote").hidden=!isSample;
- $("#planLead").textContent=d.mode==="new"?"Seven short groups. Answer what you know; anything blank shows up as a gap on the right, so you can come back to it.":"Enter each fact once. The tool writes every portal answer, keeps names and roles consistent, and flags what county reviewers send back.";renderNav()}
+ $("#planLead").textContent=d.mode==="new"?"Seven short groups. Answer what you know; anything blank shows up as a gap on the right, so you can come back to it.":"Enter each fact once. The tool writes every answer, keeps names and roles consistent, and flags what county reviewers send back.";renderNav()}
 function renderHome(){
   const el=$("#v-home");
-  if(!d.started){el.innerHTML=`<div class="vhead"><p class="eyebrow">Palm Beach County · Assisted living</p><h1>Your CEMP, done in an afternoon.</h1><p class="lead">Type your address and we pull your zones, roads and building outline from public records. Then we write every portal answer, every attachment and all four floor plan maps for you.</p></div>
+  if(!d.started){el.innerHTML=`<div class="vhead"><p class="eyebrow">Florida · Assisted living · All 67 counties</p><h1>Your CEMP, done in an afternoon.</h1><p class="lead">Type your address and we pull your zones, roads and building outline from public records. Then we write every plan answer and every attachment for you, written for your county.</p></div>
    <div class="paths"><button type="button" class="path" data-start="new"><span class="ic">${ICON("build",28)}</span><h2>I'm opening a new facility</h2><p>A guided path from picking the house to submitting your first plan.</p><ul><li>Step-by-step startup roadmap</li><li>Sketch your floor plan, we make it official</li><li>Every agreement, map and log written for you</li></ul><span class="go">Start the guided setup →</span></button>
-   <button type="button" class="path alt" data-start="renew"><span class="ic">${ICON("refresh",28)}</span><h2>I'm renewing my plan</h2><p>Update what changed and resubmit with confidence.</p><ul><li>Flags anything that expires before review</li><li>Walks you through the portal item by item</li><li>Fresh attachments with this year's dates</li></ul><span class="go">Start my renewal →</span></button></div>
+   <button type="button" class="path alt" data-start="renew"><span class="ic">${ICON("refresh",28)}</span><h2>I'm renewing my plan</h2><p>Update what changed and resubmit with confidence.</p><ul><li>Flags anything that expires before review</li><li>Walks you through every item, in your county's order</li><li>Fresh attachments with this year's dates</li></ul><span class="go">Start my renewal →</span></button></div>
    <p class="hint" style="margin-top:20px">Everything you enter stays in this browser (<a href="/privacy/" target="_blank" rel="noopener">privacy</a>). Never enter resident names or health records.</p>`;return}
   const L=pathSteps(),nx=L.find(x=>!x.done)||L[L.length-1],isNew=d.mode==="new",st=navState();
-  const title={roadmap:"Startup roadmap",plan:"Facility details",floor:"Floor plan and maps",files:"Documents to upload",answers:"Portal answers",submit:"Submit to the county"};
+  const title={roadmap:"Startup roadmap",plan:"Facility details",floor:"Floor plan and maps",files:"Documents to upload",answers:CTY().portalAnswers?"Portal answers":"Your written plan",submit:"Submit to the county"};
   el.innerHTML=`<div class="hero"><div class="vhead" style="margin:0"><p class="eyebrow">${isNew?"New facility":"Annual renewal"}</p><h1>${val("name")?esc(val("name")):d.lat?"Your facility":"Let's start with your address."}</h1><p class="lead">${d.lat?"Pick up where you left off. Every section updates the others, so nothing gets typed twice.":"One address fills in about 16 answers from public records."}</p></div>
    <div class="search">${ICON("pin")}<input id="homeAddr" type="text" placeholder="Street, city, FL ZIP" value="${esc(d.lookAddr||(val("addr")?`${val("addr")}, ${val("city")}, FL ${val("zip")}`:""))}" aria-label="Facility address"><button type="button" class="btn" id="homeLook" ${LOOKING?"disabled":""}>${LOOKING?"Looking up…":d.lat?"Look up again":"Look it up"}</button></div>
    ${LOOK_HTML&&!LOOKING&&d._auto?`<details class="foundd"><summary>✓ Filled ${d._auto.length} answers from public records · see what we found</summary><ul class="found" id="foundHome">${LOOK_HTML}</ul></details>`:`<ul class="found" id="foundHome">${LOOK_HTML}</ul>`}</div>
@@ -1097,7 +1359,7 @@ function fpInfo(){const s=d.att&&d.att.floor;if(!s||!s.plan||s.mode==="upload")r
  return {cool,coolA:ar(cool),add,addA:ar(add),fam,exits:P.doors.filter(x=>x.exit!==false&&x.label&&x.kind!=="window").map(x=>x.label.toLowerCase()),interior:P.rooms.filter(r=>["hall","bath"].includes(r.t)),all:P.rooms.filter(r=>!["garage","porch"].includes(r.t)).length}}
 const rlist=rs=>{const a=[...new Set(rs.map(r=>r.name.replace(/\s+\d+$/,s=>s).toLowerCase()))];return a.length<=1?(a[0]||""):a.slice(0,-1).join(", ")+" and "+a[a.length-1]};
 function facts(){const t=arr("team").filter(p=>p.name).map(p=>`${p.name} (${p.role})`).join("; "),fp=fpInfo();
- return [`Facility: ${val("name")||"(name not set)"}, a ${num("beds")||"?"}-bed assisted living facility${val("spec")&&val("spec")!=="None"?" with a "+val("spec")+" license":""} at ${val("addr")}, ${val("city")}, FL ${val("zip")}, Palm Beach County.`,
+ return [`Facility: ${val("name")||"(name not set)"}, a ${num("beds")||"?"}-bed assisted living facility${val("spec")&&val("spec")!=="None"?" with a "+val("spec")+" license":""} at ${val("addr")}, ${val("city")}, FL ${val("zip")}, ${CN()}.`,
  `Building: built ${val("built")||"?"}, ${val("constr")||"?"}; hurricane evacuation zone ${val("zone")||"?"}; FEMA flood zone ${val("flood")||"?"}; ${val("elev")}.`,
  `Nearby: ${["roadN","roadS","roadE","roadW"].map(k=>val(k)).filter(Boolean).join("; ")}${val("hwy")?"; "+val("hwy"):""}.`,
  `Team: ${t||"not entered"}. Minimum staff on site: ${num("minStaff")||"?"}.`,
@@ -1115,7 +1377,7 @@ async function aiWrite(prompt,onText){
 const AI_RULES="Rules: plain text only, no markdown, no headings, no bullet symbols unless the current answer uses them; write in the third person about the facility, present tense, the way a county plan reviewer expects; keep every specific name, number, address and date that still applies; do not invent names, phone numbers, dates, vendors, quantities, equipment or agreements that are not in the facts or the note; keep any text in [needs: ...] exactly as is.";
 const sentence=t=>{t=String(t||"").trim().replace(/\s+/g," ");if(!t)return "";t=t[0].toUpperCase()+t.slice(1);return /[.!?]$/.test(t)?t:t+"."};
 const lower1=t=>{t=String(t||"").trim();return t?t[0].toLowerCase()+t.slice(1):""};
-function llPrompt(r){return `Write a lessons-learned entry for item 2.1 of a Florida assisted living facility's Comprehensive Emergency Management Plan (Palm Beach County portal; AHCA Form 3180-5006 criteria). The same entry supports item 4.6 (after-action reports).
+function llPrompt(r){return `Write a lessons-learned entry for item 2.1 of a Florida assisted living facility's Comprehensive Emergency Management Plan (${CN()}; AHCA Form 3180-5006 criteria). The same entry supports item 4.6 (after-action reports).
 ${facts()}
 The administrator's notes:
 When: ${r.date||"(not given)"}
@@ -1130,7 +1392,7 @@ Keep it under 130 words. Be specific to this facility. The corrective action may
 function llOffline(r){return `What happened: ${sentence(`during ${r.event||"a recent event"}${r.date?` (${r.date})`:""}, ${lower1(r.lesson||"staff identified a gap in the plan")}`)}
 Lesson learned: ${sentence(`the plan needed a clear procedure for this so staff respond the same way every time`)}
 Corrective action: ${sentence(r.action||"the plan was updated")} Staff were trained on the change, the CEMP was updated, and the change will be tested at the next scheduled exercise.`}
-function custPrompt(n,q,base,note){return `You write answers for a Palm Beach County, Florida assisted living facility's Comprehensive Emergency Management Plan (CEMP). Each answer is pasted into one item of the county's online CEMP portal and checked against AHCA's Minimum Emergency Management Planning Criteria (AHCA Form 3180-5006).
+function custPrompt(n,q,base,note){return `You write answers for a ${CN()}, Florida assisted living facility's Comprehensive Emergency Management Plan (CEMP). Each answer covers one item of the plan and is checked against AHCA's Minimum Emergency Management Planning Criteria (AHCA Form 3180-5006).
 Item ${n}: ${q}
 Facility facts:
 ${facts()}
@@ -1146,13 +1408,13 @@ short:"Any short nickname, like SP1. It's only used to name your files, for exam
 lic:"Printed on your AHCA license. New facility without a license yet? Leave it blank; the plan will say “Pending.” Also enter it on the facility page in the county portal.",
 beds:"The number of beds on your AHCA license, not how many residents you have today.",
 spec:"Only if your license includes Extended Congregate Care, Limited Nursing Services or Limited Mental Health. Most small homes choose None.",
-zone:"The county's hurricane evacuation zone (A to E, or None). The address lookup fills it in. You can double-check on Palm Beach County's Know Your Zone map.",
+zone:"The county's hurricane evacuation zone (A to E, or None). The address lookup fills it in. Outside Palm Beach County, use the Know Your Zone link the lookup gives you.",
 flood:"Your FEMA flood zone. X means minimal flood risk; A, AE and VE are higher-risk zones. The address lookup fills it in from FEMA's flood map.",
-epz:"Whether the facility is within 50 miles of the St. Lucie Nuclear Power Plant. The address lookup measures the distance for you.",
+epz:"Whether the facility is within 10 or 50 miles of a nuclear power plant (St. Lucie, Turkey Point, or Farley in Alabama). The address lookup measures the distance for you.",
 constr:"CBS means concrete block and stucco, the most common construction in South Florida. Choose Wood frame for wood-built homes, or Mixed if it's both.",
 elev:"How high the first floor sits. The lookup gives the ground elevation; add what you know, like “first floor on a 5 ft pad.”",
 roadN:"The closest major road in each direction, with straight-line miles. The lookup fills all four. Reviewers want every direction because a hazardous spill can happen on any of them.",
-fireAHJ:"The fire department that inspects your building and approves your fire safety plan, such as Palm Beach County Fire Rescue or your city's fire department. Filled by the lookup.",
+fireAHJ:"The fire department that inspects your building and approves your fire safety plan, such as your county fire rescue or your city's fire department. The lookup fills it in for Palm Beach County.",
 licensee:"The person or company that holds the license, as written on your license application. Often an LLC.",
 team:"List everyone with a job in an emergency, once. The chain of command, org chart, roster and every answer that names people are built from this list, so names always match. Mismatched names are a common reason plans get sent back.",
 "team.role":"Incident commander means the person in charge, usually the administrator. The alternate takes over if they're unavailable. Use each of these two roles only once.",
@@ -1177,7 +1439,7 @@ vend:"Every company you rely on in an emergency: generator service, fuel, food a
 ex:"Exercises are practice: drills or sit-down tabletop walkthroughs. They are separate from training. The county requires at least two a year.",
 "ex.type":"A tabletop exercise is a sit-down discussion of a scenario. A drill is acting it out with residents and staff.",
 ll:"Something that happened in a real event or a drill, and what you changed afterward. A few words is enough; AI writes the full entry for items 2.1 and 4.6.",
-alert:"Sign up for AlertPBC, the county's free emergency alert system, and save a screenshot of the confirmation to upload.",
+alert:"Sign up for your county's free emergency alert system (AlertPBC in Palm Beach County), and save a screenshot of the confirmation to upload.",
 hfrsProof:"Log in to AHCA's Health Facility Reporting System (HFRS) and take a screenshot of the page showing your facility. It's uploaded as Appendix H.",
 fireDate:"The date on your fire authority's approval letter for your fire safety plan. It's valid for one year from that date.",
 maps:"The four floor plan maps: fire evacuation, protected (cooled) space, additional residents and family sheltering. The floor plan builder makes all four.",
@@ -1188,7 +1450,7 @@ const qbtn=(k,uid)=>HELP[k]?`<button type="button" class="qhelp" data-help="${ui
 const qbox=(k,uid)=>HELP[k]?`<div class="helpbox" id="hb-${uid}" hidden>${esc(HELP[k])}</div>`:"";
 
 let AI=null;
-window.APP={get d(){return d},esc,has,arr,ROLES,sops,save,answers,refresh,go};
+window.APP={get d(){return d},CN,CEM,CALERT,CTY,coAddr,AHCA,isPBC,esc,has,arr,ROLES,sops,save,answers,refresh,go};
 render();
 (async()=>{
   const use=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
@@ -1205,6 +1467,7 @@ render();
 /* ================= ATTACHMENTS MODULE ================= */
 {
 const A=window.APP;
+const CN=()=>A.CN(),CEM=()=>A.CEM(),CALERT=()=>A.CALERT(),CTY=()=>A.CTY(),coAddr=()=>A.coAddr(),AHCA=()=>A.AHCA();
 const D=()=>A.d;
 const esc=A.esc,has=A.has;
 const v=k=>has(D()[k])?String(D()[k]).trim():"";
@@ -1244,7 +1507,7 @@ G.cover={app:"Cover",title:"Cover letter (administrator approval)",why:"The coun
  spec:()=>[{k:"date",l:"Letter date",type:"date",def:today},{k:"changes",l:"Changes since last approval",type:"area",rows:5,def:()=>v("changes")||"Updated key contacts, lessons learned and the exercise schedule; renewed all agreements and re-uploaded current attachments."},{k:"poc",l:"Point of contact",def:()=>IC().name||""},{k:"pocPh",l:"Contact phone",def:()=>IC().phone||""},{k:"pocEm",l:"Contact email",def:()=>IC().email||""}],
  ready:()=>has(v("name"))&&has(IC().name),
  render:s=>{const f=fac();return page(`${head("Cover letter","")}
- <p>${esc(fd(s.date))}</p><p>Palm Beach County Office of Emergency Management<br>Healthcare CEMP Program<br>20 S. Military Trail<br>West Palm Beach, FL 33415</p>
+ <p>${esc(fd(s.date))}</p><p>${esc(CEM())}<br>Healthcare CEMP Review<br>${esc(coAddr()[0]||"[County office address]")}<br>${esc(coAddr()[1])}</p>
  <p><b>Re: ${D().mode==="new"?"New":"Annual"} Comprehensive Emergency Management Plan – ${esc(f.name)}, AHCA License ${esc(f.lic)}</b></p>
  <p>I have reviewed and approve the enclosed Comprehensive Emergency Management Plan and its attachments for ${esc(f.name)}, ${esc(f.addr)}.</p>
  ${D().mode==="new"?"<p>This is the facility's first plan submission.</p>":`<p><b>Changes since our last approval${v("appr")?" on "+esc(fd(v("appr"))):""}:</b></p><ul>${String(s.changes||"").split(/\n|;\s*/).filter(Boolean).map(x=>`<li>${esc(x.trim().replace(/\.$/,""))}.</li>`).join("")}</ul>`}
@@ -1271,7 +1534,7 @@ G.sop={app:"Appendix C",title:"Standard operating procedures",why:"Each hazard i
  ready:()=>has(IC().name),
  render:s=>{const H=A.sops();return page(`${head("Appendix C","Standard Operating Procedures","Activation triggers and actions for each hazard in the Hazard Vulnerability Analysis (Section 2.1).")}
  <h2>Quick reference</h2><table class="tb"><thead><tr><th>#</th><th>Hazard</th><th>Activation trigger</th></tr></thead><tbody>${H.map(([n,h,t])=>`<tr><td>${esc(n)}</td><td>${esc(h)}</td><td>${esc((t.split("\n")[0]||"").replace(/^Trigger:\s*/,""))}</td></tr>`).join("")}</tbody></table>
- ${kv([["Person in charge",esc(`${IC().name||""} (alternate: ${ALT().name||""})`)],["Outdoor meeting point",esc(s.meet)],["Shelter-in-place area",esc(s.safe)],["Emergency numbers","911 · County Emergency Management 561-712-6400 · AHCA area office 561-381-5840"]])}
+ ${kv([["Person in charge",esc(`${IC().name||""} (alternate: ${ALT().name||""})`)],["Outdoor meeting point",esc(s.meet)],["Shelter-in-place area",esc(s.safe)],["Emergency numbers",esc(`911 · ${CEM()}${CTY().ph?" "+CTY().ph:""} · AHCA area office (${AHCA().city})${AHCA().ph?" "+AHCA().ph:""}`)]])}
  ${H.map(([n,h,t])=>`<section class="sop"><h2>${esc(n)} ${esc(h)}</h2>${t.split("\n").map(l=>{const m=l.match(/^([^:]{3,40}):\s*(.*)$/);return m?`<p><b>${esc(m[1])}:</b> ${esc(m[2])}</p>`:`<p>${esc(l)}</p>`}).join("")}</section>`).join("")}
  <h2>Review and approval</h2><p>These procedures are reviewed with all staff at least once a year and after every exercise or real event.</p>${sig([[IC().name,"Administrator",fd(s.rev),"Approved by"]])}${foot("Appendix C","SOPs")}`)}};
 
@@ -1320,7 +1583,7 @@ G.transport={app:"Appendix D",title:"Transportation agreements",why:"Agreements 
 
 /* Vendor commitments */
 const VT={
- "Fuel supplier":{t:"Emergency Fuel Supply Agreement",c:s=>[`Supply ${esc(s.fuelType||v("fuel")||"fuel")} for the facility's emergency generator at the address below, with priority delivery when a hurricane watch or warning is issued for Palm Beach County.`,`Keep the on-site tank filled to at least ${esc(s.qty||"[gallons]")} gallons, enough for 48 hours of generator operation, and deliver enough additional fuel to reach 96 hours of operation during a declared state of emergency.`,`Refill the tank within 24 hours of a request whenever on-site fuel falls below the 48-hour level.`,`Provide a 24-hour emergency phone number for delivery requests: ${esc(s.vph||"[phone]")}.`]},
+ "Fuel supplier":{t:"Emergency Fuel Supply Agreement",c:s=>[`Supply ${esc(s.fuelType||v("fuel")||"fuel")} for the facility's emergency generator at the address below, with priority delivery when a hurricane watch or warning is issued for ${esc(CN())}.`,`Keep the on-site tank filled to at least ${esc(s.qty||"[gallons]")} gallons, enough for 48 hours of generator operation, and deliver enough additional fuel to reach 96 hours of operation during a declared state of emergency.`,`Refill the tank within 24 hours of a request whenever on-site fuel falls below the 48-hour level.`,`Provide a 24-hour emergency phone number for delivery requests: ${esc(s.vph||"[phone]")}.`]},
  "Generator service":{t:"Generator Maintenance and Emergency Service Agreement",c:s=>[`Perform preventive maintenance on the facility's generator (${esc(v("genMake")||"[make/model]")}) at least ${esc(s.qty||"twice")} a year, including an annual load test, and give the facility written service records for its generator log.`,`Respond to emergency service calls within ${esc(s.resp||"4")} hours, 24 hours a day, including before and after a hurricane.`,`Inspect and test the generator and transfer switch before June 1 each year.`,`Provide a 24-hour emergency phone number: ${esc(s.vph||"[phone]")}.`]},
  "Food and water":{t:"Emergency Food and Water Supply Agreement",c:s=>[`Deliver non-perishable food meeting residents' diets and bottled drinking water for ${esc(s.qty||"[number]")} people for at least 3 days when the facility requests it before or after an emergency.`,`Give the facility priority for delivery when a hurricane watch or warning is issued, and deliver to the receiving facility if residents have evacuated.`,`Resume regular deliveries as soon as roads are open after an emergency.`]},
  "Pharmacy":{t:"Emergency Pharmacy Services Agreement",c:s=>[`Keep at least a 72-hour supply of medications on hand for all residents of the facility who receive medications from the pharmacy.`,`Fill early refills for at least a ${esc(s.qty||"7")}-day supply when a hurricane watch or warning is issued.`,`Deliver medications, labeled for each resident, to the facility or to its receiving facility during an evacuation, as soon as it is safe to do so.`,`Reopen and resume service as soon as safe after the event, following state and local guidance.`]},
@@ -1352,7 +1615,7 @@ G.eecp={app:"Appendix G",title:"Emergency Environmental Control Plan",why:"Must 
  ready:()=>has(v("gen"))&&v("gen")!=="None yet",
  render:s=>{const f=fac(),need=Math.ceil((n("beds")||0)*.8)*20,ok=+s.sqft>=need;const chk=b=>b?"☒":"☐";
   return page(`${head("Appendix G","Emergency Environmental Control Plan","Rule 59A-36.025, F.A.C. · Supplement to the Comprehensive Emergency Management Plan")}
-  <h2>1. Facility information</h2>${kv([["Facility",esc(f.name)],["Address",esc(f.addr)+", Palm Beach County"],["Administrator",esc(IC().name||"")+" · "+esc(IC().phone||"")],["AHCA license / licensed beds",esc(f.lic)+" / "+esc(n("beds"))],["Building",`${chk(true)} Stand-alone single-story building &nbsp; ${chk(v("zone")!=="None")} In an evacuation zone${v("zone")!=="None"?" (Zone "+esc(v("zone"))+")":""}`]])}
+  <h2>1. Facility information</h2>${kv([["Facility",esc(f.name)],["Address",esc(f.addr+", "+CN())],["Administrator",esc(IC().name||"")+" · "+esc(IC().phone||"")],["AHCA license / licensed beds",esc(f.lic)+" / "+esc(n("beds"))],["Building",`${chk(true)} Stand-alone single-story building &nbsp; ${chk(v("zone")!=="None")} In an evacuation zone${v("zone")!=="None"?" (Zone "+esc(v("zone"))+")":""}`]])}
   <h2>2. Alternate power source</h2>${kv([["Type",`${chk(/Fixed/.test(s.type))} Fixed generator &nbsp; ${chk(/Portable/.test(s.type))} Portable generator`],["Make, model, size",esc(s.make)],["Powers",esc(s.powers)],["Operational since",esc(fd(s.impl))||blank("",8)]])}
   <h2>3. Fuel</h2>${kv([["Fuel type",esc(v("fuel"))],["Runtime with on-site fuel",esc(s.run)],["Fuel distributor",esc(s.dist)],["Local limits on stored fuel",esc(s.restrict)],["Refueling before, during and after an emergency",v("fuel").startsWith("Piped")?`The generator runs on piped natural gas from ${esc(s.dist||"the utility")}, so no on-site refueling is needed. Before a storm, staff confirm gas service and test the generator. If gas service is interrupted, the facility will ${esc((v("gasBackup")||"Evacuate under the CEMP").replace(/^./,c=>c.toLowerCase()))}.`:`On-site storage covers at least 48 hours. When a hurricane watch is issued, ${esc(s.dist||"the fuel distributor")} tops off the tank and delivers enough fuel to reach 96 hours; portable containers may hold the remainder. Refills are requested whenever fuel drops below the 48-hour level.`]])}
   <h2>4–5. Cooling and cooled area</h2>${kv([["Cooling equipment",esc(s.cool)],["Area kept at or below 81°F",esc(s.areas)],["Net square feet cooled",`${esc(s.sqft)} sq ft (required: at least ${need} sq ft = ${Math.ceil((n("beds")||0)*.8)} planned residents × 20 sq ft) ${ok?"✓":"<b>— below the minimum</b>"}`],["People in the cooled area",esc(s.people)],["Beds in the cooled area","Yes; residents' own beds"],["Monitoring",esc(s.monitor)]])}
@@ -1382,11 +1645,11 @@ G.train={app:"Appendix H",title:"Training and exercise records",why:"The county 
   page(`${head("Appendix H","After-Action Report")}${kv([["Exercise or event",blank("",16)],["Date",blank("",8)],["Hazard covered",blank("",12)],["Participants",blank("",12)]])}<table class="tb"><thead><tr><th>What worked</th><th>What didn't</th><th>Change to the PLAN (section)</th><th>Who / by when</th></tr></thead><tbody>${"<tr><td></td><td></td><td></td><td></td></tr>".repeat(5)}</tbody></table><p>Staff briefed on plan changes on: ${blank("",8)} &nbsp; CEMP updated on: ${blank("",8)}</p>${sig([[IC().name,"Administrator","","Reviewed by"]])}${foot("Appendix H","After-action report")}`)}};
 
 /* Proof guide */
-G.proof={app:"Appendix H / 3.4.7",title:"HFRS and AlertPBC proof",why:"Both screenshots are required; this page explains exactly what to capture.",
+G.proof={app:"Appendix H / 3.4.7",title:"HFRS and emergency alert proof",why:"Both screenshots are required; this page explains exactly what to capture.",
  spec:()=>[],ready:()=>true,
- render:s=>page(`${head("Appendix H","Proof of Registration: HFRS and AlertPBC")}
+ render:s=>page(`${head("Appendix H","Proof of Registration: HFRS and County Emergency Alerts")}
  <h2>HFRS (AHCA Health Facility Reporting System) — Appendix H, item 5.8.1</h2><ol class="terms"><li>Sign in to AHCA's Health Facility Reporting System with the facility's account.</li><li>Open the facility's profile page showing the facility name, license number and emergency contacts.</li><li>Take a screenshot that shows the facility name and the current date (for example, include the computer's clock).</li><li>Save it as <code>${esc(fac().short)} - H - HFRS Registration - ${year}.pdf</code> and upload it to item 5.8.1.</li><li>Confirm the emergency contacts in HFRS match the plan: ${esc(IC().name||"administrator")} and ${esc(ALT().name||"alternate")}.</li></ol>
- <h2>AlertPBC — item 3.4.7</h2><ol class="terms"><li>Sign up or sign in at AlertPBC (Palm Beach County's emergency notification system).</li><li>Make sure the facility address ${esc(fac().addr)} is a saved location, with the administrator's and alternate's cell phones.</li><li>Screenshot the page showing the saved location and contacts.</li><li>Save it as <code>${esc(fac().short)} - AlertPBC Registration - ${year}.pdf</code> and upload it to item 3.4.7.</li></ol>${foot("Appendix H","Proof of registration")}`)};
+ <h2>${esc(CALERT())} — item 3.4.7</h2><ol class="terms"><li>Sign up or sign in to ${esc(CALERT())} (${esc(CN())}'s emergency notification system${CTY().n==="Palm Beach"?"":"; your county emergency management website links to it"}).</li><li>Make sure the facility address ${esc(fac().addr)} is a saved location, with the administrator's and alternate's cell phones.</li><li>Screenshot the page showing the saved location and contacts.</li><li>Save it as <code>${esc(fac().short)} - Alert Registration - ${year}.pdf</code> and upload it to item 3.4.7.</li></ol>${foot("Appendix H","Proof of registration")}`)};
 
 /* ================= MAPS ================= */
 let L=null;const loadLeaflet=()=>L?Promise.resolve(L):new Promise((res,rej)=>{const c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(c);const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";s.onload=()=>{L=window.L;res(L)};s.onerror=()=>rej(new Error("Map library could not load"));document.head.appendChild(s)});
@@ -1511,7 +1774,7 @@ async function fpRecords(){
  let i=rings.findIndex(r=>inPoly([0,0],r));
  if(i<0){let best=1e9;rings.forEach((r,j)=>{const cx=r.reduce((a,p)=>a+p[0],0)/r.length,cy=r.reduce((a,p)=>a+p[1],0)/r.length,m=Math.hypot(cx,cy);if(m<best){best=m;i=j}})}
  const lotF=pc.status==="fulfilled"&&pc.value.features&&pc.value.features[0];
- return {ring:rings[i],lot:lotF?lotF.geometry.rings[0].map(L):null,street:L(street),sqft:Math.round((feats[i].attributes.SQMETERS||0)*10.7639),occ:feats[i].attributes.PRIM_OCC||"",src:"FEMA USA Structures"+(lotF?"; Palm Beach County parcels":"")};
+ return {ring:rings[i],lot:lotF?lotF.geometry.rings[0].map(L):null,street:L(street),sqft:Math.round((feats[i].attributes.SQMETERS||0)*10.7639),occ:feats[i].attributes.PRIM_OCC||"",src:"FEMA USA Structures"+(lotF?"; county parcels":"")};
 }
 function orient(rec){
  let R=rec.ring.slice();if(R.length>1&&R[0][0]===R[R.length-1][0]&&R[0][1]===R[R.length-1][1])R.pop();
