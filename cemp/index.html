@@ -737,7 +737,7 @@ const FSTEP={};STEPS.forEach((s,i)=>s.f.forEach(f=>FSTEP[f.id]=i));
 let LOOK_HTML="";
 const STLUCIE={y:27.3487,x:-80.2464};
 const miles=(a,b)=>{const R=3958.8,r=t=>t*Math.PI/180,dy=r(b.y-a.y),dx=r(b.x-a.x)*Math.cos(r((a.y+b.y)/2));return R*Math.hypot(dx,dy)};
-const getJ=async(url,opt)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);try{const r=await fetch(url,{...opt,signal:c.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(t)}};
+const getJ=async(url,opt)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),(opt&&opt.ms)||25000);try{const r=await fetch(url,{...opt,signal:c.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(t)}};
 const ptQ=(p,fields)=>`geometry=${encodeURIComponent(JSON.stringify({x:p.x,y:p.y,spatialReference:{wkid:4326}}))}&geometryType=esriGeometryPoint&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&outFields=${fields}`;
 const AGO="https://services1.arcgis.com/ZWOoUZbtaYePLlPw/ArcGIS/rest/services/";
 const title=s=>String(s||"").toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase());
@@ -757,7 +757,20 @@ const fmtPCN=(id,county)=>{const s=String(id||"").trim();if(county==="Palm Beach
 // Driving distance and time from the facility (OSRM); falls back to a straight-line estimate.
 const drive=async(p,ds)=>{if(!ds.length)return [];try{const j=await getJ(`https://router.project-osrm.org/table/v1/driving/${[p,...ds].map(q=>(+q.x).toFixed(6)+","+(+q.y).toFixed(6)).join(";")}?sources=0&annotations=duration,distance`);
   return ds.map((q,i)=>{const mi=j.distances[0][i+1],mn=j.durations[0][i+1];return mi!=null?{mi:mi/1609.34,min:mn/60}:{mi:miles(p,q)*1.3,min:null}})}catch(e){return ds.map(q=>({mi:miles(p,q)*1.3,min:null}))}};
-const overpass=async q=>{const body="data="+encodeURIComponent(q);for(const u of ["https://overpass-api.de/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"]){try{return await getJ(u,{method:"POST",body})}catch(e){}}throw new Error("map data service busy")};
+const overpass=async q=>{const body="data="+encodeURIComponent(q);for(const u of ["https://overpass-api.de/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"]){try{return await getJ(u,{method:"POST",body,ms:12000})}catch(e){}}throw new Error("map data service busy")};
+// FDOT road inventory: functional classification (geometry) joined to local road names.
+const FDOT_RCI="https://gis.fdot.gov/arcgis/rest/services/RCI_Layers/MapServer/";
+const FDOT_RAIL="https://services1.arcgis.com/O1JpcwDW8sjYuddV/ArcGIS/rest/services/Rail_System_Map/FeatureServer/12/query?";
+const fdotNear=(p,mi,where,f)=>`geometry=${p.x},${p.y}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=${mi}&units=esriSRUnit_StatuteMile&where=${encodeURIComponent(where)}&outFields=${f}&returnGeometry=true&outSR=4326&maxAllowableOffset=0.0002&geometryPrecision=5&f=json`;
+const fdotRoads=async(p,mi,codes)=>{const j=await getJ(FDOT_RCI+"3/query?"+fdotNear(p,mi,`FUNCLASS IN (${codes.map(c=>"'"+c+"'").join(",")})`,"ROADWAY,FUNCLASS,BEGIN_POST,END_POST"),{ms:15000});
+  const fs=j.features||[];if(j.error)throw new Error("FDOT roads");if(!fs.length)return [];
+  const ids=[...new Set(fs.map(f=>f.attributes.ROADWAY))];
+  const nj=await getJ(FDOT_RCI+"13/query?where="+encodeURIComponent(`ROADWAY IN (${ids.map(i=>"'"+i+"'").join(",")})`)+"&outFields=ROADWAY,NAME,BEGIN_POST,END_POST&returnGeometry=false&f=json",{ms:15000}).catch(()=>({features:[]}));
+  const nm=(nj.features||[]).map(f=>f.attributes);
+  const nameOf=a=>{const c=nm.filter(n=>n.ROADWAY===a.ROADWAY);const o=c.find(n=>n.BEGIN_POST<=a.END_POST&&n.END_POST>=a.BEGIN_POST)||c[0];return o?String(o.NAME||"").trim():""};
+  return fs.map(f=>({fc:f.attributes.FUNCLASS,name:nameOf(f.attributes),paths:(f.geometry||{}).paths||[]}))};
+const roadName=n=>title(n).replace(/\bBlv\b/g,"Blvd").replace(/\b(Nw|Ne|Sw|Se|Us|Sr|Cr|Tpk)\b/g,m=>m.toUpperCase()).replace(/\bI-(\d+)/g,"I-$1");
+const RAILCO={FEC:"Florida East Coast Railway",CSX:"CSX",CSXT:"CSX",SCXF:"South Central Florida Express",FCEN:"Florida Central Railroad",FNOR:"Florida Northern Railroad",FMID:"Florida Midland Railroad",SFRC:"South Florida Rail Corridor (Tri-Rail)",SFRV:"South Florida Rail Corridor (Tri-Rail)",SR:"SunRail",CFRC:"SunRail",FGLK:"Florida Gulf & Atlantic",FGA:"Florida Gulf & Atlantic",AN:"AN Railway",BAYL:"Bay Line Railroad",TCRY:"Tampa Port railroad",NS:"Norfolk Southern",GC:"Georgia Central",SGLR:"Seminole Gulf Railway",FWCR:"Florida West Coast Railroad",ATN:"Alabama and Gulf Coast",AGR:"Alabama and Gulf Coast",FCRD:"First Coast Railroad",TR:"Tri-Rail"};
 const osmPaths=els=>(els||[]).filter(w=>w.geometry).map(w=>({attributes:{...w.tags,STREET:(w.tags||{}).name||(w.tags||{}).ref||""},geometry:{paths:[w.geometry.map(q=>[q.lon,q.lat])]}}));
 let LOOK_PA="";
 async function lookup(addr,mk){
@@ -780,8 +793,10 @@ async function lookup(addr,mk){
      :cadQ(p,"PARCEL_ID,PHY_ADDR1,PHY_CITY,ACT_YR_BLT,EFF_YR_BLT,TOT_LVG_AR,NO_BULDNG,CONST_CLAS,LND_SQFOOT,DOR_UC"),
    fire:pbc?getJ(AGO+"FIRE_STATION_BOUNDARY/FeatureServer/14/query?"+ptQ(p,"SERVED_BY")):Promise.reject(new Error("not covered")),
    roads:pbc?getJ(rx(AGO+"MajorRoads/FeatureServer/0/query?"+ptQ(p,"STREET,NAME,FUNC_CLASS"),"6&units=esriSRUnit_StatuteMile"))
-     :overpass(`[out:json][timeout:20];way(around:9700,${p.y},${p.x})[highway~"^(trunk|primary)$"];out tags geom;`).then(j=>({features:osmPaths(j.elements)})),
-   hwy:overpass(`[out:json][timeout:15];way(around:25000,${p.y},${p.x})[highway=motorway];out tags geom;`),
+     :fdotRoads(p,6.5,["02","06","12","14","16"]).then(rs=>{const fs=rs.filter(r=>r.name&&!/TPK|TURNPIKE/i.test(r.name)).map(r=>({attributes:{STREET:roadName(r.name)},geometry:{paths:r.paths}}));if(!fs.length)throw new Error("none");return {features:fs}})
+       .catch(()=>overpass(`[out:json][timeout:20];way(around:9700,${p.y},${p.x})[highway~"^(trunk|primary)$"];out tags geom;`).then(j=>({features:osmPaths(j.elements)}))),
+   hwy:fdotRoads(p,16,["01","11","12"]).then(rs=>({elements:rs.map(r=>{const n=String(r.name||"");const im=n.match(/\bI-?\s?(\d+)\b/i),tpk=/TPK|TURNPIKE|SR 91\b/i.test(n);return {tags:tpk?{name:"Florida's Turnpike"}:im?{ref:"I "+im[1]}:{name:n},geometry:r.paths.flat().map(q=>({lon:q[0],lat:q[1]})),_paths:r.paths}})}))
+     .catch(()=>overpass(`[out:json][timeout:15];way(around:25000,${p.y},${p.x})[highway=motorway];out tags geom;`)),
    cad:pbc?cadQ(p,"PARCEL_ID,PHY_ADDR1,ACT_YR_BLT,EFF_YR_BLT,TOT_LVG_AR,NO_BULDNG,CONST_CLAS,LND_SQFOOT"):Promise.reject(new Error("same as parcel")),
    bldg:getJ("https://services2.arcgis.com/FiaPA4ga0iQKduv3/ArcGIS/rest/services/USA_Structures_View/FeatureServer/0/query?"+ptQ(p,"SQFEET,HEIGHT,PROP_ADDR,OUTBLDG,LATITUDE,LONGITUDE")+"&distance=45&units=esriSRUnit_Meter"),
    place:getJ("https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Places_CouSub_ConCity_SubMCD/MapServer/4/query?"+ptQ(p,"NAME,LSADC,FUNCSTAT")),
@@ -791,7 +806,8 @@ async function lookup(addr,mk){
    ahca:AHCA_API?getJ(`${AHCA_API}?addr=${encodeURIComponent(A.StAddr||"")}&zip=${encodeURIComponent(A.Postal||"")}&lat=${p.y}&lon=${p.x}`):Promise.reject(new Error("offline")),
    poi:overpass(`[out:json][timeout:20];(nwr(around:16000,${p.y},${p.x})[amenity=fire_station];nwr(around:16000,${p.y},${p.x})[amenity=police];nwr(around:30000,${p.y},${p.x})[amenity=hospital][emergency!=no];);out center tags;`),
    rail:pbc?getJ(rx(AGO+"Railroads_WFL1/FeatureServer/1/query?"+ptQ(p,"*"),"20&units=esriSRUnit_StatuteMile"))
-     :overpass(`[out:json][timeout:20];way(around:32000,${p.y},${p.x})[railway=rail][!service];out tags geom;`).then(j=>({features:osmPaths(j.elements)}))
+     :getJ(FDOT_RAIL+fdotNear(p,20,"LINETYPE='MAINLINE'","RRCO,RRCLASS,LINETYPE"),{ms:15000}).then(j=>{if(j.error)throw new Error("FDOT rail");return {features:(j.features||[]).map(f=>{const nm=RAILCO[f.attributes.RRCO]||f.attributes.RRCO||"Railroad";return {attributes:{name:nm,operator:nm,RRCO:f.attributes.RRCO},geometry:f.geometry}})}})
+       .catch(()=>overpass(`[out:json][timeout:20];way(around:32000,${p.y},${p.x})[railway=rail][!service];out tags geom;`).then(j=>({features:osmPaths(j.elements)})))
   };
   const keys=Object.keys(jobs),out=await Promise.allSettled(Object.values(jobs)),R=Object.fromEntries(keys.map((k,i)=>[k,out[i]]));
   const zf=R.zone.status==="fulfilled"?R.zone.value.features:null;
@@ -819,7 +835,7 @@ async function lookup(addr,mk){
     put(true,"Building",[CC?CC.replace(/ \(.*/,"")+" construction":"",a.TOT_LVG_AR>200?Math.round(a.TOT_LVG_AR).toLocaleString()+" sq ft under air":"",a.NO_BULDNG>1?a.NO_BULDNG+" buildings":"",a.LND_SQFOOT>0?"lot "+(a.LND_SQFOOT/43560).toFixed(2)+" acres":"",a.EFF_YR_BLT>a.ACT_YR_BLT+4?`updated around ${a.EFF_YR_BLT} (check renovations)`:""].filter(Boolean).join(" · ")||"Found the parcel","Florida Department of Revenue statewide parcels")}
    else put(false,"Building size and construction","Couldn't read them from state parcel records; copy the living area (sq ft) from the property appraiser.","")}
   if(R.bldg.status==="fulfilled"){const bs=(R.bldg.value.features||[]).map(f=>f.attributes).filter(b=>!/^y/i.test(b.OUTBLDG||""));
-    const b=bs.find(b=>norm(b.PROP_ADDR)===want)||bs.map(b=>({...b,m:miles(p,{x:b.LONGITUDE,y:b.LATITUDE})})).sort((u,v)=>u.m-v.m)[0];
+    const b=bs.find(b=>norm(b.PROP_ADDR)===want)||bs.map(b=>({...b,m:miles(p,{x:b.LONGITUDE,y:b.LATITUDE})})).filter(b=>b.m<0.016).sort((u,v)=>u.m-v.m)[0];
     if(b&&b.SQFEET>200){d.footprint=Math.round(b.SQFEET);const r=d.livArea?d.livArea/b.SQFEET:0,st=b.HEIGHT>0?Math.max(1,Math.round(b.HEIGHT/3.2)):r?(r>1.45?Math.min(6,Math.round(r)):1):0;
       if(st&&!has(d.stories)){d.stories=st;LKX.push("stories")}
       put(true,"Building outline",`${Math.round(b.SQFEET).toLocaleString()} sq ft footprint${st?` · ${st} ${st>1?"floors":"floor"} (estimated from ${b.HEIGHT>0?"building height":"living area vs. footprint"}; confirm)`:""}`,"FEMA USA Structures")}}
@@ -868,20 +884,20 @@ async function lookup(addr,mk){
   if(roadsOK||hwyOK){
     const best={},spec={};const consider=(dir,m,label)=>{if(m<=6&&(!best[dir]||best[dir].m>m))best[dir]={m,label}};
     if(roadsOK)for(const f of R.roads.value.features||[]){const st=String(f.attributes.STREET||f.attributes.NAME||"").trim().replace(/^(N|S|E|W) /,"");if(st)for(const [dir,m,l] of rayHits(f.geometry.paths||[],st))consider(dir,m,l)}
-    if(hwyOK)for(const w of R.hwy.value.elements||[]){const t=w.tags||{},isTpk=/turnpike|tpk|toll 91\b/i.test(`${t.name||""} ${t.ref||""}`),im=String(t.ref||"").match(/\bI ?(\d+)\b/);if(!isTpk&&!im)continue;const label=isTpk?"Florida's Turnpike":"I-"+im[1],path=(w.geometry||[]).map(q=>[q.lon,q.lat]);
-      const sd=segDist({paths:[path]});if(!spec[label]||spec[label].m>sd.m)spec[label]=sd;for(const [dir,m,l] of rayHits([path],label))consider(dir,m,l)}
+    if(hwyOK)for(const w of R.hwy.value.elements||[]){const t=w.tags||{},isTpk=/turnpike|tpk|toll 91\b/i.test(`${t.name||""} ${t.ref||""}`),im=String(t.ref||"").match(/\bI ?(\d+)\b/);if(!isTpk&&!im)continue;const label=isTpk?"Florida's Turnpike":"I-"+im[1],paths=w._paths||[(w.geometry||[]).map(q=>[q.lon,q.lat])];
+      const sd=segDist({paths});if(!spec[label]||spec[label].m>sd.m)spec[label]=sd;for(const [dir,m,l] of rayHits(paths,label))consider(dir,m,l)}
     for(const k of ["N","S","E","W"])d["road"+k]=best[k]?`${best[k].label}, ${best[k].m.toFixed(2)}`:"";
     const sk=Object.keys(spec).sort((a,b)=>spec[a].m-spec[b].m).slice(0,3);
     d.hwy=sk.map(k=>`${k==="Florida's Turnpike"?"Turnpike":k} ${spec[k].m.toFixed(2)} mi ${dn[spec[k].dir]}`).join("; ");
-    put(true,"First major road in each direction",["N","S","E","W"].map(k=>best[k]?`${dn[k]}: ${best[k].label} ${best[k].m.toFixed(2)} mi`:`${dn[k]}: none within 6 mi`).join(" · "),pbc?"Palm Beach County major roads, straight-line":"OpenStreetMap major roads, straight-line");
-    put(hwyOK,"Interstates and Turnpike",hwyOK?(d.hwy||"None within 15 miles"):"Highway service busy; enter these by hand","OpenStreetMap")}
+    put(true,"First major road in each direction",["N","S","E","W"].map(k=>best[k]?`${dn[k]}: ${best[k].label} ${best[k].m.toFixed(2)} mi`:`${dn[k]}: none within 6 mi`).join(" · "),pbc?"Palm Beach County major roads, straight-line":"FDOT road inventory, straight-line");
+    put(hwyOK,"Interstates and Turnpike",hwyOK?(d.hwy||"None within 15 miles"):"Highway service busy; enter these by hand","FDOT road inventory")}
   else put(false,"Major roads","Couldn't look them up; measure on Google Maps","");
   if(R.rail.status==="fulfilled"){
     const sp={},other={};for(const f of R.rail.value.features||[]){const txt=Object.values(f.attributes).filter(v=>typeof v==="string").join(" ");const k=/east coast|\bfec\b/i.test(txt)?"FEC":/seaboard|csx|tri-?rail|sfrc|amtrak|sunrail/i.test(txt)?"TRI":null;const r=segDist(f.geometry);
       if(k){if(!sp[k]||sp[k].m>r.m)sp[k]=r}else{const nm=String(f.attributes.operator||f.attributes.name||"").replace(/\s*(railroad|railway|line|subdivision)\s*$/i,"").trim()||"freight";if(!other[nm]||other[nm].m>r.m)other[nm]=r}}
     d.railFEC=sp.FEC?+sp.FEC.m.toFixed(2):"";d.railTri=sp.TRI?+sp.TRI.m.toFixed(2):"";
     d.railOther=Object.entries(other).sort((a,b)=>a[1].m-b[1].m).slice(0,2).filter(x=>x[1].m<=20).map(([nm,r])=>`${nm} ${r.m.toFixed(2)} mi ${dn[r.dir]}`).join("; ");
-    put(true,"Railroads",[sp.FEC?`FEC ${sp.FEC.m.toFixed(2)} mi ${dn[sp.FEC.dir]}`:"",sp.TRI?`CSX ${sp.TRI.m.toFixed(2)} mi ${dn[sp.TRI.dir]}`:"",d.railOther].filter(Boolean).join(" · ")||"None within 20 miles",pbc?"Palm Beach County railroads":"OpenStreetMap")}
+    put(true,"Railroads",[sp.FEC?`FEC ${sp.FEC.m.toFixed(2)} mi ${dn[sp.FEC.dir]}`:"",sp.TRI?`CSX ${sp.TRI.m.toFixed(2)} mi ${dn[sp.TRI.dir]}`:"",d.railOther].filter(Boolean).join(" · ")||"None within 20 miles",pbc?"Palm Beach County railroads":"FDOT rail system")}
   else put(false,"Railroads","Couldn't look them up","");
   if(R.ahca.status==="fulfilled"&&R.ahca.value.match){const m=R.ahca.value.match,cap=v=>title(v).replace(/\b(Llc|Inc|Alf|Ii|Iii|Iv|Pa|Ltd|Lp|Pllc)\b/g,x=>x.toUpperCase());
     const fill=(k,v,force)=>{if(v!==undefined&&v!==null&&v!==""&&(force||!has(d[k]))){d[k]=v;LKX.push(k)}};
