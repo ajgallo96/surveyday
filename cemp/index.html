@@ -598,6 +598,7 @@ details.more{margin-top:40px}details.more summary{font-weight:500;font-size:14.5
 .asksug{display:grid;gap:6px}.asksug button{all:unset;cursor:pointer;background:var(--page);border-radius:12px;padding:9px 12px;font-size:14px}.asksug button:hover{background:var(--fill)}
 #askForm{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid var(--line)}#askForm textarea{flex:1;min-height:40px;resize:none;font-size:15px;padding:9px 11px}
 .askp[hidden]{display:none!important}
+.cxb{font-size:14.5px;line-height:1.5;background:color-mix(in srgb,var(--g) 7%,transparent);border-radius:12px;padding:12px 14px;margin:0 0 14px}.cxb b{font-weight:600}.cxb.warn{background:color-mix(in srgb,var(--amber) 10%,transparent)}.cxb a{color:var(--g)}
 /* Documents shelf */
 .attbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:8px 0 34px}
 .dsum{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.dring{width:46px;height:46px;flex:none}.dsum b{display:block;font:600 19px var(--fd);letter-spacing:-.015em}.dsum span{color:var(--mut);font-size:14.5px}.dsum .btn{margin-left:8px}
@@ -885,7 +886,7 @@ const AHCA_AREAS=[[1,"Pensacola","Escambia,Okaloosa,Santa Rosa,Walton"],[2,"Tall
 const CTY=()=>coBy(d&&d.county)||coBy("Palm Beach");
 const CN=()=>CTY().n+" County";
 const CEM=()=>CN()+" Emergency Management";
-const CALERT=()=>CTY().alert||(CN()+"'s emergency alert system");
+const CALERT=()=>(typeof COX!=="undefined"&&COX[CTY().n]&&COX[CTY().n].alert)||CTY().alert||(CN()+"'s emergency alert system");
 const isPBC=()=>CTY().n==="Palm Beach";
 const AHCA=()=>{const n=CTY().n,a=AHCA_AREAS.find(x=>x[2].split(",").includes(n))||AHCA_AREAS[8];const names=a[2].split(",");return {no:a[0],city:a[1],ph:(a[3]||{}).ph||"",label:`#${a[0]} - ${a[1]} (${names.length>1?names.slice(0,-1).join(", ")+" and "+names.slice(-1):names[0]})`}};
 const coAddr=()=>CO_ADDR[CTY().n]||["",""];
@@ -1215,7 +1216,8 @@ function checks(){
   add(gas||fuelV.length,"stop",`You use ${val("fuel").toLowerCase()}; list your fuel supplier and agreement.`,"vend");
   add(!(gas&&fuelV.some(x=>/propane|diesel|gas/i.test(x.org||""))),"fix","3.3.1 says piped natural gas, but a fuel supplier is listed. Make the generator fuel the same everywhere, including the EECP.","fuel");
   add(ageDays(d.eecp)<Infinity,"stop","Attach the county's EECP approval letter (Appendix G).","eecp");
-  add(num("days")>=3,"stop","Keep at least 3 days of food, water and supplies.","days");
+  add(num("days")>=CXDAYS(),"stop",CXDAYS()>3?`${CN()} requires ${CXDAYS()} days of food and water on site (or the administrator's signed letter attesting to it).`:"Keep at least 3 days of food, water and supplies.","days");
+  {const x=CX();if(x&&x.check)for(const c of x.check())add(...c)}
   add(num("water")>=2,"fix","County training uses 2 gallons of water per resident per day; you plan less.","water");
   add(!gas||val("gasBackup"),"fix","You run on piped natural gas: say what happens if gas service is interrupted (county guidance).","gasBackup");
   add(val("genMake")&&(gas?val("fuelDist"):true),"fix","Add the generator make, model and size, and the fuel distributor, to match the EECP.","genMake");
@@ -1443,6 +1445,7 @@ Transportation agreements: ${val("trans")||need("transportation")}${val("transNa
    ["5.1.2","Reference materials","AHCA Minimum Emergency Management Planning Criteria for Assisted Living Facilities (AHCA Form 3180-5006)\n"+CEM()+", healthcare CEMP program guidance\nNational Hurricane Center (nhc.noaa.gov) and National Weather Service\nFlorida Division of Emergency Management Know Your Zone and FEMA Flood Map Service Center"],
    ["5.2.2","Roster of key disaster roles",team.map(p=>`${p.name||need("name")} – ${p.role}\nPhone: ${p.phone||need("phone")}  Email: ${p.email||need("email")}${p.home?"\nAddress: "+p.home:""}`).join("\n\n"),"r"],
    ["5.2.3","Emergency service contacts",`${vRows.join("\n")||need("vendors")}\n${CEM()}${CTY().ph?": "+CTY().ph:""}\nAHCA area office, ${AHCA().city}${AHCA().ph?": "+AHCA().ph:""}${val("police")?`\nLaw enforcement: ${val("police")} (non-emergency line on file at the facility)`:""}${val("fireStn")?`\nNearest fire station: ${val("fireStn")}`:""}${val("hospital")?`\nNearest hospital emergency department: ${val("hospital")}`:""}\nPolice, fire and EMS: 911`,"r"]]]];
+  {const ad=CXADDS();if(ad.length)S.push([`${CN()} requirements`,ad])}
   if(!raw&&d.custom)S.forEach(sc=>sc[1].forEach(it=>{const c=d.custom[it[0]];if(c&&c.text)it[2]=c.text}));
   return S;
 }
@@ -1486,7 +1489,7 @@ function renderItems(){
     <div class="cust" id="cu-${j}" hidden></div><p class="hint" style="margin:12px 0 0">Shortcuts: <span class="kbd">C</span> copy and next · <span class="kbd">←</span> <span class="kbd">→</span> move</p></div>`;return}
   $("#secTabs").innerHTML=S.map((s,i)=>`<button type="button" data-sec="${i}" aria-pressed="${i===sec}">${esc(s[0])}</button>`).join("");
   $("#items").innerHTML=S[sec][1].map(([n,q,a,f],j)=>{const r=(f||"").includes("r"),c=(d.custom||{})[n],miss=/\[needs:/.test(a);
-    return `<article class="item${miss?" miss":""}"><header><div><span class="num">${esc(n)}</span><span class="q">${esc(q)}</span>${renew&&r?'<span class="renew">Update yearly</span>':""}${c&&c.text?'<span class="cbadge">✨ Customized</span>':""}</div><div class="acts"><button type="button" class="btn ghost sm" data-copy="${j}">Copy</button><button type="button" class="btn ghost sm" data-cust="${j}">✨ Customize</button></div></header><div class="a" id="a-${j}">${markNeeds(a)}</div><div class="cust" id="cu-${j}" hidden></div></article>`}).join("");
+    return `<article class="item${miss?" miss":""}"><header><div><span class="num">${esc(n)}</span><span class="q">${esc(q)}</span>${CX()&&CX().map?`<span class="renew">${esc(CX().map(n))}</span>`:""}${renew&&r?'<span class="renew">Update yearly</span>':""}${c&&c.text?'<span class="cbadge">✨ Customized</span>':""}</div><div class="acts"><button type="button" class="btn ghost sm" data-copy="${j}">Copy</button><button type="button" class="btn ghost sm" data-cust="${j}">✨ Customize</button></div></header><div class="a" id="a-${j}">${markNeeds(a)}</div><div class="cust" id="cu-${j}" hidden></div></article>`}).join("");
 }
 document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;
   if(t.dataset.amode){d.ansMode=t.dataset.amode;save();renderItems();return}
@@ -1565,14 +1568,14 @@ function subSteps(){const c=CTY(),L=[],lk=(u,t)=>`<a href="${u}" target="_blank"
  return L.map(x=>`<li>${x}</li>`).join("")}
 function whereCard(){const c=CTY();return `<p><b>${esc(CEM())}</b>${c.ph?` · ${esc(c.ph)}`:""}</p><p>${c.what&&c.what!==CEM()?esc(c.what):c.m?"":"Call the office and ask how it takes healthcare CEMPs."}</p><p><a href="${c.link||c.em}" target="_blank" rel="noopener">${c.link?"Healthcare CEMP page":"County emergency management website"}</a>${c.email?` · <a href="mailto:${c.email}">${esc(c.email)}</a>`:""}</p>${c.n==="Palm Beach"?`<p>Plan status and meetings: 561-712-6362</p>`:""}<p class="hint">Wrong county? Change it under Facility details.</p>`}
 function planHTML(){const S=answers(),nm=val("name")||"[Facility name]",y=new Date().getFullYear();
- const cross=S.flatMap(([h,its])=>its.map(([n,q])=>`<tr><td>${esc(n)}</td><td>${esc(q)}</td><td>Section ${esc(n)}</td></tr>`)).join("");
+ const X=CX(),own=X&&X.map,cross=S.flatMap(([h,its])=>its.map(([n,q])=>`<tr><td>${esc(n)}</td><td>${esc(q)}</td><td>Section ${esc(n)}</td>${own?`<td>${esc(X.map(n))}</td>`:""}</tr>`)).join("");
  const body=S.map(([h,its])=>`<h2>${esc(h)}</h2>`+its.map(([n,q,a])=>`<h3>${esc(n)} ${esc(q)}</h3><p>${esc(a).replace(/\n/g,"<br>")}</p>`).join("")).join("");
  const apps=[["A","Legal authorities and references (Section 5.1)"],["B","Organizational chart, key personnel roster and emergency contacts"],["C","Standard operating procedures by hazard"],["D","Agreements: receiving facilities, transportation and vendors"],["E","Maps: location, evacuation routes with directions, floor plan with evacuee space"],["F","Fire safety plan and its approval letter"],["G","Emergency Environmental Control Plan and prior approval letter"],["H","Health Facility Reporting System registration and other support material"]].map(([k,t])=>`<tr><td>Appendix ${k}</td><td>${esc(t)}</td></tr>`).join("");
- const extras=(CTY().extras||[]).length?`<h3>${esc(CN())} also asks for</h3><ul>${CTY().extras.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
+ const exl=(CX()&&CX().uploads)||CTY().extras||[],extras=exl.length?`<h3>${esc(CN())} also asks for</h3><ul>${exl.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
  return `<html><head><meta charset="utf-8"><title>${esc(nm)} CEMP ${y}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.4;color:#111}h1{font-size:22pt;margin:0 0 6pt}h2{font-size:14pt;margin:18pt 0 6pt;border-bottom:1px solid #999;padding-bottom:3pt;page-break-after:avoid}h3{font-size:11pt;margin:10pt 0 2pt;page-break-after:avoid}p{margin:0 0 6pt}table{border-collapse:collapse;width:100%;font-size:10pt}td,th{border:1px solid #999;padding:3pt 5pt;vertical-align:top;text-align:left}.cover{text-align:center;padding:120pt 0;page-break-after:always}.cover p{font-size:13pt}.pb{page-break-before:always}mark{background:#fde68a}@media print{body{margin:0.6in}}</style></head><body>
  <div class="cover"><h1>Comprehensive Emergency Management Plan</h1><p><b>${esc(nm)}</b></p><p>${esc(val("addr")||"[Street]")}, ${esc(val("city")||"[City]")}, FL ${esc(val("zip")||"")}</p><p>${esc(CN())} · AHCA license ${esc(val("lic")||"pending")} · ${esc(num("beds")||"")} licensed beds</p><p>Prepared for ${esc(CEM())}, ${y}</p><p style="font-size:10pt;margin-top:40pt">Written to the Minimum Emergency Management Planning Criteria for Assisted Living Facilities, AHCA Form 3180-5006 (Rule 59A-36.019, F.A.C.)</p></div>
  <h2>Cover letter</h2><p>${esc(letter()).replace(/\n/g,"<br>")}</p>
- <h2 class="pb">AHCA criteria crosswalk</h2><p>Each planning criterion is answered in the plan section with the same number.</p><table><tr><th>Item</th><th>Planning criteria</th><th>Location in this plan</th></tr>${cross}</table>
+ <h2 class="pb">AHCA criteria crosswalk</h2><p>Each planning criterion is answered in the plan section with the same number.</p><table><tr><th>Item</th><th>Planning criteria</th><th>Location in this plan</th>${own?`<th>${esc(X.layout)}</th>`:""}</tr>${cross}</table>
  <div class="pb"></div>${body.replace(/\[needs: [^\]]+\]/g,m=>`<mark>${m}</mark>`)}
  <h2 class="pb">Appendices</h2><table>${apps}</table>${extras}
  </body></html>`}
@@ -1586,7 +1589,7 @@ function renderCards(){
   const beds=num("beds"),plan=Math.ceil(beds*.8),needSq=plan*20,gas=val("fuel").startsWith("Piped");
   const appr=has(d.appr)?new Date(Date.parse(d.appr)):null,due=appr?new Date(appr.getFullYear()+1,appr.getMonth(),appr.getDate()):null;
   $("#cards").innerHTML=`<div class="card"><h3>Generator math</h3><p>${plan||"—"} planned residents (80% of ${beds||"—"} beds) × 20 sq ft</p><div class="big ${beds&&num("cooled")>=needSq?"good":"bad"}">${num("cooled")} / ${needSq||"—"} sq ft</div><p>Fuel: <b class="${gas||num("fuelHrs")>=FUELH()?"good":"bad"}">${gas?"piped natural gas":num("fuelHrs")+" of "+FUELH()+" hours on site"}</b></p></div>
-  <div class="card"><h3>Fees and dates</h3><div class="big">${isPBC()?"$93.75":"Review fee"}</div><p>${isPBC()?"CEMP review (3 hours), effective April 1, 2026. EECP review: $62.50.":esc(CTY().fee||"Each county sets its own review fee under Chapter 27P-20, F.A.C. Ask when you submit.")}</p><p>${has(d.planExp)?`Plan expires <b>${fdate(d.planExp)}</b>. Submit by <b>${new Date(Date.parse(d.planExp)-75*864e5).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</b>: first reviews take up to 60 days, revisions up to 15.`:due?`Next renewal: <b>${due.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</b>`:"New facility: EECP must be approved before the CEMP."}</p><p>The EECP must be fully rewritten for each review.</p></div>
+  <div class="card"><h3>Fees and dates</h3><div class="big">${isPBC()?"$93.75":"Review fee"}</div><p>${isPBC()?"CEMP review (3 hours), effective April 1, 2026. EECP review: $62.50.":esc((CX()&&CX().fee)||CTY().fee||"Each county sets its own review fee under Chapter 27P-20, F.A.C. Ask when you submit.")}</p><p>${has(d.planExp)?`Plan expires <b>${fdate(d.planExp)}</b>. Submit by <b>${new Date(Date.parse(d.planExp)-75*864e5).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</b>: first reviews take up to 60 days, revisions up to 15.`:due?`Next renewal: <b>${due.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</b>`:"New facility: EECP must be approved before the CEMP."}</p><p>The EECP must be fully rewritten for each review.</p></div>
   <div class="card"><h3>Where it goes</h3>${whereCard()}</div>`;
 }
 function refresh(fromRoutes){if(fromRoutes===true&&VIEW==="plan"&&STEPS[step].t==="Evacuation"&&!$("#form").contains(document.activeElement))setTimeout(renderForm,0);renderPanel();renderItems();renderCards();save();window.ATT&&window.ATT.list();renderSteps();renderChrome();if(["home","roadmap","submit"].includes(VIEW)&&!(document.activeElement&&document.activeElement.id==="homeAddr"))renderView(VIEW)}
@@ -1729,7 +1732,7 @@ function pathSteps(){const R=readiness(),S=ATTS(),fl=FLOOR_OK(),rs=roadStats(),L
   L.push({k:"submit",t:"Submit and pay",s:isPBC()?"Final check and upload order · $93.75 review fee":`How ${CN()} takes plans, and the final check`,done:false});
   return L}
 function renderSubmit(){const R=readiness(),items=window.ATT&&window.ATT.items?window.ATT.items():[],done=d.attDone||(d.attDone={});
-  const mine=[["x_lic",`AHCA license${d.mode==="new"?" (once issued)":""}`,"A copy of the current license"],["x_fire","Fire safety plan and approval letter",`Appendix F · separate plan, approved by ${val("fireAHJ")||"your fire authority"}`],["x_eecp","EECP and approval letter","Appendix G · separate plan, approved by the county"],["x_alert",`${CALERT()} registration`,"Screenshot of the confirmation"],["x_hfrs","HFRS registration","Screenshot of the confirmation"],...(CTY().extras||[]).filter(e=>!/fire safety plan/i.test(e)).map((e,i)=>["x_c"+i,e,`${CN()} asks for this`])];
+  const mine=[["x_lic",`AHCA license${d.mode==="new"?" (once issued)":""}`,"A copy of the current license"],["x_fire","Fire safety plan and approval letter",`Appendix F · separate plan, approved by ${val("fireAHJ")||"your fire authority"}`],["x_eecp","EECP and approval letter","Appendix G · separate plan, approved by the county"],["x_alert",`${CALERT()} registration`,"Screenshot of the confirmation"],["x_hfrs","HFRS registration","Screenshot of the confirmation"],...((CX()&&CX().uploads)||CTY().extras||[]).filter(e=>!/^fire safety plan/i.test(e)).map((e,i)=>["x_c"+i,e,`${CN()} asks for this`])];
   const all=items.length+mine.length,ck=items.filter(x=>x.up).length+mine.filter(m=>done[m[0]]).length,nm=x=>x.file.replace(/^.*? - (.*) - \d{4}$/,"$1");
   const row=(id,title,sub,on,pdf)=>`<div class="urow${on?" on":""}"><button type="button" class="uck" data-upt="${id}" role="checkbox" aria-checked="${on}" aria-label="Uploaded: ${esc(title)}"></button><span class="rt"><b>${esc(title)}</b><small>${esc(sub)}</small></span>${pdf||""}</div>`;
   $("#submitBody").innerHTML=revHTML()+`<section class="sec"><div class="sechead"><h2>Upload list</h2><span class="muted">${ck} of ${all} uploaded</span></div><p class="muted" style="margin:-6px 0 14px">Upload in this order, then check each one off.</p>
@@ -1739,7 +1742,7 @@ function renderSubmit(){const R=readiness(),items=window.ATT&&window.ATT.items?w
   <div class="sgrid"><section class="sec"><div class="sechead"><h2>Final check</h2></div><div class="list pad">
   ${R.stop?`<p class="bad" style="margin:0 0 4px"><b>${R.stop} item${R.stop>1?"s":""} would get the plan sent back.</b></p>`:`<p class="good" style="margin:0 0 4px"><b>Nothing that would get the plan sent back.</b></p>`}
   <p class="muted" style="margin:0 0 10px">${R.fix} more to check</p>${R.stop||R.fix?`<button type="button" class="btn sm" data-nav="plan">Review them</button>`:""}</div></section>
-  <section class="sec"><div class="sechead"><h2>How to submit in ${esc(CN())}</h2></div><div class="list pad"><ol class="olist">${subSteps()}</ol></div></section>
+  <section class="sec"><div class="sechead"><h2>How to submit in ${esc(CN())}</h2></div><div class="list pad">${cxBanner()}<ol class="olist">${subSteps()}</ol></div></section>
   <p class="muted" style="font-size:13.5px;margin:22px 4px 0;max-width:68ch">Surveyday is a drafting tool. Before you sign and submit, check every answer, map and attachment against your facility. You're responsible for your plan and for carrying it out. <a href="/terms/" target="_blank" rel="noopener">Terms of use</a></p></div>`}
 document.addEventListener("click",async e=>{const t=e.target.closest("[data-upt],[data-pdf],#pdfAll");if(!t)return;
   if(t.dataset.upt){const k=t.dataset.upt;d.attDone=d.attDone||{};d.attDone[k]=!d.attDone[k];save();renderSubmit();refresh&&refresh();return}
@@ -1812,7 +1815,8 @@ function fpInfo(){const s=d.att&&d.att.floor;if(!s||!s.plan||s.mode==="upload")r
  return {cool,coolA:ar(cool),add,addA:ar(add),fam,exits:P.doors.filter(x=>x.exit!==false&&x.label&&x.kind!=="window").map(x=>x.label.toLowerCase()),interior:P.rooms.filter(r=>["hall","bath"].includes(r.t)),all:P.rooms.filter(r=>!["garage","porch"].includes(r.t)).length}}
 const rlist=rs=>{const a=[...new Set(rs.map(r=>r.name.replace(/\s+\d+$/,s=>s).toLowerCase()))];return a.length<=1?(a[0]||""):a.slice(0,-1).join(", ")+" and "+a[a.length-1]};
 function facts(){const t=arr("team").filter(p=>p.name).map(p=>`${p.name} (${p.role})`).join("; "),fp=fpInfo();
- return [`Facility: ${val("name")||"(name not set)"}, a ${num("beds")||"?"}-bed assisted living facility${val("spec")&&val("spec")!=="None"?" with a "+val("spec")+" license":""} at ${val("addr")}, ${val("city")}, FL ${val("zip")}, ${CN()}.`,
+ const X=(typeof COX!=="undefined")&&COX[CTY().n],cr=X?`${CN()} requirements (verified ${X.verified}): ${X.form==="own"?`uses its own layout (${X.layout})`:X.form==="ahca+"?"AHCA Form 3180-5006 plus county items":"AHCA Form 3180-5006 standard criteria"}${X.minDays>3?`; requires ${X.minDays} days of food and water`:""}${X.uploads?`; also requires: ${X.uploads.join("; ")}`:""}${X.note?`; ${X.note}`:""}${X.fee?`; fee: ${X.fee}`:""}.`:`${CN()} requirements: not verified by Surveyday; follow AHCA Form 3180-5006 and tell the administrator to confirm county additions with ${CEM()}.`;
+ return [cr,`Facility: ${val("name")||"(name not set)"}, a ${num("beds")||"?"}-bed assisted living facility${val("spec")&&val("spec")!=="None"?" with a "+val("spec")+" license":""} at ${val("addr")}, ${val("city")}, FL ${val("zip")}, ${CN()}.`,
  `Building: built ${val("built")||"?"}, ${val("constr")||"?"}; hurricane evacuation zone ${val("zone")||"?"}; FEMA flood zone ${val("flood")||"?"}; ${val("elev")}.`,
  `Nearby: ${["roadN","roadS","roadE","roadW"].map(k=>val(k)).filter(Boolean).join("; ")}${val("hwy")?"; "+val("hwy"):""}.`,
  `Team: ${t||"not entered"}. Minimum staff on site: ${num("minStaff")||"?"}.`,
@@ -2036,6 +2040,82 @@ function ackShow(k,noFocus){if($("#ackOv"))return;const o=document.createElement
  document.body.appendChild(o);document.body.style.overflow="hidden";const c=$("#ackChk"),b=$("#ackGo");c.focus();c.addEventListener("change",()=>b.disabled=!c.checked);
  b.addEventListener("click",()=>{d.ack={v:"2026-12-01",at:new Date().toISOString()};save();o.remove();document.body.style.overflow="";go(k,noFocus)});
  o.addEventListener("keydown",e=>{if(e.key==="Tab"){const f=[...o.querySelectorAll("input,button:not([disabled]),a")],i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}})}
+/* ---------- County profiles: what each county adds to AHCA Form 3180-5006 (researched December 2026) ----------
+   form: "ahca"  = AHCA's standard criteria and numbering (every county starts here)
+         "ahca+" = AHCA numbering plus county items or forms
+         "own"   = county's own layout; AHCA items are mapped to it
+   Every profile lists the source it was checked against. Counties without a profile use AHCA's standard criteria
+   and the builder tells the user to confirm with their county. */
+const CV="December 2026";
+const vrole=r=>arr("vend").filter(x=>x.role===r&&has(x.org));
+const nnum=k=>{const n=num(k);return n>0?n:0};
+const COX={
+"Palm Beach":{form:"ahca",verified:CV,crit:"https://discover.pbc.gov/publicsafety/dem/HCEMP/Assisted%20Living%20Facility%20Crosswalk.pdf"},
+"Lee":{form:"ahca",verified:CV,crit:"https://www.leegov.com/publicsafety/Documents/Emergency%20Management/ALF_CEMPCriteria.pdf",
+  note:"Upload the whole CEMP as one Word or PDF file with every supporting document inside it."},
+"Seminole":{form:"ahca+",verified:CV,crit:"https://www.seminolecountyfl.gov/core/fileparse.php/4364/urlt/Assisted-Living-Facility-Criteria.pdf",
+  uploads:["Seminole County Contact Sheet (put it before the basic plan)","Annual Review Acknowledgement, initialed and signed by the administrator (before the basic plan)","Attendance records for two community-wide workshops or exercises this year"],
+  note:"Seminole requires two community-wide workshops or exercises a year; missing them adds a fee of $15 per licensed bed. Put the criteria with page numbers, the contact sheet and the acknowledgement before the basic plan."},
+"Pinellas":{form:"ahca+",verified:CV,crit:"https://pinellas.gov/wp-content/uploads/2025/12/Pinellas-Criteria-202526_ADA.pdf",minDays:5,
+  uploads:["Fire Plan approval letter from your fire inspector","HFRS Facility Detail page screenshot showing the date it was taken","Five-day disaster menu, or the administrator's signed letter attesting five days of food and water"],
+  fee:"$78.13 at submission (1½ hours of review plus 1 hour of annual training), then $31.25 per extra hour",
+  note:"The AHCA criteria and the acknowledgement form are filled in inside the Pinellas portal. In the year after a full approval, the shorter ALF Review Form can replace the full plan.",
+  adds:()=>{const beds=nnum("beds"),walk=nnum("selfSuf"),wc=nnum("wc"),staff=nnum("minStaff"),min=Math.max(0,beds-walk-wc),tr=vrole("Transportation");
+   const hosts=[val("host1")&&`${val("host1")}, ${[val("host1Street"),val("host1City")].filter(Boolean).join(", ")}`,val("host2")&&`${val("host2")}, ${[val("host2Street"),val("host2City")].filter(Boolean).join(", ")}`].filter(Boolean);
+   const pot=beds&&staff?(beds+staff)*5:0,non=beds*2*5;
+   return [
+   ["PC-1","Evacuation and transportation of all residents (Pinellas criteria 1)",`The facility plans transportation for its full licensed capacity of ${beds||need("licensed beds")} residents, for both facility-specific and countywide evacuations.\nAmbulatory residents: ${walk||need("residents who walk out on their own")}\nResidents needing minimal assistance: ${beds?min:need("count")}\nResidents using wheelchairs: ${wc||need("wheelchair users")}\nResidents needing ambulance transport: ${need("number needing ambulance or stretcher transport")}\n${tr.length?tr.map(x=>`Transportation provider: ${x.org}${x.phone?`, ${x.phone}`:""}, contracted to transport ${beds||need("count")} residents.`).join("\n"):val("transName")?`Transportation provider: ${val("transName")}, contracted to transport ${beds||need("count")} residents.`:need("transportation provider and the number of residents it agrees to transport")}\nDestinations: ${hosts.join("; ")||need("receiving facilities")}\nThe facility requests ambulance transport from the County Emergency Operations Center only if it has an in-county receiving facility for sheltering. Staff stage residents, medications, records and supplies at the main exit before transportation arrives so loading can begin immediately.`],
+   ["PC-2","Sheltering in place when evacuation is not possible (Pinellas criteria 2)",`If residents cannot be evacuated, the Administrator directs staff to: secure shutters and loose outdoor items, fuel and test the generator, fill water containers, and move residents to the protected interior area away from windows. During the storm, staff stay with residents, monitor temperature and residents' condition, and keep in contact with ${CEM()}. After the storm, staff make temporary repairs (tarping, clearing exits, shutting off damaged utilities), keep essential services running on generator power and stored supplies, and protect and care for residents until evacuation is possible or outside help arrives.`],
+   ["PC-3","Five days of food and water (Pinellas criteria 3)",`Needs are calculated from the licensed capacity of ${beds||need("licensed beds")} residents plus ${staff||need("minimum staff")} staff for five days.\nPotable water: 1 gallon per person per day = ${pot||need("total gallons")} gallons stored on site.\nNon-potable water: 2 gallons per licensed resident per day = ${non||need("total gallons")} gallons stored on site.\nFood: a five-day disaster menu based on the nonperishable food actually on hand is attached (preprinted or generic menus are not accepted). ${need("five-day disaster menu, or the administrator's signed and dated letter attesting five days of food and water on site")}`],
+   ["PC-4","Handling human remains (Pinellas criteria 4)",`If a resident dies during an emergency, staff notify the Administrator, who contacts law enforcement and the medical examiner as directed. The body is moved to a private, cool room away from other residents, covered with dignity and identified with the resident's name and the time of death. Staff document the death in the resident's record and the emergency log, notify the family or responsible party, and keep the remains secure until the medical examiner or funeral home takes custody and normal operations resume.`],
+   ["PC-5","HFRS Facility Detail Page (Pinellas criteria 5)","A screenshot of the facility's Health Facility Reporting System (HFRS) Facility Detail Page, showing the date it was accessed, is attached in Appendix H."]]}},
+"Martin":{form:"ahca+",verified:CV,crit:"https://martin.fl.us/resources/assisted-living-facility",alert:"AlertMartin",
+  adds:()=>[
+   ["5.6a","Annual Life Safety inspection report","The most recent annual Life Safety inspection report from the local fire department (Fire Prevention) is attached in Appendix F, after the fire safety plan."],
+   ["5.7.1a","EECP supporting documents","Supporting documents for the Emergency Environmental Control Plan (generator specifications, fuel contract, cooling-area floor plan and load calculations) are attached in Appendix G."],
+   ["5.8a","Storm surge evacuation zone map",`A storm surge evacuation zone map showing the facility address is attached in Appendix H. The facility is in ${val("zone")?`evacuation zone ${val("zone")}`:"no designated evacuation zone"}.`],
+   ["5.8b","Flood zone map",`A flood zone map showing the facility address is attached in Appendix H. The facility is in FEMA flood zone ${val("flood")||need("flood zone")}.`],
+   ["5.8c","AlertMartin registration","A screenshot of the facility's AlertMartin registration is attached in Appendix H."],
+   ["5.8d","Other documents","Any other supporting documents are attached at the end of Appendix H."]],
+  uploads:["Annual Life Safety inspection report from the fire department (5.6a)","Storm surge zone map and flood zone map showing your address (5.8a, 5.8b)","AlertMartin registration screenshot (5.8c)"]},
+"Hillsborough":{form:"ahca+",verified:CV,crit:"https://hcfl.gov/residents/public-safety/emergency-management/health-care-cemp-program",alert:"HCFL Alert",
+  uploads:["HFRS proof of registration","Emergency power plan, including its MOUs","Approved fire plan with the Fire Marshal's approval letter or signed stamp (an inspection report alone isn't accepted)","Fire inspection report","HCFL Alert registration","Infection Control Addendum"],
+  note:"Hillsborough also publishes its own version of the AHCA criteria with the emergency power plan built in. The standard AHCA criteria with page numbers are also accepted."},
+"Broward":{form:"ahca+",verified:CV,crit:"https://www.broward.org/emergency/HealthcareCEMPs/How-to-Submit-Your-Plan"},
+"Miami-Dade":{form:"own",verified:CV,crit:"https://www.miamidade.gov/apps/DEM/RHCF/Welcome/Index",layout:"Miami-Dade portal section",
+  map:n=>/^1\.[2-3]/.test(n)?"Facility Info":/^1\.[4-9]/.test(n)?"Contacts / Facility Ownership":/^2/.test(n)?"Hazard Analysis":/^3\.1/.test(n)?"Direction & Control":/^3\.2/.test(n)?"Staffing":n==="3.3.1"?"Emergency Power Plan":/^3\.3/.test(n)?"Resources":/^3\.4/.test(n)?"Communications":/^3\.5\.2/.test(n)?"Hosting Facility":/^3\.[57]/.test(n)?"Evacuation & Re-Entry":/^3\.6/.test(n)?"Receiving Facility & Shelter in Place":/^4/.test(n)?"Training & Exercise":/^5\.1/.test(n)?"Facility Info (reference materials)":/^5/.test(n)?"Documents Submission":"Standard Operating Procedures",
+  note:"Answers go into the portal's own sections, not one document. The portal requires watching its training video, a NAICS code, at least two host facilities, at least two reference materials, and every Florida facility the owner holds. Submit no more than 90 days before your due date; the review fee is paid by card in the portal."},
+"Okaloosa":{form:"own",verified:CV,crit:"https://myokaloosa.gov/sites/default/files/PDFHealthCareFacilityGuide-CEMP.pdf",layout:"Okaloosa guide section",
+  map:n=>/^1\.1$|^1\.[3-9]/.test(n)?"1. Introduction":/^5\.1/.test(n)?"2. Authorities and References":/^2/.test(n)?"3. Hazard Analysis":/^3\.1|^3\.2|^3\.3/.test(n)?"4.A Direction and Control":/^3\.4/.test(n)?"4.B Notification":/^3\.5/.test(n)?"4.C Evacuation":/^3\.7/.test(n)?"4.D Re-entry":/^3\.6/.test(n)?"4.E Sheltering":/^4/.test(n)?"5. Information, Training and Exercise":/^5\.2/.test(n)?"6.B Staff and vendor roster":/^5\.4/.test(n)?"6.C Agreements":/^5\.5/.test(n)?"6.D Evacuation route maps":/^5\.6/.test(n)?"6.E Fire plan":/^5\.7/.test(n)?"6.F Environmental control plan":/^5\.8/.test(n)?"6.A Training and exercise records":"1. Introduction",
+  uploads:["Two transportation agreements","Two evacuation facility agreements (one outside the region, preferably out of state)","One pharmacy agreement, two food and water vendor agreements, and a fuel vendor agreement","72-hour go-kit list","Fire plan, fire evacuation route maps, fire inspection report and fire approval letter","Training sign-in rosters"],
+  fee:"No review fee", note:"Okaloosa's guide has its own section order; the crosswalk below shows where each answer goes. Email the plan to the county planner (no portal). Reviews take up to 90 days, with three chances to fix missing items.",
+  check:()=>[[vrole("Transportation").length+(val("transName")?1:0)>=2,"fix","Okaloosa requires two transportation agreements.","vend"],[vrole("Food and water").length>=2,"fix","Okaloosa requires two food and water vendor agreements.","vend"],[vrole("Pharmacy").length>=1,"fix","Okaloosa requires a pharmacy agreement.","vend"],[vrole("Fuel supplier").length>=1||/natural gas|propane/i.test(val("fuel")),"tip","Okaloosa asks for a fuel vendor agreement if the generator or vehicles use diesel or gasoline.","vend"]]},
+"Duval":{form:"ahca+",verified:CV,crit:"https://www.jaxready.com/preparedness/plans/health-care-facility-plan",
+  uploads:["Duval's Assisted Living Facility form (Word), filled in","Facility floor plan","Passing JFRD fire inspection (annual)","All shelter and transportation agreements (renewed yearly)","Make, model and passenger capacity of facility vehicles used for evacuation"],
+  note:"Duval takes plans by email at CEMP@coj.net with its own Word form attached."},
+"Collier":{form:"ahca+",verified:CV,crit:"https://www.collier.gov/Public-Safety/Emergency-Management/Healthcare-Facility-Plan-Review",fee:"No review fee",
+  uploads:["Collier Facility Contact Information Sheet","Emergency power plan blended into the CEMP (Collier's 2025 checklist)"],
+  note:"Collier publishes its own version of the AHCA criteria as a Word file; download it from the county page and check it against your plan. Every supporting document goes inside the CEMP, not as separate files."},
+"Polk":{form:"ahca",verified:CV,crit:"https://www.polkfl.gov/public-safety/emergency-management/healthcare-facility-management-planning/",
+  uploads:["Fire marshal's letter approving the fire plan (an inspection report isn't accepted)"],
+  note:"Polk won't review a plan without the completed crosswalk. Multi-year agreements need proof of annual review with dates and signatures from both parties, and information more than a year old must be updated."},
+"Volusia":{form:"ahca",verified:CV,crit:"https://www.volusia.org/services/emergency-services/emergency-management/cemp.stml",
+  uploads:["Fire plan with the fire marshal's approval letter"],note:"Upload one single PDF named with the facility name, for example FACILITYNAME-CEMP.pdf."},
+"Brevard":{form:"ahca",verified:CV,crit:"https://www.brevardfl.gov/EmergencyManagement/BePrepared/Step3HaveAPlan",fee:"$62.50 minimum (two hours at $31.25)"},
+"Sarasota":{form:"ahca",verified:CV,crit:"https://www.scgov.net/government/emergency-services/emergency-management/healthcare-facility-comprehensive-emergency-management-plans"},
+"St. Lucie":{form:"ahca",verified:CV,crit:"https://www.stlucieco.gov/departments-and-services/public-safety/healthcare-cemp"},
+"Osceola":{form:"ahca",verified:CV,crit:"https://www.osceola.org/Services/Emergency-Management/Emergency-Response-Plans/Health-Care-Facility-Emergency-Management"},
+"Alachua":{form:"ahca",verified:CV,crit:"https://alachuacounty.us/Depts/EM/Pages/healthcare-resources.aspx"},
+"Marion":{form:"ahca",verified:CV,crit:"https://www.marionso.com/s/ALF-Updated-2023-Crosswalk.pdf",note:"Marion also publishes a check-off list for ALFs on its Healthcare Facilities page."},
+"Charlotte":{form:"ahca",verified:CV,crit:"https://www.charlottecountyfl.gov/departments/emergency-management/comprehensive-emergency-mangement-plans.stml",note:"Charlotte's criteria are inside its invitation-only portal; ask for an invitation first."}
+};
+const CX=()=>COX[CTY().n]||null;
+const CXADDS=()=>{const x=CX();return x&&x.adds?x.adds():[]};
+const CXDAYS=()=>(CX()&&CX().minDays)||3;
+function cxBanner(){const x=CX(),c=CTY();
+ if(!x)return `<div class="cxb warn"><b>We haven't verified ${esc(CN())}'s current requirements yet.</b> Your plan follows AHCA's standard criteria (Form 3180-5006), which every Florida county starts from. Counties can add their own items, so call ${esc(CEM())}${c.ph?` at ${esc(c.ph)}`:""} and ask for its current ALF criteria before you submit.</div>`;
+ const what=x.form==="own"?`${esc(CN())} uses its own layout. Your answers are mapped to it in the crosswalk.`:x.form==="ahca+"?`${esc(CN())} uses AHCA's criteria plus its own ${x.adds?`${CXADDS().length} county items, which are added to your plan`:"forms and attachments"}.${x.uploads?` It also asks for ${x.uploads.length} extra upload${x.uploads.length>1?"s":""}, listed in the upload list.`:""}`:`${esc(CN())} uses AHCA's standard criteria (Form 3180-5006).`;
+ return `<div class="cxb"><b>${what}</b> Checked against <a href="${x.crit}" target="_blank" rel="noopener">${esc(CN())}'s published requirements</a> in ${esc(x.verified)}.${x.note?` ${esc(x.note)}`:""}</div>`}
 
 let AI=null;
 window.APP={get d(){return d},CN,CEM,CALERT,CTY,coAddr,AHCA,isPBC,esc,has,arr,ROLES,sops,save,answers,refresh,go};
