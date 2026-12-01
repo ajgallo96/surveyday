@@ -190,6 +190,19 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g);box-s
 .path .go{margin-top:auto;font-weight:700;color:var(--g)}
 .tagp{align-self:flex-start;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--g) 12%,var(--bg));color:var(--g);border-radius:99px;padding:4px 10px}
 details.more{margin-top:28px;max-width:900px}details.more summary{cursor:pointer;font-weight:600;padding:8px 0;color:var(--mut)}
+.upcard h3{margin:0 0 4px;font:700 19px "Inter Tight",Inter,sans-serif}.uphead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-bottom:6px}.upcount{font-size:14px;min-width:200px}.upcount .meter{margin-top:6px}
+.ugh{margin:18px 0 8px;font:700 13px Inter,sans-serif;color:var(--mut)}
+.ububs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.ubub,.pbub{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px 8px 8px;background:var(--bg);min-height:56px;transition:border-color .12s,background .12s}
+.ubub:hover,.pbub:hover{border-color:var(--g)}.ubub:focus-visible,.pbub:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 45%,transparent);outline-offset:2px}
+.ubub .uck{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 14px Inter,sans-serif;border:2px solid var(--line);color:var(--mut)}
+.ubub.ok .uck{border-color:var(--g);color:var(--g)}.ubub.no .uck{border-style:dashed}.ubub.no{opacity:.75}
+.ubub.up{border-color:var(--g);background:color-mix(in srgb,var(--g) 9%,var(--bg))}.ubub.up .uck{background:var(--g);border-color:var(--g);color:#fff;font-size:17px}
+.ut{display:grid;gap:1px;min-width:0}.ut b{font-size:14.5px;line-height:1.25}.ut small{color:var(--mut);font-size:12.5px;overflow-wrap:anywhere}
+.pbub .pdfic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:800 10px Inter,sans-serif;letter-spacing:.02em;background:#dc2626;color:#fff}.pbub.dim{opacity:.6}
+.hazcard{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 18px;background:var(--bg)}.hazcard h3{margin:0 0 4px;font:700 17px "Inter Tight",Inter,sans-serif}
+.hzl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.hzl li{display:grid;gap:2px;border-left:4px solid #f59e0b;padding:6px 0 6px 12px}.hzl li.high{border-color:var(--coral,#ef4444)}.hzl li span{color:var(--mut);font-size:14px}
+.hzall{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}.hzall span{border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--page)}
 .confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .row2{display:flex;gap:8px;flex-wrap:wrap}
 /* roadmap */
@@ -683,9 +696,9 @@ const STEPS=[
   {id:"mh",l:"Residents with a mental health diagnosis",type:"number"}]},
  {t:"Power and supplies",nh:"This is the biggest startup cost. The cooled area must fit 20 sq ft per resident at 80% of your licensed beds; the floor plan builder measures it for you.",lead:"Section 3.3. One fuel answer here feeds 3.3.1, the vendor checks and the EECP reminder.",f:[
   {id:"gen",l:"Generator",type:"select",o:["Permanent standby","Portable","None yet"]},{id:"genCover",l:"Generator powers",type:"select",o:["Entire facility","Cooled area and essential circuits"]},
-  {id:"genMake",l:"Generator make, model and size",h:"e.g., Generac G007043-1, 22 kW"},
+  {id:"genMake",l:"Generator make, model and size",h:"Copy it from the generator's nameplate, e.g., 22 kW natural gas standby generator."},
   {id:"fuel",l:"Fuel (use the same answer everywhere, including the EECP)",type:"select",o:["Piped natural gas","Propane","Diesel","Gasoline"]},{id:"fuelHrs",l:"Hours of fuel stored on site",type:"number",h:"Not needed for piped natural gas."},
-  {id:"fuelDist",l:"Fuel distributor",h:"e.g., Florida Public Utilities, or your propane company"},
+  {id:"fuelDist",l:"Fuel distributor",h:"The company that delivers your fuel: your gas utility, propane or diesel supplier."},
   {id:"gasBackup",l:"If natural gas service is interrupted",type:"select",o:["","Evacuate under the CEMP","Switch to a backup propane or diesel tank","Run a portable generator with stored fuel"]},
   {id:"cooled",l:"Cooled area (sq ft)",type:"number"},{id:"eecp",l:"EECP approval letter date",type:"date"},
   {id:"days",l:"Days of food and supplies kept",type:"number"},{id:"storage",l:"Where emergency supplies are stored",h:"e.g., locked hall closet; administrator and alternate have keys"},{id:"water",l:"Gallons of water per person per day",type:"number",h:"County training uses 2 gallons per resident per day."}]},
@@ -704,7 +717,7 @@ const STEPS=[
  {t:"Training and drills",nh:"Pick a training month and two exercise months now. This is your first plan, so there's no previous approval date.",lead:"Section 2.1 and 4. The county separates training (learning) from exercises (practicing) and wants at least two exercises a year.",f:[
   {id:"trainBy",l:"Who provides staff training"},{id:"trainMonth",l:"Annual all-staff training month",type:"select",o:MONTHS},
   {id:"ex",type:"rows",cols:[{k:"month",l:"Month",type:"select",o:MONTHS},{k:"type",l:"Exercise type",type:"select",o:XTYPES}],add:"Add exercise"},
-  {id:"ll",type:"rows",cols:[{k:"date",l:"When (month and year)"},{k:"event",l:"Event or drill"},{k:"lesson",l:"What happened (a few words)",type:"area"},{k:"action",l:"What you changed (a few words)",type:"area"}],add:"Add an incident or lesson learned"},
+  {id:"ll",ro:1,type:"rows",cols:[{k:"date",l:"When (month and year)"},{k:"event",l:"Event or drill",h:"e.g., Hurricane, power outage, fire drill"},{k:"lesson",l:"What happened, in a sentence or two",type:"area"},{k:"action",l:"How you fixed it",type:"area"}],add:"Add another event"},
   {id:"alert",l:"County emergency alert registration proof ready?",type:"select",o:YN},{id:"hfrsProof",l:"HFRS registration screenshot ready?",type:"select",o:YN},
   {id:"fireDate",l:"Fire plan approval letter date",type:"date"},{id:"maps",l:"Four maps titled by purpose?",type:"select",o:YN,h:"Family sheltering, additional residents, protected (cooled) space, fire evacuation."},
   {id:"appr",ro:1,l:"Date of last county CEMP approval",type:"date"},{id:"planExp",ro:1,l:"Current plan expires (portal “Expires On”)",type:"date"},
@@ -929,7 +942,7 @@ function ctl(f,value,attrs){
 }
 function renderForm(){
   const s=STEPS[step],isNew=d.mode==="new";
-  const look=step===0&&d.lat&&!LOOKING?`<div class="nh" style="background:color-mix(in srgb,var(--ok) 9%,var(--bg))"><b style="color:var(--ok)">Filled from public records</b>${(d._auto||[]).length} answers for ${esc(val("addr"))} are marked in green below. <button type="button" class="link" data-nav="home">Look up a different address</button></div>`:step===0?`<div class="look"><h3>Fill this in from your address</h3><p class="hint" style="margin:0">Your AHCA license details, parcel number (PCN), square footage, construction, floors, evacuation and flood zones, elevation, the nearest fire station, hospital and police, nearby roads and railroads, and nuclear-plant distance come from public records.</p>
+  const look=step===0&&d.lat&&!LOOKING?`<div class="nh" style="background:color-mix(in srgb,var(--ok) 9%,var(--bg))"><b style="color:var(--ok)">Filled from public records</b>${(d._auto||[]).length} answers for ${esc(val("addr"))} are marked in green below. <button type="button" class="link" data-nav="home">Look up a different address</button></div>${hazCard()}`:step===0?`<div class="look"><h3>Fill this in from your address</h3><p class="hint" style="margin:0">Your AHCA license details, parcel number (PCN), square footage, construction, floors, evacuation and flood zones, elevation, the nearest fire station, hospital and police, nearby roads and railroads, and nuclear-plant distance come from public records.</p>
     <div class="bar"><input id="lookAddr" type="text" placeholder="Street, city, FL ZIP" value="${esc(d.lookAddr||"")}" aria-label="Facility address"><button type="button" class="btn" id="lookBtn" ${LOOKING?"disabled":""}>${LOOKING?"Looking up…":"Look it up"}</button></div>
     <ul class="found" id="found">${LOOK_HTML}</ul></div>`:"";
   const fields=s.f.filter(f=>!(isNew&&f.ro));
@@ -993,7 +1006,7 @@ function checks(){
   vend.forEach((x,i)=>{if(!x.org)return;add(okThru(x.date),"fix",`${x.org}: agreement ${expTxt(x.date)}; renew it before you submit.`,"vend");add(x.ok==="Yes","stop",`${x.org}: the agreement must name this facility and address (a real reviewer finding).`,"vend")});
   add(ex.length>=2,"stop",`Schedule at least two exercises a year (you have ${ex.length}).`,"ex");
   add(new Set(ex.map(x=>x.type)).size>=2,"tip","Vary exercise types to cover the hazards in your hazard analysis.","ex");
-  add(arr("ll").some(x=>x.lesson&&x.action),"fix","Add at least one recent lesson learned and what you changed (2.1, 4.6).","ll");
+  if(d.mode!=="new")add(arr("ll").some(x=>x.lesson&&x.action),"fix","Add at least one recent event or drill and how you fixed it (2.1, 4.6).","ll");
   add(d.alert==="Yes","fix","Attach proof of registration for "+CALERT()+" (3.4.7).","alert");
   add(d.hfrsProof==="Yes","stop","Attach a screenshot of HFRS registration (5.8.1).","hfrsProof");
   add(okThru(d.fireDate),"stop",`Fire plan approval letter ${expTxt(d.fireDate)} (valid one year from the letter date).`,"fireDate");
@@ -1043,7 +1056,7 @@ function answers(raw){
   const host1=val("host1")||need("primary receiving facility"),host2=val("host2")||need("alternate receiving facility");
   const r1=(d.att||{}).route1||{},r2=(d.att||{}).route2||{};
   const cnt=(k,txt)=>num(k)?`${num(k)} ${txt}`:"";
-  const llTxt=ll.filter(x=>x.full||x.lesson).map(x=>x.full?`${x.event||"Event"} (${x.date||need("date")}):\n${x.full}`:`${x.event||need("event")} (${x.date||need("date")}):\nWhat happened: ${sentence(x.lesson)}\nCorrective action: ${sentence(x.action||need("what you changed"))}`).join("\n\n");
+  const llTxt=d.mode==="new"?"":ll.filter(x=>x.full||x.lesson).map(x=>x.full?`${x.event||"Event"} (${x.date||need("date")}):\n${x.full}`:`${x.event||need("event")} (${x.date||need("date")}):\nWhat happened: ${sentence(x.lesson)}\nCorrective action: ${sentence(x.action||need("what you changed"))}`).join("\n\n");
   const roads=[["north","roadN"],["south","roadS"],["east","roadE"],["west","roadW"]].filter(([,k])=>val(k)).map(([dir,k])=>{const [r,m]=val(k).split(/,\s*/);return `${r} is approximately ${m||need("miles")} miles ${dir}`});
   if(val("hwy"))val("hwy").split(/;\s*/).filter(h=>!roads.some(r=>r.startsWith(h.split(/ [\d.]+/)[0].replace(/^Turnpike$/,"Florida's Turnpike")+" is"))).forEach(h=>roads.push(h.replace(/^(I-\d+) ([\d.]+)(?: mi)? (\w+)/,"$1 is approximately $2 miles $3").replace(/^Turnpike ([\d.]+)(?: mi)? (\w+)/,"Florida's Turnpike is approximately $1 miles $2")));
   if(has(d.railFEC))roads.push(`The Florida East Coast (FEC) Railway is approximately ${d.railFEC} miles away`);
@@ -1100,8 +1113,8 @@ HUMAN-CAUSED HAZARDS
 BIOLOGICAL HAZARDS
 • Infectious disease outbreaks such as influenza, COVID-19 and norovirus. Older residents with chronic conditions are at higher risk; the facility uses isolation, infection control and personal protective equipment, and follows the county health department.
 
-PAST EXPERIENCE AND LESSONS LEARNED
-${llTxt||need("at least one recent event or drill, what happened, and what you changed")}`,"rn"],
+${(()=>{const H=hazProfile().local;return H.length?`RISKS SPECIFIC TO THIS LOCATION\n${H.map(h=>`• ${h.t}: ${h.why}`).join("\n")}\n\n`:""})()}PAST EXPERIENCE AND LESSONS LEARNED
+${llTxt||(d.mode==="new"?"This is the facility's first emergency management plan at this location, so there are no past emergencies to report under this plan. After every exercise and any real activation, the Administrator records what happened, the lesson learned and the corrective action, and adds it here at the annual update (Section 4.6).":need("at least one recent event or drill, what happened, and how you fixed it"))}`,"rn"],
    ["2.2.1","Year built and type of construction",`Year built: ${v("built","year built")}\nType of construction: ${v("constr","construction")}${has(d.livArea)?`\nBuilding size: approximately ${Number(d.livArea).toLocaleString()} square feet under air`:""}${has(d.nBldg)&&+d.nBldg>1?`\nBuildings on the property: ${d.nBldg}`:""}${num("stories")>1?`\nStories: ${num("stories")}`:""}`],
    ["2.2.1.1","Subsequent construction or renovation",val("reno")?val("reno"):"No substantial construction or renovation since the facility was built."],
    ["2.2.2","First finished floor elevation",`${v("elev","elevation")}${/^X/.test(val("flood"))?` The facility is in FEMA flood zone ${val("flood")}, outside the 1% annual-chance (100-year) floodplain.`:""}`],
@@ -1205,7 +1218,32 @@ Transportation agreements: ${val("trans")||need("transportation")}${val("transNa
 }
 
 const markNeeds=a=>esc(a).replace(/\[needs: [^\]]+\]/g,m=>`<mark>${m}</mark>`);
-function custBox(j,n){const c=(d.custom||{})[n];return `<label for="cuT-${j}"><b>What's specific about your facility here?</b> A few words is enough.</label><textarea id="cuT-${j}" rows="3" placeholder="e.g., during Hurricane Milton we moved residents to the hallway and ran the generator for 3 days">${esc(c&&c.note||"")}</textarea><div class="row2"><button type="button" class="btn ai sm" data-cuw="${j}">✨ Write it for me</button>${c&&c.text?`<button type="button" class="btn ghost sm" data-cureset="${j}">Use the standard answer</button>`:""}<span class="status" id="cuS-${j}"></span></div>`}
+const COASTAL="Bay,Brevard,Broward,Charlotte,Citrus,Collier,Dixie,Duval,Escambia,Flagler,Franklin,Gulf,Hernando,Hillsborough,Indian River,Jefferson,Lee,Levy,Manatee,Martin,Miami-Dade,Monroe,Nassau,Okaloosa,Palm Beach,Pasco,Pinellas,St. Johns,St. Lucie,Santa Rosa,Sarasota,Taylor,Volusia,Wakulla,Walton".split(",");
+const SINKHOLE="Hernando,Pasco,Hillsborough,Citrus,Marion,Sumter,Lake,Polk,Alachua,Columbia,Suwannee,Levy,Orange,Seminole,Gilchrist,Hamilton,Lafayette".split(",");
+// Hazards that are specific to this address (from the lookup), plus the ones every Florida facility plans for.
+function hazProfile(){const out=[],c=CTY()?CTY().n:"",zone=val("zone"),fl=val("flood"),el=parseFloat((String(d.elev||"").match(/about\s*(-?[\d.]+)\s*ft/)||[])[1]),epz=val("epz")||"";
+  const add=(lvl,t,why)=>out.push({lvl,t,why});
+  if(zone&&zone!=="None")add("high","Storm surge",`The address is in hurricane evacuation Zone ${zone}. Zones are drawn from storm surge risk, so the county may order this zone to evacuate even when the building itself would stand.`);
+  else if(COASTAL.includes(c)&&el>0&&el<=12)add("elevated","Storm surge and coastal flooding",`${c} County is coastal and the ground here is about ${el} ft above sea level. A strong hurricane can push water inland further than the evacuation zones show; confirm on Know Your Zone.`);
+  if(/^(A|V)/.test(fl))add("high","Flooding",`FEMA flood zone ${fl} is a special flood hazard area (1% or greater chance of flooding each year). Plan for water entering the building and for roads that flood before the storm arrives.`);
+  else if(fl==="X500")add("elevated","Flooding",`FEMA flood zone X (shaded) has a 0.2% annual chance of flooding. Heavy rain can flood the street and block evacuation.`);
+  if(/10-mile/.test(epz))add("high","Nuclear power plant",`The facility is within 10 miles of the ${nucN()}. The county may order shelter in place or evacuation, and staff need potassium iodide guidance from the health department.`);
+  else if(/50-mile/.test(epz)&&epz.startsWith("Within"))add("elevated","Nuclear power plant (50-mile zone)",`The facility is within 50 miles of the ${nucN()}. Food and water may be restricted after a release; follow county instructions.`);
+  const rail=[["Florida East Coast Railway",num("railFEC")],["CSX / Tri-Rail line",num("railTri")]].filter(r=>r[1]>0&&r[1]<=1.5),hw=String(val("hwy")||"").split(";").map(x=>[x.replace(/\s[\d.]+\s*mi.*$/,"").trim(),parseFloat((x.match(/([\d.]+)\s*mi/)||[])[1])]).filter(h=>h[1]>=0&&h[1]<=1.5);
+  const lj=a=>a.length<=1?(a[0]||""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+  if(rail.length||hw.length)add("elevated","Hazardous materials spill",`${lj([...rail,...hw].map(([n,m])=>`${n} about ${m} mi away`))}. Trains and trucks carry chemicals; a spill or crash can mean sheltering in place with windows, doors and air handlers closed.`);
+  if(["Glades","Hendry","Okeechobee"].includes(c)||/belle glade|pahokee|south bay|canal point|clewiston|moore haven/i.test(val("city")))add("high","Lake Okeechobee dike",`The facility is in the area protected by the Herbert Hoover Dike. A breach or high-water emergency can mean evacuation orders even without a direct hurricane hit.`);
+  if(SINKHOLE.includes(c))add("elevated","Sinkholes",`${c} County has frequent sinkhole reports. Watch for cracks in walls or floors, doors that stick, or depressions in the yard, and know how you would move residents if the building is damaged.`);
+  if(num("built")&&num("built")<2002)add("elevated","Wind damage to an older building",`Built in ${num("built")}, before the Florida Building Code took effect in 2002. Window protection and roof condition matter when deciding to shelter in place.`);
+  if(+d.lat>=28.8)add("elevated","Freezes",`North and central Florida see hard freezes most winters. Residents need heat, and pipes and the generator need protection.`);
+  if(num("stories")>1)add("elevated","Moving residents between floors",`A ${num("stories")}-story building: elevators can't be used in a fire or power outage, so plan stairway moves with evacuation chairs.`);
+  const all=["Hurricanes and tropical storms","Tornadoes and severe thunderstorms","Lightning","Extreme heat","Long power outages","Wildfire and smoke (worst January to May)","Infectious disease outbreaks","Water or sewer outages"];
+  return {local:out,all}}
+function hazCard(){if(!d.lat)return "";const H=hazProfile();
+  return `<div class="hazcard"><h3>Hazards for this location</h3><p class="hint" style="margin:0 0 10px">Found from the address. They go into your hazard vulnerability analysis (2.1) automatically.</p>
+  ${H.local.length?`<ul class="hzl">${H.local.map(h=>`<li class="${h.lvl}"><b>${esc(h.t)}</b><span>${esc(h.why)}</span></li>`).join("")}</ul>`:`<p class="hint">No address-specific hazards beyond the ones every Florida facility plans for.</p>`}
+  <p class="hzall"><b>Every Florida facility also plans for:</b> ${H.all.map(x=>`<span>${esc(x)}</span>`).join("")}</p></div>`}
+function custBox(j,n){const c=(d.custom||{})[n];return `<label for="cuT-${j}"><b>What's specific about your facility here?</b> A few words is enough.</label><textarea id="cuT-${j}" rows="3" placeholder="${d.mode==="new"?"e.g., two-story home; residents live on the first floor only":"e.g., in last year's storm we lost power for two days and moved residents to the living room"}">${esc(c&&c.note||"")}</textarea><div class="row2"><button type="button" class="btn ai sm" data-cuw="${j}">✨ Write it for me</button>${c&&c.text?`<button type="button" class="btn ghost sm" data-cureset="${j}">Use the standard answer</button>`:""}<span class="status" id="cuS-${j}"></span></div>`}
 function renderItems(){
   const S=answers();if(sec>=S.length)sec=0;const mode=d.ansMode||"walk",renew=d.mode!=="new";
   const PA=CTY().portalAnswers;$("#ansH1").textContent=PA?"Portal answers":"Your written plan";$("#ansEyebrow").textContent=PA?"Copy and paste":`Written for ${CN()}`;
@@ -1454,13 +1492,25 @@ function pathSteps(){const R=readiness(),S=ATTS(),fl=FLOOR_OK(),rs=roadStats(),L
   L.push({k:"answers",t:CTY().portalAnswers?"Copy the answers into the portal":"Download your written plan",s:CTY().portalAnswers?"In the portal's own numbering, 1.2.1 to 5.8.1":"In AHCA's criteria order, with the crosswalk filled in",done:false});
   L.push({k:"submit",t:"Submit and pay",s:isPBC()?"Final check and upload order · $93.75 review fee":`How ${CN()} takes plans, and the final check`,done:false});
   return L}
-function renderSubmit(){const R=readiness(),S=ATTS(),items=window.ATT&&window.ATT.items?window.ATT.items():[];
-  $("#submitBody").innerHTML=`<div class="sgrid"><div class="card"><h3 style="font-size:19px;margin-bottom:8px">Final check</h3>
+function renderSubmit(){const R=readiness(),items=window.ATT&&window.ATT.items?window.ATT.items():[],done=d.attDone||(d.attDone={});
+  const mine=[["x_lic",`AHCA license${d.mode==="new"?" (once AHCA issues it)":""}`,"A copy of the current license"],["x_eecp","EECP approval letter","From the county, for Appendix G"],["x_fire","Fire plan approval letter",`From ${val("fireAHJ")||"your fire department"}`],["x_alert",`${CALERT()} registration`,"Screenshot of the confirmation"],["x_hfrs","HFRS registration","Screenshot of the confirmation"],...(CTY().extras||[]).map((e,i)=>["x_c"+i,e,`${CN()} asks for this`])];
+  const all=items.length+mine.length,ck=items.filter(x=>x.up).length+mine.filter(m=>done[m[0]]).length;
+  const bub=(id,n,title,sub,st)=>`<button type="button" class="ubub ${st}" data-upt="${id}" aria-pressed="${st==="up"}"><span class="uck" aria-hidden="true">${st==="up"?"✓":n}</span><span class="ut"><b>${esc(title)}</b><small>${esc(sub)}</small></span></button>`;
+  $("#submitBody").innerHTML=`<div class="card upcard"><div class="uphead"><div><h3>Upload list</h3><p class="hint" style="margin:0">Upload in this order. Tap a bubble to check it off once it's in the portal.</p></div><div class="upcount"><b>${ck}</b> of ${all} checked off<div class="meter"><i style="width:${all?Math.round(ck/all*100):0}%"></i></div></div></div>
+  <h4 class="ugh">Made for you</h4><div class="ububs">${items.map((x,i)=>bub(x.id,i+1,x.file.replace(/^.*? - (.*) - \d{4}$/,"$1"),x.up?"Checked off":x.ready?"Ready to upload":"Needs info first",x.up?"up":x.ready?"ok":"no")).join("")}</div>
+  <h4 class="ugh">From you</h4><div class="ububs">${mine.map((m,i)=>bub(m[0],items.length+i+1,m[1],done[m[0]]?"Checked off":m[2],done[m[0]]?"up":"you")).join("")}</div>
+  <h4 class="ugh">PDF copies</h4><p class="hint" style="margin:0 0 10px">The portal takes PDFs. Each bubble downloads that attachment as a PDF with the file name the county expects.</p>
+  <div class="ububs pdfs"><button type="button" class="pbub" data-plandoc="print"><span class="pdfic" aria-hidden="true">PDF</span><span class="ut"><b>Full CEMP</b><small>Print, then “Save as PDF”</small></span></button>${items.map(x=>`<button type="button" class="pbub${x.ready?"":" dim"}" data-pdf="${x.id}"><span class="pdfic" aria-hidden="true">PDF</span><span class="ut"><b>${esc(x.file.replace(/^.*? - (.*) - \d{4}$/,"$1"))}</b><small id="pdfS-${x.id}">${x.ready?esc(x.file)+".pdf":"Needs info first"}</small></span></button>`).join("")}</div>
+  <div class="row2" style="margin-top:12px"><button type="button" class="btn" id="pdfAll">Download all PDFs</button><span class="status" id="pdfAllS"></span></div></div>
+  <div class="sgrid" style="margin-top:18px"><div class="card"><h3 style="font-size:19px;margin-bottom:8px">Final check</h3>
   ${R.stop?`<p class="bad" style="margin:.3em 0"><b>${R.stop} item${R.stop>1?"s":""} would get the plan sent back.</b></p>`:`<p class="good" style="margin:.3em 0"><b>Nothing that would get the plan sent back.</b></p>`}
-  <p style="margin:.3em 0">${R.fix} more to check · ${S.ready} of ${S.total} attachments ready · ${S.up} marked uploaded</p>${R.stop||R.fix?`<button type="button" class="btn sm" data-nav="plan">Fix them</button>`:""}
-  <h3 style="font-size:17px;margin:20px 0 6px">How to submit in ${esc(CN())}</h3><ol class="olist">${subSteps()}</ol></div>
-  <div class="card"><h3 style="font-size:19px;margin-bottom:8px">Upload list</h3><ul class="ulist">${items.map(x=>`<li><code>${esc(x.file)}.pdf</code><span class="st ${x.up?"up":x.ready?"ok":"no"}">${x.up?"Uploaded":x.ready?"Ready":"Needs info"}</span></li>`).join("")}</ul>
-  <p class="hint">Also upload what only you have: the AHCA license copy${d.mode==="new"?" (once issued)":""}, the EECP approval letter, the fire plan approval letter, and the emergency alert and HFRS screenshots.${(CTY().extras||[]).length?`</p><p class="hint"><b>${esc(CN())} also asks for:</b> ${esc(CTY().extras.join("; "))}.`:""}</p><button type="button" class="btn ghost sm" data-nav="files">Open documents</button></div></div>`}
+  <p style="margin:.3em 0">${R.fix} more to check</p>${R.stop||R.fix?`<button type="button" class="btn sm" data-nav="plan">Fix them</button>`:""}</div>
+  <div class="card"><h3 style="font-size:19px;margin-bottom:8px">How to submit in ${esc(CN())}</h3><ol class="olist">${subSteps()}</ol></div></div>`}
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-upt],[data-pdf],#pdfAll");if(!t)return;
+  if(t.dataset.upt){const k=t.dataset.upt;d.attDone=d.attDone||{};d.attDone[k]=!d.attDone[k];save();renderSubmit();refresh&&refresh();return}
+  const one=async id=>{const st=document.getElementById("pdfS-"+id);if(st)st.textContent="Making the PDF…";try{const r=await window.ATT.pdf(id);if(st)st.textContent=r==="print"?"Choose “Save as PDF” in the print window":"Downloaded"}catch(err){if(st)st.textContent="Couldn't make it here; open it in Documents and use Print / Save PDF"}};
+  if(t.dataset.pdf){t.disabled=true;await one(t.dataset.pdf);t.disabled=false;return}
+  if(t.id==="pdfAll"){const its=window.ATT.items().filter(x=>x.ready&&!window.ATT.isMap(x.id)),s2=$("#pdfAllS");t.disabled=true;for(const [i,x] of its.entries()){s2.textContent=`Making ${i+1} of ${its.length}…`;await one(x.id)}s2.textContent=`${its.length} PDFs downloaded. Map attachments open to print one at a time.`;t.disabled=false}});
 const VIEWS=[["home","Overview"],["roadmap","Roadmap"],["plan","Details"],["floor","Floor plan"],["files","Documents"],["answers","Portal answers"],["submit","Submit"]];
 const visViews=()=>VIEWS.filter(([k])=>(k!=="roadmap"||d.mode==="new")&&(d.started||k==="home")).map(([k,l])=>[k,k==="answers"&&!CTY().portalAnswers?"Your plan":l]);
 function renderSteps(){const C=checks().filter(c=>!c.ok&&c.lvl!=="tip");$("#steps").innerHTML=STEPS.map((x,i)=>{const k=C.filter(c=>FSTEP[c.k]===i).length;return `<button type="button" data-s="${i}" aria-current="${i===step}"><span class="n">${i+1}</span>${esc(x.t)}${k?`<span class="cnt" title="${k} to fix">${k}</span>`:""}</button>`}).join("")}
@@ -1601,7 +1651,7 @@ vend:"Every company you rely on in an emergency: generator service, fuel, food a
 "vend.ok":"Check the agreement itself. It must name this facility and this address, not another location.",
 ex:"Exercises are practice: drills or sit-down tabletop walkthroughs. They are separate from training. The county requires at least two a year.",
 "ex.type":"A tabletop exercise is a sit-down discussion of a scenario. A drill is acting it out with residents and staff.",
-ll:"Something that happened in a real event or a drill, and what you changed afterward. A few words is enough; AI writes the full entry for items 2.1 and 4.6.",
+ll:"Something your facility went through in a real event or a drill, and how you fixed it. Write it the way you'd tell a coworker; we turn it into the plain-English entry a reviewer expects for items 2.1 and 4.6.",
 alert:"Sign up for your county's free emergency alert system (AlertPBC in Palm Beach County), and save a screenshot of the confirmation to upload.",
 hfrsProof:"Log in to AHCA's Health Facility Reporting System (HFRS) and take a screenshot of the page showing your facility. It's uploaded as Appendix H.",
 fireDate:"The date on your fire authority's approval letter for your fire safety plan. It's valid for one year from that date.",
@@ -2457,7 +2507,16 @@ document.addEventListener("click",async e=>{const t=e.target.closest("button,[da
  if(G[WS.id].kind!=="floor"||!s.png){$("#wsMsg").textContent="PNG export is for floor plan maps.";return}for(const [k,f] of Object.entries(FP)){if(!s.png[k])continue;const b=await (await fetch(s.png[k])).blob();await saveFile(`${fac().short} - ${f[0]} - ${year}.png`,b)}$("#wsMsg").textContent="Map images saved.";return}});
 document.addEventListener("change",e=>{if(e.target.id==="wsDone"&&WS.id){const d=D();d.attDone=d.attDone||{};d.attDone[WS.id]=e.target.checked;A.save();list()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&WS.id)WS.close()});
-window.ATT={list,WS,stats,items,floorReady:()=>G.floor.ready(),floorView,autoRoutes};setTimeout(()=>autoRoutes(),1500);list();
+let H2P=null;const loadPDF=()=>H2P||(H2P=new Promise((ok,no)=>{if(window.html2pdf)return ok(window.html2pdf);const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";sc.onload=()=>window.html2pdf?ok(window.html2pdf):no(new Error("pdf"));sc.onerror=()=>{H2P=null;no(new Error("pdf library blocked"))};document.head.appendChild(sc)}));
+const isMap=id=>G[id]&&G[id].kind==="map";
+async function pdf(id){const x=G[id];if(!x)throw new Error("unknown");
+  if(x.kind==="map"){await WS.open(id);setTimeout(()=>{const b=$("#wsPrint");b&&b.click()},1200);return "print"}
+  const lib=await loadPDF(),box=document.createElement("div");
+  box.style.cssText="position:fixed;left:-12000px;top:0;width:816px;background:#fff;color:#111;color-scheme:light";
+  box.innerHTML=`<style>${docCSS()}#pdfPaper .pg{box-shadow:none;margin:0;width:8.5in;min-height:auto;break-after:page;page-break-after:always}#pdfPaper .pg:last-child{break-after:auto;page-break-after:auto}</style><div id="pdfPaper" style="background:#fff;color:#0f1f1b">${x.render(ST(id))}</div>`;document.body.appendChild(box);
+  try{await new Promise(r=>setTimeout(r,60));const blob=await lib().set({margin:0,image:{type:"jpeg",quality:0.95},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff"},jsPDF:{unit:"pt",format:"letter",orientation:"portrait"},pagebreak:{mode:["css","legacy"]}}).from(box.querySelector("#pdfPaper")).outputPdf("blob");
+    if(!await saveFile(fname(id)+".pdf",blob))throw new Error("download blocked");return "saved"}finally{box.remove()}}
+window.ATT={list,WS,stats,items,pdf,isMap,floorReady:()=>G.floor.ready(),floorView,autoRoutes};setTimeout(()=>autoRoutes(),1500);list();
 A.go((location.hash||"").slice(1)||"home",true);
 }
 
