@@ -745,11 +745,23 @@ const NUKES=[{n:"St. Lucie Nuclear Power Plant",y:27.3487,x:-80.2464},{n:"Turkey
 const nucN=()=>d.nucName||"St. Lucie Nuclear Power Plant";
 const FLCAD="https://services9.arcgis.com/Gh9awoU677aKree0/arcgis/rest/services/Florida_Statewide_Cadastral/FeatureServer/0/query?";
 const kyzURL=a=>"https://floridadisaster.maps.arcgis.com/apps/instant/lookup/index.html?appid=aa18a2d8737c4d66bb6434a09e17203a&find="+encodeURIComponent(a||"");
+const HIFLD_H="https://services.arcgis.com/XG15cJAlne2vxtgt/ArcGIS/rest/services/Hospitals_hifld/FeatureServer/0/query?";
+const EVAC_FL="https://services1.arcgis.com/CY1LXxl9zlJeBuRZ/ArcGIS/rest/services/Evacuation_Zones/FeatureServer/0/query?";
+const AHCA_API=/^https?:$/.test(location.protocol)?"/api/ahca":"";
+const esriCat=(p,cat,n)=>getJ(`https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&category=${encodeURIComponent(cat)}&location=${p.x},${p.y}&maxLocations=${n}&outFields=PlaceName,Place_addr,Phone,Distance,Type`).then(j=>(j.candidates||[]).map(c=>({n:String(c.attributes.PlaceName||"").trim(),a:String(c.attributes.Place_addr||""),ph:c.attributes.Phone||"",x:c.location.x,y:c.location.y,dm:+c.attributes.Distance||0})).filter(c=>c.n));
+// Statewide parcels: the service rejects distance searches, so ask for the parcel under the point and the parcels in a small box around it.
+const cadQ=async(p,f)=>{const q=g=>getJ(FLCAD+g+`&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&outFields=${f}`).then(j=>j.features||[]).catch(()=>[]);const e=0.0005;
+  const [at,near]=await Promise.all([q(`geometry=${p.x},${p.y}&geometryType=esriGeometryPoint`),q(`geometry=${p.x-e},${p.y-e},${p.x+e},${p.y+e}&geometryType=esriGeometryEnvelope`)]);
+  if(!at.length&&!near.length)throw new Error("no parcels");return {features:[...at,...near],at}};
+const fmtPCN=(id,county)=>{const s=String(id||"").trim();if(county==="Palm Beach"&&/^\d{17}$/.test(s))return s.replace(/^(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)(\d{3})(\d{4})$/,"$1-$2-$3-$4-$5-$6-$7");return s};
+// Driving distance and time from the facility (OSRM); falls back to a straight-line estimate.
+const drive=async(p,ds)=>{if(!ds.length)return [];try{const j=await getJ(`https://router.project-osrm.org/table/v1/driving/${[p,...ds].map(q=>(+q.x).toFixed(6)+","+(+q.y).toFixed(6)).join(";")}?sources=0&annotations=duration,distance`);
+  return ds.map((q,i)=>{const mi=j.distances[0][i+1],mn=j.durations[0][i+1];return mi!=null?{mi:mi/1609.34,min:mn/60}:{mi:miles(p,q)*1.3,min:null}})}catch(e){return ds.map(q=>({mi:miles(p,q)*1.3,min:null}))}};
 const overpass=async q=>{const body="data="+encodeURIComponent(q);for(const u of ["https://overpass-api.de/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"]){try{return await getJ(u,{method:"POST",body})}catch(e){}}throw new Error("map data service busy")};
 const osmPaths=els=>(els||[]).filter(w=>w.geometry).map(w=>({attributes:{...w.tags,STREET:(w.tags||{}).name||(w.tags||{}).ref||""},geometry:{paths:[w.geometry.map(q=>[q.lon,q.lat])]}}));
 let LOOK_PA="";
 async function lookup(addr,mk){
-  const res=[],put=(ok,label,val,src,html)=>res.push({ok,label,val,src,html});
+  const res=[],put=(ok,label,val,src,html)=>res.push({ok,label,val,src,html}),LKX=[];d._lkx=[];
   const g=await getJ("https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&maxLocations=1&outFields=Match_addr,StAddr,City,Subregion,Region,Postal,Score&SingleLine="+encodeURIComponent(addr)+(mk?"&magicKey="+encodeURIComponent(mk):""));
   const c=g.candidates&&g.candidates[0];if(!c||c.score<80)throw new Error("We couldn't find that address. Check the spelling and include the city and ZIP.");
   const p=c.location,A=c.attributes;
@@ -761,23 +773,31 @@ async function lookup(addr,mk){
   if(cty)put(true,"County",`${cty.n} County. Your plan is written for ${cty.n} County's reviewers.`,"Florida Division of Emergency Management");
   const rx=(q,m)=>q.replace("returnGeometry=false","returnGeometry=true&outSR=4326")+"&distance="+m;
   const jobs={
-   zone:pbc?getJ("https://pbcmaps.pbcgov.org/arcgis/rest/services/PSD/Evacuation_Zones/MapServer/0/query?"+ptQ(p,"FCODE,FNAME")):Promise.reject(new Error("statewide")),
+   zone:pbc?getJ("https://pbcmaps.pbcgov.org/arcgis/rest/services/PSD/Evacuation_Zones/MapServer/0/query?"+ptQ(p,"FCODE,FNAME")):getJ(EVAC_FL+ptQ(p,"EZone,County_Nam")),
    flood:getJ("https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?"+ptQ(p,"FLD_ZONE,ZONE_SUBTY,SFHA_TF")),
    elev:getJ(`https://epqs.nationalmap.gov/v1/json?x=${p.x}&y=${p.y}&units=Feet&wkid=4326`),
    parcel:pbc?getJ(AGO+"Parcels_and_Property_Details_WebMercator/FeatureServer/0/query?"+ptQ(p,"PARCEL_NUMBER,SITE_ADDR_STR,MUNICIPALITY,PROPERTY_USE,YRBLT")+"&distance=60&units=esriSRUnit_Meter")
-     :getJ(FLCAD+ptQ(p,"PARCEL_ID,PHY_ADDR1,PHY_CITY,ACT_YR_BLT,TOT_LVG_AR,NO_BULDNG,DOR_UC")+"&inSR=4326&distance=40&units=esriSRUnit_Meter"),
+     :cadQ(p,"PARCEL_ID,PHY_ADDR1,PHY_CITY,ACT_YR_BLT,EFF_YR_BLT,TOT_LVG_AR,NO_BULDNG,CONST_CLAS,LND_SQFOOT,DOR_UC"),
    fire:pbc?getJ(AGO+"FIRE_STATION_BOUNDARY/FeatureServer/14/query?"+ptQ(p,"SERVED_BY")):Promise.reject(new Error("not covered")),
    roads:pbc?getJ(rx(AGO+"MajorRoads/FeatureServer/0/query?"+ptQ(p,"STREET,NAME,FUNC_CLASS"),"6&units=esriSRUnit_StatuteMile"))
      :overpass(`[out:json][timeout:20];way(around:9700,${p.y},${p.x})[highway~"^(trunk|primary)$"];out tags geom;`).then(j=>({features:osmPaths(j.elements)})),
    hwy:overpass(`[out:json][timeout:15];way(around:25000,${p.y},${p.x})[highway=motorway];out tags geom;`),
-   cad:pbc?getJ(FLCAD+ptQ(p,"PARCEL_ID,PHY_ADDR1,ACT_YR_BLT,EFF_YR_BLT,TOT_LVG_AR,NO_BULDNG,CONST_CLAS,LND_SQFOOT")+"&inSR=4326&distance=40&units=esriSRUnit_Meter"):Promise.reject(new Error("same as parcel")),
+   cad:pbc?cadQ(p,"PARCEL_ID,PHY_ADDR1,ACT_YR_BLT,EFF_YR_BLT,TOT_LVG_AR,NO_BULDNG,CONST_CLAS,LND_SQFOOT"):Promise.reject(new Error("same as parcel")),
+   bldg:getJ("https://services2.arcgis.com/FiaPA4ga0iQKduv3/ArcGIS/rest/services/USA_Structures_View/FeatureServer/0/query?"+ptQ(p,"SQFEET,HEIGHT,PROP_ADDR,OUTBLDG,LATITUDE,LONGITUDE")+"&distance=45&units=esriSRUnit_Meter"),
+   place:getJ("https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Places_CouSub_ConCity_SubMCD/MapServer/4/query?"+ptQ(p,"NAME,LSADC,FUNCSTAT")),
+   hosp:getJ(HIFLD_H+`geometry=${p.x},${p.y}&geometryType=esriGeometryPoint&inSR=4326&distance=48000&units=esriSRUnit_Meter&outFields=NAME,ADDRESS,CITY,TELEPHONE,TYPE,STATUS&returnGeometry=true&outSR=4326&f=json&where=${encodeURIComponent("STATUS='OPEN'")}`),
+   efire:esriCat(p,"Fire Station",10),
+   epol:esriCat(p,"Police Station",12),
+   ahca:AHCA_API?getJ(`${AHCA_API}?addr=${encodeURIComponent(A.StAddr||"")}&zip=${encodeURIComponent(A.Postal||"")}&lat=${p.y}&lon=${p.x}`):Promise.reject(new Error("offline")),
    poi:overpass(`[out:json][timeout:20];(nwr(around:16000,${p.y},${p.x})[amenity=fire_station];nwr(around:16000,${p.y},${p.x})[amenity=police];nwr(around:30000,${p.y},${p.x})[amenity=hospital][emergency!=no];);out center tags;`),
    rail:pbc?getJ(rx(AGO+"Railroads_WFL1/FeatureServer/1/query?"+ptQ(p,"*"),"20&units=esriSRUnit_StatuteMile"))
      :overpass(`[out:json][timeout:20];way(around:32000,${p.y},${p.x})[railway=rail][!service];out tags geom;`).then(j=>({features:osmPaths(j.elements)}))
   };
   const keys=Object.keys(jobs),out=await Promise.allSettled(Object.values(jobs)),R=Object.fromEntries(keys.map((k,i)=>[k,out[i]]));
   const zf=R.zone.status==="fulfilled"?R.zone.value.features:null;
-  if(zf){d.zone=zf.length?String(zf[0].attributes.FCODE||"").replace(/zone\s*/i,"").trim()||"None":"None";put(true,"Hurricane evacuation zone",d.zone==="None"?"Not in an evacuation zone":"Zone "+d.zone,"Palm Beach County Emergency Management")}
+  if(zf&&pbc){d.zone=zf.length?String(zf[0].attributes.FCODE||"").replace(/zone\s*/i,"").trim()||"None":"None";put(true,"Hurricane evacuation zone",d.zone==="None"?"Not in an evacuation zone":"Zone "+d.zone,"Palm Beach County Emergency Management")}
+  else if(zf){const z=zf.length?String(zf[0].attributes.EZone||"").replace(/zone\s*/i,"").trim().toUpperCase():"";d.zone=/^[A-FL]$/.test(z)?z:"None";
+    put(true,"Hurricane evacuation zone",(d.zone==="None"?"Not in a designated evacuation zone":"Zone "+d.zone)+` in Florida's statewide evacuation study. Confirm on <a href="${kyzURL(A.Match_addr)}" target="_blank" rel="noopener">Know Your Zone</a> in case ${esc(cty?cty.n+" County":"your county")} has updated it.`,"Florida Division of Emergency Management",true)}
   else put(false,"Hurricane evacuation zone",`Check it on <a href="${kyzURL(A.Match_addr)}" target="_blank" rel="noopener">Florida's Know Your Zone map</a> (it opens on your address), then pick the zone under Facility details. Inland facilities usually have none.`,"",true);
   const ff=R.flood.status==="fulfilled"?R.flood.value.features:null;
   if(ff&&ff.length){const z=ff[0].attributes;d.flood=z.FLD_ZONE==="X"&&/0\.2/.test(z.ZONE_SUBTY||"")?"X500":z.FLD_ZONE;put(true,"FEMA flood zone",`${z.FLD_ZONE}${z.ZONE_SUBTY?" – "+title(z.ZONE_SUBTY):""}`,"FEMA National Flood Hazard Layer")}
@@ -786,28 +806,56 @@ async function lookup(addr,mk){
   else put(false,"Ground elevation","Couldn't look it up","");
   const pf=R.parcel.status==="fulfilled"?R.parcel.value.features:null;
   const norm=v=>String(v||"").toUpperCase().replace(/\./g,"").replace(/\s+/g," ").trim(),want=norm(A.StAddr);
-  const AK=pbc?"SITE_ADDR_STR":"PHY_ADDR1";
-  const pick=pf&&(pf.find(f=>norm(f.attributes[AK])===want)||pf.find(f=>norm(f.attributes[AK]).split(" ")[0]===want.split(" ")[0]&&norm(f.attributes[AK]).includes(want.split(" ").slice(-2,-1)[0]||"~"))||(pf.length===1?pf[0]:null));
+  const AK=pbc?"SITE_ADDR_STR":"PHY_ADDR1",num=want.split(" ")[0],word=want.split(" ").filter(w=>w.length>2&&!/^\d/.test(w)&&!/^(NW|NE|SW|SE|ST|AVE|RD|DR|BLVD|LN|CT|CIR|PL|TER|WAY|HWY)$/.test(w))[0]||"~";
+  const matchF=(fs,k)=>fs&&(fs.find(f=>norm(f.attributes[k])===want)||fs.find(f=>norm(f.attributes[k]).split(" ")[0]===num&&norm(f.attributes[k]).includes(word)));
+  const pick=pf&&(matchF(pf,AK)||(R.parcel.value.at||[])[0]||(pf.length===1?pf[0]:null));
   LOOK_PCN="";LOOK_PA=cty?cty.pa:"";
-  if(pick&&pbc){const a=pick.attributes;if(a.YRBLT)d.built=a.YRBLT;d.parcel=a.PARCEL_NUMBER;put(true,"Property record",`Parcel ${a.PARCEL_NUMBER} · built ${a.YRBLT||"?"} · ${title(a.PROPERTY_USE)} · ${title(a.MUNICIPALITY)}`,"Palm Beach County Property Appraiser data");LOOK_PCN=a.PARCEL_NUMBER;LOOK_PA="https://pbcpao.gov/Property/Details?parcelId="+encodeURIComponent(a.PARCEL_NUMBER)}
-  else if(pick){const a=pick.attributes;if(a.ACT_YR_BLT>1800)d.built=a.ACT_YR_BLT;d.parcel=a.PARCEL_ID;if(a.TOT_LVG_AR>200)d.livArea=a.TOT_LVG_AR;put(true,"Property record",`Parcel ${a.PARCEL_ID}${a.ACT_YR_BLT>1800?" · built "+a.ACT_YR_BLT:""}${a.TOT_LVG_AR>200?" · "+Math.round(a.TOT_LVG_AR).toLocaleString()+" sq ft living area":""}`,"Florida Department of Revenue statewide parcels");LOOK_PCN=a.PARCEL_ID}
-  else put(false,"Year built","Couldn't match the parcel; check the property appraiser","");
-  {const cf=pbc?(R.cad.status==="fulfilled"?R.cad.value.features:null):pf;const ca=cf&&(cf.find(f=>norm(f.attributes.PHY_ADDR1)===want)||(cf.length===1?cf[0]:null)),a=ca&&ca.attributes;
+  if(pick&&pbc){const a=pick.attributes;if(a.YRBLT)d.built=a.YRBLT;d.parcel=fmtPCN(a.PARCEL_NUMBER,"Palm Beach");put(true,"Property record",`Parcel (PCN) ${d.parcel} · built ${a.YRBLT||"?"} · ${title(a.PROPERTY_USE)} · ${title(a.MUNICIPALITY)}`,"Palm Beach County Property Appraiser data");LOOK_PCN=a.PARCEL_NUMBER;LOOK_PA="https://pbcpao.gov/Property/Details?parcelId="+encodeURIComponent(a.PARCEL_NUMBER)}
+  else if(pick){const a=pick.attributes;if(a.ACT_YR_BLT>1800)d.built=a.ACT_YR_BLT;d.parcel=fmtPCN(a.PARCEL_ID,cty&&cty.n);if(a.TOT_LVG_AR>200)d.livArea=Math.round(a.TOT_LVG_AR);put(true,"Property record",`Parcel (PCN) ${d.parcel}${a.ACT_YR_BLT>1800?" · built "+a.ACT_YR_BLT:""}${a.TOT_LVG_AR>200?" · "+Math.round(a.TOT_LVG_AR).toLocaleString()+" sq ft living area":""}${a.PHY_ADDR1&&norm(a.PHY_ADDR1)!==want?" · recorded as "+title(a.PHY_ADDR1):""}`,"Florida Department of Revenue statewide parcels");LOOK_PCN=a.PARCEL_ID}
+  else put(false,"Parcel number and year built",`Couldn't match the parcel. Search your address on the <a href="${esc(LOOK_PA||"https://floridarevenue.com/property/Pages/LocalOfficials.aspx")}" target="_blank" rel="noopener">${esc(cty?cty.n+" County ":"")}Property Appraiser</a> site and copy the parcel number.`,"",true);
+  {const cf=pbc?(R.cad.status==="fulfilled"?R.cad.value.features:null):pf;const ca=cf&&(matchF(cf,"PHY_ADDR1")||(pbc?(R.cad.value.at||[])[0]:pick)||(cf.length===1?cf[0]:null)),a=ca&&ca.attributes;
    if(a){const CC={1:"Steel frame",2:"Reinforced concrete",3:"CBS (concrete block)",4:"Wood frame",5:"Steel frame"}[+a.CONST_CLAS];if(CC)d.constr=CC;if(a.TOT_LVG_AR>200)d.livArea=Math.round(a.TOT_LVG_AR);if(a.NO_BULDNG>0)d.nBldg=a.NO_BULDNG;if(!d.built&&a.ACT_YR_BLT>1800)d.built=a.ACT_YR_BLT;
     if(a.EFF_YR_BLT>a.ACT_YR_BLT+4&&!d.reno)d.renoHint=a.EFF_YR_BLT;
-    put(true,"Building",[CC?CC.replace(/ \(.*/,"")+" construction":"",a.TOT_LVG_AR>200?Math.round(a.TOT_LVG_AR).toLocaleString()+" sq ft under air":"",a.NO_BULDNG>1?a.NO_BULDNG+" buildings":"",a.LND_SQFOOT>0?"lot "+(a.LND_SQFOOT/43560).toFixed(2)+" acres":"",a.EFF_YR_BLT>a.ACT_YR_BLT+4?`updated around ${a.EFF_YR_BLT} (check renovations)`:""].filter(Boolean).join(" · ")||"Found the parcel","Florida Department of Revenue statewide parcels")}}
+    put(true,"Building",[CC?CC.replace(/ \(.*/,"")+" construction":"",a.TOT_LVG_AR>200?Math.round(a.TOT_LVG_AR).toLocaleString()+" sq ft under air":"",a.NO_BULDNG>1?a.NO_BULDNG+" buildings":"",a.LND_SQFOOT>0?"lot "+(a.LND_SQFOOT/43560).toFixed(2)+" acres":"",a.EFF_YR_BLT>a.ACT_YR_BLT+4?`updated around ${a.EFF_YR_BLT} (check renovations)`:""].filter(Boolean).join(" · ")||"Found the parcel","Florida Department of Revenue statewide parcels")}
+   else put(false,"Building size and construction","Couldn't read them from state parcel records; copy the living area (sq ft) from the property appraiser.","")}
+  if(R.bldg.status==="fulfilled"){const bs=(R.bldg.value.features||[]).map(f=>f.attributes).filter(b=>!/^y/i.test(b.OUTBLDG||""));
+    const b=bs.find(b=>norm(b.PROP_ADDR)===want)||bs.map(b=>({...b,m:miles(p,{x:b.LONGITUDE,y:b.LATITUDE})})).sort((u,v)=>u.m-v.m)[0];
+    if(b&&b.SQFEET>200){d.footprint=Math.round(b.SQFEET);const r=d.livArea?d.livArea/b.SQFEET:0,st=b.HEIGHT>0?Math.max(1,Math.round(b.HEIGHT/3.2)):r?(r>1.45?Math.min(6,Math.round(r)):1):0;
+      if(st&&!has(d.stories)){d.stories=st;LKX.push("stories")}
+      put(true,"Building outline",`${Math.round(b.SQFEET).toLocaleString()} sq ft footprint${st?` · ${st} ${st>1?"floors":"floor"} (estimated from ${b.HEIGHT>0?"building height":"living area vs. footprint"}; confirm)`:""}`,"FEMA USA Structures")}}
   const fr=R.fire.status==="fulfilled"?R.fire.value.features:null;
   if(fr&&fr.length){d.fireAHJ=title(fr[0].attributes.SERVED_BY).replace(/\bPbc\b/,"PBC");put(true,"Fire plan and inspections",d.fireAHJ,"Palm Beach County fire service areas")}
   else if(pbc)put(false,"Fire authority","Couldn't look it up; ask your city","");
-  if(R.poi.status==="fulfilled"){const P=(R.poi.value.elements||[]).map(e=>({t:e.tags||{},y:e.lat??(e.center||{}).lat,x:e.lon??(e.center||{}).lon})).filter(e=>e.y).map(e=>({...e,m:miles(p,e)})).sort((a,b)=>a.m-b.m);
-   const near=k=>P.find(e=>e.t.amenity===k&&(e.t.name||e.t.operator));const nm=e=>(e.t.name||e.t.operator||"").replace(/\s+/g," ").trim();
-   const fs=near("fire_station"),po=near("police"),ho=near("hospital"),out=[];
-   if(fs){d.fireStn=`${nm(fs)}${fs.t.operator&&!nm(fs).includes(fs.t.operator)?" ("+fs.t.operator+")":""}, ${fs.m.toFixed(1)} mi`;if(!d.fireAHJ)d.fireAHJ=fs.t.operator||(/fire (rescue|district|department)/i.test(nm(fs))?nm(fs).replace(/\s*(station|sta\.?)\s*#?\d+.*$/i,""):"");out.push("fire: "+d.fireStn)}
-   if(po){d.police=po.t.operator||nm(po);out.push("police: "+d.police)}
-   if(ho){d.hospital=`${nm(ho)}, ${ho.m.toFixed(1)} mi`;out.push("hospital: "+d.hospital)}
-   put(out.length>0,"Nearest emergency services",out.join(" · ")||"None found nearby; enter them by hand","OpenStreetMap")}
-  else put(false,"Nearest emergency services","Map service busy; enter them by hand","");
-  if(!pbc)put(!!d.fireAHJ,"Fire plan and inspections",d.fireAHJ?d.fireAHJ+" (nearest fire station's department; confirm who approves your fire plan)":"Enter the fire department that approves your fire safety plan.","OpenStreetMap");
+  // Nearest fire station, hospital emergency department and law enforcement agency.
+  {const osm=R.poi.status==="fulfilled"?(R.poi.value.elements||[]).map(e=>({t:e.tags||{},y:e.lat??(e.center||{}).lat,x:e.lon??(e.center||{}).lon})).filter(e=>e.y):[];
+   const oname=e=>(e.t.name||e.t.operator||"").replace(/\s+/g," ").trim(),oaddr=t=>[[t["addr:housenumber"],t["addr:street"]].filter(Boolean).join(" "),t["addr:city"]].filter(Boolean).join(", ");
+   const clean=a=>String(a||"").replace(/, Florida(, \d{5}(-\d{4})?)?$/,"");
+   let fires=(R.efire.status==="fulfilled"?R.efire.value:[]).filter(c=>/fire|rescue/i.test(c.n)&&/station|district|rescue|department|\bfd\b|\bdept\b/i.test(c.n)&&!/equipment|extinguisher|protection|sprinkler|safety|alarm|supply|& more|training|academy|marshal|inspect|admin|headquarters|hq\b|logistic|museum/i.test(c.n));
+   if(!fires.length)fires=osm.filter(e=>e.t.amenity==="fire_station"&&oname(e)).map(e=>({n:oname(e)+(e.t.operator&&!oname(e).includes(e.t.operator)?" ("+e.t.operator+")":""),a:oaddr(e.t),ph:e.t.phone||"",x:e.x,y:e.y,op:e.t.operator}));
+   fires=fires.map(c=>({...c,m:miles(p,c)})).sort((u,v)=>u.m-v.m).filter((c,i,arr)=>arr.findIndex(o=>miles(o,c)<0.15)===i).slice(0,3);
+   const hif=R.hosp.status==="fulfilled"?(R.hosp.value.features||[]).filter(f=>/GENERAL ACUTE|CRITICAL ACCESS/i.test(f.attributes.TYPE||"")&&f.geometry).map(f=>({n:title(f.attributes.NAME),a:/^\d/.test(f.attributes.ADDRESS||"")?title(f.attributes.ADDRESS)+", "+title(f.attributes.CITY):title(f.attributes.CITY),ph:f.attributes.TELEPHONE&&!/NOT/.test(f.attributes.TELEPHONE)?f.attributes.TELEPHONE:"",x:f.geometry.x,y:f.geometry.y,src:"hifld"})):[];
+   const ohs=osm.filter(e=>e.t.amenity==="hospital"&&oname(e)&&e.t.emergency!=="no"&&!/psychiatr|behavio|rehab|mental|hospice|surgery|clinic|children's|va /i.test(oname(e))).map(e=>({n:oname(e),a:oaddr(e.t),ph:e.t.phone||"",x:e.x,y:e.y,src:"osm"}));
+   let hosps=[...hif];for(const o of ohs)if(!hosps.some(h=>miles(h,o)<0.3))hosps.push(o);
+   hosps=hosps.map(c=>({...c,m:miles(p,c)})).sort((u,v)=>u.m-v.m).slice(0,4);
+   const dr=await drive(p,[...fires,...hosps]);fires.forEach((c,i)=>c.d=dr[i]);hosps.forEach((c,i)=>c.d=dr[fires.length+i]);
+   const rank=(u,v)=>u.d&&v.d&&u.d.min!=null&&v.d.min!=null?u.d.min-v.d.min:(u.d?u.d.mi:u.m)-(v.d?v.d.mi:v.m);
+   const trip=c=>c.d?`${c.d.mi.toFixed(1)} mi${c.d.min!=null?`, about ${Math.max(1,Math.round(c.d.min))} min drive`:" (estimate)"}`:`${c.m.toFixed(1)} mi`;
+   const fs=fires.sort(rank)[0],ho=hosps.sort(rank)[0];
+   if(ho&&ho.src==="hifld"){try{const cur=(await esriCat(ho,"Hospital",15)).filter(c=>c.dm<500&&/hospital|medical center|health|emergency/i.test(c.n)&&!/urgent|breast|imaging|pediatric|clinic|physician|\blab|rehab|cancer|wound|surgery center|surgical|medical group|office|pharmacy|institute|outpatient|diagnostic|foundation|auxiliary|parking|gift|cafe|pavilion|tower|plaza|park\b|building|medical arts|associates|center for/i.test(c.n));
+     const e=cur.find(c=>/emergency/i.test(c.n))||cur.find(c=>/hospital/i.test(c.n))||cur[0];if(e){ho.n=e.n.replace(/\s*[-–]\s*Emergency (Department|Room)$/i,"");if(e.a)ho.a=clean(e.a);if(e.ph)ho.ph=e.ph}}catch(e){}}
+   const line=c=>[c.n,clean(c.a),c.ph].filter(Boolean).join(", ")+" · "+trip(c);
+   const out=[];
+   if(fs){d.fireStn=line(fs);out.push("Fire station: "+d.fireStn);if(!pbc||!d.fireAHJ){const ahj=(fs.op||fs.n.replace(/\s*[-–,]?\s*(fire\s+)?(station|sta\.?)\s*#?\s*\d+\w*.*$/i,"")).replace(/^Saint\b/,"St.").trim();if(ahj&&!/^(fire )?station/i.test(ahj))d.fireAHJ=ahj}}
+   if(ho){d.hospital=line(ho);out.push("Hospital: "+d.hospital)}
+   const pl=R.place.status==="fulfilled"&&(R.place.value.features||[])[0],city=pl&&pl.attributes.FUNCSTAT!=="S"?String(pl.attributes.NAME).replace(/\s+(city|town|village)$/i,""):"";
+   const key=v=>String(v).toLowerCase().replace(/\bsaint\b/g,"st").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
+   const pols=(R.epol.status==="fulfilled"?R.epol.value:[]).filter(c=>/police|sheriff/i.test(c.n)&&!/highway patrol|university|college|school|campus|fdle|federal|fbi|dea\b|union|benevolent|athletic|foundation|museum|memorial|explorer|auxiliary|academy|supply|training/i.test(c.n));
+   const po=city?pols.find(c=>/police/i.test(c.n)&&key(c.n).includes(key(city))):null;
+   const sh=pols.find(c=>/sheriff/i.test(c.n)&&(!cty||key(c.n).includes(key(cty.n))));
+   if(po){d.police=[po.n,clean(po.a),po.ph].filter(Boolean).join(", ");out.push("Law enforcement: "+d.police+` (inside ${city} city limits)`)}
+   else if(R.place.status==="fulfilled"||pols.length){d.police=[(cty?cty.n+" County":"County")+" Sheriff's Office",sh&&clean(sh.a),sh&&sh.ph].filter(Boolean).join(", ");out.push("Law enforcement: "+d.police+(city?` (no ${city} police department found; confirm who patrols your address)`:" (unincorporated area)"))}
+   put(out.length>0,"Nearest emergency services",out.map(esc).join("<br>")||"None found nearby; enter them by hand","Esri places, HIFLD hospitals, U.S. Census city limits, OpenStreetMap; drive times from OSRM",true)}
+  if(!pbc)put(!!d.fireAHJ,"Fire plan and inspections",d.fireAHJ?d.fireAHJ+" (the nearest station's department; confirm who approves your fire plan)":"Enter the fire department that approves your fire safety plan.","Esri places");
   const nk=NUKES.map(z=>({...z,m:miles(p,z)})).sort((a,b)=>a.m-b.m)[0];d.nucMi=nk.m.toFixed(1);d.nucName=nk.n;d.epz=nk.m<=10?"Within the 10-mile zone":nk.m<=50?"Within the 50-mile zone":"Not within the 50-mile zone";
   put(true,"Nearest nuclear plant",`${nk.n}, ${nk.m.toFixed(1)} miles away (${nk.m<=10?"inside the 10-mile zone":nk.m<=50?"within the 50-mile zone":"outside the 50-mile zone"})`,"Calculated");
   const segDist=(geom)=>{let mn=1e9,mp=null;const k=Math.cos(p.y*Math.PI/180);for(const path of geom.paths||[])for(let i=1;i<path.length;i++){const ax=(path[i-1][0]-p.x)*k,ay=path[i-1][1]-p.y,bx=(path[i][0]-p.x)*k,by=path[i][1]-p.y,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let t=L?-(ax*dx+ay*dy)/L:0;t=Math.max(0,Math.min(1,t));const cx=ax+t*dx,cy=ay+t*dy,m=Math.hypot(cx,cy)*69.05;if(m<mn){mn=m;mp=[cx,cy]}}return {m:mn,dir:mp?(Math.abs(mp[0])>Math.abs(mp[1])?(mp[0]>0?"E":"W"):(mp[1]>0?"N":"S")):"N"}};
@@ -835,7 +883,17 @@ async function lookup(addr,mk){
     d.railOther=Object.entries(other).sort((a,b)=>a[1].m-b[1].m).slice(0,2).filter(x=>x[1].m<=20).map(([nm,r])=>`${nm} ${r.m.toFixed(2)} mi ${dn[r.dir]}`).join("; ");
     put(true,"Railroads",[sp.FEC?`FEC ${sp.FEC.m.toFixed(2)} mi ${dn[sp.FEC.dir]}`:"",sp.TRI?`CSX ${sp.TRI.m.toFixed(2)} mi ${dn[sp.TRI.dir]}`:"",d.railOther].filter(Boolean).join(" · ")||"None within 20 miles",pbc?"Palm Beach County railroads":"OpenStreetMap")}
   else put(false,"Railroads","Couldn't look them up","");
-  put(false,"AHCA license number",`Not published online in a form we can read. <a href="https://quality.healthfinder.fl.gov/facilitylocator/facloc.aspx" target="_blank" rel="noopener">Find it on FloridaHealthFinder</a> and type it in.`,"",true);
+  if(R.ahca.status==="fulfilled"&&R.ahca.value.match){const m=R.ahca.value.match,cap=v=>title(v).replace(/\b(Llc|Inc|Alf|Ii|Iii|Iv|Pa|Ltd|Lp|Pllc)\b/g,x=>x.toUpperCase());
+    const fill=(k,v,force)=>{if(v!==undefined&&v!==null&&v!==""&&(force||!has(d[k]))){d[k]=v;LKX.push(k)}};
+    const nm=cap(m.name);fill("name",nm);fill("lic",String(m.lic||""));fill("beds",m.beds,true);fill("ph",m.phone);fill("licensee",m.owner?cap(m.owner):"");
+    const sp=(m.specialty||[]).join(" ").toLowerCase(),spec=/extended/.test(sp)?"Extended Congregate Care":/nursing/.test(sp)?"Limited Nursing Services":/mental/.test(sp)?"Limited Mental Health":"None";fill("spec",spec,true);
+    if(!has(d.short)&&nm){d.short=nm.replace(/\b(LLC|INC|ALF|PA|Of|The|And|At)\b/gi,"").split(/\s+/).filter(Boolean).map(w=>w[0]).join("").toUpperCase().slice(0,5);LKX.push("short")}
+    const pw=m.power||[],src=pw.find(x=>/alternate power source/i.test(x.category||""));if(src)fill("gen",/portable/i.test(src.item)?"Portable":"Permanent standby",true);
+    const ap=pw.find(x=>/plan approval/i.test(x.category||"")&&/\d/.test(x.value||""));if(ap){const q=String(ap.value).match(/(\d+)\/(\d+)\/(\d{4})/);if(q)fill("eecp",`${q[3]}-${q[1].padStart(2,"0")}-${q[2].padStart(2,"0")}`)}
+    put(true,"AHCA license",[nm,"license "+m.lic,m.beds?m.beds+" licensed beds":"",spec!=="None"?spec:"",m.owner?"licensee "+cap(m.owner):"",m.administrator?"administrator "+title(m.administrator):"",m.licExpires?"expires "+m.licExpires:"",src?src.item.toLowerCase()+" on file with AHCA":""].filter(Boolean).join(" · "),"AHCA FloridaHealthFinder")}
+  else if(R.ahca.status==="fulfilled")put(false,"AHCA license","No licensed assisted living facility at this address in AHCA's list yet. That's normal while a new facility is being licensed; enter the license number once AHCA issues it.","");
+  else put(false,"AHCA license number",`Couldn't reach AHCA's list just now. <a href="https://quality.healthfinder.fl.gov/Facility-Search/FacilityLocateSearch" target="_blank" rel="noopener">Find it on FloridaHealthFinder</a> and type it in.`,"",true);
+  d._lkx=[...new Set(LKX)];
   return res;
 }
 let LOOK_PCN="";
@@ -852,7 +910,7 @@ function ctl(f,value,attrs){
 }
 function renderForm(){
   const s=STEPS[step],isNew=d.mode==="new";
-  const look=step===0&&d.lat&&!LOOKING?`<div class="nh" style="background:color-mix(in srgb,var(--ok) 9%,var(--bg))"><b style="color:var(--ok)">Filled from public records</b>${(d._auto||[]).length} answers for ${esc(val("addr"))} are marked in green below. <button type="button" class="link" data-nav="home">Look up a different address</button></div>`:step===0?`<div class="look"><h3>Fill this in from your address</h3><p class="hint" style="margin:0">Zone, flood zone, elevation, year built, parcel, fire authority, nearby roads and railroads, and nuclear-plant distance come from public records.</p>
+  const look=step===0&&d.lat&&!LOOKING?`<div class="nh" style="background:color-mix(in srgb,var(--ok) 9%,var(--bg))"><b style="color:var(--ok)">Filled from public records</b>${(d._auto||[]).length} answers for ${esc(val("addr"))} are marked in green below. <button type="button" class="link" data-nav="home">Look up a different address</button></div>`:step===0?`<div class="look"><h3>Fill this in from your address</h3><p class="hint" style="margin:0">Your AHCA license details, parcel number (PCN), square footage, construction, floors, evacuation and flood zones, elevation, the nearest fire station, hospital and police, nearby roads and railroads, and nuclear-plant distance come from public records.</p>
     <div class="bar"><input id="lookAddr" type="text" placeholder="Street, city, FL ZIP" value="${esc(d.lookAddr||"")}" aria-label="Facility address"><button type="button" class="btn" id="lookBtn" ${LOOKING?"disabled":""}>${LOOKING?"Looking up…":"Look it up"}</button></div>
     <ul class="found" id="found">${LOOK_HTML}</ul></div>`:"";
   const fields=s.f.filter(f=>!(isNew&&f.ro));
@@ -1313,7 +1371,7 @@ function runLookup(a,mk){
   mark();if(isSample){isSample=false}d.started=true;LOOKING=true;
   LOOK_HTML="<li><span></span><span>Street, city and ZIP filled in. Checking county, FEMA, USGS and property records for the rest (about 10 seconds)…</span></li>";
   renderForm();refresh();
-  lookup(a,mk).then(r=>{d._auto=KEYS.filter(k=>has(d[k]));LOOK_HTML=`<p class="filled">Filled ${d._auto.length} answers automatically. They're marked in green on Facility details; change anything that looks wrong.</p>`+foundHTML(r)})
+  lookup(a,mk).then(r=>{d._auto=[...new Set([...KEYS.filter(k=>has(d[k])),...(d._lkx||[])])];LOOK_HTML=`<p class="filled">Filled ${d._auto.length} answers automatically. They're marked in green on Facility details; change anything that looks wrong.</p>`+foundHTML(r)})
    .catch(err=>{mark();LOOK_HTML=`<li><span class="no">!</span><span>Filled street, city and ZIP. ${esc(err.name==="AbortError"?"A records source took too long; click Look it up again.":/fetch|network|Failed/i.test(err.message)?"The public-records lookup is blocked when the tool runs inside Claude. Open the downloaded ALF-CEMP-Builder.html file (or the hosted website) to fill the rest automatically.":err.message)}</span></li>`})
    .finally(()=>{LOOKING=false;renderForm();refresh();window.ATT&&window.ATT.autoRoutes&&window.ATT.autoRoutes()});
 }
