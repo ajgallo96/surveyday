@@ -346,7 +346,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 <header class="topbar">
   <a href="/" class="logo" title="Surveyday home" style="text-decoration:none;color:inherit"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></a>
   <div class="brand"><b>Surveyday · CEMP Builder</b><span id="tbFac">Palm Beach County assisted living</span></div>
-  <div class="tb-r"><span class="pill warmp" id="sampleNote" hidden>Sample data</span><span id="tbPath" hidden></span><button type="button" class="ring" id="tbReady" data-nav="plan" title="Share of the county reviewer's checks you meet"><svg width="30" height="30" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="tbArc" cx="18" cy="18" r="15" fill="none" stroke="var(--g)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><span><b id="tbPct">0%</b> ready</span></button></div>
+  <div class="tb-r"><span id="sampleNote" hidden></span><span id="tbPath" hidden></span><button type="button" class="ring" id="tbReady" data-nav="plan" title="Share of the county reviewer's checks you meet"><svg width="30" height="30" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="tbArc" cx="18" cy="18" r="15" fill="none" stroke="var(--g)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><span><b id="tbPct">0%</b> ready</span></button></div>
 </header>
 <nav class="bub" id="side" aria-label="Sections" hidden></nav>
 <main class="main">
@@ -403,7 +403,7 @@ const MONTHS=["January","February","March","April","May","June","July","August",
 const YN=["Yes","No"];
 const STEPS=[
  {t:"Facility",nh:"Type your address above and most of this fills in from public records. No license number yet? Leave it blank; the plan says “Pending.”",lead:"Section 1.3 and 2.2. Look up the address and most of this fills in from public records. Check anything marked green.",f:[
-  {id:"name",l:"Facility name as on the AHCA license",w:1},{id:"short",l:"Short code for file names",h:"e.g., SP1"},{id:"addr",l:"Street address"},
+  {id:"name",l:"Facility name as on the AHCA license",w:1},{id:"short",l:"Short code for file names",h:"e.g., the initials of your facility"},{id:"addr",l:"Street address"},
   {id:"city",l:"City"},{id:"zip",l:"ZIP"},{id:"ph",l:"Main phone"},{id:"ph24",l:"24-hour emergency phone"},
   {id:"lic",l:"AHCA license number",h:"Also enter it on the portal's facility page, not just in the plan."},{id:"beds",l:"Licensed beds",type:"number"},
   {id:"spec",l:"Specialty license",type:"select",o:["None","Limited Nursing Services","Extended Congregate Care","Limited Mental Health"]},
@@ -459,18 +459,9 @@ const STEPS=[
   {id:"submit",l:"Planned submission date",type:"date",h:"Agreements, fire plans and contracts can't expire within 60 days of this date."},
   {id:"changes",ro:1,l:"Main changes since last approval",w:1,type:"area"}]}
 ];
-const SAMPLE={mode:"renew",name:"Sample Palms Assisted Living",short:"SP1",addr:"100 Example Way",city:"West Palm Beach",zip:"33406",ph:"561-555-0100",ph24:"561-555-0199",lic:"",beds:6,spec:"None",zone:"None",flood:"X",epz:"Within the 50-mile zone",built:1987,constr:"CBS (concrete block)",reno:"",elev:"About 15 ft above sea level; first floor on a 5 ft pad",roadN:"Southern Blvd, 1.8",roadS:"Forest Hill Blvd, 0.6",roadE:"Congress Ave, 0.3",roadW:"",hwy:"I-95 0.8 east",railFEC:2.1,railTri:1.5,licensee:"Sample Palms LLC",licEmail:"owner@example.com",
-team:[{name:"Jordan Rivera",role:ROLES[0],phone:"561-555-0101",email:"jordan@example.com",home:"12 Oak St, West Palm Beach, FL 33412",onsite:"Yes"},{name:"Casey Lee",role:ROLES[1],phone:"561-555-0102",email:"casey@example.com",home:"",onsite:"Yes"},{name:"Morgan Diaz",role:ROLES[4],phone:"561-555-0103",email:"morgan@example.com",home:"40 Pine Ave, Lake Worth Beach, FL 33460",onsite:"Yes"}],
-liaison:"Jordan Rivera",dev:"Jordan Rivera",hfrs:"Jordan Rivera",minStaff:1,noElec:"No",avg:5,selfSuf:3,interp:"No",oxy:0,dem:2,wc:2,ins:1,mh:0,
-gen:"Permanent standby",genCover:"Entire facility",genMake:"Example 22 kW standby",fuel:"Piped natural gas",fuelHrs:"",fuelDist:"Example Gas Utility",gasBackup:"",cooled:900,eecp:"2025-03-01",days:3,water:2,storage:"Locked hall closet; administrator and alternate have keys",
-host1:"Sample Palms III",host1Addr:"200 Example Dr, West Palm Beach, FL 33406",host1Ph:"561-555-0300",host1Date:"2026-02-01",host1Ok:"Yes",host2:"Sample Palms II",host2Addr:"300 Example Ln, West Palm Beach, FL 33406",host2Ph:"561-555-0200",host2Date:"2026-02-01",
-trans:"Staff-owned vehicles under signed agreements",transName:"Jordan Rivera, Casey Lee",transDate:"2026-02-01",transWc:"No",evacHrs:3,relocMin:8,route1:"East on Example Way, north on Congress Ave",route2:"",route3:"",route4:"",receive:"Yes",receiveN:3,famShelter:"Family room",
-vend:[{role:"Generator service",org:"Example Generator Co.",contact:"Pat Smith",phone:"561-555-0400",date:"2025-10-01",ok:"Yes"},{role:"Fuel supplier",org:"Example Propane",contact:"Sam Ruiz",phone:"561-555-0500",date:"2026-01-15",ok:"Yes"},{role:"Food and water",org:"Example Foods",contact:"",phone:"561-555-0600",date:"2026-01-15",ok:"Yes"},{role:"Pharmacy",org:"Example Pharmacy",contact:"",phone:"561-555-0700",date:"2026-01-15",ok:"No"}],
-trainBy:"Jordan Rivera, administrator",trainMonth:"May",ex:[{month:"January",type:"Tabletop exercise"}],ll:[{date:"October 2024",event:"Hurricane Milton",lesson:"Tornado warnings developed fast even though the storm was not a direct hit.",action:"Added continuous alert monitoring and a tornado shelter-in-place drill."}],
-alert:"Yes",hfrsProof:"Yes",fireDate:"2026-05-01",maps:"No",appr:"2026-06-15",planExp:"2027-06-30",submit:"",changes:""};
 const KEY="cemp-builder-v2";
 let d,step=0,isSample=false,sec=0;
-try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){d=s.d;isSample=!!s.sample}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.sample){localStorage.removeItem(KEY);localStorage.removeItem(KEY+"-att")}else if(s){d=s.d}}catch(e){}
 if(d&&d.started===undefined)d.started=true;
 const splitHost=x=>{if(!x)return;for(const i of [1,2]){const a=x["host"+i+"Addr"];if(a&&!x["host"+i+"Street"]){const m=String(a).match(/^\s*(.+?),\s*([^,]+?)(?:,\s*|\s+)(?:FL|Florida)\.?\s*(\d{5})?/i);if(m){x["host"+i+"Street"]=m[1];x["host"+i+"City"]=m[2];x["host"+i+"Zip"]=m[3]||""}else x["host"+i+"Street"]=a}}return x};splitHost(d);
 if(!d){d=blankData("new");d.started=false}
@@ -1052,7 +1043,7 @@ function renderSteps(){const C=checks().filter(c=>!c.ok&&c.lvl!=="tip");$("#step
 function renderView(k){if(k==="home")renderHome();if(k==="roadmap")renderRoadmap();if(k==="plan"){renderForm();renderPanel()}if(k==="floor"&&window.ATT)window.ATT.floorView($("#floorView"));if(k==="files"&&window.ATT)window.ATT.list();if(k==="answers")renderItems();if(k==="submit"){renderSubmit();renderCards()}}
 function go(k,noFocus){if(!visViews().some(v=>v[0]===k))k="home";VIEW=k;document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+k);renderView(k);renderNav();try{history.replaceState(null,"","#"+k)}catch(e){}window.scrollTo(0,0);
   if(!noFocus){const h=document.querySelector("#v-"+k+" h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
-function startPath(mode){if(mode==="sample"){d=splitHost(JSON.parse(JSON.stringify(SAMPLE)));d.started=true;isSample=true}else{d=blankData(mode);isSample=false}LOOK_HTML="";step=0;sec=0;save();renderForm();refresh();go("home")}
+function startPath(mode){d=blankData(mode);isSample=false;LOOK_HTML="";step=0;sec=0;save();renderForm();refresh();go("home")}
 document.addEventListener("click",e=>{const t=e.target.closest("button,a");if(!t)return;
   if(t.dataset.start){startPath(t.dataset.start);return}
   if(t.dataset.nav){if(window.ATT&&window.ATT.WS&&window.ATT.WS.id)window.ATT.WS.close();if(t.dataset.step!==undefined){step=+t.dataset.step}go(t.dataset.nav);return}
@@ -1089,7 +1080,7 @@ function renderHome(){
   if(!d.started){el.innerHTML=`<div class="vhead"><p class="eyebrow">Palm Beach County · Assisted living</p><h1>Your CEMP, done in an afternoon.</h1><p class="lead">Type your address and we pull your zones, roads and building outline from public records. Then we write every portal answer, every attachment and all four floor plan maps for you.</p></div>
    <div class="paths"><button type="button" class="path" data-start="new"><span class="ic">${ICON("build",28)}</span><h2>I'm opening a new facility</h2><p>A guided path from picking the house to submitting your first plan.</p><ul><li>Step-by-step startup roadmap</li><li>Sketch your floor plan, we make it official</li><li>Every agreement, map and log written for you</li></ul><span class="go">Start the guided setup →</span></button>
    <button type="button" class="path alt" data-start="renew"><span class="ic">${ICON("refresh",28)}</span><h2>I'm renewing my plan</h2><p>Update what changed and resubmit with confidence.</p><ul><li>Flags anything that expires before review</li><li>Walks you through the portal item by item</li><li>Fresh attachments with this year's dates</li></ul><span class="go">Start my renewal →</span></button></div>
-   <p class="hint" style="margin-top:20px">Just looking? <button type="button" class="link" data-start="sample">Explore with a sample facility</button>. Everything stays in this browser. Never enter resident names or health records.</p>`;return}
+   <p class="hint" style="margin-top:20px">Everything you enter stays in this browser (<a href="/privacy/" target="_blank" rel="noopener">privacy</a>). Never enter resident names or health records.</p>`;return}
   const L=pathSteps(),nx=L.find(x=>!x.done)||L[L.length-1],isNew=d.mode==="new",st=navState();
   const title={roadmap:"Startup roadmap",plan:"Facility details",floor:"Floor plan and maps",files:"Documents to upload",answers:"Portal answers",submit:"Submit to the county"};
   el.innerHTML=`<div class="hero"><div class="vhead" style="margin:0"><p class="eyebrow">${isNew?"New facility":"Annual renewal"}</p><h1>${val("name")?esc(val("name")):d.lat?"Your facility":"Let's start with your address."}</h1><p class="lead">${d.lat?"Pick up where you left off. Every section updates the others, so nothing gets typed twice.":"One address fills in about 16 answers from public records."}</p></div>
