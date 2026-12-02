@@ -598,6 +598,25 @@ details.more{margin-top:40px}details.more summary{font-weight:500;font-size:14.5
 .asksug{display:grid;gap:6px}.asksug button{all:unset;cursor:pointer;background:var(--page);border-radius:12px;padding:9px 12px;font-size:14px}.asksug button:hover{background:var(--fill)}
 #askForm{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid var(--line)}#askForm textarea{flex:1;min-height:40px;resize:none;font-size:15px;padding:9px 11px}
 .askp[hidden]{display:none!important}
+/* accounts */
+.acbtn{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:999px;max-width:240px}.acbtn:hover{background:var(--fill)}.acbtn:focus-visible{outline:2px solid var(--g)}
+.acav{width:28px;height:28px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:600;font-size:13px;flex:none}
+.act{display:flex;flex-direction:column;line-height:1.15;min-width:0}.act b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.act small{font-size:11.5px;color:var(--mut);white-space:nowrap}
+.act small.s-offline,.act small.s-conflict,.act small.s-unsaved,.act small.s-signedout,.act small.s-toobig{color:var(--amber)}
+.acbtn:not(:has(.acav)){padding:4px 12px;border:1px solid var(--line)}
+@media(max-width:640px){.act small{display:none}.acbtn{max-width:130px}}
+.acov{position:fixed;inset:0;z-index:200;background:rgba(15,18,22,.42);display:grid;place-items:center;padding:16px}
+.acp{position:relative;background:var(--bg);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.25);width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:28px}
+.acp h2{margin:0 0 6px;font-size:22px}.acl{color:var(--mut);margin:0 0 16px;font-size:15px}.acx{all:unset;cursor:pointer;position:absolute;right:14px;top:10px;font-size:24px;color:var(--mut);padding:4px 8px;border-radius:8px}.acx:hover{background:var(--fill)}
+.acf{display:grid;gap:6px;font-size:13.5px;color:var(--mut);margin:0 0 12px}.acf input{font-size:16px;padding:11px 12px}.acrow{display:flex;gap:8px}.acrow input{flex:1;min-width:0}
+#acCode{font-size:24px;letter-spacing:8px;text-align:center}
+.acc{display:flex;gap:9px;align-items:flex-start;font-size:14px;margin:4px 0 14px;cursor:pointer}.acc input{width:17px;height:17px;flex:none;margin:2px 0 0;padding:0;accent-color:var(--g)}
+.acgo{width:100%}.acm.ok{background:#e8f5ee;color:#0a5c43}.acm{background:#fff4e5;color:#8a4b00;padding:8px 12px;border-radius:10px;font-size:14px;margin:0 0 12px}.acs{font-size:12.5px;color:var(--mut);margin:12px 0 0}
+.aclist{list-style:none;margin:0 0 14px;padding:0;border:1px solid var(--line);border-radius:12px}.aclist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px}.aclist li+li{border-top:1px solid var(--line)}
+.aclist li.cur{background:#f0f8f4}.aclist b{display:block;font-size:15px}.aclist small{color:var(--mut);font-size:12.5px}.acacts{display:flex;gap:10px;align-items:center;flex:none}.acnow{font-size:12.5px;color:var(--g);font-weight:600}.acempty{color:var(--mut);font-size:14px}
+.acnew{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}.acfoot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:12px;margin-top:6px;font-size:14px}
+.acchoices{display:grid;gap:10px}.acchoices .link{justify-self:center;margin-top:4px}
+
 .gbar{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:2px;align-items:center;background:var(--bg);border-radius:11px;box-shadow:0 2px 10px rgba(0,0,0,.12);padding:3px;max-width:calc(100% - 20px)}
 .gbar button{all:unset;cursor:pointer;padding:7px 11px;border-radius:8px;font-size:13.5px;font-weight:500;white-space:nowrap}.gbar button:hover{background:var(--fill)}.gbar button:focus-visible{outline:2px solid var(--g)}
 .gbar button.off{opacity:.38;pointer-events:none}.gbar button.on{background:#fce8e6;color:#a50e0e}.gsep{width:1px;height:20px;background:var(--line);margin:0 3px}
@@ -1792,7 +1811,7 @@ const remDate=iso=>new Date(iso+"T12:00:00Z").toLocaleDateString("en-US",{month:
 function remHTML(){const r=d.rem||{},it=remItems();
  return `<section class="sec rem"><div class="sechead"><h2>Review reminders</h2>${r.on?`<span class="good">On</span>`:""}</div><div class="list pad">
  <p class="muted" style="margin:0 0 12px">Florida requires assisted living facilities to review and resubmit the emergency plan every year (Rule 59A-36.019, F.A.C.). We'll email you a month before it's due and again two weeks before, so you're not tracking it yourself.</p>
- <div class="remg"><label>Date your current plan was approved<input type="date" id="remAp" value="${esc(r.approved||"")}"></label><label>Email for reminders<input type="email" id="remEm" autocomplete="email" placeholder="you@facility.com" value="${esc(r.email||d.email||"")}"></label></div>
+ <div class="remg"><label>Date your current plan was approved<input type="date" id="remAp" value="${esc(r.approved||"")}"></label><label>Email for reminders<input type="email" id="remEm" autocomplete="email" placeholder="you@facility.com" value="${esc(r.email||(window.SDACC&&window.SDACC.email)||d.email||"")}"></label></div>
  ${has(d.trainMonth)?`<label class="remck"><input type="checkbox" id="remTr" ${r.train===false?"":"checked"}> Also remind me about the annual staff training in ${esc(d.trainMonth)}</label>`:""}
  ${it.length?`<ul class="remlist">${it.map(x=>`<li><b>${esc(x.label)}</b><span>due ${remDate(x.due)}</span></li>`).join("")}</ul>`:`<p class="muted" style="margin:8px 0 0">Enter the approval date from your county's letter. If you're submitting for the first time, come back and add it once the plan is approved.</p>`}
  <div class="uprow" style="margin-top:12px"><button type="button" class="btn sm" id="remOn" ${it.length&&!REM.busy?"":"disabled"}>${r.on?"Update reminders":"Email me reminders"}</button><button type="button" class="btn ghost sm" id="remIcs" ${it.length?"":"disabled"}>Add to my calendar</button>${r.on&&r.id?`<button type="button" class="link" id="remOff">Turn off</button>`:""}</div>
@@ -4096,5 +4115,148 @@ A.go((location.hash||"").slice(1)||"home",true);
 }
 
 </script>
+<script>
+/* ================= Accounts and saved projects =================
+   The builder keeps working from this browser's storage. When someone is signed in, the
+   current project is mirrored to their account (compressed, in chunks) a few seconds after
+   each change, and opening another project swaps the browser copy and reloads. */
+(()=>{
+const KEY="cemp-builder-v2",KA=KEY+"-att",PK="sd-proj",HJ={"content-type":"application/json","x-surveyday":"1"};
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const S={user:null,proj:null,list:null,limit:1,view:"",email:"",msg:"",busy:false,status:"",applying:false,syncing:false,again:false,t:0,offerDone:false,opt:false};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const _set=Storage.prototype.setItem;
+const put=(k,v)=>{S.applying=true;try{_set.call(localStorage,k,v)}catch(e){}S.applying=false};
+try{S.proj=JSON.parse(ls.get(PK)||"null")}catch(e){}
+const keepProj=()=>S.proj?put(PK,JSON.stringify(S.proj)):ls.del(PK);
+const api=async(path,b)=>{const r=await fetch(path,b?{method:"POST",headers:HJ,body:JSON.stringify(b)}:{cache:"no-store"});let j={};try{j=await r.json()}catch(e){}return {ok:r.ok,status:r.status,j}};
+const localWork=()=>{try{const o=JSON.parse(ls.get(KEY)||"null");return !!(o&&!o.sample&&o.d&&(o.d.started||o.d.lat||o.d.name))}catch(e){return false}};
+const info=()=>{const d=(window.APP&&window.APP.d)||{};return {name:d.name||"",addr:[d.addr,d.city].filter(Boolean).join(", "),county:d.county||""}};
+const ago=iso=>{if(!iso)return "not saved yet";const s=(Date.now()-Date.parse(iso))/1e3;if(s<60)return "just now";if(s<3600)return Math.round(s/60)+" min ago";if(s<86400)return Math.round(s/3600)+" hr ago";return new Date(iso).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})};
+
+/* ---- pack the browser copy: gzip + base64, in chunks ---- */
+const b64=async blob=>{const buf=new Uint8Array(await blob.arrayBuffer());let s="";for(let i=0;i<buf.length;i+=0x8000)s+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));return btoa(s)};
+const pack=async()=>{const raw=JSON.stringify({v:1,main:ls.get(KEY),att:ls.get(KA)});if(!window.CompressionStream)return "j"+btoa(unescape(encodeURIComponent(raw)));return "g"+await b64(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("gzip"))).blob())};
+const unpack=async s=>{if(!s)return {main:null,att:null};const body=s.slice(1);if(s[0]==="j")return JSON.parse(decodeURIComponent(escape(atob(body))));const bin=atob(body),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text())};
+
+/* ---- saving ---- */
+const setStatus=st=>{S.status=st;paintBtn()};
+async function sync(force){if(!S.user||!S.proj)return;if(S.syncing){S.again=true;return}
+ try{const o=JSON.parse(ls.get(KEY)||"null");if(o&&o.sample)return}catch(e){}
+ S.syncing=true;setStatus("saving");
+ try{const data=await pack(),N=800000,parts=[];for(let i=0;i<data.length;i+=N)parts.push(data.slice(i,i+N));if(!parts.length)parts.push("");
+  if(parts.length>24){setStatus("toobig");S.syncing=false;return}
+  const up=Math.random().toString(36).slice(2,12)+Date.now().toString(36);
+  for(let i=0;i<parts.length;i++){const r=await api("/api/projects",{action:"put",id:S.proj.id,up,part:i,of:parts.length,data:parts[i]});if(!r.ok)throw r}
+  const r=await api("/api/projects",{action:"commit",id:S.proj.id,up,of:parts.length,base:S.proj.rev,force:!!force,info:info()});
+  if(r.status===409){S.syncing=false;setStatus("conflict");S.cmeta=r.j.meta;return open("conflict")}
+  if(r.status===401){S.user=null;S.syncing=false;setStatus("signedout");return}
+  if(r.status===404){S.proj=null;keepProj();S.syncing=false;setStatus("");return}
+  if(!r.ok)throw r;
+  S.proj.rev=r.j.meta.rev;S.proj.name=r.j.meta.name;S.proj.at=r.j.meta.updated;S.proj.dirty=false;keepProj();setStatus("saved");
+  if(S.list){const i=S.list.findIndex(p=>p.id===S.proj.id);if(i>=0)S.list[i]=r.j.meta}}
+ catch(e){setStatus("offline");clearTimeout(S.retry);S.retry=setTimeout(()=>sync(),30000)}
+ S.syncing=false;if(S.again){S.again=false;sync()}}
+const schedule=()=>{clearTimeout(S.t);S.t=setTimeout(()=>sync(),2500)};
+async function autoCreate(){if(S.creating||!S.user||S.proj||!localWork())return;if(!S.list)await loadList();if(S.list.length>=S.limit){setStatus("unsaved");return}
+ S.creating=true;const r=await api("/api/projects",{action:"create",name:info().name||"My facility"});S.creating=false;
+ if(r.ok){S.proj={id:r.j.meta.id,rev:0,name:r.j.meta.name,dirty:true};S.list=[r.j.meta,...(S.list||[])];keepProj();sync()}}
+Storage.prototype.setItem=function(k,v){const same=this===localStorage&&(k===KEY||k===KA)&&this.getItem(k)===String(v);_set.call(this,k,v);if(this===localStorage&&!S.applying&&!same&&(k===KEY||k===KA)){if(S.proj){S.proj.dirty=true;keepProj();if(S.user){setStatus("pending");schedule()}}else if(S.user&&S.offerDone)autoCreate()}};
+addEventListener("beforeunload",e=>{if(S.user&&S.proj&&(S.proj.dirty||S.syncing)){sync();e.preventDefault();e.returnValue=""}});
+
+/* ---- projects ---- */
+async function loadList(){const r=await api("/api/projects");if(r.ok){S.list=r.j.projects;S.limit=r.j.limit}else S.list=S.list||[];return S.list}
+async function openProject(id,opts={}){S.busy=true;S.msg="Opening…";paint();
+ try{if(S.proj&&S.proj.id!==id&&S.proj.dirty&&!opts.discard)await sync();
+  const m=await api("/api/projects?id="+id);if(!m.ok)throw new Error(m.j.error||"Couldn't open it.");const meta=m.j.meta;let data="";
+  for(let i=0;i<meta.parts;i++){const r=await api(`/api/projects?id=${id}&part=${i}`);if(!r.ok)throw new Error("Couldn't download it.");data+=r.j.data}
+  const o=await unpack(data);
+  if(o.main)put(KEY,o.main);else ls.del(KEY);if(o.att)put(KA,o.att);else ls.del(KA);
+  S.proj={id,rev:meta.rev,name:meta.name,at:meta.updated,dirty:false};keepProj();location.reload()}
+ catch(e){S.busy=false;S.msg=e.message||"Couldn't open it.";paint()}}
+async function newProject(name){S.busy=true;S.msg="";paint();if(S.proj&&S.proj.dirty)await sync();
+ const r=await api("/api/projects",{action:"create",name,named:!!name});
+ if(!r.ok){S.busy=false;S.msg=r.j.error||"Couldn't create it.";return paint()}
+ ls.del(KEY);ls.del(KA);S.proj={id:r.j.meta.id,rev:0,name:r.j.meta.name,dirty:false};keepProj();location.reload()}
+async function saveHereAsNew(){S.busy=true;paint();const r=await api("/api/projects",{action:"create",name:info().name||"My facility"});
+ if(!r.ok){S.busy=false;S.msg=r.j.error||"Couldn't create it.";return paint()}
+ S.proj={id:r.j.meta.id,rev:0,name:r.j.meta.name,dirty:true};keepProj();ls.del("sd-later");await sync();S.busy=false;S.offerDone=true;await loadList();S.msg="Saved to your account.";open("account")}
+async function overwrite(id){S.busy=true;paint();const m=(S.list||[]).find(p=>p.id===id);S.proj={id,rev:m?m.rev:0,name:m?m.name:"",dirty:true};keepProj();await sync(true);S.busy=false;S.offerDone=true;await loadList();S.msg="Saved over your project.";open("account")}
+
+/* ---- sign in ---- */
+async function afterSignIn(fresh){await loadList();
+ if(S.proj){const m=await api("/api/projects?id="+S.proj.id);
+  if(m.status===404||(m.ok&&!(S.list||[]).some(p=>p.id===S.proj.id))){S.proj=null;keepProj()}
+  else if(m.ok){const meta=m.j.meta;if(meta.rev>S.proj.rev){if(!S.proj.dirty)return openProject(S.proj.id);S.cmeta=meta;S.offerDone=true;return open("conflict")}S.offerDone=true;if(S.proj.dirty)sync();else setStatus("saved");return}}
+ if(localWork()){if(fresh||!ls.get("sd-later"))return open("offer");setStatus("unsaved");S.offerDone=true;return}
+ S.offerDone=true;if(S.list.length)return openProject(S.list[0].id);if(fresh)open("account")}
+async function start(){S.busy=true;S.msg="";paint();const r=await api("/api/auth",{action:"start",email:S.email,optIn:S.opt});S.busy=false;
+ if(r.ok){S.view="code";S.msg=""}else S.msg=r.j.error||"Couldn't send the email.";paint();setTimeout(()=>{const c=$("#acCode");c&&c.focus()},40)}
+async function verify(body){S.busy=true;S.msg="";paint();const r=await api("/api/auth",{action:"verify",...body});S.busy=false;
+ if(!r.ok){S.msg=r.j.error||"Couldn't sign you in.";return paint()}S.user=r.j.user;S.limit=S.user.limit;window.SDACC=S.user;paintBtn();close();afterSignIn(true)}
+async function signOut(){S.busy=true;paint();if(S.proj&&S.proj.dirty)await sync();await api("/api/auth",{action:"logout"});
+ ls.del(KEY);ls.del(KA);ls.del(PK);location.reload()}
+
+/* ---- UI ---- */
+const btn=()=>$("#acctBtn");
+function paintBtn(){const b=btn();if(!b)return;const st={saving:"Saving…",saved:"Saved",pending:"Saving…",offline:"Not saved, offline",conflict:"Needs attention",unsaved:"Not saved to account",signedout:"Signed out",toobig:"Too large to save"}[S.status]||"";
+ b.innerHTML=S.user?`<span class="acav" aria-hidden="true">${esc(S.user.email[0].toUpperCase())}</span><span class="act"><b>${esc((S.proj&&S.proj.name)||"My account")}</b>${st?`<small class="s-${S.status}">${st}</small>`:""}</span>`:`<span class="act"><b>Sign in</b><small>Save your work</small></span>`;
+ b.setAttribute("aria-label",S.user?`Account and projects${st?": "+st:""}`:"Sign in to save your work")}
+function open(v){S.view=v||(S.user?"account":"signin");if(!$("#acctOv")){const o=document.createElement("div");o.id="acctOv";o.className="acov";o.innerHTML=`<div class="acp" role="dialog" aria-modal="true" aria-labelledby="acH"><button type="button" class="acx" data-ac="close" aria-label="Close">×</button><div id="acBody"></div></div>`;document.body.appendChild(o)}
+ if(S.view==="account"&&S.user&&!S.list)loadList().then(paint);paint();setTimeout(()=>{const f=$("#acctOv input:not([type=checkbox])");f&&f.focus()},40)}
+function close(){const o=$("#acctOv");if(o)o.remove();S.msg=""}
+function paint(){const el=$("#acBody");if(!el)return;const v=S.view,dis=S.busy?"disabled":"",msg=S.msg?`<p class="acm${/^(Saved|Project deleted)/.test(S.msg)?" ok":""}" role="status">${esc(S.msg)}</p>`:"";let h="";
+ if(v==="signin")h=`<h2 id="acH">Sign in to save your work</h2><p class="acl">Save each facility as a project and open it from any computer. There's no password: we email you a sign-in link and a code.</p>
+  <label class="acf">Email<input type="email" id="acEmail" autocomplete="email" value="${esc(S.email)}" placeholder="you@facility.com"></label>
+  <label class="acc"><input type="checkbox" id="acOpt" ${S.opt?"checked":""}> Email me Surveyday news and new tools now and then</label>
+  ${msg}<button type="button" class="btn acgo" data-ac="start" ${dis}>${S.busy?"Sending…":"Email me a sign-in link"}</button><p class="acs">By signing in you agree to the <a href="/terms/" target="_blank" rel="noopener">terms</a>. Your plans are saved to your account; see the <a href="/privacy/" target="_blank" rel="noopener">privacy policy</a>.</p>`;
+ if(v==="code")h=`<h2 id="acH">Check your email</h2><p class="acl">We sent a sign-in link to <b>${esc(S.email)}</b>. Open it on this device, or enter the 6-digit code from the email.</p>
+  <label class="acf">Code<input id="acCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label>${msg}
+  <button type="button" class="btn acgo" data-ac="code" ${dis}>${S.busy?"Checking…":"Sign in"}</button><p class="acs"><button type="button" class="link" data-ac="resend">Send a new email</button> · <button type="button" class="link" data-ac="other">Use a different email</button> · Check your spam folder if it doesn't arrive.</p>`;
+ if(v==="account"){const L=S.list,at=L&&L.length>=S.limit;
+  h=`<h2 id="acH">Your projects</h2><p class="acl">${esc(S.user.email)} · ${S.user.paid?"Paid plan":"Free plan, 1 project"}</p>${msg}
+  <ul class="aclist">${L?L.map(p=>`<li class="${S.proj&&S.proj.id===p.id?"cur":""}"><div><b>${esc(p.name)}</b><small>${esc([p.info&&p.info.addr,p.info&&p.info.county&&p.info.county+" County"].filter(Boolean).join(" · ")||"No address yet")} · saved ${ago(p.updated)}</small></div>
+   <span class="acacts">${S.proj&&S.proj.id===p.id?`<span class="acnow">Open now</span>`:`<button type="button" class="btn sm" data-ac="open" data-id="${p.id}" ${dis}>Open</button>`}<button type="button" class="link" data-ac="rename" data-id="${p.id}">Rename</button><button type="button" class="link" data-ac="del" data-id="${p.id}">Delete</button></span></li>`).join("")||`<li class="acempty">No projects yet.</li>`:`<li class="acempty">Loading…</li>`}</ul>
+  ${!S.proj&&localWork()&&L&&L.length<S.limit?`<button type="button" class="btn sm" data-ac="savehere" ${dis}>Save the plan in this browser as a project</button>`:""}
+  <div class="acnew">${at?`<p class="acl">Free accounts include one project. Plans for more locations are coming; email <a href="mailto:andrewjgallo96@gmail.com">andrewjgallo96@gmail.com</a> if you need more now.</p>`:`<label class="acf">New project<span class="acrow"><input id="acNew" placeholder="Facility or location name"><button type="button" class="btn sm" data-ac="new" ${dis}>Create</button></span></label>`}</div>
+  <label class="acc"><input type="checkbox" id="acOpt2" ${S.user.optIn?"checked":""}> Email me Surveyday news and new tools now and then</label>
+  <div class="acfoot">${S.user.admin?`<a href="/admin/">Contacts</a>`:"<span></span>"}<button type="button" class="link" data-ac="out" ${dis}>Sign out</button></div><p class="acs">Signing out removes the copy on this computer. Your projects stay in your account.</p>`}
+ if(v==="offer"){const L=S.list||[],full=L.length>=S.limit;
+  h=`<h2 id="acH">Save the plan in this browser?</h2><p class="acl">You have work in this browser${info().name?` for <b>${esc(info().name)}</b>`:""} that isn't in your account yet.</p>${msg}
+  <div class="acchoices">${!full?`<button type="button" class="btn" data-ac="savehere" ${dis}>Save it as ${L.length?"a new":"my first"} project</button>`:""}
+  ${full&&L[0]?`<button type="button" class="btn" data-ac="over" data-id="${L[0].id}" ${dis}>Replace “${esc(L[0].name)}” with this browser's plan</button><button type="button" class="btn ghost" data-ac="open" data-id="${L[0].id}" data-discard="1" ${dis}>Open “${esc(L[0].name)}” instead</button>`:""}
+  ${!full&&L[0]?`<button type="button" class="btn ghost" data-ac="open" data-id="${L[0].id}" data-discard="1" ${dis}>Open “${esc(L[0].name)}” instead</button>`:""}
+  <button type="button" class="link" data-ac="later">Not now, keep it only in this browser</button></div>${full?`<p class="acs">Free accounts include one project. Opening your saved project replaces the copy in this browser.</p>`:""}`}
+ if(v==="conflict"){const m=S.cmeta||{};h=`<h2 id="acH">This project changed on another computer</h2><p class="acl">“${esc(m.name||"Your project")}” was saved ${ago(m.updated)} somewhere else, and this browser has changes too. Which version do you want to keep?</p>${msg}
+  <div class="acchoices"><button type="button" class="btn" data-ac="open" data-id="${esc(m.id||"")}" data-discard="1" ${dis}>Use the newer saved version</button><button type="button" class="btn ghost" data-ac="force" ${dis}>Keep this browser's version</button></div><p class="acs">The version you don't keep is replaced.</p>`}
+ el.innerHTML=h}
+document.addEventListener("click",async e=>{if(e.target.id==="acctOv"){close();return}const b=e.target.closest("#acctBtn,[data-ac]");if(!b)return;
+ if(b.id==="acctBtn"){open();return}const a=b.dataset.ac,id=b.dataset.id;
+ if(a==="close"||a==="later"){if(a==="later"){S.offerDone=true;put("sd-later","1");setStatus("unsaved")}return close()}
+ if(a==="start"||a==="resend"){if(a==="start"){S.email=($("#acEmail").value||"").trim();S.opt=$("#acOpt").checked}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.email)){S.msg="Enter a valid email address.";return paint()}return start()}
+ if(a==="other"){S.view="signin";S.msg="";return paint()}
+ if(a==="code"){const c=($("#acCode").value||"").replace(/\D/g,"");if(c.length!==6){S.msg="Enter the 6-digit code.";return paint()}return verify({email:S.email,code:c})}
+ if(a==="open")return openProject(id,{discard:!!b.dataset.discard});
+ if(a==="new")return newProject(($("#acNew").value||"").trim());
+ if(a==="savehere")return saveHereAsNew();
+ if(a==="over"){if(!confirm("Replace your saved project with the plan in this browser? The saved version will be overwritten."))return;return overwrite(id)}
+ if(a==="force"){S.busy=true;paint();S.proj.rev=(S.cmeta||{}).rev||S.proj.rev;await sync(true);S.busy=false;close();return}
+ if(a==="rename"){const p=(S.list||[]).find(x=>x.id===id),nm=prompt("Project name",p?p.name:"");if(!nm||!nm.trim())return;const r=await api("/api/projects",{action:"rename",id,name:nm.trim()});if(r.ok){Object.assign(p,r.j.meta);if(S.proj&&S.proj.id===id){S.proj.name=r.j.meta.name;keepProj();paintBtn()}}else S.msg=r.j.error||"";return paint()}
+ if(a==="del"){const p=(S.list||[]).find(x=>x.id===id);if(!confirm(`Delete “${p?p.name:"this project"}” from your account? This can't be undone.`))return;const r=await api("/api/projects",{action:"delete",id});if(!r.ok){S.msg=r.j.error||"Couldn't delete it.";return paint()}
+  S.list=S.list.filter(x=>x.id!==id);if(S.proj&&S.proj.id===id){S.proj=null;ls.del(PK);ls.del(KEY);ls.del(KA);location.reload();return}S.msg="Project deleted.";return paint()}
+ if(a==="out")return signOut()});
+document.addEventListener("change",async e=>{if(e.target.id!=="acOpt2")return;const r=await api("/api/auth",{action:"prefs",optIn:e.target.checked});if(r.ok){S.user=r.j.user;window.SDACC=S.user}});
+document.addEventListener("keydown",e=>{if(!$("#acctOv"))return;if(e.key==="Escape")close();if(e.key==="Enter"){const t=e.target.id;if(t==="acEmail")$('[data-ac="start"]').click();if(t==="acCode")$('[data-ac="code"]').click();if(t==="acNew")$('[data-ac="new"]').click()}});
+
+/* ---- boot ---- */
+(async()=>{const tb=document.querySelector(".topbar .tb-r");if(tb&&!btn()){const b=document.createElement("button");b.type="button";b.id="acctBtn";b.className="acbtn";tb.insertBefore(b,tb.firstChild)}paintBtn();
+ let tok=null;try{const q=new URLSearchParams(location.search);tok=q.get("signin");if(tok){q.delete("signin");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:""))}}catch(e){}
+ if(tok){open("code");S.msg="Signing you in…";S.busy=true;paint();return verify({token:tok})}
+ const wantSign=location.hash==="#signin";if(wantSign)history.replaceState(null,"",location.pathname);
+ try{const r=await api("/api/auth");if(r.ok&&r.j.user){S.user=r.j.user;S.limit=S.user.limit;window.SDACC=S.user;paintBtn();afterSignIn(false);if(wantSign&&!$("#acctOv"))open("account")}else{if(S.proj)setStatus("signedout");if(wantSign)open("signin")}}catch(e){}})();
+window.SDA={state:S,sync,open};
+})();
+</script>
+
 </body>
 </html>
