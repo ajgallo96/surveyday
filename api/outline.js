@@ -32,7 +32,8 @@ Trace the outer edge of the roof of the one main building on this lot, as seen i
 - Include attached garages and covered porches that are under the same roof. Leave out pools, pool cages, sheds, driveways, trees and the neighbor's house.
 - Follow the real corners: give one point per corner, in order around the building.${b.rotated ? " Every wall should be exactly horizontal or exactly vertical in this picture, so consecutive points share an x or a y value." : " Most walls are straight and meet at right angles."}
 - Trace the edge of the roof itself, not its shadow.
-- Give coordinates in pixels of this picture (0,0 is the top-left corner).
+- Give coordinates in pixels of this picture (0,0 is the top-left corner). Thin white grid lines are drawn every 50 pixels and labeled along the top and left edges; use them to read positions accurately.
+- List each corner once and don't retrace an edge. The outline must not cross itself.
 - If the building is hidden by trees or you can't tell where it is, say so with a low confidence.
 
 Reply with JSON only, no other text:
