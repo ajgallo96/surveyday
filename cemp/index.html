@@ -274,6 +274,28 @@ legend{float:left;width:100%;font-size:24px;letter-spacing:-.02em}legend+*{clear
 .walk .a{font-size:16px;white-space:pre-wrap;background:var(--page);border-radius:16px;padding:16px;max-height:46vh;overflow:auto}
 .walk .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
 .kbd{font:600 12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:var(--mut)}
+.modes.mc,#ansModes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:760px;background:none;border:0;padding:0;border-radius:0;margin-bottom:18px}
+#ansModes .amc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+#ansModes .amc b{font:700 16px var(--fd)}#ansModes .amc span{font-size:14px;color:var(--mut);line-height:1.4}
+#ansModes .amc[aria-pressed=true]{border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g);background:color-mix(in srgb,var(--g) 7%,var(--bg))}
+#ansModes .amc[aria-pressed=true] b::before{content:"✓ ";color:var(--g)}
+#ansModes .amc:hover{border-color:var(--g)}#ansModes .amc:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 45%,transparent);outline-offset:2px}
+.wsec{margin-left:10px;font-size:14px}
+.jump{width:100%;max-width:820px;margin:26px auto 0;justify-self:center}.jump h2{font:600 18px var(--fd);margin:0 0 10px}
+.jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.jrow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.jrow b{font-size:14.5px}.jrow span{font-size:13px;color:var(--mut)}.jrow em{font-style:normal;color:var(--coral)}
+.jrow:hover{border-color:var(--g)}.jrow.here{border-color:var(--g)}.jrow:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 45%,transparent)}
+.browse{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start}
+.srail{position:sticky;top:118px;max-height:calc(100vh - 140px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:8px}
+.srail ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}.srail .srsel{display:none}
+.srail li button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;flex-direction:column;gap:2px;padding:9px 11px;border-radius:10px}
+.srail li button b{font-size:14px;font-weight:600}.srail li button span{font-size:12.5px;color:var(--mut)}.srail em{font-style:normal;color:var(--coral)}
+.srail li button:hover{background:var(--page)}.srail li button[aria-current=true]{background:color-mix(in srgb,var(--g) 12%,var(--bg))}.srail li button[aria-current=true] b{color:var(--g)}
+.srail li button:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 45%,transparent)}
+.shead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:0 0 12px}.shead h2{font:700 24px var(--fd);letter-spacing:-.015em;margin:0}.shead .sk{margin:0 0 2px;font-size:13px;color:var(--mut);font-weight:600}.shead .muted{margin:2px 0 0;font-size:14px}
+.bitems{display:grid;gap:12px}.spager{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+@media(max-width:820px){.browse{grid-template-columns:minmax(0,1fr)}.srail{position:sticky;top:104px;z-index:3;padding:8px 10px;border-radius:14px}.srail ol{display:none}.srail .srsel{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut)}.srail select{flex:1;min-width:0;font:600 15px var(--ft);padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--page);color:var(--ink)}#ansModes{grid-template-columns:minmax(0,1fr)}}
 .modes{display:inline-flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:16px}.modes button{font:600 14px var(--ft);border:0;background:transparent;border-radius:999px;padding:8px 16px;cursor:pointer;color:var(--mut);min-height:38px}.modes button[aria-pressed=true]{background:var(--g);color:#fff}
 /* submit */
 .sgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:960px){.sgrid{grid-template-columns:minmax(0,1fr)}}
@@ -539,6 +561,28 @@ details.more{margin-top:40px}details.more summary{font-weight:500;font-size:14.5
 .pdfl:hover{color:var(--ink);border-color:var(--mut)}
 .pdfl:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 45%,transparent)}
 .pdfline{font-size:14px;margin:12px 4px 0}
+.sflow{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:34px}
+.sstep{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;position:relative}
+.sstep:not(:last-child)::before{content:"";position:absolute;left:21px;top:50px;bottom:-30px;width:2px;background:var(--line)}
+.snum{width:44px;height:44px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font:700 18px var(--fd)}
+.sbody{min-width:0}.sbody>h2{font:700 24px var(--fd);letter-spacing:-.015em;margin:7px 0 4px}.sbody>.muted{margin:0 0 14px;font-size:15px}.sbody .sp{margin:18px 2px 10px;font-size:15px;max-width:72ch}
+.sec.sub{margin:12px 0 0}.sec.sub .sechead h2,.sec.sub .sechead h3{font:600 17px var(--fd);margin:0}
+.scheck{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 18px;border-left:5px solid var(--g)}.scheck.bad{border-left-color:var(--coral)}
+.scheck b{display:block;font-size:16px}.scheck.bad b{color:var(--coral)}.scheck span{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.onepdf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:center;padding:18px 20px;border-radius:18px;background:color-mix(in srgb,var(--g) 9%,var(--bg));border:1.5px solid color-mix(in srgb,var(--g) 40%,var(--line));margin-top:12px}
+.onepdf b{display:block;font:700 18px var(--fd)}.onepdf span{display:block;color:var(--mut);font-size:14.5px;margin-top:3px;max-width:60ch}.onepdf .status{grid-column:1/-1;margin:0;font-size:14px}.onepdf .status:empty{display:none}
+.slist{padding:4px 0 8px}.sgrp h4{margin:0;padding:16px 18px 6px;font:600 13px var(--ft);color:var(--mut)}.sgrp h4.big{font:700 16px var(--fd);color:var(--ink);padding-top:18px}.sgrp.top h4{padding-bottom:0}.sgrp+.sgrp h4.big{border-top:1px solid var(--line);margin-top:10px}
+.ghelp{margin:0;padding:0 18px 6px;font-size:13.5px}
+.srow{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 18px}
+.srow+.srow{border-top:1px solid var(--line)}
+.srow .uck{all:unset;box-sizing:border-box;cursor:pointer;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center}
+.srow .uck::after{content:"";width:6px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px);opacity:0}
+.srow.on .uck{background:var(--g);border-color:var(--g)}.srow.on .uck::after{opacity:1}.srow.on .rt b{color:var(--mut)}
+.srow .uck:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 45%,transparent);outline-offset:2px}
+.srow .rt b{display:block;font-weight:600;font-size:15px}.srow .rt small{display:block;font-size:13px;color:var(--mut);margin-top:2px}.srow .fn{color:var(--ink);overflow-wrap:anywhere}.srow small.need{color:var(--coral)}
+.srow .sact{display:flex;gap:6px;align-items:center}.addf{cursor:pointer}.addf:focus-within{outline:3px solid color-mix(in srgb,var(--g) 45%,transparent)}
+.fl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;font-size:13.5px}.fl li{display:flex;gap:10px;align-items:center}.fl span{overflow-wrap:anywhere}
+@media(max-width:640px){.sstep{grid-template-columns:32px minmax(0,1fr);gap:12px}.snum{width:32px;height:32px;font-size:15px}.sstep:not(:last-child)::before{left:15px;top:38px}.sbody>h2{font-size:21px;margin-top:3px}.onepdf{grid-template-columns:minmax(0,1fr)}.srow{grid-template-columns:22px minmax(0,1fr);}.srow .sact{grid-column:2}.scheck{flex-direction:column;align-items:flex-start}}
 .sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 @media(max-width:800px){.sgrid{grid-template-columns:minmax(0,1fr)}}
 .cards{gap:12px}
@@ -756,13 +800,13 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 <section class="view" id="v-answers" hidden>
   <div class="vhead"><p class="eyebrow" id="ansEyebrow">Copy and paste</p><h1 id="ansH1">Portal answers</h1><p class="lead" id="ansLead"></p></div>
   <div class="modes" id="ansModes" role="group" aria-label="View"></div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" type="button" data-plandoc="word">Download full plan (Word)</button><button class="btn ghost" type="button" data-plandoc="print">Print or save as PDF</button><button class="btn ghost" type="button" id="dl" hidden>Download all answers (Word)</button><span class="status" id="status"></span></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" type="button" data-plandoc="print">Save everything as one PDF</button><button class="btn ghost" type="button" data-plandoc="word">Download the plan (Word)</button><button class="btn ghost" type="button" id="dl" hidden>Download all answers (Word)</button><span class="status" id="status"></span></div>
   <div class="tabs" id="secTabs"></div>
   <div class="items" id="items"></div>
   <div class="nextbar"><button type="button" class="btn ghost" data-nav="files">Back: Documents</button><button type="button" class="btn" data-nav="submit">Next: Submit →</button></div>
 </section>
 <section class="view" id="v-submit" hidden>
-  <div class="vhead"><p class="eyebrow">Last step</p><h1>Submit to the county</h1><p class="lead">A final check, the upload list in order, and what happens after you submit.</p></div>
+  <div class="vhead"><p class="eyebrow">Last step</p><h1>Submit to the county</h1><p class="lead">Four steps: check the plan, put your files together, submit in the county portal, and set reminders for next year.</p></div>
   <div id="submitBody"></div>
   <h2 class="h2">Numbers and dates</h2>
   <div class="cards" id="cards"></div>
@@ -1578,19 +1622,27 @@ function custBox(j,n){const c=(d.custom||{})[n];return `<label for="cuT-${j}"><b
 function renderItems(){
   const S=answers();if(sec>=S.length)sec=0;const mode=d.ansMode||"walk",renew=d.mode!=="new";
   const PA=CTY().portalAnswers;$("#ansH1").textContent=PA?"Portal answers":"Your written plan";$("#ansEyebrow").textContent=PA?"Copy and paste":`Written for ${CN()}`;
-  $("#ansModes").innerHTML=`<button type="button" data-amode="walk" aria-pressed="${mode==="walk"}">${PA?"Walk me through the portal":"Go item by item"}</button><button type="button" data-amode="list" aria-pressed="${mode==="list"}">Browse by section</button>`;
+  const tot=S.reduce((a,x)=>a+x[1].length,0),needN=its=>its.filter(it=>/\[needs:/.test(it[2])).length;
+  $("#ansModes").innerHTML=`<button type="button" class="amc" data-amode="walk" aria-pressed="${mode==="walk"}"><b>${PA?"One at a time":"Item by item"}</b><span>${PA?"Copy each answer in the portal's order, then paste it.":"Read each answer in AHCA's order."}</span></button><button type="button" class="amc" data-amode="list" aria-pressed="${mode==="list"}"><b>Browse by section</b><span>Jump to any of the ${S.length} sections and see every answer in it.</span></button>`;
   $("#ansLead").textContent=!PA?`Every answer is written from your facility's details, in the order of AHCA's criteria (Form 3180-5006). Download the full plan as one document with the criteria crosswalk filled in, or review each item and use ✨ Customize to add something specific.`:mode==="walk"?"Open the county portal in another window. We show one item at a time in the portal's order: copy it, paste it, move on. Anything highlighted still needs your input.":renew?"Items tagged “Update yearly” are the ones the county expects you to re-check. Use ✨ Customize to add something specific in a few words; AI writes the full answer.":"Every answer is written from your facility's details. Use ✨ Customize to add something specific in a few words; AI writes the full answer.";
   if(mode==="walk"){const flat=[];S.forEach(([h,its],si)=>its.forEach((it,j)=>flat.push([si,j,h,...it])));let i=Math.max(0,Math.min(d.walkI||0,flat.length-1));d.walkI=i;const [si,j,h,n,q,a]=flat[i];sec=si;const c=(d.custom||{})[n];
     $("#secTabs").innerHTML="";
-    $("#items").innerHTML=`<div class="walk card"><div class="wtop"><span>${esc(h)}</span><span>${i+1} of ${flat.length}</span></div><div class="meter"><i style="width:${(i+1)/flat.length*100}%"></i></div><div class="num">${esc(n)}</div><div class="q">${esc(q)}${c&&c.text?'<span class="cbadge">✨ Customized</span>':""}</div><div class="a" id="a-${j}">${markNeeds(a)}</div>
+    $("#items").innerHTML=`<div class="walk card"><div class="wtop"><span>${esc(h)} <button type="button" class="link wsec" data-browse="${si}">See the whole section</button></span><span>${i+1} of ${flat.length}</span></div><div class="meter"><i style="width:${(i+1)/flat.length*100}%"></i></div><div class="num">${esc(n)}</div><div class="q">${esc(q)}${c&&c.text?'<span class="cbadge">✨ Customized</span>':""}</div><div class="a" id="a-${j}">${markNeeds(a)}</div>
     <div class="acts"><button type="button" class="btn" data-walk="copynext">Copy and next →</button><button type="button" class="btn ghost" data-walk="prev">Back</button><button type="button" class="btn ghost" data-walk="next">Skip</button><button type="button" class="btn ghost" data-cust="${j}">✨ Customize</button></div>
-    <div class="cust" id="cu-${j}" hidden></div><p class="hint" style="margin:12px 0 0">Shortcuts: <span class="kbd">C</span> copy and next · <span class="kbd">←</span> <span class="kbd">→</span> move</p></div>`;return}
-  $("#secTabs").innerHTML=S.map((s,i)=>`<button type="button" data-sec="${i}" aria-pressed="${i===sec}">${esc(s[0])}</button>`).join("");
-  $("#items").innerHTML=S[sec][1].map(([n,q,a,f],j)=>{const r=(f||"").includes("r"),c=(d.custom||{})[n],miss=/\[needs:/.test(a);
-    return `<article class="item${miss?" miss":""}"><header><div><span class="num">${esc(n)}</span><span class="q">${esc(q)}</span>${CX()&&CX().map?`<span class="renew">${esc(CX().map(n))}</span>`:""}${renew&&r?'<span class="renew">Update yearly</span>':""}${c&&c.text?'<span class="cbadge">✨ Customized</span>':""}</div><div class="acts"><button type="button" class="btn ghost sm" data-copy="${j}">Copy</button><button type="button" class="btn ghost sm" data-cust="${j}">✨ Customize</button></div></header><div class="a" id="a-${j}">${markNeeds(a)}</div><div class="cust" id="cu-${j}" hidden></div></article>`}).join("");
+    <div class="cust" id="cu-${j}" hidden></div><p class="hint" style="margin:12px 0 0">Shortcuts: <span class="kbd">C</span> copy and next · <span class="kbd">←</span> <span class="kbd">→</span> move</p></div>
+    <section class="jump"><h2>Or go straight to a section</h2><div class="jgrid">${S.map(([h2,its],k)=>{const nn=needN(its);return `<button type="button" class="jrow${k===si?" here":""}" data-browse="${k}"><b>${esc(h2)}</b><span>${its.length} answer${its.length===1?"":"s"}${nn?` · <em>${nn} need${nn===1?"s":""} your input</em>`:""}</span></button>`}).join("")}</div></section>`;return}
+  $("#secTabs").innerHTML="";const cur=S[sec],nn=needN(cur[1]);
+  const rail=`<nav class="srail" aria-label="Sections"><label class="srsel"><span>Section</span><select id="secSel">${S.map(([h2],k)=>`<option value="${k}"${k===sec?" selected":""}>${esc(h2)}</option>`).join("")}</select></label><ol>${S.map(([h2,its],k)=>{const m=needN(its);return `<li><button type="button" data-sec2="${k}" aria-current="${k===sec?"true":"false"}"><b>${esc(h2)}</b><span>${its.length} answer${its.length===1?"":"s"}${m?` · <em>${m} to fill in</em>`:""}</span></button></li>`}).join("")}</ol></nav>`;
+  const top=`<div class="shead"><div><p class="sk">Section ${sec+1} of ${S.length}</p><h2>${esc(cur[0])}</h2><p class="muted">${cur[1].length} answer${cur[1].length===1?"":"s"}${nn?` · ${nn} still need${nn===1?"s":""} your input`:""}</p></div><button type="button" class="btn ghost sm" data-copysec="${sec}">Copy the whole section</button></div>`;
+  const pager=`<div class="spager">${sec>0?`<button type="button" class="btn ghost" data-sec2="${sec-1}">← ${esc(S[sec-1][0])}</button>`:"<span></span>"}${sec<S.length-1?`<button type="button" class="btn" data-sec2="${sec+1}">${esc(S[sec+1][0])} →</button>`:""}</div>`;
+  $("#items").innerHTML=`<div class="browse">${rail}<div class="bmain">${top}<div class="bitems">`+cur[1].map(([n,q,a,f],j)=>{const r=(f||"").includes("r"),c=(d.custom||{})[n],miss=/\[needs:/.test(a);
+    return `<article class="item${miss?" miss":""}"><header><div><span class="num">${esc(n)}</span><span class="q">${esc(q)}</span>${CX()&&CX().map?`<span class="renew">${esc(CX().map(n))}</span>`:""}${renew&&r?'<span class="renew">Update yearly</span>':""}${c&&c.text?'<span class="cbadge">✨ Customized</span>':""}</div><div class="acts"><button type="button" class="btn ghost sm" data-copy="${j}">Copy</button><button type="button" class="btn ghost sm" data-cust="${j}">✨ Customize</button></div></header><div class="a" id="a-${j}">${markNeeds(a)}</div><div class="cust" id="cu-${j}" hidden></div></article>`}).join("")+`</div>${pager}</div></div>`;
 }
 document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;
   if(t.dataset.amode){d.ansMode=t.dataset.amode;save();renderItems();return}
+  if(t.dataset.browse!==undefined){d.ansMode="list";sec=+t.dataset.browse;save();renderItems();$("#ansModes").scrollIntoView({block:"start",behavior:"smooth"});return}
+  if(t.dataset.sec2!==undefined){sec=+t.dataset.sec2;renderItems();const b=document.querySelector(".bmain");if(b&&b.getBoundingClientRect().top<0)b.scrollIntoView({block:"start",behavior:"smooth"});return}
+  if(t.dataset.copysec!==undefined){const [h,its]=answers()[+t.dataset.copysec];copy(its.map(([n,q,a])=>`${n} ${q}\n${a}`).join("\n\n"),`Copied all of ${h}.`);t.textContent="Copied";setTimeout(()=>t.textContent="Copy the whole section",1500);return}
   if(t.dataset.walk){const tot=answers().flatMap(x=>x[1]).length,k=t.dataset.walk;
     if(k==="copynext"){const box=document.querySelector("#items .walk .a");try{await navigator.clipboard.writeText(box.textContent);$("#status").textContent="Copied "+document.querySelector("#items .walk .num").textContent+". Paste it into the portal."}catch(x){$("#status").textContent="Copy was blocked; select the text and copy it instead."}d.walkI=Math.min(tot-1,(d.walkI||0)+1)}
     if(k==="next")d.walkI=Math.min(tot-1,(d.walkI||0)+1);if(k==="prev")d.walkI=Math.max(0,(d.walkI||0)-1);save();renderItems();return}
@@ -1606,6 +1658,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest("button");i
     try{r.full=await aiWrite(llPrompt(r),x=>{ta.value=x},["lesson",{date:r.date,event:r.event,lesson:r.lesson,action:r.action}]);st.textContent="Done. Edit anything that isn't quite right."}
     catch(err){r.full=llOffline(r);st.textContent=err.code==="offline"?"AI isn't connected in this copy, so we used a standard write-up. On the live website, AI writes it from your notes.":"AI couldn't answer right now; we used a standard write-up."}
     ta.value=r.full;t.disabled=false;save();refresh();return}});
+document.addEventListener("change",e=>{if(e.target.id==="secSel"){sec=+e.target.value;renderItems()}});
 document.addEventListener("input",e=>{const k=e.target.dataset.llfull;if(k===undefined)return;arr("ll")[+k].full=e.target.value;save();renderItems()});
 document.addEventListener("keydown",e=>{if(VIEW!=="answers"||(d.ansMode||"walk")!=="walk"||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;const m={c:"copynext",C:"copynext",ArrowRight:"next",ArrowLeft:"prev"}[e.key];if(m){e.preventDefault();const b=document.querySelector(`[data-walk="${m}"]`);b&&b.click()}});
 function attachments(){
@@ -1665,20 +1718,24 @@ function subSteps(){const c=CTY(),L=[],lk=(u,t)=>`<a href="${u}" target="_blank"
  L.push("Watch for comments. Counties have up to 60 days for a first review, so answer comments quickly.");
  return L.map(x=>`<li>${x}</li>`).join("")}
 function whereCard(){const c=CTY();return `<p><b>${esc(CEM())}</b>${c.ph?` · ${esc(c.ph)}`:""}</p><p>${c.what&&c.what!==CEM()?esc(c.what):c.m?"":"Call the office and ask how it takes healthcare CEMPs."}</p><p><a href="${c.link||c.em}" target="_blank" rel="noopener">${c.link?"Healthcare CEMP page":"County emergency management website"}</a>${c.email?` · <a href="mailto:${c.email}">${esc(c.email)}</a>`:""}</p>${c.n==="Palm Beach"?`<p>Plan status and meetings: 561-712-6362</p>`:""}<p class="hint">Wrong county? Change it under Facility details.</p>`}
-function planHTML(){const S=answers(),nm=val("name")||"[Facility name]",y=new Date().getFullYear();
+function planHTML(o={}){const S=answers(),nm=val("name")||"[Facility name]",y=new Date().getFullYear();
  const X=CX(),own=X&&X.map,cross=S.flatMap(([h,its])=>its.map(([n,q])=>`<tr><td>${esc(n)}</td><td>${esc(q)}</td><td>Section ${esc(n)}</td>${own?`<td>${esc(X.map(n))}</td>`:""}</tr>`)).join("");
  const body=S.map(([h,its])=>`<h2>${esc(h)}</h2>`+its.map(([n,q,a])=>`<h3>${esc(n)} ${esc(q)}</h3><p>${esc(a).replace(/\n/g,"<br>")}</p>`).join("")).join("");
  const apps=[["A","Legal authorities and references (Section 5.1)"],["B","Organizational chart, key personnel roster and emergency contacts"],["C","Standard operating procedures by hazard"],["D","Agreements: receiving facilities, transportation and vendors"],["E","Maps: location, evacuation routes with directions, floor plan with evacuee space"],["F","Fire safety plan and its approval letter"],["G","Emergency Environmental Control Plan and prior approval letter"],["H","Health Facility Reporting System registration and other support material"]].map(([k,t])=>`<tr><td>Appendix ${k}</td><td>${esc(t)}</td></tr>`).join("");
  const exl=(CX()&&CX().uploads)||CTY().extras||[],extras=exl.length?`<h3>${esc(CN())} also asks for</h3><ul>${exl.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
  return `<html><head><meta charset="utf-8"><title>${esc(nm)} CEMP ${y}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.4;color:#111}h1{font-size:22pt;margin:0 0 6pt}h2{font-size:14pt;margin:18pt 0 6pt;border-bottom:1px solid #999;padding-bottom:3pt;page-break-after:avoid}h3{font-size:11pt;margin:10pt 0 2pt;page-break-after:avoid}p{margin:0 0 6pt}table{border-collapse:collapse;width:100%;font-size:10pt}td,th{border:1px solid #999;padding:3pt 5pt;vertical-align:top;text-align:left}.cover{text-align:center;padding:120pt 0;page-break-after:always}.cover p{font-size:13pt}.pb{page-break-before:always}mark{background:#fde68a}@media print{body{margin:0.6in}}</style></head><body>
  <div class="cover"><h1>Comprehensive Emergency Management Plan</h1><p><b>${esc(nm)}</b></p><p>${esc(val("addr")||"[Street]")}, ${esc(val("city")||"[City]")}, FL ${esc(val("zip")||"")}</p><p>${esc(CN())} · AHCA license ${esc(val("lic")||"pending")} · ${esc(num("beds")||"")} licensed beds</p><p>Prepared for ${esc(CEM())}, ${y}</p><p style="font-size:10pt;margin-top:40pt">Written to the Minimum Emergency Management Planning Criteria for Assisted Living Facilities, AHCA Form 3180-5006 (Rule 59A-36.019, F.A.C.)</p></div>
- <h2>Cover letter</h2><p>${esc(letter()).replace(/\n/g,"<br>")}</p>
+ ${o.noLetter?"":`<h2>Cover letter</h2><p>${esc(letter()).replace(/\n/g,"<br>")}</p>`}
  <h2 class="pb">AHCA criteria crosswalk</h2><p>Each planning criterion is answered in the plan section with the same number.</p><table><tr><th>Item</th><th>Planning criteria</th><th>Location in this plan</th>${own?`<th>${esc(X.layout)}</th>`:""}</tr>${cross}</table>
  <div class="pb"></div>${body.replace(/\[needs: [^\]]+\]/g,m=>`<mark>${m}</mark>`)}
  <h2 class="pb">Appendices</h2><table>${apps}</table>${extras}
  </body></html>`}
 async function planDoc(kind){const html=planHTML(),nm=(val("short")||val("name")||"Facility")+` - CEMP - ${new Date().getFullYear()}`;
- if(kind==="print"){const w=window.open("","_blank");if(!w){$("#status").textContent="Your browser blocked the new window. Allow pop-ups for this site, or use Download.";return}w.document.write(html.replace("</body>","<script>setTimeout(()=>print(),400)<\/script></body>"));w.document.close();return}
+ if(kind==="print"){const st=document.querySelector(VIEW==="submit"?"#oneS":"#status"),w=window.open("","_blank");if(!w){if(st)st.textContent="Your browser blocked the new window. Allow pop-ups for this site and try again.";return}
+  w.document.write(`<!doctype html><title>Preparing your PDF</title><body style="font:16px Arial;display:grid;place-items:center;height:90vh;color:#0f1f1b"><div style="text-align:center"><b>Putting everything into one file…</b><p id="prep" style="color:#667">Starting…</p></div></body>`);
+  if(!window.ATT||!window.ATT.bundle){w.document.write(html.replace("</body>","<script>setTimeout(()=>print(),400)<\/script></body>"));w.document.close();return}
+  try{const r=await window.ATT.bundle(w,myUploads());if(st)st.textContent=`Your PDF is open in a new tab with ${r.parts} part${r.parts===1?"":"s"}${r.missing.length?`. ${r.missing.length} not included yet; they're listed on its first page`:""}. Choose “Save as PDF” to keep it as one file.`}
+  catch(e){console.error(e);try{w.document.open();w.document.write(html.replace("</body>","<script>setTimeout(()=>print(),400)<\/script></body>"));w.document.close()}catch(x){}if(st)st.textContent="The attachments couldn't be added here, so only the plan opened. Try again on the website."}return}
  const blob=new Blob([html],{type:"application/msword"}),dl=window.__dl;
  if(dl){try{await dl.save({filename:nm+".doc",data:blob});$("#status").textContent="Download started.";return}catch(e){}}
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nm+".doc";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},600);const st=$("#status");if(st)st.textContent="Word file downloaded. Open it, check anything highlighted, then save it as a PDF."}
@@ -1863,19 +1920,33 @@ document.addEventListener("click",async e=>{const t=e.target.closest("#remOn,#re
   else REM.msg=j.error||"Couldn't set up reminders. Try again."}
  catch(x){REM.msg="Couldn't reach Surveyday. Check your connection, or use “Add to my calendar”."}
  REM.busy=false;remPaint()});
-function renderSubmit(){const R=readiness(),items=window.ATT&&window.ATT.items?window.ATT.items():[],done=d.attDone||(d.attDone={});
-  const mine=[["x_lic",`AHCA license${d.mode==="new"?" (once issued)":""}`,"A copy of the current license"],["x_fire","Fire safety plan and approval letter",`Appendix F · separate plan, approved by ${val("fireAHJ")||"your fire authority"}`],["x_eecp","EECP and approval letter","Appendix G · separate plan, approved by the county"],["x_alert",`${CALERT()} registration`,"Screenshot of the confirmation"],["x_hfrs","HFRS registration","Screenshot of the confirmation"],...((CX()&&CX().uploads)||CTY().extras||[]).filter(e=>!/^fire safety plan/i.test(e)).map((e,i)=>["x_c"+i,e,`${CN()} asks for this`])];
-  const all=items.length+mine.length,ck=items.filter(x=>x.up).length+mine.filter(m=>done[m[0]]).length,nm=x=>x.file.replace(/^.*? - (.*) - \d{4}$/,"$1");
-  const row=(id,title,sub,on,pdf)=>`<div class="urow${on?" on":""}"><button type="button" class="uck" data-upt="${id}" role="checkbox" aria-checked="${on}" aria-label="Uploaded: ${esc(title)}"></button><span class="rt"><b>${esc(title)}</b><small>${esc(sub)}</small></span>${pdf||""}</div>`;
-  $("#submitBody").innerHTML=revHTML()+`<section class="sec"><div class="sechead"><h2>Upload list</h2><span class="muted">${ck} of ${all} uploaded</span></div><p class="muted" style="margin:-6px 0 14px">Upload in this order, then check each one off.</p>
-  <div class="list ulist"><div class="ugh">Made for you</div>${items.map(x=>row(x.id,nm(x),x.up?"Uploaded":x.ready?x.file+".pdf":"Needs information first",x.up,x.ready?`<button type="button" class="pdfl" data-pdf="${x.id}" title="Download ${esc(x.file)}.pdf"><span id="pdfS-${x.id}">PDF</span></button>`:"")).join("")}
-  <div class="ugh">From you</div>${mine.map(m=>row(m[0],m[1],done[m[0]]?"Uploaded":m[2],!!done[m[0]])).join("")}</div>
-  <p class="muted pdfline">PDF copies: <button type="button" class="link" id="pdfAll">Download all</button> · <button type="button" class="link" data-plandoc="print">Full CEMP (print to PDF)</button> <span class="status" id="pdfAllS"></span></p></section>
-  <div class="sgrid"><section class="sec"><div class="sechead"><h2>Final check</h2></div><div class="list pad">
-  ${R.stop?`<p class="bad" style="margin:0 0 4px"><b>${R.stop} item${R.stop>1?"s":""} would get the plan sent back.</b></p>`:`<p class="good" style="margin:0 0 4px"><b>Nothing that would get the plan sent back.</b></p>`}
-  <p class="muted" style="margin:0 0 10px">${R.fix} more to check</p>${R.stop||R.fix?`<button type="button" class="btn sm" data-nav="plan">Review them</button>`:""}</div></section>
-  <section class="sec"><div class="sechead"><h2>How to submit in ${esc(CN())}</h2></div><div class="list pad">${cxBanner()}<ol class="olist">${subSteps()}</ol></div></section></div>${remHTML()}<div style="margin-bottom:30px">
-  <p class="muted" style="font-size:13.5px;margin:22px 4px 0;max-width:68ch">Surveyday is a drafting tool. Before you sign and submit, check every answer, map and attachment against your facility. You're responsible for your plan and for carrying it out. <a href="/terms/" target="_blank" rel="noopener">Terms of use</a></p></div>`}
+function myUploads(){return [["x_lic",`AHCA license${d.mode==="new"?" (once issued)":""}`,"A copy of the current license"],["x_fire","Fire safety plan and approval letter",`Appendix F. The separate plan approved by ${val("fireAHJ")||"your fire authority"}`],["x_eecp","EECP and approval letter","Appendix G. The separate plan approved by the county"],["x_alert",`${CALERT()} registration`,"A screenshot of the confirmation"],["x_hfrs","HFRS registration","A screenshot of the confirmation"],...((CX()&&CX().uploads)||CTY().extras||[]).filter(e=>!/^fire safety plan/i.test(e)).map((e,i)=>["x_c"+i,e,`${CN()} asks for this`])]}
+function renderSubmit(){const R=readiness(),items=window.ATT&&window.ATT.items?window.ATT.items():[],done=d.attDone||(d.attDone={}),mine=myUploads(),MF=d.myFiles||{};
+  const all=items.length+mine.length,ck=items.filter(x=>x.up).length+mine.filter(m=>done[m[0]]).length,T=id=>(window.ATT.title&&window.ATT.title(id))||id;
+  const GR=[["",["cover"]],["People and procedures",["org","sop"]],["Agreements",["mutual1","mutual2","transport","vendor"]],["Maps",["locmap","route1","route2","floor"]],["Records",["log","train","proof"]]];
+  const byId=Object.fromEntries(items.map(x=>[x.id,x])),shown=new Set();
+  const row=(id,title,sub,on,right)=>`<div class="srow${on?" on":""}"><button type="button" class="uck" data-upt="${id}" role="checkbox" aria-checked="${on}" aria-label="Uploaded to the portal: ${esc(title)}"></button><div class="rt"><b>${esc(title)}</b>${sub}</div><div class="sact">${right||""}</div></div>`;
+  const made=x=>row(x.id,T(x.id),x.ready?`<small>Upload as <span class="fn">${esc(x.file)}.pdf</span></small>`:`<small class="need">Needs a few details first</small>`,x.up,x.ready?`<button type="button" class="btn ghost sm" data-pdf="${x.id}"><span id="pdfS-${x.id}">PDF</span></button>`:`<button type="button" class="btn ghost sm" data-open="${x.id}">Finish it</button>`);
+  const groups=GR.map(([h,ids])=>{const L=ids.filter(id=>byId[id]);L.forEach(id=>shown.add(id));return L.length?`<div class="sgrp">${h?`<h4>${esc(h)}</h4>`:""}${L.map(id=>made(byId[id])).join("")}</div>`:""}).join("")+(()=>{const rest=items.filter(x=>!shown.has(x.id));return rest.length?`<div class="sgrp"><h4>More</h4>${rest.map(made).join("")}</div>`:""})();
+  const yours=mine.map(([id,title,help])=>{const fl=MF[id]||[];return row(id,title,`<small>${esc(help)}</small>${fl.length?`<ul class="fl">${fl.map(f=>`<li><span>📄 ${esc(f.name)}</span><button type="button" class="link" data-myrm="${id}|${f.k}" aria-label="Remove ${esc(f.name)}">Remove</button></li>`).join("")}</ul>`:""}`,!!done[id],`<label class="btn ghost sm addf">${fl.length?"Add another":"Add file"}<input type="file" accept=".pdf,image/*" data-myfile="${id}" hidden></label>`)}).join("");
+  const nIn=items.filter(x=>x.ready).length+mine.filter(m=>(MF[m[0]]||[]).length).length;
+  const okPlan=!R.stop;
+  $("#submitBody").innerHTML=`<ol class="sflow">
+  <li class="sstep"><div class="snum">1</div><div class="sbody"><h2>Check your plan</h2><p class="muted">Fix anything that would get it sent back before you submit.</p>
+   <div class="list scheck ${okPlan?"good":"bad"}"><div><b>${okPlan?"Nothing that would get the plan sent back":`${R.stop} item${R.stop>1?"s":""} would get the plan sent back`}</b><span>${R.fix?`${R.fix} more worth checking`:"Nothing else flagged"}</span></div>${R.stop||R.fix?`<button type="button" class="btn sm${okPlan?" ghost":""}" data-nav="plan">Review them</button>`:""}</div>
+   ${revHTML().replace('<section class="sec" id="revSec">','<section class="sec sub" id="revSec">')}</div></li>
+  <li class="sstep"><div class="snum">2</div><div class="sbody"><h2>Put your files together</h2>
+   <div class="onepdf"><div><b>Everything in one PDF</b><span>Your plan, every attachment below and the files you add, in order, as one file to print or keep. ${nIn} of ${all} ready to go in.</span></div><button type="button" class="btn" data-plandoc="print">Save everything as one PDF</button><p class="status" id="oneS" role="status"></p></div>
+   <p class="muted sp">The county portal takes each attachment on its own. Upload them in this order with the names shown, and tick each one off as you go. <b>${ck} of ${all}</b> uploaded.</p>
+   <div class="list slist"><div class="sgrp top"><h4 class="big">Made for you</h4></div>${groups}<div class="sgrp"><h4 class="big">From you</h4><p class="muted ghelp">Add each file once and it goes into your one PDF too. Files stay in this browser.</p>${yours}</div></div>
+   <p class="muted pdfline"><button type="button" class="link" id="pdfAll">Download each attachment as its own PDF</button> <span class="status" id="pdfAllS"></span></p></div></li>
+  <li class="sstep"><div class="snum">3</div><div class="sbody"><h2>Submit in ${esc(CN())}</h2><div class="list pad">${cxBanner()}<ol class="olist">${subSteps()}</ol></div></div></li>
+  <li class="sstep"><div class="snum">4</div><div class="sbody"><h2>Stay on schedule</h2>${remHTML().replace('<section class="sec rem"><div class="sechead"><h2>Review reminders</h2>','<section class="sec rem sub"><div class="sechead"><h3>Review reminders</h3>')}</div></li></ol>
+  <p class="muted" style="font-size:13.5px;margin:26px 4px 30px;max-width:68ch">Surveyday is a drafting tool. Before you sign and submit, check every answer, map and attachment against your facility. You're responsible for your plan and for carrying it out. <a href="/terms/" target="_blank" rel="noopener">Terms of use</a></p>`}
+document.addEventListener("change",async e=>{const id=e.target.dataset&&e.target.dataset.myfile;if(!id)return;const f=e.target.files&&e.target.files[0];if(!f)return;
+  if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)&&!/^image\//.test(f.type)){$("#oneS").textContent="Add a PDF or a picture (JPG or PNG).";return}
+  try{await window.ATT.FILES.put(id,f);renderSubmit();$("#oneS").textContent=`Added ${f.name}. It'll go into your one PDF.`}catch(err){$("#oneS").textContent="This browser couldn't keep that file. Try another browser, or add it to the PDF yourself."}});
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-myrm]");if(!t)return;const [id,k]=t.dataset.myrm.split("|");await window.ATT.FILES.del(id,k);renderSubmit()});
 document.addEventListener("click",async e=>{const t=e.target.closest("[data-upt],[data-pdf],#pdfAll");if(!t)return;
   if(t.dataset.upt){const k=t.dataset.upt;d.attDone=d.attDone||{};d.attDone[k]=!d.attDone[k];save();renderSubmit();refresh&&refresh();return}
   const one=async id=>{const st=document.getElementById("pdfS-"+id);if(st)st.textContent="…";try{const r=await window.ATT.pdf(id);if(st)st.textContent=r==="print"?"Print":"Saved"}catch(err){if(st)st.textContent="Use Documents"}};
@@ -2280,7 +2351,7 @@ function cxBanner(){const x=CX(),p=CXP(),c=CTY();
  return `<div class="cxb"><b>${what}</b> Checked against <a href="${x.crit}" target="_blank" rel="noopener">${esc(CN())}'s published requirements</a> in ${esc(x.verified)}.${x.note?` ${esc(x.note)}`:""}</div>`}
 
 let AI=null;
-window.APP={get d(){return d},CN,CEM,CALERT,CTY,coAddr,AHCA,isPBC,esc,has,arr,ROLES,sops,save,answers,refresh,go};
+window.APP={get d(){return d},planHTML,myUploads,CN,CEM,CALERT,CTY,coAddr,AHCA,isPBC,esc,has,arr,ROLES,sops,save,answers,refresh,go};
 render();
 (async()=>{
   const use=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
@@ -4545,7 +4616,80 @@ async function pdf(id){const x=G[id];if(!x)throw new Error("unknown");
   box.innerHTML=`<style>${docCSS()}#pdfPaper .pg{box-shadow:none;margin:0;width:8.5in;min-height:auto;break-after:page;page-break-after:always}#pdfPaper .pg:last-child{break-after:auto;page-break-after:auto}</style><div id="pdfPaper" style="background:#fff;color:#0f1f1b">${x.render(ST(id))}</div>`;document.body.appendChild(box);
   try{await new Promise(r=>setTimeout(r,60));const blob=await lib().set({margin:0,image:{type:"jpeg",quality:0.95},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff"},jsPDF:{unit:"pt",format:"letter",orientation:"portrait"},pagebreak:{mode:["css","legacy"]}}).from(box.querySelector("#pdfPaper")).outputPdf("blob");
     if(!await saveFile(fname(id)+".pdf",blob))throw new Error("download blocked");return "saved"}finally{box.remove()}}
-window.ATT={list,WS,stats,items,pdf,isMap,floorReady:()=>G.floor.ready(),floorView,autoRoutes};setTimeout(()=>autoRoutes(),1500);list();
+/* ================= ONE PDF WITH EVERYTHING =================
+   The person's own files (license, approval letters, screenshots) are kept in this browser
+   (IndexedDB), keyed to the project, and only their names travel with the project. "Print or
+   save as one PDF" builds a single document: contents, cover letter, the written plan, every
+   ready attachment in appendix order, then the person's own files, PDF pages included. */
+const FILES={};
+FILES.db=null;FILES.open=()=>FILES.db||(FILES.db=new Promise((ok,no)=>{try{const r=indexedDB.open("surveyday-files",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=()=>{FILES.db=null;no(r.error)}}catch(e){FILES.db=null;no(e)}}));
+FILES.ns=()=>{const d=D();if(!d.fileNs){d.fileNs=Math.random().toString(36).slice(2,10);A.save()}return d.fileNs};
+FILES.req=async(mode,fn)=>{const db=await FILES.open();return new Promise((ok,no)=>{const tx=db.transaction("f",mode),st=tx.objectStore("f"),r=fn(st);tx.oncomplete=()=>ok(r&&r.result);tx.onerror=()=>no(tx.error)})};
+FILES.meta=()=>{const d=D();return d.myFiles||(d.myFiles={})};
+FILES.put=async(id,file)=>{const list=FILES.meta()[id]||[],k=FILES.ns()+":"+id+":"+Date.now().toString(36);await FILES.req("readwrite",s=>s.put({name:file.name,type:file.type,blob:file},k));list.push({k,name:file.name,type:file.type,size:file.size});FILES.meta()[id]=list;A.save()};
+FILES.get=k=>FILES.req("readonly",s=>s.get(k));
+FILES.del=async(id,k)=>{try{await FILES.req("readwrite",s=>s.delete(k))}catch(e){}const m=FILES.meta();m[id]=(m[id]||[]).filter(x=>x.k!==k);if(!m[id].length)delete m[id];A.save()};
+FILES.has=async k=>{try{return !!(await FILES.get(k))}catch(e){return false}};
+
+/* the location map as a picture: aerial and road tiles stitched together, with the pins drawn on */
+async function locMapImg(){const s=ST("locmap"),pins=s.pins||[];let p;try{p=await facPt()}catch(e){return null}
+ const pts=[[p.lon,p.lat],...pins.map(q=>[q.lon,q.lat])];let z=19,px;
+ for(;z>=15;z--){px=pts.map(c=>MERC(c[0],c[1],z));const w=Math.max(...px.map(q=>q[0]))-Math.min(...px.map(q=>q[0])),h=Math.max(...px.map(q=>q[1]))-Math.min(...px.map(q=>q[1]));if(w<=900&&h<=620)break}
+ const cx=(Math.max(...px.map(q=>q[0]))+Math.min(...px.map(q=>q[0])))/2,cy=(Math.max(...px.map(q=>q[1]))+Math.min(...px.map(q=>q[1])))/2,W=1100,H=760,x0=cx-W/2,y0=cy-H/2;
+ const cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");g.fillStyle="#dfe5e2";g.fillRect(0,0,W,H);
+ const tile=(url)=>new Promise(ok=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=url});
+ const tx0=Math.floor(x0/256),tx1=Math.floor((x0+W)/256),ty0=Math.floor(y0/256),ty1=Math.floor((y0+H)/256),jobs=[];
+ for(const tpl of [IMG,LBL])for(let tx=tx0;tx<=tx1;tx++)for(let ty=ty0;ty<=ty1;ty++)jobs.push(tile(tpl.replace("{z}",z).replace("{x}",tx).replace("{y}",ty)).then(im=>({im,tx,ty,tpl})));
+ const T=await Promise.all(jobs);for(const tpl of [IMG,LBL])for(const t of T)if(t.tpl===tpl&&t.im)g.drawImage(t.im,t.tx*256-x0,t.ty*256-y0);
+ pins.forEach(q=>{const m=MK[q.k]||MK.building,[x,y]=MERC(q.lon,q.lat,z).map((v2,i)=>v2-(i?y0:x0));g.beginPath();g.arc(x,y,13,0,Math.PI*2);g.fillStyle=m[0];g.fill();g.lineWidth=2.5;g.strokeStyle="#fff";g.stroke();g.fillStyle="#fff";g.font="bold 13px Arial";g.textAlign="center";g.textBaseline="middle";g.fillText(m[1],x,y+.5)});
+ g.fillStyle="#fff";g.fillRect(W-44,10,34,40);g.fillStyle="#111";g.font="bold 14px Arial";g.textAlign="center";g.fillText("N",W-27,26);g.beginPath();g.moveTo(W-27,32);g.lineTo(W-33,44);g.lineTo(W-21,44);g.closePath();g.fill();
+ try{return cv.toDataURL("image/jpeg",.88)}catch(e){return null}}
+
+/* a PDF the person added, as page pictures */
+async function pdfPages(blob,say){const lib=await loadPDFJS(),doc=await lib.getDocument({data:await blob.arrayBuffer()}).promise,out=[];
+ for(let i=1;i<=Math.min(doc.numPages,60);i++){say&&say(i,doc.numPages);const pg=await doc.getPage(i),vp0=pg.getViewport({scale:1}),sc=Math.min(2.2,1700/Math.max(vp0.width,vp0.height)),vp=pg.getViewport({scale:sc}),cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;
+  await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;out.push({src:cv.toDataURL("image/jpeg",.85),land:vp.width>vp.height})}return out}
+const blobURL=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(b)});
+
+async function bundle(win,mine){const msg=t=>{try{const el=win.document.getElementById("prep");if(el)el.textContent=t}catch(e){}};
+ const fac0=fac(),yr=new Date().getFullYear(),toc=[],missing=[],parts=[];
+ /* cover letter, then the plan without its own copy of the letter */
+ msg("Adding your cover letter…");
+ if(G.cover.ready()){parts.push(`<div class="att">${G.cover.render(ST("cover"))}</div>`);toc.push(["Cover letter",""])}
+ const ph=A.planHTML({noLetter:true}),pcss=(ph.match(/<style>([\s\S]*?)<\/style>/)||[,""])[1].replace(/@media print\{[^{}]*\{[^}]*\}\s*\}/,"").replace(/(^|\})\s*([^{}@]+)\{/g,(m,a,sel)=>a+sel.split(",").map(x=>x.trim()==="body"?".planDoc":".planDoc "+x.trim()).join(",")+"{"),pbody=(ph.match(/<body>([\s\S]*)<\/body>/)||[,""])[1];
+ parts.push(`<div class="planDoc">${pbody}</div>`);toc.push([A.CTY().portalAnswers?"Comprehensive Emergency Management Plan (portal answers in AHCA order)":"Comprehensive Emergency Management Plan",""]);
+ /* attachments in appendix order */
+ for(const [grp,ids] of ORDER)for(const id of ids){if(id==="cover")continue;const x=G[id];if(!x)continue;
+  if(!x.ready()){missing.push(x.title);continue}msg(`Adding ${x.title.toLowerCase()}…`);let h;
+  try{h=x.render(ST(id));if(id==="locmap"){const img=await locMapImg();h=h.replace(/<div id="mapPrint" class="mapPrint">[\s\S]*?<\/div>/,img?`<div class="mapPrint"><img src="${img}" style="width:100%;display:block;border-radius:4px" alt="Location map"></div>`:`<div class="mapPrint"><p class="small">The map picture couldn't be made here. Print it from Documents, Location map.</p></div>`)}}
+  catch(e){missing.push(x.title);continue}
+  parts.push(`<div class="att">${h}</div>`);toc.push([x.title,x.app])}
+ /* the person's own files */
+ for(const [id,title] of mine){const fl=FILES.meta()[id]||[];if(!fl.length){missing.push(title);continue}
+  for(const f of fl){let rec;try{rec=await FILES.get(f.k)}catch(e){}if(!rec){missing.push(`${title} (add “${f.name}” again on this device)`);continue}
+   const hd=`<div class="uhd"><b>${esc(title)}</b><span>${esc(f.name)}</span></div>`;
+   try{if(/pdf/i.test(rec.type)||/\.pdf$/i.test(rec.name)){const pgs=await pdfPages(rec.blob,(i,n)=>msg(`Adding ${title}, page ${i} of ${n}…`));pgs.forEach((q,i)=>parts.push(`<div class="upg${q.land?" land":""}">${i?"":hd}<img src="${q.src}" alt="${esc(title)} page ${i+1}"></div>`))}
+    else if(/^image\//.test(rec.type)){msg(`Adding ${title}…`);parts.push(`<div class="upg">${hd}<img src="${await blobURL(rec.blob)}" alt="${esc(title)}"></div>`)}
+    else{missing.push(`${title} (${f.name}: only PDFs and pictures can go in the combined file)`);continue}
+    toc.push([title,"Your file"])}catch(e){missing.push(`${title} (${f.name} couldn't be read)`)}}}
+ const cover=`<div class="tocpg"><p class="tk">${esc(fac0.name)}</p><h1>Emergency plan and attachments</h1><p class="tm">${esc(fac0.addr)} · ${esc(A.CN())} · ${yr}</p><h2>What's in this file</h2><ol>${toc.map(([t,a])=>`<li>${esc(t)}${a?` <span>${esc(a)}</span>`:""}</li>`).join("")}</ol>${missing.length?`<h2>Not included yet</h2><ul>${missing.map(m=>`<li>${esc(m)}</li>`).join("")}</ul>`:""}</div>`;
+ msg("Opening the print window…");
+ const css=`${docCSS()}
+ @page{size:letter;margin:.6in}@page att{size:letter;margin:0}@page up{size:letter;margin:.4in}@page upl{size:letter landscape;margin:.4in}
+ body{margin:0;background:#fff;color:#111;font-family:Arial,sans-serif}
+ .att{page:att}.att .pg{box-shadow:none;margin:0;width:8.5in;min-height:11in;box-sizing:border-box;break-after:page;page-break-after:always}
+ ${pcss}.planDoc{break-after:page;page-break-after:always}.planDoc .cover{padding:100pt 0}
+ .tocpg{break-after:page;page-break-after:always;font-size:11.5pt;line-height:1.5}.tocpg .tk{color:#00463c;font-weight:700;margin:0}.tocpg h1{font-size:24pt;margin:4pt 0 4pt;color:#0f1f1b}.tocpg .tm{color:#555;margin:0 0 24pt}.tocpg h2{font-size:13pt;margin:18pt 0 6pt;color:#00463c}.tocpg li{margin:3pt 0}.tocpg li span{color:#777;font-size:10pt}
+ .upg{page:up;break-after:page;page-break-after:always;display:flex;flex-direction:column;height:10.1in}.upg.land{page:upl;height:7.6in}.upg img{flex:1;min-height:0;width:100%;object-fit:contain}
+ .uhd{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #00463c;padding-bottom:4pt;margin-bottom:8pt;font-size:10pt}.uhd span{color:#666}
+ .att:last-child .pg,.upg:last-child,.planDoc:last-child{break-after:auto;page-break-after:auto}
+ @media screen{body{background:#e9ecea}.wrap{max-width:8.5in;margin:0 auto}.att .pg,.planDoc,.tocpg,.upg{background:#fff;margin:0 auto 16px;box-shadow:0 2px 10px #0002}.planDoc,.tocpg,.upg{padding:.6in}.upg{height:auto}.upg img{max-height:9.5in}.bar{position:sticky;top:0;background:#0f1f1b;color:#fff;padding:10px 16px;font:14px Arial;display:flex;gap:12px;align-items:center;justify-content:center;z-index:2}.bar button{font:600 14px Arial;border:0;border-radius:999px;padding:8px 16px;background:#fff;color:#0f1f1b;cursor:pointer}}
+ @media print{.bar{display:none}}`;
+ const nm=`${fac0.short||fac0.name} - CEMP and attachments - ${yr}`;
+ win.document.open();win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(nm)}</title><style>${css}</style></head><body><div class="bar"><span>Choose “Save as PDF” as the printer to get one file.</span><button onclick="print()">Print or save as PDF</button></div><div class="wrap">${cover}${parts.join("")}</div><script>Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>setTimeout(()=>print(),500))<\/script></body></html>`);win.document.close();
+ return {parts:toc.length,missing}}
+
+window.ATT={list,WS,stats,items,pdf,isMap,floorReady:()=>G.floor.ready(),floorView,autoRoutes,bundle,FILES,title:id=>G[id]&&G[id].title,app:id=>G[id]&&G[id].app};setTimeout(()=>autoRoutes(),1500);list();
 A.go((location.hash||"").slice(1)||"home",true);
 }
 
