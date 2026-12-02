@@ -49,6 +49,7 @@ a{color:var(--g)}h1,h2,h3{font-family:var(--fd);font-weight:600;letter-spacing:-
 .ac{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;list-style:none;margin:0;padding:6px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.12);text-align:left}
 .ac li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:15px}.ac li svg{flex:none;color:var(--mut)}
 .ac li[aria-selected=true],.ac li:hover{background:var(--page)}.ac li.foot{font-size:12px;color:var(--mut);cursor:default;padding:6px 12px}.ac li.foot:hover{background:none}
+.resume{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:14px auto 0;padding:10px 16px;border-radius:14px;background:var(--bg,#fff);border:1px solid var(--line,#e5e7eb);font-size:14.5px;width:fit-content;max-width:100%}.resume[hidden]{display:none}.resume a{font-weight:600;color:var(--g,#0a7c59)}
 .sub{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 20px;margin:16px 0 0;font-size:14px;color:var(--mut)}
 /* product card */
 .show{padding:30px 0 90px}
@@ -141,7 +142,8 @@ footer{background:var(--page);padding:50px 0 30px;font-size:13px;color:var(--mut
     </form>
     <ul class="ac" id="acl" role="listbox" hidden></ul>
   </div>
-  <p class="sub"><span>Free during early access</span><span>No account</span><span>Stays in your browser</span></p>
+  <p class="sub"><span>Free during early access</span><span>No account needed</span><span>Stays in your browser</span></p>
+  <p class="resume" id="resume" hidden></p>
 </div></section>
 <section class="show"><div class="wrap">
   <figure class="fill" aria-label="What Surveyday fills in from an address">
@@ -254,6 +256,9 @@ footer{background:var(--page);padding:50px 0 30px;font-size:13px;color:var(--mut
 </div></footer>
 <script>
 document.getElementById('yr').textContent=new Date().getFullYear();
+/* someone who already picked a path can continue it, or go back and pick new or renewal */
+try{const j=JSON.parse(localStorage.getItem('cemp-builder-v2')||'null'),x=j&&!j.sample&&j.d;if(x&&x.started){const r=document.getElementById('resume'),nm=String(x.name||'').trim(),e=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ r.innerHTML=`<span>You're working on ${x.mode==='renew'?'a renewal':'a new facility plan'}${nm?' for <b>'+e(nm)+'</b>':''}.</span><a href="/cemp/">Continue my plan</a><a href="/cemp/#choose">Switch new facility or renewal</a>`;r.hidden=false}}catch(e){}
 const nav=document.getElementById('nav');
 {const P=document.getElementById('tools'),B=[document.getElementById('toolsBtn'),document.getElementById('menuBtn')];
  const set=(o,from)=>{P.hidden=!o;B.forEach(b=>b.setAttribute('aria-expanded',String(o)));if(!o&&from)from.focus()};
