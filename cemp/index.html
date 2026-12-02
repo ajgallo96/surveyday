@@ -601,6 +601,20 @@ details.more{margin-top:40px}details.more summary{font-weight:500;font-size:14.5
 .asksug{display:grid;gap:6px}.asksug button{all:unset;cursor:pointer;background:var(--page);border-radius:12px;padding:9px 12px;font-size:14px}.asksug button:hover{background:var(--fill)}
 #askForm{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid var(--line)}#askForm textarea{flex:1;min-height:40px;resize:none;font-size:15px;padding:9px 11px}
 .askp[hidden]{display:none!important}
+@media(max-width:700px){#upSvg.upstage.vec{height:min(72vh,600px)}#upSvg.upstage.vec>svg{width:100%;height:100%}body.vfull #upSvg.upstage.vec{height:auto}}
+
+.gbar2{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 160px);overflow-x:auto;scrollbar-width:none;display:flex;gap:2px;background:var(--bg);border-radius:11px;box-shadow:0 2px 10px rgba(0,0,0,.12);padding:3px}
+.gbar2 button{all:unset;cursor:pointer;padding:7px 10px;border-radius:8px;font-size:13px;font-weight:500;white-space:nowrap}.gbar2 button:hover{background:var(--fill)}.gbar2 button.on2{background:color-mix(in srgb,var(--g) 14%,transparent);color:var(--g)}.gbar2 button:focus-visible{outline:2px solid var(--g)}
+.gbar2::-webkit-scrollbar{display:none}@media(max-width:700px){.gbar2 button,.gbar button{padding:6px 8px;font-size:12.5px}}
+
+/* full-screen drawing */
+body.vfull{overflow:hidden}body.vfull .upgrid{position:fixed;inset:0;z-index:150;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0;margin:0;max-width:none}
+body.vfull .upgrid .fpstage{height:100vh;display:flex;flex-direction:column;padding:10px}body.vfull #upSvg{flex:1;min-height:0}body.vfull #upSvg svg{width:100%;height:100%}body.vfull .upgrid .fpside{height:100vh;overflow:auto;padding:10px}
+@media(max-width:760px){body.vfull .upgrid{grid-template-columns:1fr;grid-template-rows:62vh 1fr}body.vfull .upgrid .fpstage{height:62vh}body.vfull .upgrid .fpside{height:auto}}
+.vfullb{position:absolute;right:10px;top:10px;all:unset;position:absolute;right:10px;top:10px;cursor:pointer;background:var(--bg);border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.12);padding:6px 11px;font-size:13px;font-weight:500}
+#upSvg:has(.gbar) .vfullb{display:none}
+@media(max-width:700px){.gbar{flex-wrap:nowrap;overflow-x:auto;max-width:calc(100% - 20px);scrollbar-width:none}.gbar::-webkit-scrollbar{display:none}.gtip{top:52px;right:10px}}
+
 /* number boxes: no spinner arrows, and the mouse wheel scrolls the page instead of changing the value */
 input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 
@@ -632,10 +646,10 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 .gbar{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:2px;align-items:center;background:var(--bg);border-radius:11px;box-shadow:0 2px 10px rgba(0,0,0,.12);padding:3px;max-width:calc(100% - 20px)}
 .gbar button{all:unset;cursor:pointer;padding:7px 11px;border-radius:8px;font-size:13.5px;font-weight:500;white-space:nowrap}.gbar button:hover{background:var(--fill)}.gbar button:focus-visible{outline:2px solid var(--g)}
 .gbar button.off{opacity:.38;pointer-events:none}.gbar button.on{background:#fce8e6;color:#a50e0e}.gbar button.on2{background:color-mix(in srgb,var(--g) 14%,transparent);color:var(--g)}.gsep{width:1px;height:20px;background:var(--line);margin:0 3px}
-.gtip{position:absolute;left:10px;top:56px;background:#fce8e6;color:#a50e0e;font-size:13px;padding:6px 10px;border-radius:8px}
-.gtoast{position:absolute;right:10px;top:10px;background:#1f2328;color:#fff;font-size:13.5px;padding:8px 8px 8px 14px;border-radius:10px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.2);white-space:nowrap}
+.gtip{position:absolute;right:10px;top:10px;max-width:46%;background:#fce8e6;color:#a50e0e;font-size:13px;padding:6px 10px;border-radius:8px}
+.gtoast{position:absolute;left:10px;top:56px;background:#1f2328;color:#fff;font-size:13.5px;padding:8px 8px 8px 14px;border-radius:10px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.2);white-space:nowrap}
 .gtoast button{all:unset;cursor:pointer;color:#7ee2b8;font-weight:600;padding:2px 6px;border-radius:6px}.gtoast button:hover{background:#ffffff1a}
-@media(max-width:700px){.gtoast{top:auto;bottom:56px;right:auto;left:10px}}
+@media(max-width:700px){.gtoast{left:10px;right:10px;white-space:normal}}
 
 .rem{margin-top:16px}.remg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.remg label{display:grid;gap:4px;font-size:13.5px;color:var(--mut)}.remg input{font-size:15px}
 @media(max-width:640px){.remg{grid-template-columns:1fr}}.remck{display:flex;gap:8px;align-items:center;margin:12px 0 0;font-size:14px;cursor:pointer}.remck input{width:18px;height:18px;flex:none;margin:0;padding:0;accent-color:var(--g)}
@@ -3053,8 +3067,8 @@ UP.planSide=s=>{const V=s.vec&&s.base==="vec"?s.vec:null;
   <div class="uprow">${T("select","Select","Select and reshape")}${T("rect","Room","Square-cornered room")}${T("room","Any shape","Room with any angles")}${T("hall","Hallway","Hallway with a width")}${T("door","Door","Door between rooms")}${T("exit","Exit","Door to the outside")}${T("erase","Erase","Remove")}</div>
   ${VE.cur?`<div class="uprow"><button type="button" class="btn sm" data-vact="finish">Finish ${VE.cur.t==="hall"?"hallway":"room"}</button><button type="button" class="mk" data-vact="cancel">Cancel</button></div>`:""}
   ${VE.tool==="hall"||isHall?`<label class="vlab">Hallway width<input type="number" min="3" max="12" step="0.5" id="vHallW" value="${isHall?sel.w||4:VE.hallW}"> ft</label>`:""}
-  ${sel&&!isHall?`<div class="upstep"><b style="font-weight:600">${esc(sel.name)}</b> <span class="hint">${Math.round(G2.area(sel.pts)/(V.ppf*V.ppf))} sq ft</span><div class="chipsUp">${ROOMCH.map(r=>`<button type="button" class="chipU${sel.name.replace(/ \d+$/,"")===r?" on":""}" data-vname="${r}">${r}</button>`).join("")}</div><div class="uprow"><input id="vName" value="${esc(sel.name)}" aria-label="Room name"><button type="button" class="mk" data-vact="rename">Rename</button><button type="button" class="mk" data-vact="delete">Delete</button></div></div>`:""}
-  <div class="upstep"><div class="hint">${V.rooms.length} rooms${V.halls.length?` · ${V.halls.length} hallway${V.halls.length>1?"s":""}`:""} · ${(V.doors||[]).filter(q=>q.ext).length} exits · ${total.toLocaleString()} sq ft${liv?` (records: ${liv.toLocaleString()} sq ft under air)`:""}</div>
+  ${sel&&!isHall?`<div class="upstep"><b style="font-weight:600">${esc(sel.name)}</b> <div class="chipsUp">${ROOMCH.map(r=>`<button type="button" class="chipU${sel.name.replace(/ \d+$/,"")===r?" on":""}" data-vname="${r}">${r}</button>`).join("")}</div><div class="uprow"><input id="vName" value="${esc(sel.name)}" aria-label="Room name"><button type="button" class="mk" data-vact="rename">Rename</button><button type="button" class="mk" data-vact="delete">Delete</button></div></div>`:""}
+  <div class="upstep"><div class="hint">${V.rooms.length} rooms${V.halls.length?` · ${V.halls.length} hallway${V.halls.length>1?"s":""}`:""} · ${(V.doors||[]).filter(q=>q.ext).length} exits</div>
   <label class="vlab">Building width<input type="number" min="10" step="0.5" id="vWidth" value="${V.rooms.length?Math.round(VE.bbox(V)[2]/V.ppf):""}"> ft</label><span class="hint">Type the real width to set the scale.</span></div>
   <div class="uprow" style="margin-top:10px"><button type="button" class="mk" data-upact="undo" ${UP.hist.length?"":"disabled"}>Undo</button>${s.img?`<button type="button" class="mk${V.under?" on":""}" data-vact="under">Original underneath</button><button type="button" class="mk" data-vact="useimg">Use the original instead</button>`:""}<button type="button" class="mk${VE.free?" on":""}" data-vact="free" title="Turn snapping off for freehand angles">Snap ${VE.free?"off":"on"}</button></div>
   <button type="button" class="btn" style="margin-top:12px" data-uptab="layout">Next: Mark up</button></div>`};
@@ -3065,7 +3079,7 @@ UP.render=(body,s)=>{UP.body=body;UP.S(s);if(s.prev&&UP.has(s)){delete s.prev;A.
  const isPlan=UP.tab==="plan",isVec=isPlan&&s.base==="vec"&&s.vec;
  const hints={exit:"Tap each door to the outside, including sliding doors from bedrooms.",room:`Tap inside each room to label it “${UP.room==="Bedroom"?`Bedroom ${UP.S(s).pins.filter(p=>p.t==="room"&&/^Bedroom/.test(p.label||"")).length+1}`:UP.room}”.`,hall:"Tap points along the middle of the hallway, from the far rooms to the exits. Finish the line, then draw any branch the same way.",equip:`Tap where each ${UPK[UP.equip][2].toLowerCase()} is.`,area:UP.vec(s)?`Tap each room that is part of the ${UPMAP[UP.amap][0].toLowerCase()} area.`:`Drag a box over the ${UPMAP[UP.amap][0].toLowerCase()} area.`,move:"Drag any marker to move it.",erase:"Tap a marker, hallway line or highlighted area to remove it."};
  body.innerHTML=`<div class="fptabs" role="tablist">${UPTABS.map(([k,l])=>`<button type="button" role="tab" data-uptab="${k}" aria-selected="${UP.tab===k}" style="--c:${FP[k]?FP[k][1]:"#1d1d1f"}">${l}</button>`).join("")}</div>
-  <div class="fpgrid upgrid"><div class="fpstage"><div id="upSvg" class="fpsvg upstage${UP.tab==="layout"||isVec?" edit":""}"></div><p class="hint" id="upHint">${isPlan?(isVec?"":"Your uploaded plan. Polish it into a clean drawing, or use it as is."):UP.tab==="layout"?esc(hints[UP.tool]||""):`Preview of the ${esc(FP[UP.tab][0])}. Switch to “Mark up” to change it.`}</p>${!isPlan&&UP.tab!=="layout"?`<div class="leg">${upLegend(s,UP.tab)}</div>${upSummary(s,UP.tab)}`:""}</div><aside class="fpside">${isPlan?UP.planSide(s):UP.side(s)}</aside></div>`;
+  <div class="fpgrid upgrid"><div class="fpstage"><div id="upSvg" class="fpsvg upstage${UP.tab==="layout"||isVec?" edit":""}${isVec?" vec":""}"></div><p class="hint" id="upHint">${isPlan?(isVec?"":"Your uploaded plan. Polish it into a clean drawing, or use it as is."):UP.tab==="layout"?esc(hints[UP.tool]||""):`Preview of the ${esc(FP[UP.tab][0])}. Switch to “Mark up” to change it.`}</p>${!isPlan&&UP.tab!=="layout"?`<div class="leg">${upLegend(s,UP.tab)}</div>${upSummary(s,UP.tab)}`:""}</div><aside class="fpside">${isPlan?UP.planSide(s):UP.side(s)}</aside></div>`;
  UP.paint(s)};
 UP.start=s=>{const d=D(),c=A.CTY&&A.CTY(),pcn=String(d.parcel||"").replace(/\D/g,""),rec=d.county==="Palm Beach"&&pcn.length===17?`https://pbcpao.gov/Property/Details?parcelId=${pcn}`:c&&c.pa||"";
  const R=BLD.res,res=BLD.busy?`<div class="bres"><p class="hint"><span class="spin" aria-hidden="true"></span> ${esc(BLD.msg)}</p></div>`:R&&R.length?`<div class="bres"><div class="bresh"><h4>Found ${R.length} starting point${R.length>1?"s":""}</h4><button type="button" class="link" data-bld="close">Close</button></div>${R.map((o,i)=>`<div class="bcard">${BLD.mini(o)}<div><b>${esc(o.title)}</b><p class="hint">${esc(o.sub)}</p><small>${esc(o.src)}</small></div><button type="button" class="btn sm" data-bld="${i}">Use this</button></div>`).join("")}<p class="hint">You get the outside walls${R.some(o=>o.k==="sketch")?" (porches and garages shaded)":""}. Next you divide it into rooms. Check every measurement against the building.</p></div>`:BLD.msg?`<div class="bres"><p class="hint">${esc(BLD.msg)}</p></div>`:"";
@@ -3242,11 +3256,11 @@ vecBase=function(s,o={}){const V=s.vec,ppf=V.ppf||10,u=o.u||Math.max(s.iw,s.ih)/
   if(k==="slide"){const nx=-sn*int*.6,ny=c*int*.6;g+=`<line x1="${x1+nx}" y1="${y1+ny}" x2="${dr.x+c*w*.1+nx}" y2="${dr.y+sn*w*.1+ny}" stroke="${col}" stroke-width="${lw*1.6}"/><line x1="${dr.x-c*w*.1-nx}" y1="${dr.y-sn*w*.1-ny}" x2="${x2-nx}" y2="${y2-ny}" stroke="${col}" stroke-width="${lw*1.6}"/>`;continue}
   const leaf=(hx,hy,ex,ey,L,dir)=>{const ox=-sn*L*f,oy=c*L*f;return `<line x1="${hx}" y1="${hy}" x2="${hx+ox}" y2="${hy+oy}" stroke="${col}" stroke-width="${lw*1.5}"/><path d="M${hx+ox},${hy+oy} A${L},${L} 0 0 ${(dir*f)>0?1:0} ${ex},${ey}" fill="none" stroke="${col}" stroke-width="${lw*.7}" stroke-dasharray="${k==="double"?"none":"none"}"/>`};
   if(k==="double")g+=leaf(x1,y1,dr.x,dr.y,w/2,-1)+leaf(x2,y2,dr.x,dr.y,w/2,1);else g+=dr.hand?leaf(x2,y2,x1,y1,w,1):leaf(x1,y1,x2,y2,w,-1)}
- if(!o.noLabels)for(const r of V.rooms){if(r.pts.length<3)continue;const c=VE.labelPt(r.pts),Ar=G2.area(r.pts)/(ppf*ppf),nm=r.name||"Room",xs=r.pts.map(p=>p[0]),ysr=r.pts.map(p=>p[1]),bw=(Math.max(...xs)-Math.min(...xs))*.86,bh=Math.max(...ysr)-Math.min(...ysr),fs=Math.min(u*1.75,Math.sqrt(G2.area(r.pts))/Math.max(5,nm.length*.62),bw/(nm.length*.6),bh*.36);
-  let rect=VE.rectDims(r.pts,ppf),sub=(rect?`${FTI(rect[0])} × ${FTI(rect[1])} · `:"")+Math.round(Ar)+" sq ft",f2=Math.min(fs*.68,bw/(sub.length*.56));
-  if(rect&&f2<fs*.5){sub=Math.round(Ar)+" sq ft";rect=null;f2=Math.min(fs*.68,bw/(sub.length*.56))}
-  g+=`<text x="${c[0]}" y="${c[1]-(rect?fs*.35:0)}" font-size="${fs}" font-weight="600" text-anchor="middle" fill="#1f2328">${esc(nm)}</text>${Ar>=20&&fs>u*.8&&f2>u*.45&&bh>fs*2.6?`<text x="${c[0]}" y="${c[1]+fs*.45+f2*.9}" font-size="${f2}" text-anchor="middle" fill="#6e6e73">${sub}</text>`:""}`}
+ if(!o.noLabels)for(const r of V.rooms){if(r.pts.length<3)continue;const c=VE.labelPt(r.pts),Ar=G2.area(r.pts)/(ppf*ppf),nm=r.name||"Room",xs=r.pts.map(p=>p[0]),ysr=r.pts.map(p=>p[1]),bw=(Math.max(...xs)-Math.min(...xs))*.86,bh=Math.max(...ysr)-Math.min(...ysr),fs=Math.min(u*2.3,Math.sqrt(G2.area(r.pts))/Math.max(5,nm.length*.62),bw/(nm.length*.6),bh*.36);
+  let rect=V.meas?VE.rectDims(r.pts,ppf):null,sub=rect?`${FTI(rect[0])} × ${FTI(rect[1])}`:"",f2=sub?Math.min(fs*.68,bw/(sub.length*.56)):0;
+  g+=`<text x="${c[0]}" y="${c[1]-(rect?fs*.35:0)}" font-size="${fs}" font-weight="600" text-anchor="middle" fill="#1f2328">${esc(nm)}</text>${sub&&Ar>=20&&fs>u*.8&&f2>u*.45&&bh>fs*2.6?`<text x="${c[0]}" y="${c[1]+fs*.45+f2*.9}" font-size="${f2}" text-anchor="middle" fill="#6e6e73">${sub}</text>`:""}`}
  return g};
+VE.wh=P=>{const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);return `${Math.round(Math.max(...xs)-Math.min(...xs))}′ × ${Math.round(Math.max(...ys)-Math.min(...ys))}′`};
 VE.rectDims=(P,ppf)=>{if(P.length!==4)return null;for(let i=0;i<4;i++){const a=P[i],b=P[(i+1)%4],c=P[(i+2)%4],v1=[b[0]-a[0],b[1]-a[1]],v2=[c[0]-b[0],c[1]-b[1]];if(Math.abs(v1[0]*v2[0]+v1[1]*v2[1])>Math.hypot(...v1)*Math.hypot(...v2)*.02)return null}
  const w=Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1])/ppf,h=Math.hypot(P[2][0]-P[1][0],P[2][1]-P[1][1])/ppf;return [Math.max(w,h),Math.min(w,h)]};
 /* a label point inside odd shapes: best of centroid and a coarse interior search */
@@ -3258,11 +3272,11 @@ VE.inDist=(q,P)=>Math.min(...P.map((a,i)=>G2.seg(q,a,P[(i+1)%P.length]).d));
 VE.lenLabels=(s,P,closed,oid)=>{const V=s.vec,px=VE.px(s);let g="";for(let i=0;i<(closed?P.length:P.length-1);i++){const a=P[i],b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1])/V.ppf;if(L<.5)continue;
   const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],t=FTI(L),w=(t.length*7+14)*px,on=VE.edgeSel&&VE.edgeSel.id===oid&&VE.edgeSel.i===i;
   g+=`<g ${oid?`data-vedge="${oid}:${i}" style="cursor:pointer"`:""}><rect x="${m[0]-w/2}" y="${m[1]-10*px}" width="${w}" height="${20*px}" rx="${6*px}" fill="${on?"#0a7c59":"#1f2328"}" opacity=".9"/><text x="${m[0]}" y="${m[1]+4.5*px}" font-size="${12.5*px}" text-anchor="middle" fill="#fff">${t}</text></g>`}return g};
-VE.dimLines=s=>{const V=s.vec;if(!V.rooms.length||!VE.showDims)return "";const [x,y,w,h]=VE.bbox(V),ppf=V.ppf,off=3*ppf,px=VE.px(s),tk=5*px,fs=12*px;
+VE.dimLines=s=>{const V=s.vec;if(!V.rooms.length||!(V.meas||VE.sheetDims))return "";const [x,y,w,h]=VE.bbox(V),ppf=V.ppf,off=3*ppf,px=VE.px(s),tk=5*px,fs=12*px;
  const H=`<line x1="${x}" y1="${y-off}" x2="${x+w}" y2="${y-off}"/><line x1="${x}" y1="${y-off-tk}" x2="${x}" y2="${y-off+tk}"/><line x1="${x+w}" y1="${y-off-tk}" x2="${x+w}" y2="${y-off+tk}"/>`,Vv=`<line x1="${x-off}" y1="${y}" x2="${x-off}" y2="${y+h}"/><line x1="${x-off-tk}" y1="${y}" x2="${x-off+tk}" y2="${y}"/><line x1="${x-off-tk}" y1="${y+h}" x2="${x-off+tk}" y2="${y+h}"/>`;
  return `<g stroke="#6e6e73" stroke-width="${1.1*px}">${H}${Vv}</g><text x="${x+w/2}" y="${y-off-5*px}" font-size="${fs}" text-anchor="middle" fill="#3c4043">${FTI(w/ppf)}</text><text x="${x-off-5*px}" y="${y+h/2}" font-size="${fs}" text-anchor="middle" fill="#3c4043" transform="rotate(-90 ${x-off-5*px} ${y+h/2})">${FTI(h/ppf)}</text>`};
 VE.overlay=s=>{const V=s.vec,px=VE.px(s),hd=7*px;let g="";const sel=VE.sels(s);
- for(const o of sel){if(o.pts){const closed=V.rooms.includes(o);g+=`<polygon points="${ptsS(o.pts)}" fill="none" stroke="#0a7c59" stroke-width="${2*px}" ${closed?"":"style='display:none'"}/>`;if(sel.length===1)g+=VE.lenLabels(s,o.pts,closed,o.id)+o.pts.map((p,i)=>`<rect x="${p[0]-hd/2}" y="${p[1]-hd/2}" width="${hd}" height="${hd}" fill="#fff" stroke="#0a7c59" stroke-width="${1.6*px}" data-vtx="${i}" style="cursor:move"/>`).join("")}
+ for(const o of sel){if(o.pts){const closed=V.rooms.includes(o);g+=`<polygon points="${ptsS(o.pts)}" fill="none" stroke="#0a7c59" stroke-width="${2*px}" ${closed?"":"style='display:none'"}/>`;if(sel.length===1)g+=(V.meas||!V.g?VE.lenLabels(s,o.pts,closed,o.id):"")+o.pts.map((p,i)=>`<rect x="${p[0]-hd/2}" y="${p[1]-hd/2}" width="${hd}" height="${hd}" fill="#fff" stroke="#0a7c59" stroke-width="${1.6*px}" data-vtx="${i}" style="cursor:move"/>`).join("")}
   else g+=`<circle cx="${o.x}" cy="${o.y}" r="${(o.w||3)*V.ppf*.62}" fill="none" stroke="#0a7c59" stroke-width="${1.6*px}" stroke-dasharray="${4*px} ${3*px}"/>`}
  for(const gd of VE.guides)g+=gd.x!==undefined?`<line x1="${gd.x}" y1="0" x2="${gd.x}" y2="${s.ih}" stroke="#e8710a" stroke-width="${px}" stroke-dasharray="${5*px} ${4*px}"/>`:`<line x1="0" y1="${gd.y}" x2="${s.iw}" y2="${gd.y}" stroke="#e8710a" stroke-width="${px}" stroke-dasharray="${5*px} ${4*px}"/>`;
  if(VE.snapPt){const p=VE.snapPt.p,k=VE.snapPt.k,r=6*px;g+=k==="mid"?`<path d="M${p[0]},${p[1]-r} L${p[0]+r},${p[1]+r*.8} L${p[0]-r},${p[1]+r*.8}Z" fill="none" stroke="#e8710a" stroke-width="${1.6*px}"/>`:k==="wall"?`<path d="M${p[0]-r},${p[1]-r}L${p[0]+r},${p[1]+r}M${p[0]+r},${p[1]-r}L${p[0]-r},${p[1]+r}" stroke="#e8710a" stroke-width="${1.6*px}"/>`:`<rect x="${p[0]-r}" y="${p[1]-r}" width="${r*2}" height="${r*2}" fill="none" stroke="#e8710a" stroke-width="${1.6*px}"/>`}
@@ -3274,8 +3288,9 @@ VE.overlay=s=>{const V=s.vec,px=VE.px(s),hd=7*px;let g="";const sel=VE.sels(s);
  if(VE.marq){const m=VE.marq;g+=`<rect x="${Math.min(m.a[0],m.b[0])}" y="${Math.min(m.a[1],m.b[1])}" width="${Math.abs(m.b[0]-m.a[0])}" height="${Math.abs(m.b[1]-m.a[1])}" fill="#0a7c5910" stroke="#0a7c59" stroke-width="${px}" stroke-dasharray="${4*px} ${3*px}"/>`}
  if(VE.input&&VE.hover){const t=VE.input+" ⏎",w=(t.length*7.5+16)*px,p=VE.hover;g+=`<g><rect x="${p[0]+12*px}" y="${p[1]+12*px}" width="${w}" height="${24*px}" rx="${6*px}" fill="#0a7c59"/><text x="${p[0]+20*px}" y="${p[1]+28.5*px}" font-size="${13.5*px}" fill="#fff">${esc(t)}</text></g>`}
  return g};
-VE.grid=s=>{const V=s.vec,px=VE.px(s),f=V.ppf,minor=f,major=f*5,showMinor=minor/px>7;return `<defs><pattern id="vgm" width="${minor}" height="${minor}" patternUnits="userSpaceOnUse"><path d="M ${minor} 0 L 0 0 0 ${minor}" fill="none" stroke="#eef0f3" stroke-width="${.8*px}"/></pattern><pattern id="vgM" width="${major}" height="${major}" patternUnits="userSpaceOnUse">${showMinor?`<rect width="${major}" height="${major}" fill="url(#vgm)"/>`:""}<path d="M ${major} 0 L 0 0 0 ${major}" fill="none" stroke="#dfe3e8" stroke-width="${px}"/></pattern></defs><rect width="${s.iw}" height="${s.ih}" fill="url(#vgM)"/>`};
-VE.svg=s=>{const V=s.vec,v=VE.vb(s),sels=new Set(VE.sels(s).map(o=>o.id));let g=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${v.x} ${v.y} ${v.w} ${v.h}" font-family="-apple-system,'Segoe UI',Arial,sans-serif" class="upsvg" style="cursor:${VE.space||VE.tool==="hand"?(VE.pan?"grabbing":"grab"):VE.tool==="select"?"default":"crosshair"}"><rect width="${s.iw}" height="${s.ih}" fill="#fff"/>${VE.grid(s)}`;
+VE.grid=s=>{const V=s.vec,px=VE.px(s),f=V.ppf,minor=f,major=f*5,showMinor=minor/px>7;return `<defs><pattern id="vgm" width="${minor}" height="${minor}" patternUnits="userSpaceOnUse"><path d="M ${minor} 0 L 0 0 0 ${minor}" fill="none" stroke="#eef0f3" stroke-width="${.8*px}"/></pattern><pattern id="vgM" width="${major}" height="${major}" patternUnits="userSpaceOnUse">${showMinor?`<rect width="${major}" height="${major}" fill="url(#vgm)"/>`:""}<path d="M ${major} 0 L 0 0 0 ${major}" fill="none" stroke="#dfe3e8" stroke-width="${px}"/></pattern></defs>${(()=>{const v=VE.vbAr(s);return `<rect x="${Math.min(0,v.x)}" y="${Math.min(0,v.y)}" width="${Math.max(s.iw,v.x+v.w)-Math.min(0,v.x)}" height="${Math.max(s.ih,v.y+v.h)-Math.min(0,v.y)}" fill="url(#vgM)"/>`})()}`};
+VE.vbAr=s=>{const v=VE.vb(s),box=UP.body&&UP.body.querySelector("#upSvg"),ar=box&&box.clientWidth?box.clientHeight/box.clientWidth:0;if(ar>v.h/v.w*1.05){const h=v.w*ar;return {x:v.x,y:v.y-(h-v.h)/2,w:v.w,h}}return v};
+VE.svg=s=>{const V=s.vec,v=VE.vbAr(s),sels=new Set(VE.sels(s).map(o=>o.id));let g=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${v.x} ${v.y} ${v.w} ${v.h}" font-family="-apple-system,'Segoe UI',Arial,sans-serif" class="upsvg" style="cursor:${VE.space||VE.tool==="hand"?(VE.pan?"grabbing":"grab"):VE.tool==="select"?"default":"crosshair"}"><rect x="${v.x}" y="${v.y}" width="${v.w}" height="${v.h}" fill="#fff"/>${VE.grid(s)}`;
  g+=vecBase(s,{under:V.under,sel:VE.sel,sels,u:Math.max(s.iw,s.ih)/100});const px=VE.px(s);
  for(const dr of (V.doors||[]).filter(q=>q.ext)){const nx=-Math.sin(dr.a||0),ny=Math.cos(dr.a||0),out=VE.outside(s,dr),ox=dr.x+nx*out*14*px*1.6,oy=dr.y+ny*out*14*px*1.6;g+=`<g><rect x="${ox-17*px}" y="${oy-8*px}" width="${34*px}" height="${16*px}" rx="${3*px}" fill="#dc2626"/><text x="${ox}" y="${oy+4.2*px}" font-size="${10.5*px}" font-weight="800" text-anchor="middle" fill="#fff">EXIT</text></g>`}
  return g+VE.dimLines(s)+VE.overlay(s)+"</svg>"};
@@ -3283,7 +3298,7 @@ VE.outside=(s,dr)=>{const nx=-Math.sin(dr.a||0),ny=Math.cos(dr.a||0),d=s.vec.ppf
 VE.paint=s=>{const box=UP.body&&UP.body.querySelector("#upSvg");if(!box)return;if(!VE.fitted){VE.fitted=true;const [x,y,w,h]=s.vec.rooms.length?VE.bbox(s.vec):[0,0,s.iw,s.ih];if(w*h<s.iw*s.ih*.45){const m=6*s.vec.ppf,W=Math.max(w+m*2,(h+m*2)*s.iw/s.ih);VE.view={x:x+w/2-W/2,y:y+h/2-W*s.ih/s.iw/2,w:W,h:W*s.ih/s.iw}}}box.innerHTML=VE.svg(s)+VE.zoomUI(s)+(s.vec.g&&typeof GD!=="undefined"?GD.bar(s):"")};
 VE.zoomUI=s=>`<div class="vzoom"><button type="button" data-vzoom="out" aria-label="Zoom out">−</button><button type="button" data-vzoom="fit" title="Fit drawing (F)">${Math.round(s.iw/VE.vb(s).w*100)}%</button><button type="button" data-vzoom="in" aria-label="Zoom in">+</button></div>`;
 VE.zoom=(s,f,c)=>{const v=VE.vb(s),w=clamp(v.w/f,s.iw/12,s.iw*1.2),h=w*s.ih/s.iw;c=c||[v.x+v.w/2,v.y+v.h/2];const rx=(c[0]-v.x)/v.w,ry=(c[1]-v.y)/v.h;VE.view={x:c[0]-rx*w,y:c[1]-ry*h,w,h};if(Math.abs(w-s.iw)<1)VE.view=null;VE.paint(s)};
-VE.fit=s=>{const V=s.vec;if(!V.rooms.length&&!V.halls.length){VE.view=null;return VE.paint(s)}const [x,y,w,h]=VE.bbox(V),m=6*V.ppf,top=V.g?h*.16+4*V.ppf:0,W=Math.max(w+m*2,(h+m*2+top)*s.iw/s.ih),H=W*s.ih/s.iw;VE.view={x:x+w/2-W/2,y:y+h/2-H/2-top/2,w:W,h:H};VE.paint(s)};
+VE.fit=s=>{const V=s.vec;if(!V.rooms.length&&!V.halls.length){VE.view=null;return VE.paint(s)}const [x,y,w,h]=VE.bbox(V),m=Math.max(6*V.ppf,Math.max(w,h)*.06),top=V.g?h*.14+m*.6:0,bot=h*.1+m*.4,box=UP.body&&UP.body.querySelector("#upSvg"),ar=Math.max(s.ih/s.iw,box&&box.clientWidth?box.clientHeight/box.clientWidth:0),W=Math.max(w+m*2,(h+m*2+top+bot)/ar),H=W*s.ih/s.iw;VE.view={x:x+w/2-W/2,y:y+h/2-H/2-(top-bot)/2,w:W,h:H};VE.paint(s)};
 
 /* ---- templates ---- */
 VE.TPL=[["Bedroom",10,12],["Shared bedroom",12,14],["Bathroom",5,8],["Accessible bath",8,8],["Kitchen",12,12],["Living room",16,14],["Dining room",12,12],["Medication room",6,8],["Office",10,10],["Laundry",6,8],["Closet",4,5],["Porch",8,12]];
@@ -3333,7 +3348,7 @@ VE.check=s=>{const V=s.vec,ppf=V.ppf,out=[],rooms=V.rooms,doors=V.doors||[];
  if(gaps.length){const names=[...new Set(gaps.map(g=>g.r.name))].slice(0,3).join(", ");out.push({lvl:"tip",t:`Small gaps between walls near ${names}.`,ids:[...new Set(gaps.map(g=>g.r.id))],fix:"gaps",gaps})}
  const ex=doors.filter(d=>d.ext).length;if(rooms.length&&ex<2)out.push({lvl:"fix",t:ex?"Only one exit. Most buildings need at least two.":"No exits yet. Add the doors that lead outside.",ids:[]});
  const un=rooms.filter(r=>/^Room \d+$/.test(r.name));if(un.length)out.push({lvl:"tip",t:`${un.length} room${un.length>1?"s are":" is"} still unnamed.`,ids:un.map(r=>r.id)});
- const tot=rooms.filter(r=>!r.outside).reduce((t,r)=>t+G2.area(r.pts),0)/(ppf*ppf),liv=+D().livArea||0;if(liv>200&&rooms.length&&Math.abs(tot-liv)/liv>.25)out.push({lvl:"tip",t:`Rooms total ${Math.round(tot).toLocaleString()} sq ft; county records say ${liv.toLocaleString()}. Check the scale (building width).`,ids:[]});
+
  return out};
 VE.fixDoor=(s,r)=>{const V=s.vec,E=VE.edges(s),cand=[];for(const e of E.filter(e=>e.o===r))for(const iv of VE.shared(s,e,E)){const len=(iv.hi-iv.lo)/V.ppf;if(len<3)continue;const other=iv.with[0],score=(V.halls.includes(other)?100:/living|dining|family|hall|common/i.test(other.name||"")?50:0)+len;cand.push({e,iv,score})}
  cand.sort((a,b)=>b.score-a.score);const c=cand[0];if(!c)return false;const t=(c.iv.lo+c.iv.hi)/2,a=Math.atan2(c.e.b[1]-c.e.a[1],c.e.b[0]-c.e.a[0]);V.doors=V.doors||[];V.doors.push({id:vid(),x:c.e.a[0]+c.iv.ux*t,y:c.e.a[1]+c.iv.uy*t,a,w:3,ext:false});return true};
@@ -3341,12 +3356,12 @@ VE.fixGaps=(s,gaps)=>{for(const g of gaps){const r=g.r,i=r.pts.findIndex(p=>p===
 
 /* ---- export a titled sheet ---- */
 VE.sheet=s=>{const V=s.vec,ppf=V.ppf;if(!V.rooms.length)return null;const [x,y,w,h]=VE.bbox(V),m=8*ppf,W=w+m*2,tb=Math.max(h*.16,9*ppf),H=h+m*2+tb,px=W/1400;const d=D(),nm=d.name||"Facility",ad=[d.addr,d.city].filter(Boolean).join(", ");
- const sv0={vec:V,iw:s.iw,ih:s.ih,img:null};const saveV=VE.view;VE.view={x:x-m,y:y-m,w:W,h:H};const dims=VE.dimLines(sv0);VE.view=saveV;
+ const sv0={vec:V,iw:s.iw,ih:s.ih,img:null};const saveV=VE.view;VE.view={x:x-m,y:y-m,w:W,h:H};VE.sheetDims=!!V.meas;const dims=VE.dimLines(sv0);VE.sheetDims=false;VE.view=saveV;
  const tot=Math.round(V.rooms.filter(r=>!r.outside).reduce((t,r)=>t+G2.area(r.pts),0)/(ppf*ppf)),sb=[0,5,10,20].map(f=>f*ppf),bx=x-m+24*px,by=y+h+m+tb*.55;
  const scale=`<g stroke="#1f2328" stroke-width="${1.2*px}">${sb.slice(1).map((v,i)=>`<rect x="${bx+sb[i]}" y="${by}" width="${v-sb[i]}" height="${6*px}" fill="${i%2?"#fff":"#1f2328"}"/>`).join("")}</g>${sb.map(v=>`<text x="${bx+v}" y="${by+20*px}" font-size="${10*px}" text-anchor="middle" fill="#3c4043">${v/ppf}′</text>`).join("")}`;
  const north=`<g transform="translate(${x+w+m-40*px},${y-m+50*px}) rotate(${V.north||0})"><circle r="${16*px}" fill="none" stroke="#1f2328" stroke-width="${1.2*px}"/><path d="M0,${-14*px} L${6*px},${8*px} L0,${3*px} L${-6*px},${8*px}Z" fill="#1f2328"/><text y="${-20*px}" font-size="${11*px}" text-anchor="middle" font-weight="700">N</text></g>`;
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x-m} ${y-m} ${W} ${H}" width="${Math.round(W/px)}" height="${Math.round(H/px)}" font-family="Helvetica,Arial,sans-serif"><rect x="${x-m}" y="${y-m}" width="${W}" height="${H}" fill="#fff"/>${vecBase(sv0,{u:Math.max(w,h)/100})}${dims}${north}
-  <line x1="${x-m}" y1="${y+h+m}" x2="${x+w+m}" y2="${y+h+m}" stroke="#1f2328" stroke-width="${1.5*px}"/><text x="${x+w+m-24*px}" y="${y+h+m+tb*.36}" font-size="${18*px}" font-weight="700" text-anchor="end">${esc(nm)} · Floor plan</text><text x="${x+w+m-24*px}" y="${y+h+m+tb*.36+22*px}" font-size="${12*px}" text-anchor="end" fill="#3c4043">${esc(ad)}${ad?" · ":""}${tot.toLocaleString()} sq ft · ${V.rooms.length} rooms · ${(V.doors||[]).filter(q=>q.ext).length} exits · ${new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</text>${scale}</svg>`};
+  <line x1="${x-m}" y1="${y+h+m}" x2="${x+w+m}" y2="${y+h+m}" stroke="#1f2328" stroke-width="${1.5*px}"/><text x="${x+w+m-24*px}" y="${y+h+m+tb*.36}" font-size="${18*px}" font-weight="700" text-anchor="end">${esc(nm)} · Floor plan</text><text x="${x+w+m-24*px}" y="${y+h+m+tb*.36+22*px}" font-size="${12*px}" text-anchor="end" fill="#3c4043">${esc(ad)}${ad?" · ":""}${V.rooms.length} rooms · ${(V.doors||[]).filter(q=>q.ext).length} exits · ${new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</text>${scale}</svg>`};
 VE.export=async(s,kind)=>{const svg=VE.sheet(s);if(!svg)return;const nm=((D().short||D().name||"Facility")+" - Floor plan").replace(/[\\/:*?"<>|]/g,"");const dl=(blob,ext)=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nm+"."+ext;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},600)};
  if(kind==="svg")return dl(new Blob([svg],{type:"image/svg+xml"}),"svg");const im=new Image(),url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});
  const c=document.createElement("canvas"),k=2;c.width=im.width*k;c.height=im.height*k;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>dl(b,"png"),"image/png")};
@@ -3447,7 +3462,7 @@ UP.planSide=s=>{const V=s.vec&&s.base==="vec"?s.vec:null;
  let ctx="";
  if(O.length>1)ctx=`<div class="vctx"><b>${O.length} selected</b><div class="uprow"><button type="button" class="mk" data-vact="dupR">Repeat →</button><button type="button" class="mk" data-vact="dupD">Repeat ↓</button><button type="button" class="mk" data-vact="rot">Rotate 90°</button><button type="button" class="mk" data-vact="mir">Mirror</button><button type="button" class="mk" data-vact="delete">Delete</button></div></div>`;
  else if(isRoom&&VE.tool!=="tpl"){const xs=one.pts.map(p=>p[0]),ys=one.pts.map(p=>p[1]),w=(Math.max(...xs)-Math.min(...xs))/V.ppf,h=(Math.max(...ys)-Math.min(...ys))/V.ppf,es=VE.edgeSel&&VE.edgeSel.id===one.id?VE.edgeSel.i:null,el=es!==null?Math.hypot(one.pts[(es+1)%one.pts.length][0]-one.pts[es][0],one.pts[(es+1)%one.pts.length][1]-one.pts[es][1])/V.ppf:0;
-  ctx=`<div class="vctx"><div class="vrow"><input id="vName" value="${esc(one.name)}" aria-label="Room name"><span class="hint">${Math.round(G2.area(one.pts)/(V.ppf*V.ppf))} sq ft</span></div>
+  ctx=`<div class="vctx"><div class="vrow"><input id="vName" value="${esc(one.name)}" aria-label="Room name"></div>
    <div class="chipsUp">${ROOMCH.filter(r=>r!=="Hallway").concat(["Medication room","Staff office"]).map(r=>`<button type="button" class="chipU${one.name.replace(/ \d+$/,"")===r?" on":""}" data-vname="${r}">${r}</button>`).join("")}</div>
    <div class="vgrid2"><label>Width<input id="vW" value="${FTI(w).replace(/′-?/,"'").replace("″","")}" inputmode="decimal"></label><label>Depth<input id="vH" value="${FTI(h).replace(/′-?/,"'").replace("″","")}" inputmode="decimal"></label><button type="button" class="mk" data-vact="wh">Set size</button></div>
    ${es!==null?`<div class="vgrid2"><label>This wall<input id="vEdgeLen" value="${FTI(el).replace(/′-?/,"'").replace("″","")}" inputmode="decimal"></label><button type="button" class="mk" data-vact="edge">Set length</button></div>`:`<p class="hint" style="margin:6px 0 0">Click any dimension on the drawing to set that wall's exact length.</p>`}
@@ -3466,7 +3481,7 @@ UP.planSide=s=>{const V=s.vec&&s.base==="vec"?s.vec:null;
   ${VE.cur?`<div class="uprow"><button type="button" class="btn sm" data-vact="finish">Finish ${VE.cur.t==="hall"?"hallway":"room"}</button><button type="button" class="mk" data-vact="cancel">Cancel</button></div>`:""}
   ${ctx}
   <div class="vsec"><div class="vsh"><b>Plan check</b><span class="hint">${chk.length?`${chk.length} to review`:"All clear"}</span></div>${chk.length?`<ul class="vchk">${chk.slice(0,6).map((c,i)=>`<li class="${c.lvl}"><span>${esc(c.t)}</span>${c.ids.length?`<button type="button" class="link" data-vchk="show:${i}">Show</button>`:""}${c.fix?`<button type="button" class="link" data-vchk="fix:${i}">Fix</button>`:""}</li>`).join("")}</ul>`:`<p class="hint" style="margin:4px 0 0">No overlaps, every room has a door, ${(V.doors||[]).filter(q=>q.ext).length} exits.</p>`}</div>
-  <div class="vsec"><div class="hint">${V.rooms.length} rooms · ${total.toLocaleString()} sq ft${liv?` · records ${liv.toLocaleString()}`:""}</div>
+  <div class="vsec"><div class="hint">${V.rooms.length} rooms · ${(V.doors||[]).filter(q=>q.ext).length} exits</div>
    <div class="vgrid2"><label>Building width<input type="text" id="vWidth" value="${V.rooms.length?FTI(VE.bbox(V)[2]/V.ppf).replace(/′-?/,"'").replace("″",""):""}"></label><span class="hint">Type the real width to set the scale.</span></div>
    <div class="seg3 vsnap" title="Angle snapping">${[["90","90°"],["45","45°"],["15","15°"],["free","Free"]].map(([k,l])=>`<button type="button" class="${VE.angle===k&&!VE.free?"on":""}" data-vang="${k}">${l}</button>`).join("")}<button type="button" class="${VE.free?"on":""}" data-vact="free" title="Turn all snapping off">No snap</button></div></div>
   <div class="uprow" style="margin-top:10px"><button type="button" class="mk" data-upact="undo" ${UP.hist.length?"":"disabled"}>Undo</button><button type="button" class="mk" data-vact="redo" ${VE.redoS.length?"":"disabled"}>Redo</button>${s.img?`<button type="button" class="mk${V.under?" on":""}" data-vact="under">${V.aer?"Aerial photo underneath":"Original underneath"}</button>`:""}<button type="button" class="mk" data-vact="png" ${V.rooms.length?"":"disabled"}>Download drawing</button></div>
@@ -3649,16 +3664,16 @@ BLD.find=async s=>{const d=D(),opts=[];BLD.busy=true;BLD.res=null;BLD.msg="Looki
  const jobs=[];
  if(d.county==="Palm Beach"&&d.parcel)jobs.push(BLD.pbc(d.parcel).then(async r=>{if(!r)return;for(const b of r.bld){if(!b.sk)continue;try{const regs=await BLD.trace(b.sk),sk=BLD.fromSketch(regs,b.subs);if(sk&&sk.rooms.length){const tot=b.subs.reduce((t,x)=>t+x.sqft,0);
    opts.push({k:"sketch",n:b.n,rooms:sk.rooms,src:"Palm Beach County Property Appraiser building sketch",title:r.bld.length>1?`Appraiser sketch, building ${b.n}`:"Appraiser sketch",
-    sub:`${sk.rooms.length} area${sk.rooms.length>1?"s":""} with measured walls · ${tot.toLocaleString()} sq ft on record${b.yb?` · built ${b.yb}`:""}${sk.upper?" · upper floor not drawn":""}`,fit:sk.fit,rank:0})}}catch(e){}}}).catch(()=>{}));
+    sub:`${sk.rooms.length} area${sk.rooms.length>1?"s":""} with measured walls${b.yb?` · built ${b.yb}`:""}${sk.upper?" · upper floor not drawn":""}`,fit:sk.fit,rank:0})}}catch(e){}}}).catch(()=>{}));
  if(d.lat&&d.lon)jobs.push(BLD.foot(+d.lat,+d.lon,d.parcel).then(async f=>{if(!f||!f.shapes.length)return;const tot=f.shapes.reduce((t,x)=>t+G2.area(x.pts),0);
    const base={rooms:f.shapes.map((x,i)=>({pts:x.pts,name:f.shapes.length>1?`Building ${i+1}`:"Building outline",living:true})),north:f.north,geo:f.geo};
    const rec={...base,k:"foot",src:"FEMA / ORNL USA Structures building footprints, trimmed to the county lot line",title:f.trimmed?"Outline from building records, cut at the lot line":f.shapes.length>1?`Outline of ${f.shapes.length} buildings on the lot`:"Outline from building records",
-    sub:`About ${Math.round(tot).toLocaleString()} sq ft of roof outline${f.trimmed?" · this building shares a wall with a neighbor, so only your side is kept":""}`,rank:2};opts.push(rec);
+    sub:`About ${VE.wh(f.shapes.flatMap(x=>x.pts))}${f.trimmed?" · this building shares a wall with a neighbor, so only your side is kept":""}`,rank:2};opts.push(rec);
    BLD.msg="Getting the aerial photo of your lot…";UP.render(UP.body,s);
    let A=null;try{A=await BLD.aerial(f.geo,f.shapes)}catch(e){}if(!A)return;rec.aerial=A;rec.sub+=` · aerial photo at ${A.ftPerPx<.4?"high":"standard"} detail (${(A.ftPerPx*12).toFixed(1)} inches per pixel)`;
    BLD.msg="Tracing your building from the aerial photo with AI…";UP.render(UP.body,s);
    let t=null;try{t=await BLD.aiTrace(f.geo,f.shapes,A)}catch(e){}
-   if(t&&t.ok){opts.push({...base,k:"ai",aerial:A,rooms:[{pts:t.pts,name:"Building outline",living:true}],src:"Traced by AI from the latest aerial photo, checked against the lot line and building records",title:"Traced from the aerial photo with AI",sub:`About ${Math.round(G2.area(t.pts)).toLocaleString()} sq ft of roof, square corners, lined up with the photo${t.note?". "+t.note:""}`,rank:1})}
+   if(t&&t.ok){opts.push({...base,k:"ai",aerial:A,rooms:[{pts:t.pts,name:"Building outline",living:true}],src:"Traced by AI from the latest aerial photo, checked against the lot line and building records",title:"Traced from the aerial photo with AI",sub:`About ${VE.wh(t.pts)}, square corners, lined up with the photo${t.note?". "+t.note:""}`,rank:1})}
    else if(t)rec.sub+=" · the AI tracing didn't match the records closely enough to offer"}).catch(()=>{}));
  await Promise.all(jobs);opts.sort((a,b)=>a.rank-b.rank||(a.n||0)-(b.n||0));BLD.busy=false;BLD.res=opts;BLD.pick=0;
  BLD.msg=opts.length?"":d.lat?"No outline found in public records for this address. Draw it step by step, or upload a plan.":"Look up your facility's address on the Overview first, then come back.";UP.render(UP.body,s)};
@@ -3690,7 +3705,8 @@ GD.side=s=>{const V=s.vec,g=V.g||1,d=D(),chk=VE.check(s),one=VE.sels(s).length==
    <div class="glen"><label for="gLen">Wall length</label><div class="glenrow"><input id="gLen" inputmode="decimal" placeholder="e.g. 24'6" value="${esc(GD.len)}" autocomplete="off"><button type="button" class="btn sm" data-gact="add">Add wall ${GD.DIRS[GD.dir][2]}</button></div>
    <p class="hint">${started?`${walls} wall${walls===1?"":"s"} so far.`:"The first wall starts at the top left."} Tip: type a length, then press an arrow key.</p></div></div>
   ${started&&walls>=2?`<button type="button" class="btn" style="width:100%" data-gact="close">Close the outline</button>`:""}
-  ${V.rooms.length&&!started?`<p class="hint">Outline done: ${Math.round(V.rooms.reduce((t,r)=>t+G2.area(r.pts),0)/(V.ppf*V.ppf)).toLocaleString()} sq ft.</p><div class="uprow"><button type="button" class="btn" data-gstep="2">Next: rooms</button><button type="button" class="mk" data-gact="redo1">Start the outline over</button></div>`:""}
+  ${V.rooms.length&&!started?`<p class="hint">Outline done. Drag a corner or a whole wall to adjust it (Select). If you know how wide the building is, set it below so the plan is to scale; if not, that's fine.</p><div class="vgrid2"><label>Building width (optional)<input id="vWidth" value="${V.rooms.length?FTI(VE.bbox(V)[2]/V.ppf).replace(/′-?/,"'").replace("″",""):""}" inputmode="decimal"></label><button type="button" class="mk" data-g3s="1">Set</button></div>
+  <div class="uprow"><button type="button" class="btn" data-gstep="2">Next: rooms</button><button type="button" class="mk" data-gact="redo1">Start the outline over</button></div>`:""}
   <div class="gor"><span>or</span></div>
   <div class="vgrid2"><label>Width<input id="gW" inputmode="decimal" placeholder="60'"></label><label>Depth<input id="gH" inputmode="decimal" placeholder="40'"></label><button type="button" class="mk" data-gact="rect">Rectangle</button></div>
   ${d.lat?`<button type="button" class="mk gfind" data-gact="find">Find my building in public records</button>`:""}`}
@@ -3698,9 +3714,9 @@ GD.side=s=>{const V=s.vec,g=V.g||1,d=D(),chk=VE.check(s),one=VE.sels(s).length==
   body=`<h3 class="gh">Divide it into rooms</h3><p class="hint">Draw each inside wall: click a point on a wall, click any corners, then finish on another wall. The space splits into two rooms. Click inside a room to name it.</p>
   <div class="seg3"><button type="button" class="${VE.tool==="split"?"on":""}" data-vtool="split">Draw a wall</button><button type="button" class="${VE.tool==="select"?"on":""}" data-vtool="select">Select</button><button type="button" class="${VE.tool==="hall"?"on":""}" data-vtool="hall">Hallway</button><button type="button" class="${VE.tool==="tpl"?"on":""}" data-gact="tpls">Add a room</button></div>
   ${VE.split?`<p class="hint gnow">Wall started. Click corners, then click a wall to finish. <button type="button" class="link" data-gact="cancel">Cancel</button></p>`:""}
-  ${isRoom?`<div class="vctx"><div class="vrow"><input id="vName" value="${esc(one.name)}" aria-label="Room name"><span class="hint">${Math.round(G2.area(one.pts)/(V.ppf*V.ppf))} sq ft</span></div><div class="chipsUp">${["Bedroom","Bathroom","Living room","Dining room","Kitchen","Hallway","Office","Medication room","Laundry","Closet","Porch","Garage"].map(r=>`<button type="button" class="chipU${one.name.replace(/ \d+$/,"")===r?" on":""}" data-vname="${r}">${r}</button>`).join("")}</div></div>`:""}
+  ${isRoom?`<div class="vctx"><div class="vrow"><input id="vName" value="${esc(one.name)}" aria-label="Room name"></div><div class="chipsUp">${["Bedroom","Bathroom","Living room","Dining room","Kitchen","Hallway","Office","Medication room","Laundry","Closet","Porch","Garage"].map(r=>`<button type="button" class="chipU${one.name.replace(/ \d+$/,"")===r?" on":""}" data-vname="${r}">${r}</button>`).join("")}</div></div>`:""}
   ${VE.tool==="tpl"?`<div class="vtpl" style="margin-top:8px">${VE.TPL.map(([n,w,h])=>`<button type="button" class="${VE.tpl&&VE.tpl.n===n?"on":""}" data-vtpl="${n}|${w}|${h}"><b>${n}</b><small>${w}′ × ${h}′</small></button>`).join("")}</div>`:""}
-  <ul class="grooms">${V.rooms.map(r=>`<li><button type="button" class="${VE.sels(s).includes(r)?"on":""}" data-gsel="${r.id}"><span>${esc(r.name)}</span><small>${Math.round(G2.area(r.pts)/(V.ppf*V.ppf))} sq ft</small></button></li>`).join("")}</ul>
+  <ul class="grooms">${V.rooms.map(r=>`<li><button type="button" class="${VE.sels(s).includes(r)?"on":""}" data-gsel="${r.id}"><span>${esc(r.name)}</span></button></li>`).join("")}</ul>
   <p class="hint">${un.length?`${un.length} space${un.length>1?"s":""} still to name.`:"Every room has a name."}</p><button type="button" class="btn" style="width:100%" data-gstep="3">Next: doors and exits</button>`}
  if(g===3){const nd=V.rooms.filter(r=>!/closet|porch|garage|patio|carport/i.test(r.name)&&!(V.doors||[]).some(dr=>r.pts.some((a,i)=>G2.seg([dr.x,dr.y],a,r.pts[(i+1)%r.pts.length]).d<V.ppf*.6))),ex=(V.doors||[]).filter(q=>q.ext).length;
   body=`<h3 class="gh">Add doors and exits</h3><p class="hint">Exits are doors that lead outside. Mark every one, including sliding doors from bedrooms.</p>
@@ -3712,7 +3728,7 @@ GD.side=s=>{const V=s.vec,g=V.g||1,d=D(),chk=VE.check(s),one=VE.sels(s).length==
   <button type="button" class="btn" style="width:100%;margin-top:10px" data-gstep="4">Next: check</button>`}
  if(g===4){const total=Math.round(V.rooms.filter(r=>!r.outside).reduce((t,r)=>t+G2.area(r.pts),0)/(V.ppf*V.ppf)),liv=+d.livArea||0;
   body=`<h3 class="gh">Check the plan</h3>${chk.length?`<ul class="vchk">${chk.slice(0,7).map((c,i)=>`<li class="${c.lvl}"><span>${esc(c.t)}</span>${c.ids.length?`<button type="button" class="link" data-vchk="show:${i}">Show</button>`:""}${c.fix?`<button type="button" class="link" data-vchk="fix:${i}">Fix</button>`:""}</li>`).join("")}</ul>`:`<p class="good"><b>All clear.</b> No overlaps, every room has a door, ${(V.doors||[]).filter(q=>q.ext).length} exits.</p>`}
-  <p class="hint">${V.rooms.length} rooms · ${total.toLocaleString()} sq ft${liv?` · county records say ${liv.toLocaleString()}`:""}</p>
+  <p class="hint">${V.rooms.length} rooms · ${(V.doors||[]).filter(q=>q.ext).length} exits</p>
   <div class="uprow"><button type="button" class="mk" data-vact="png">Download drawing</button><button type="button" class="mk" data-gact="pro">Fine-tune with all tools</button></div>
   <button type="button" class="btn" style="width:100%;margin-top:12px" data-uptab="layout">Next: mark up the maps</button>`}
  return `<div class="card upside vside gside">${head}${UP.msg?`<p class="hint" style="color:var(--amber)">${esc(UP.msg)}</p>`:""}${body}
@@ -3750,7 +3766,7 @@ VE.doSplitPath=(s,path)=>{const V=s.vec;if(path.length<2)return false;const m=[(
  const pa=[p0,...between(A0.t,B0.t),pN,...[...inner].reverse()],pb=[pN,...between(B0.t,A0.t),p0,...inner];
  const cl=q=>q.filter((p,k)=>Math.hypot(p[0]-q[(k+1)%q.length][0],p[1]-q[(k+1)%q.length][1])>.5);const qa=cl(pa),qb=cl(pb),mn=V.ppf*V.ppf*4;
  if(qa.length<3||qb.length<3||G2.area(qa)<mn||G2.area(qb)<mn)return false;
- UP.snap(s);const big=G2.area(qa)>=G2.area(qb)?qa:qb,small=big===qa?qb:qa;r.pts=big;const nr=VE.addRoom(s,small,"Room "+(V.rooms.length+1));if(r.outside)nr.outside=true;VE.sel=nr.id;if(V.g)GD.toast(s,"Wall added. Pick a name for the new room");UP.after(s);return true};
+ VE.snapPt=null;VE.guides=[];UP.snap(s);const big=G2.area(qa)>=G2.area(qb)?qa:qb,small=big===qa?qb:qa;r.pts=big;const nr=VE.addRoom(s,small,"Room "+(V.rooms.length+1));if(r.outside)nr.outside=true;VE.sel=nr.id;if(V.g)GD.toast(s,"Wall added. Pick a name for the new room");UP.after(s);return true};
 {const _down=VE.down;VE.down=(e,s,p,sv)=>{if(VE.tool==="split"&&!(e.button===1||VE.space)){const px=VE.px(s);
   if(!VE.split){const w=VE.wallAt(s,VE.snap(s,p))||VE.wallAt(s,p);if(!w){const r=[...s.vec.rooms].reverse().find(q=>G2.inside(p,q.pts));VE.sel=r?r.id:null;VE.selSet=[];UP.msg=r?"":"Start the new wall on an existing wall.";return UP.render(UP.body,s)}VE.split=[w.x];UP.msg="";return UP.render(UP.body,s)}
   const prev=VE.split[VE.split.length-1],q=VE.snap(s,p,prev),w=VE.wallAt(s,q);
@@ -3832,6 +3848,84 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-gact]");if
  if(a==="cancelOutline"){VE.cur=null;VE.hover=null;return UP.render(UP.body,s)}
  if(a==="eraser"){VE.tool=VE.tool==="gerase"?(V.g===2?"split":V.g===3?"door":"select"):"gerase";VE.sel=null;VE.selSet=[];UP.msg="";return UP.render(UP.body,s)}
  if(a==="delSel"){const one=VE.sels(s)[0];if(!one)return;const nm=V.rooms.includes(one)?`${one.name} deleted`:one.ext?"Exit deleted":"Door deleted";VE.del(s);GD.toast(s,nm)}},true);
+
+/* ================= Floor plan builder, round 3: sketch-friendly editing =================
+   - The drawing area grows to fit any building (big buildings no longer run off the edge)
+   - Select works in every step; drag a corner or a whole wall, and rooms that share it follow
+   - Resize a group of rooms (or the whole plan) from a corner handle
+   - Snap on/off and measurements on/off right on the drawing
+   - Full-screen drawing, and step changes clear stale selections and notices */
+VE.meas=V=>!!(V&&V.meas);
+/* keep everything on the drawing area: shrink and shift the drawing when it outgrows the space */
+VE.fitWorld=(s,force)=>{const V=s.vec;if(!V||s.img)return false;const P=[...V.rooms.flatMap(r=>r.pts),...V.halls.flatMap(h=>h.pts),...(V.doors||[]).map(d=>[d.x,d.y]),...(V.wins||[]).map(d=>[d.x,d.y]),...(VE.cur?VE.cur.pts:[])];if(!P.length)return false;
+ const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),bx=Math.min(...xs),by=Math.min(...ys),bw=Math.max(...xs)-bx,bh=Math.max(...ys)-by,m=Math.min(s.iw,s.ih)*.09;
+ const fits=bx>=m*.5&&by>=m*.5&&bx+bw<=s.iw-m*.5&&by+bh<=s.ih-m*.5,grow=VE.cur?1.6:1;if(fits&&!force)return false;
+ const f=Math.min(1,(s.iw-2*m)/(bw*grow||1),(s.ih-2*m)/(bh*grow||1)),tx=Math.max(m,Math.min(bx,s.iw-m-bw*f)),ty=Math.max(m,Math.min(by,s.ih-m-bh*f));
+ const T=p=>[(p[0]-bx)*f+tx,(p[1]-by)*f+ty],U=UP.S(s);
+ for(const r of V.rooms)r.pts=r.pts.map(T);for(const h of V.halls)h.pts=h.pts.map(T);for(const d of [...(V.doors||[]),...(V.wins||[])]){const q=T([d.x,d.y]);d.x=q[0];d.y=q[1]}
+ if(VE.cur)VE.cur.pts=VE.cur.pts.map(T);if(Array.isArray(VE.split))VE.split=VE.split.map(T);
+ for(const p of U.pins){const q=T([p.x,p.y]);p.x=q[0];p.y=q[1]}U.hall=U.hall.map(L=>L.map(T));for(const k of Object.keys(U.areas))U.areas[k]=U.areas[k].map(a=>a.room?a:(()=>{const q=T([a.x,a.y]);return {x:q[0],y:q[1],w:a.w*f,h:a.h*f}})());
+ V.ppf*=f;VE.view=null;VE.fitted=false;return true};
+{const _after=UP.after;UP.after=s=>{if(s.vec&&s.base==="vec")VE.fitWorld(s);_after(s)}}
+{const _walk=GD.walk;GD.walk=(s,dir,len)=>{const r=_walk(s,dir,len);if(VE.fitWorld(s))VE.fit(s);return r}}
+
+/* vertices that sit on the same spot (shared corners) and walls that sit on the same line (shared walls) */
+VE.sameSpot=(s,p,tol)=>{const out=[];for(const o of VE.all(s))o.pts.forEach((q,i)=>{if(Math.hypot(q[0]-p[0],q[1]-p[1])<=tol)out.push({o,i})});return out};
+VE.wallGroup=(s,o,i)=>{const V=s.vec,a=o.pts[i],b=o.pts[(i+1)%o.pts.length],tol=Math.max(.6,V.ppf*.08),out=[];
+ for(const r of V.rooms)r.pts.forEach((q,k)=>{const h=G2.seg(q,a,b);if(h.d<=tol)out.push({o:r,i:k})});
+ for(const hl of V.halls)hl.pts.forEach((q,k)=>{const h=G2.seg(q,a,b);if(h.d<=tol)out.push({o:hl,i:k})});return out};
+VE.handleAt=(s,p)=>{const V=s.vec,px=VE.px(s),O=VE.sels(s),one=O.length===1&&O[0].pts&&V.rooms.includes(O[0])?O[0]:null;
+ if(O.length>1||VE.allSel){const B=VE.groupBox(s);if(B&&Math.hypot(B[2]-p[0],B[3]-p[1])<12*px)return {k:"scale",B}}
+ if(!one)return null;const iv=one.pts.findIndex(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<10*px);if(iv>=0)return {k:"v",o:one,i:iv};
+ let best=null;one.pts.forEach((a,i)=>{const b=one.pts[(i+1)%one.pts.length],h=G2.seg(p,a,b);if(h.d<7*px&&h.t>.08&&h.t<.92&&(!best||h.d<best.d))best={k:"e",o:one,i,d:h.d}});return best};
+VE.groupBox=s=>{const O=VE.sels(s).filter(o=>o.pts);if(!O.length)return null;const P=O.flatMap(o=>o.pts),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]};
+{const _down=VE.down;VE.down=(e,s,p,sv)=>{if(VE.tool==="select"&&!(e.button===1||VE.space)&&!(e.target.closest&&e.target.closest("[data-vedge]"))){const h=VE.handleAt(s,p),V=s.vec;
+  if(h&&h.k==="v"){UP.snap(s);const tol=Math.max(.6,V.ppf*.08),o=h.o,n=o.pts.length,at=o.pts[h.i],grp=VE.sameSpot(s,at,tol);
+   /* neighbors along straight walls follow so the room stays square */
+   const nb=[(h.i-1+n)%n,(h.i+1)%n].map(k=>{const q=o.pts[k],ax=Math.abs(q[1]-at[1])<tol?"y":Math.abs(q[0]-at[0])<tol?"x":null;return ax?{ax,grp:[{o,i:k,p0:[...q]}]}:null}).filter(Boolean);
+   VE.drag={k:"v2",grp,start:[...at],o:h.o,i:h.i,nb,moved:false};sv.setPointerCapture&&sv.setPointerCapture(e.pointerId);VE.lastDown=null;return}
+  if(h&&h.k==="e"){UP.snap(s);const a=h.o.pts[h.i],b=h.o.pts[(h.i+1)%h.o.pts.length],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,n=[-(b[1]-a[1])/L,(b[0]-a[0])/L],grp=VE.wallGroup(s,h.o,h.i);
+   const docs=[...(V.doors||[]),...(V.wins||[])].filter(d=>G2.seg([d.x,d.y],a,b).d<V.ppf*.5);
+   VE.drag={k:"e2",grp:grp.map(g=>({...g,p0:[...g.o.pts[g.i]]})),docs:docs.map(d=>({d,p0:[d.x,d.y]})),n,start:p,moved:false};sv.setPointerCapture&&sv.setPointerCapture(e.pointerId);VE.lastDown=null;return}
+  if(h&&h.k==="scale"){UP.snap(s);const O=VE.sels(s).filter(o=>o.pts),ids=new Set(O.map(o=>o.id)),D2=[...(V.doors||[]),...(V.wins||[])].filter(d=>O.some(o=>o.pts.some((a,i)=>G2.seg([d.x,d.y],a,o.pts[(i+1)%o.pts.length]).d<V.ppf*.5)));
+   VE.drag={k:"sc",B:h.B,O:O.map(o=>({o,p0:o.pts.map(q=>[...q])})),D:D2.map(d=>({d,p0:[d.x,d.y]})),moved:false};sv.setPointerCapture&&sv.setPointerCapture(e.pointerId);return}}
+ return _down(e,s,p,sv)}}
+{const _move=VE.move;VE.move=(e,s,p)=>{const d2=VE.drag,V=s.vec,free=VE.free||e.altKey,gs=V.ppf/2,R=v=>free?v:Math.round(v/gs)*gs;VE.altFree=e.altKey;
+ if(d2&&d2.k==="v2"){let q=free?p:VE.snap(s,p,null,{skipPt:d2.o.pts[d2.i],noAngle:true});for(const g of d2.grp)g.o.pts[g.i]=[q[0],q[1]];
+  for(const nb of d2.nb||[])for(const g of nb.grp)g.o.pts[g.i]=free?[...g.p0]:nb.ax==="y"?[g.p0[0],q[1]]:[q[0],g.p0[1]];d2.moved=true;return VE.req(s)}
+ if(d2&&d2.k==="e2"){const dist=R((p[0]-d2.start[0])*d2.n[0]+(p[1]-d2.start[1])*d2.n[1]);for(const g of d2.grp)g.o.pts[g.i]=[g.p0[0]+d2.n[0]*dist,g.p0[1]+d2.n[1]*dist];for(const x of d2.docs){x.d.x=x.p0[0]+d2.n[0]*dist;x.d.y=x.p0[1]+d2.n[1]*dist}d2.moved=dist!==0;d2.dist=dist;return VE.req(s)}
+ if(d2&&d2.k==="sc"){const [x0,y0,x1,y1]=d2.B;let f=Math.max(.15,Math.min((p[0]-x0)/(x1-x0||1),(p[1]-y0)/(y1-y0||1)));if(!free)f=Math.round(f*20)/20;const T=q=>[x0+(q[0]-x0)*f,y0+(q[1]-y0)*f];
+  for(const x of d2.O)x.o.pts=x.p0.map(T);for(const x of d2.D){const q=T(x.p0);x.d.x=q[0];x.d.y=q[1]}d2.f=f;d2.moved=true;return VE.req(s)}
+ if(!d2&&VE.tool==="select"){const h=VE.handleAt(s,p),sv=UP.body&&UP.body.querySelector("#upSvg svg");VE.hoverH=h;if(sv){let c="default";if(h&&h.k==="v")c="move";else if(h&&h.k==="e"){const a=h.o.pts[h.i],b=h.o.pts[(h.i+1)%h.o.pts.length];c=Math.abs(b[0]-a[0])>Math.abs(b[1]-a[1])?"ns-resize":"ew-resize"}else if(h&&h.k==="scale")c="nwse-resize";sv.style.cursor=c}}
+ return _move(e,s,p)}}
+{const _up=VE.up;VE.up=(e,s)=>{const d2=VE.drag;if(d2&&(d2.k==="v2"||d2.k==="e2"||d2.k==="sc")){VE.drag=null;VE.snapPt=null;VE.guides=[];if(!d2.moved)UP.hist.pop();else if(s.vec.g)GD.toast(s,d2.k==="e2"?`Wall moved ${FTI(Math.abs(d2.dist||0)/s.vec.ppf)}`:d2.k==="sc"?`Resized to ${Math.round((d2.f||1)*100)}%`:"Corner moved");UP.after(s);return}return _up(e,s)}}
+/* draw the hover highlight for walls and the group resize handle */
+{const _ov=VE.overlay;VE.overlay=s=>{let g=_ov(s);const px=VE.px(s),h=VE.hoverH;
+ if(VE.tool==="select"&&!VE.drag&&h&&h.k==="e"){const a=h.o.pts[h.i],b=h.o.pts[(h.i+1)%h.o.pts.length];g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#0a7c59" stroke-width="${6*px}" stroke-linecap="round" opacity=".45"/>`}
+ if(VE.drag&&VE.drag.k==="e2"){const d=VE.drag;g+=`<g><rect x="${d.start[0]+14*px}" y="${d.start[1]-34*px}" width="${92*px}" height="${22*px}" rx="${6*px}" fill="#0a7c59"/><text x="${d.start[0]+60*px}" y="${d.start[1]-18.5*px}" font-size="${12.5*px}" text-anchor="middle" fill="#fff">${(d.dist||0)>=0?"+":"−"}${FTI(Math.abs(d.dist||0)/s.vec.ppf)}</text></g>`}
+ if(VE.tool==="select"&&(VE.sels(s).filter(o=>o.pts).length>1)){const B=VE.groupBox(s);if(B){g+=`<rect x="${B[0]}" y="${B[1]}" width="${B[2]-B[0]}" height="${B[3]-B[1]}" fill="none" stroke="#0a7c59" stroke-width="${1.2*px}" stroke-dasharray="${5*px} ${4*px}"/><rect x="${B[2]-7*px}" y="${B[3]-7*px}" width="${14*px}" height="${14*px}" rx="${3*px}" fill="#fff" stroke="#0a7c59" stroke-width="${2*px}" style="cursor:nwse-resize"/>`}}
+ return g}}
+
+/* step changes: clear what belonged to the last step */
+document.addEventListener("click",e=>{const t=e.target.closest("[data-gstep]");if(!t||!UP.body||!UP.body.contains(t))return;VE.sel=null;VE.selSet=[];VE.edgeSel=null;VE.hoverH=null;GD.toastMsg="";},true);
+
+/* canvas bar extras: select, select all, snap, measurements, full screen */
+{const _bar=GD.bar;GD.bar=s=>{const V=s.vec,g=V.g||1,B=(a,l,t,on)=>`<button type="button" data-g3="${a}"${t?` title="${esc(t)}"`:""} class="${on?"on2":""}">${l}</button>`;
+ let h=_bar(s);const extra=[g>=2||V.rooms.length?B("sel",VE.tool==="select"?"✓ Select":"Select","Select rooms, drag corners or whole walls",VE.tool==="select"):"",V.rooms.length>1?B("all","Select all","Select everything to move or resize the whole plan"):"",
+  B("snap",VE.free?"Snap off":"✓ Snap","Line up with the grid and other walls. Hold Alt to place freely.",!VE.free),B("meas",VE.meas(V)?"✓ Measurements":"Measurements","Show wall lengths and sizes",VE.meas(V)),B("full",document.body.classList.contains("vfull")?"Exit full screen":"Full screen","Use the whole screen for drawing")].join("");
+ return h.replace(/<\/div>/,`</div><div class="gbar2">${extra}</div>`)}}
+VE.fullBtn=()=>`<button type="button" class="vfullb" data-g3="full" title="Full screen">${document.body.classList.contains("vfull")?"Exit full screen":"⤢ Full screen"}</button>`;
+document.addEventListener("click",e=>{const t=e.target.closest("[data-g3]");if(!t||!UP.body||!UP.body.contains(t))return;e.stopPropagation();const s=FV.S(),V=s.vec;if(!V)return;const a=t.dataset.g3;
+ if(a==="sel"){VE.tool="select";VE.cur=null;VE.split=null;return UP.render(UP.body,s)}
+ if(a==="all"){VE.tool="select";VE.selSet=VE.all(s).map(o=>o.id);VE.sel=VE.selSet[0];GD.toast(s,"Everything selected. Drag the corner handle to resize, or drag to move.");return UP.render(UP.body,s)}
+ if(a==="snap"){VE.free=!VE.free;return UP.render(UP.body,s)}
+ if(a==="meas"){V.meas=!V.meas;A.save();return UP.render(UP.body,s)}
+ if(a==="full"){document.body.classList.toggle("vfull");VE.view=null;UP.render(UP.body,s);setTimeout(()=>VE.fit(s),30)}},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("vfull")&&!(e.target&&/input|textarea/i.test(e.target.tagName))){document.body.classList.remove("vfull");const s=FV.S();if(s.vec&&UP.body)UP.render(UP.body,s)}});
+{const _d=VE.down;VE.down=(e,s,p,sv)=>{const r=_d(e,s,p,sv);if((VE.tool==="room"||VE.tool==="hall")&&VE.cur&&VE.fitWorld(s))VE.fit(s);return r}}
+{const _z=VE.zoomUI;VE.zoomUI=s=>_z(s)+VE.fullBtn()}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-g3s]");if(!t||!UP.body||!UP.body.contains(t))return;const s=FV.S(),f=UP.body.querySelector("#vWidth");if(!s.vec||!f)return;const ft=VE.parseLen(f.value),bw=VE.bbox(s.vec)[2];
+ if(ft>=4&&bw>0){UP.snap(s);s.vec.ppf=bw/ft;GD.toast(s,`Scale set: the building is ${FTI(ft)} wide`);UP.after(s)}else{UP.msg="Enter the building's width in feet, like 64 or 64'6.";UP.render(UP.body,s)}});
 
 /* ---------- the Floor plan view ---------- */
 const TABS=[["layout","Layout"],["fire","Fire evacuation"],["cool","Protected space"],["add","Additional residents"],["fam","Family sheltering"]];
