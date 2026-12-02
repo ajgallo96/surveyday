@@ -1783,6 +1783,7 @@ const roadAuto=(pi,ii)=>{const f=ROAD[pi].i[ii][3];try{return !!(f&&f())}catch(e
 const roadDone=(pi,ii)=>!!((d.road||{})[pi+"-"+ii])||roadAuto(pi,ii);
 function roadStats(){let t=0,dn=0;ROAD.forEach((p,pi)=>p.i.forEach((x,ii)=>{t++;if(roadDone(pi,ii))dn++}));return {t,dn}}
 const actBtn=(a,prim)=>{if(!a)return "";const c=prim?"btn":"btn ghost sm";if(a.open)return `<button type="button" class="${c}" data-open="${a.open}">${esc(a.l)}</button>`;if(a.url)return `<a class="${c}" href="${a.url}" target="_blank" rel="noopener">${esc(a.l)} ↗</a>`;return `<button type="button" class="${c}" data-nav="${a.go}"${a.step!==undefined?` data-step="${a.step}"`:""}>${esc(a.l)}</button>`};
+const showRoad=()=>d.mode==="new"&&!d.roadOff&&(d.roadOn||!(d.hadPlan||(has(d.lic)&&!/pend|appl|n\/?a|tbd/i.test(String(d.lic)))));
 function roadHTML(){d.road=d.road||{};const {t,dn}=roadStats(),cur=ROAD.findIndex((p,pi)=>p.i.some((x,ii)=>!roadDone(pi,ii)));
   return `<section class="sec" id="checklist"><div class="sechead"><h2>Opening checklist</h2><span class="muted">${dn} of ${t} done</span></div>
   <div class="list">${ROAD.map((p,pi)=>{const k=p.i.filter((x,ii)=>roadDone(pi,ii)).length,done=k===p.i.length;return `<details class="phase${done?" done":""}"${pi===cur?" open":""}><summary><span class="pn">${done?"✓":pi+1}</span><span class="pt"><b>${esc(p.t)}</b><small>${esc(p.s)}</small></span><span class="muted">${k}/${p.i.length}</span></summary>${p.i.map((x,ii)=>{const key=pi+"-"+ii,au=roadAuto(pi,ii),on=roadDone(pi,ii);return `<div class="task${on?" done":""}"><input type="checkbox" id="rm-${key}" data-road="${key}" ${on?"checked":""} ${au?"disabled":""}><div><label for="rm-${key}">${esc(x[0])}${au?' <span class="autotag">Done here</span>':""}</label><p>${esc(x[1])}</p>${x[2]?`<div class="acts">${actBtn(x[2])}</div>`:""}</div></div>`}).join("")}</details>`}).join("")}</div></section>`}
@@ -1870,6 +1871,7 @@ function startPath(mode){d=blankData(mode);isSample=false;{const P=PEND;PEND=nul
 document.addEventListener("click",e=>{const t=e.target.closest("button,a");if(!t)return;
   if(t.dataset.start){startPath(t.dataset.start);return}
   if(t.dataset.nav){if(window.ATT&&window.ATT.WS&&window.ATT.WS.id)window.ATT.WS.close();if(t.dataset.step!==undefined){step=+t.dataset.step}if(t.dataset.nav==="intro")INTRO=0;go(t.dataset.nav);return}
+  if(t.dataset.road){d.roadOff=t.dataset.road==="off";d.roadOn=t.dataset.road==="on";save();renderHome();return}
   if(t.dataset.setmode){d.mode=t.dataset.setmode;save();renderForm();refresh();go("home");return}
   if(t.id==="homeLook"){runLookup($("#homeAddr").value,$("#homeAddr").dataset.mk);return}
   if(t.id==="focusAddr"){const i=$("#homeAddr");i.focus();i.select();return}
@@ -1917,8 +1919,8 @@ function renderHome(){
   <div class="list">${visViews().filter(([k])=>k!=="home").map(([k])=>`<button type="button" class="row${st.done[k]?" done":""}" data-nav="${k}"><span class="rc" aria-hidden="true">${st.done[k]?"✓":""}</span><span class="rt"><b>${esc(title[k])}</b><small>${esc(st.sub[k])}</small></span><span class="rp"><i style="width:${st.pct[k]}%"></i></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div></section>
   <section class="sec"><div class="sechead"><h2>Separate plans you attach</h2><span class="muted">Their own approvals</span></div>
   <div class="list">${sep.map(([n,ap,stt,ok,stp])=>`<button type="button" class="row${ok?" done":""}" data-nav="plan" data-step="${stp}"><span class="rc" aria-hidden="true">${ok?"✓":""}</span><span class="rt"><b>${n} <span class="muted">· ${ap}</span></b><small>${esc(stt)}</small></span><span class="tag">Separate service · coming soon</span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div></section>
-  ${isNew?roadHTML():""}
-  <details class="more"><summary>Path and settings</summary><p>You're on the <b>${isNew?"New facility":"Annual renewal"}</b> path. <button type="button" class="link" data-nav="intro">How this works</button></p><div class="row2"><button type="button" class="btn ghost sm" data-setmode="${isNew?"renew":"new"}">Switch to ${isNew?"Annual renewal":"New facility"}</button><button type="button" class="btn ghost sm" id="resetAsk">Start over</button></div><div id="resetBox"></div></details>`;
+  ${showRoad()?roadHTML():""}
+  <details class="more"><summary>Path and settings</summary><p>You're on the <b>${isNew?"New facility":"Annual renewal"}</b> path. <button type="button" class="link" data-nav="intro">How this works</button>${isNew?` · ${showRoad()?`<button type="button" class="link" data-road="off">Hide the opening checklist (I'm already licensed)</button>`:`<button type="button" class="link" data-road="on">Show the opening checklist</button>`}`:""}</p><div class="row2"><button type="button" class="btn ghost sm" data-setmode="${isNew?"renew":"new"}">Switch to ${isNew?"Annual renewal":"New facility"}</button><button type="button" class="btn ghost sm" id="resetAsk">Start over</button></div><div id="resetBox"></div></details>`;
 }
 /* ---------- facility facts for precise answers and AI ---------- */
 function fpInfo(){const s=d.att&&d.att.floor;if(!s||!s.plan||s.mode==="upload")return null;const P=s.plan,M=s.maps||{},pick=ids=>P.rooms.filter(r=>(ids||[]).includes(r.id)),ar=rs=>rs.reduce((a,r)=>a+Math.round(r.w*r.h),0);
@@ -2075,7 +2077,7 @@ async function runImport(file){IMP={name:file.name,busy:"Opening the document…
 document.addEventListener("change",e=>{if(e.target.id==="impFile"&&e.target.files[0])runImport(e.target.files[0]);const k=e.target.dataset.impk;if(k&&IMP&&IMP.res){const [g,i]=k.split(":");IMP.res[g][+i].on=e.target.checked;const b=$('[data-imp="apply"]');if(b){const n2=impCount(IMP.res);b.textContent=`Add ${n2} to my plan`;b.disabled=!n2}}});
 document.addEventListener("click",e=>{const t=e.target.closest("[data-imp]");if(!t)return;
  if(t.dataset.imp==="close"){IMP=null;renderHome();return}
- if(t.dataset.imp==="apply"&&IMP&&IMP.res){const I=IMP.res;let n2=0;for(const x of I.fields)if(x.on){d[x.k]=x.v;n2++}
+ if(t.dataset.imp==="apply"&&IMP&&IMP.res){const I=IMP.res;let n2=0;d.hadPlan=true;for(const x of I.fields)if(x.on){d[x.k]=x.v;n2++}
   for(const g of ["team","vend","ex","ll"])for(const x of I[g])if(x.on){arr(g).push(x.v);n2++}
   d.importedFrom={name:IMP.name,at:TODAY(),n:n2};IMP=null;save();refresh();renderHome();const s2=$("#status");if(s2)s2.textContent=`Added ${n2} items from your document. Check them on Facility details.`}});
 
