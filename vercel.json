@@ -29,6 +29,18 @@
     },
     "api/ahca.js": {
       "maxDuration": 30
+    },
+    "api/remind.js": {
+      "maxDuration": 20
+    },
+    "api/remind-cron.js": {
+      "maxDuration": 60
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/remind-cron",
+      "schedule": "17 12 * * *"
+    }
+  ]
 }
