@@ -94,13 +94,14 @@ ${facts}
 County: ${county}
 Surveyday's rules and this plan's check results (authoritative; use these numbers and requirements exactly when they apply):
 ${S(b.rules, 5000)}
-Rules for your answer: Quote Surveyday's numbers above (for example the cooled area per resident) instead of general figures. Anything marked NOT ANSWERED is unknown: never state it as the facility's answer and never assume a typical value; say it hasn't been entered and where (Facility details) to enter it. If the question asks whether something meets a requirement, use the check results above.
+Rules for your answer: Quote Surveyday's numbers above (for example the cooled area per resident) instead of general figures. Anything shown as "(not entered yet)" is unknown: never state it as the facility's answer and never assume a typical value. Tell the administrator in plain words, for example "you haven't entered your generator fuel yet; add it under Facility details." Never repeat internal labels or markers from these notes.
 ${(Array.isArray(b.history) ? b.history : []).slice(-6).map(h => `Earlier question: ${S(h.q, 600)}\nYour earlier answer: ${S(h.a, 1500)}`).join("\n")}
 The administrator asks: ${S(b.question, 1500)}
 Answer as Surveyday's built-in helper for Florida assisted living emergency planning: CEMPs, AHCA criteria, county review, the fire safety plan, the EECP, hurricanes and other hazards, evacuation, generators, staffing and drills. Be direct and practical, in plain English, under 180 words. When the answer depends on the county or on rules that change, say what to confirm and with whom (county emergency management, AHCA, the fire authority). If the question has nothing to do with running or planning for an assisted living facility, say in one sentence that you can only help with emergency planning for their facility. Plain text, short paragraphs; a short numbered list only if it's a sequence of steps.` };
   return null;
 }
 
+const scrub = t => String(t || "").replace(/\(not entered yet\)/gi, "not entered yet").replace(/NOT ANSWERED/gi, "not entered yet");
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
   if (!allowedOrigin(req)) return res.status(403).json({ error: "Not allowed" });
@@ -132,7 +133,7 @@ export default async function handler(req, res) {
     // if the low-cost model comes back empty, try once with the stronger model
     if (out.ok && !out.text && MODEL_FOR[task] !== BIG) { retried = String(out.j.stop_reason || "empty"); console.log("empty", task, retried); out = await call(BIG) }
     if (!out.ok) return res.status(502).json({ error: (out.j.error && out.j.error.message) || "AI error" });
-    const text = out.text;
+    const text = P.json ? out.text : scrub(out.text);
     if (!P.json) return res.status(200).json(retried ? { text, retried } : { text });
     try { return res.status(200).json({ json: JSON.parse((text.match(/\{[\s\S]*\}/) || ["{}"])[0]) }) }
     catch (e) { return res.status(502).json({ error: "AI reply couldn't be read; try again." }) }

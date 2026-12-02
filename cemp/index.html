@@ -1042,6 +1042,10 @@ const isPBC=()=>CTY().n==="Palm Beach";
 const AHCA=()=>{const n=CTY().n,a=AHCA_AREAS.find(x=>x[2].split(",").includes(n))||AHCA_AREAS[8];const names=a[2].split(",");return {no:a[0],city:a[1],ph:(a[3]||{}).ph||"",label:`#${a[0]} - ${a[1]} (${names.length>1?names.slice(0,-1).join(", ")+" and "+names.slice(-1):names[0]})`}};
 const coAddr=()=>CO_ADDR[CTY().n]||["",""];
 const BIG=()=>(+d.beds||0)>16,FUELH=()=>BIG()?72:48;
+/* The one calculation behind every cooled-area number: plan for 80% of licensed beds,
+   rounded up (6 beds → 5 residents), at 20 sq ft each (Rule 59A-36.025, F.A.C.). */
+const planRes=b=>{b=Math.max(0,Math.floor(+b||0));return Math.ceil(b*4/5)},coolNeed=b=>planRes(b)*20;
+window.SDCALC={planRes,coolNeed};
 
 const ROLES=["Incident commander (administrator)","Alternate incident commander","Third in command","Logistics coordinator","Records and medication coordinator","Direct care staff","Nursing / medication lead","Maintenance and generator lead","Dietary lead","Housekeeping and laundry lead","Activities / resident accountability lead"];
 const VROLES=["Generator service","Fuel supplier","Food and water","Pharmacy","Transportation","Oxygen / medical equipment","Electric utility","Water and sewer","Phone and internet","Other"];
@@ -1346,7 +1350,7 @@ const okThru=dt=>has(dt)&&Date.parse(dt)+365*864e5>=subDate()+60*864e5;
 const expTxt=dt=>has(dt)?`runs out ${new Date(Date.parse(dt)+365*864e5+43200000).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})} (one year from signing)`:"is undated";
 function checks(){
   const C=[],add=(ok,lvl,t,k,na)=>C.push({ok:!!ok,lvl,t,k,na:!!na});
-  const beds=num("beds"),plan=Math.ceil(beds*.8),needSq=plan*20,team=arr("team"),vend=arr("vend"),ex=arr("ex");
+  const beds=num("beds"),plan=planRes(beds),needSq=coolNeed(beds),team=arr("team"),vend=arr("vend"),ex=arr("ex");
   const ic=team.filter(p=>p.role===ROLES[0]&&has(p.name)),alt=team.filter(p=>p.role===ROLES[1]&&has(p.name));
   add(val("name")&&val("addr")&&beds>0,"stop","Facility name, address and licensed beds are required in Section 1.3.","name");
   add(val("lic"),"fix","AHCA license number is blank; also fix it on the portal's facility page.","lic");
@@ -1357,12 +1361,12 @@ function checks(){
   add(team.filter(p=>[ROLES[0],ROLES[1]].includes(p.role)).every(p=>p.home),"fix","Give home addresses for the administrator and alternate (not the facility address).","team");
   add(!team.some(p=>p.home&&val("addr")&&p.home.toLowerCase().includes(val("addr").toLowerCase())),"fix","Someone's home address is the facility address. Only allowed if they live there full-time; say so.","team",!team.some(p=>p.home));
   {const cc=team.filter(p=>[ROLES[0],ROLES[1],ROLES[2]].includes(p.role));add(cc.length&&cc.every(p=>p.onsite==="Yes"),"stop",cc.some(p=>p.onsite==="No")?"The chain of command must list only people who work at the facility.":"Say whether each person in the chain of command works at the facility.","team")}
-  for(const [k,l] of [["spec","specialty license"],["zone","hurricane evacuation zone"],["flood","FEMA flood zone"],["epz","nuclear power plant planning zone"],["constr","construction type"],["noElec","whether you admit residents who depend on electrical medical equipment"],["interp","whether any resident needs an interpreter"],["gen","generator"],["genCover","what the generator powers"],["fuel","generator fuel"],["trans","transportation"],["receive","whether you'll receive evacuees"],["trainMonth","annual training month"]])add(has(d[k]),"fix",`Answer the ${l}.`,k);
+  for(const [k,t] of [["spec","Choose your specialty license, or None."],["zone","Choose your hurricane evacuation zone, or None."],["flood","Choose your FEMA flood zone."],["epz","Choose your nuclear power plant planning zone."],["constr","Choose the building's construction type."],["noElec","Say whether you admit residents who depend on electrical medical equipment."],["interp","Say whether any resident needs an interpreter or sign language."],["gen","Choose your generator type."],["genCover","Choose what the generator powers."],["fuel","Choose the generator's fuel."],["trans","Choose how residents will be transported."],["receive","Say whether you'll receive evacuees from other facilities."],["trainMonth","Choose the month for annual all-staff training."]])add(has(d[k]),"fix",t,k);
   add(val("liaison")&&val("dev")&&val("hfrs"),"fix","Pick the safety liaison, plan developer and HFRS updater from your team.","liaison");
   add(num("minStaff")>0,"fix","State the minimum staff needed to keep operating (2.3.2).","minStaff");
   add([val("roadN"),val("roadS"),val("roadE"),val("roadW")].every(Boolean)&&(has(d.railFEC)||has(d.railTri)||has(d.railOther)||!isPBC()),"fix","Give the first major road in all four directions, plus interstates and railroads (2.2.5); the county lists this as a common mistake.","roadN");
   add(has(d.gen)&&d.gen!=="None yet","stop","Rule 59A-36.025 requires an alternate power source.","gen",!has(d.gen));
-  add(beds>0&&num("cooled")>=needSq,"stop",`Cooled area must be at least ${needSq||"—"} sq ft for ${plan||"—"} planned residents.`,"cooled");
+  add(beds>0&&num("cooled")>=needSq,"stop",!beds?"Enter licensed beds to calculate the cooled area.":!has(d.cooled)?`Enter the cooled area. You need at least ${needSq} sq ft (20 sq ft for each of ${plan} planned residents, 80% of ${beds} beds).`:`Cooled area must be at least ${needSq} sq ft for ${plan} planned residents (80% of ${beds} beds, rounded up); you have ${num("cooled")}.`,"cooled");
   const gas=val("fuel").startsWith("Piped");
   add(gas||num("fuelHrs")>=FUELH(),"stop",`Store at least ${FUELH()} hours of fuel on site (${BIG()?"17 or more beds":"16 beds or fewer"}, Rule 59A-36.025), or use piped natural gas.`,"fuelHrs");
   const fuelV=vend.filter(x=>x.role==="Fuel supplier");
@@ -1437,7 +1441,7 @@ function answers(raw){
   const N=v("name","facility name"),icN=ic&&ic.name||need("administrator"),altN=alt&&alt.name||need("alternate administrator");
   const lj=a=>{a=a.filter(Boolean);return a.length<=1?(a[0]||""):a.slice(0,-1).join(", ")+" and "+a[a.length-1]};
   const pick=k=>has(d[k])?team.find(p=>p.name===d[k]):undefined;
-  const gas=val("fuel").startsWith("Piped"),beds=num("beds"),staffMin=num("minStaff")||1,plan80=Math.ceil(beds*.8),needSq=plan80*20;
+  const gas=val("fuel").startsWith("Piped"),beds=num("beds"),staffMin=num("minStaff")||1,plan80=planRes(beds),needSq=coolNeed(beds);
   const host1=val("host1")||need("primary receiving facility"),host2=val("host2")||need("alternate receiving facility");
   const r1=(d.att||{}).route1||{},r2=(d.att||{}).route2||{};
   const cnt=(k,txt)=>num(k)?`${num(k)} ${txt}`:"";
@@ -1752,7 +1756,7 @@ async function planDoc(kind){const html=planHTML(),nm=(val("short")||val("name")
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nm+".doc";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},600);const st=$("#status");if(st)st.textContent="Word file downloaded. Open it, check anything highlighted, then save it as a PDF."}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-plandoc]");if(b){e.preventDefault();planDoc(b.dataset.plandoc)}});
 function renderCards(){
-  const beds=num("beds"),plan=Math.ceil(beds*.8),needSq=plan*20,gas=val("fuel").startsWith("Piped");
+  const beds=num("beds"),plan=planRes(beds),needSq=coolNeed(beds),gas=val("fuel").startsWith("Piped");
   const appr=has(d.appr)?new Date(Date.parse(d.appr)):null,due=appr?new Date(appr.getFullYear()+1,appr.getMonth(),appr.getDate()):null;
   $("#cards").innerHTML=`<div class="card"><h3>Generator math</h3><p>${plan||"—"} planned residents (80% of ${beds||"—"} beds) × 20 sq ft</p><div class="big ${beds&&num("cooled")>=needSq?"good":"bad"}">${num("cooled")} / ${needSq||"—"} sq ft</div><p>Fuel: <b class="${gas||num("fuelHrs")>=FUELH()?"good":"bad"}">${gas?"piped natural gas":num("fuelHrs")+" of "+FUELH()+" hours on site"}</b></p></div>
   <div class="card"><h3>Fees and dates</h3><div class="big">${isPBC()?"$93.75":"Review fee"}</div><p>${isPBC()?"CEMP review (3 hours), effective April 1, 2026. EECP review: $62.50.":esc((CXP()&&CXP().fee)||CTY().fee||"Each county sets its own review fee under Chapter 27P-20, F.A.C. Ask when you submit.")}</p><p>${has(d.planExp)?`Plan expires <b>${fdate(d.planExp)}</b>. Submit by <b>${new Date(Date.parse(d.planExp)-75*864e5).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</b>: first reviews take up to 60 days, revisions up to 15.`:due?`Next renewal: <b>${due.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</b>`:"New facility: EECP must be approved before the CEMP."}</p><p>The EECP must be fully rewritten for each review.</p></div>
@@ -1979,7 +1983,25 @@ function renderView(k){if(k==="home")renderHome();if(k==="intro")renderIntro();i
 function go(k,noFocus){if(k==="choose"){CHOOSE=!!d.started;k="home"}else if(k!=="home")CHOOSE=false;if(d.started&&!isSample&&!ackOk()&&k!=="intro"&&!(k==="home"&&CHOOSE)){ackShow(k,noFocus);return}
  if(d.started&&!isSample&&d.county&&!CX()&&d.cxSeen!==d.county&&k!=="intro"&&!$("#ackOv"))setTimeout(cxShow,350);if(d.started)askMount();if(k==="roadmap"){go("home",noFocus);const c=$("#checklist");c&&c.scrollIntoView({block:"start"});return}if(!(k==="intro"&&d.started)&&!visViews().some(v=>v[0]===k))k="home";VIEW=k;try{window.dispatchEvent(new CustomEvent("sdview",{detail:k}))}catch(e){}document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+k);renderView(k);renderNav();try{history.replaceState(null,"","#"+k)}catch(e){}window.scrollTo(0,0);
   if(!noFocus){const h=document.querySelector("#v-"+k+" h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
-let PEND=null;try{const q=new URLSearchParams(location.search);if(q.get("addr"))PEND={a:q.get("addr"),mk:q.get("mk")||""};if(PEND)history.replaceState(null,"",location.pathname)}catch(e){}
+let PEND=null;try{const q=new URLSearchParams(location.search);if(q.get("addr"))PEND={a:q.get("addr"),mk:q.get("mk")||""};if(PEND)history.replaceState(null,"",location.pathname);if(!PEND){const k=sessionStorage.getItem("sd-pend");if(k){sessionStorage.removeItem("sd-pend");PEND=JSON.parse(k)}}}catch(e){}
+/* A different address typed on the landing page: ask, never silently reopen the old facility. */
+const normA=t=>String(t||"").toLowerCase().replace(/,?\s*(fl|florida)\b.*$/,"").replace(/[.,#]/g," ").replace(/\b(road)\b/g,"rd").replace(/\b(street)\b/g,"st").replace(/\b(avenue)\b/g,"ave").replace(/\b(boulevard)\b/g,"blvd").replace(/\b(drive)\b/g,"dr").replace(/\b(lane)\b/g,"ln").replace(/\b(court)\b/g,"ct").replace(/\b(north)\b/g,"n").replace(/\b(south)\b/g,"s").replace(/\b(east)\b/g,"e").replace(/\b(west)\b/g,"w").replace(/\s+/g," ").trim();
+const savedAddr=()=>val("addr")?`${val("addr")}${val("city")?", "+val("city"):""}`:(d.lookAddr||"");
+window.SDPEND=!!(PEND&&d&&d.started);
+function pendCheck(){if(!PEND||!d.started||isSample){window.SDPEND=false;return}const sa=savedAddr(),same=sa&&(normA(PEND.a).startsWith(normA(val("addr")||sa))||normA(sa).startsWith(normA(PEND.a).split(" ").slice(0,3).join(" ")));
+ if(same){PEND=null;window.SDPEND=false;return}
+ if(!hasWork()){d.started=false;save();CHOOSE=false;go("home");return}
+ const nm=val("name"),lab=sa?esc(sa):nm?esc(nm):"your saved plan",acct=!!window.SDACC;
+ const o=document.createElement("div");o.id="pendOv";o.className="ackov";o.innerHTML=`<div class="ackbox" role="dialog" aria-modal="true" aria-labelledby="pendH"><h2 id="pendH" style="margin:0 0 8px">Start a new facility or open ${lab}?</h2>
+  <p class="muted" style="margin:0 0 6px">You typed <b>${esc(PEND.a)}</b>. This browser already has a plan for ${nm?`<b>${esc(nm)}</b> at `:""}${sa?`<b>${esc(sa)}</b>`:"another facility"}.</p>
+  <p class="muted" style="margin:0 0 18px">${acct?"Starting a new facility saves the current plan in your account first, so you can open it again from Your projects.":"Your current plan is only saved in this browser. Starting a new facility replaces it. To keep both, sign in first and save it to your account."}</p>
+  <div class="row2" style="flex-wrap:wrap;gap:10px"><button type="button" class="btn" data-pend="new">Start a new facility</button><button type="button" class="btn ghost" data-pend="open">Open ${lab}</button>${acct?"":`<button type="button" class="link" data-pend="signin">Sign in to keep both</button>`}</div><p class="status" id="pendS" role="status"></p></div>`;document.body.appendChild(o);setTimeout(()=>{const b=o.querySelector('[data-pend="open"]');b&&b.focus()},30)}
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-pend]");if(!t)return;const a=t.dataset.pend,o=$("#pendOv");
+ if(a==="open"){PEND=null;window.SDPEND=false;o&&o.remove();return}
+ if(a==="signin"){o&&o.remove();sessionStorage.setItem("sd-pend",JSON.stringify(PEND));location.hash="signin";location.reload();return}
+ if(a==="new"){if(window.SDACCT&&window.SDACC){t.disabled=true;$("#pendS").textContent="Saving your current plan and starting a new one…";sessionStorage.setItem("sd-pend",JSON.stringify(PEND));const r=await window.SDACCT.fresh();if(r&&r.error){sessionStorage.removeItem("sd-pend");$("#pendS").textContent=r.error;t.disabled=false}return}
+  const P=PEND;try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+"-att")}catch(x){}d=blankData("new");d.started=false;isSample=false;LOOK_HTML="";step=0;PEND=P;save();o&&o.remove();renderForm();refresh();CHOOSE=false;go("home");window.scrollTo(0,0)}});
+setTimeout(pendCheck,700);
 function startPath(mode){d=blankData(mode);isSample=false;{const P=PEND;PEND=null;if(P)setTimeout(()=>runLookup(P.a,P.mk),60)}LOOK_HTML="";step=0;sec=0;INTRO=0;save();renderForm();refresh();go("intro")}
 document.addEventListener("click",e=>{const t=e.target.closest("button,a");if(!t)return;
   if(t.dataset.start){const m=t.dataset.start;
@@ -2051,12 +2073,12 @@ function fpInfo(){const s=d.att&&d.att.floor;if(!s||!s.plan||s.mode==="upload")r
 const rlist=rs=>{const a=[...new Set(rs.map(r=>r.name.replace(/\s+\d+$/,s=>s).toLowerCase()))];return a.length<=1?(a[0]||""):a.slice(0,-1).join(", ")+" and "+a[a.length-1]};
 /* What AI is told about the facility. Anything the person hasn't answered is said to be unanswered,
    never filled in with a likely value. */
-const NA="NOT ANSWERED";
+const NA="(not entered yet)";
 const fv=k=>val(k)||NA,fn=k=>has(d[k])?String(num(k)):NA;
 function facts(){const t=arr("team").filter(p=>p.name).map(p=>`${p.name} (${p.role||"role not set"}${p.onsite==="Yes"?", works on site":p.onsite==="No"?", does not work on site":""})`).join("; "),fp=fpInfo();
  const X=(typeof COX!=="undefined")&&COX[CTY().n],cr=X?`${CN()} requirements (verified ${X.verified}): ${X.form==="own"?`uses its own layout (${X.layout})`:X.form==="ahca+"?"AHCA Form 3180-5006 plus county items":"AHCA Form 3180-5006 standard criteria"}${X.minDays>3?`; requires ${X.minDays} days of food and water`:""}${X.uploads?`; also requires: ${X.uploads.join("; ")}`:""}${X.note?`; ${X.note}`:""}${X.fee?`; fee: ${X.fee}`:""}.`:`${CN()} requirements: not verified by Surveyday; follow AHCA Form 3180-5006 and tell the administrator to confirm county additions with ${CEM()}.`;
  const ex=arr("ex").filter(x=>x.month&&x.type);
- return [cr,`Anything marked ${NA} has not been entered yet. Do not guess it or treat a typical value as this facility's answer.`,
+ return [cr,`Anything shown as ${NA} is unknown. Don't guess it or treat a typical value as this facility's answer.`,
  `Facility: ${fv("name")}, ${fn("beds")} licensed beds, specialty license ${fv("spec")}, at ${val("addr")?`${val("addr")}, ${val("city")}, FL ${val("zip")}`:NA}, ${CN()}.`,
  `Building: built ${fv("built")}, construction ${fv("constr")}; hurricane evacuation zone ${fv("zone")}; FEMA flood zone ${fv("flood")}; nuclear planning zone ${fv("epz")}; elevation ${fv("elev")}.`,
  `Nearby: ${["roadN","roadS","roadE","roadW"].map(k=>val(k)).filter(Boolean).join("; ")||NA}${val("hwy")?"; "+val("hwy"):""}.`,
@@ -2067,9 +2089,9 @@ function facts(){const t=arr("team").filter(p=>p.name).map(p=>`${p.name} (${p.ro
  `Vendors: ${arr("vend").filter(x=>x.org).map(x=>x.role+": "+x.org).join("; ")||NA}.`,
  `Exercises: ${ex.map(x=>x.month+" "+x.type).join("; ")||NA}. Training month: ${fv("trainMonth")}.`].join("\n")}
 /* The same rules and check results as the reviewer panel, for Ask. */
-function rulesTxt(){const beds=num("beds"),plan=Math.ceil(beds*.8),needSq=plan*20,gas=val("fuel").startsWith("Piped"),R=readiness(),open=R.C.filter(c=>!c.ok&&!c.na);
+function rulesTxt(){const beds=num("beds"),plan=planRes(beds),needSq=coolNeed(beds),gas=val("fuel").startsWith("Piped"),R=readiness(),open=R.C.filter(c=>!c.ok&&!c.na);
  const L=[`These numbers and results come from Surveyday's rules engine, the same one behind the plan's "% ready" and reviewer checks. Use them exactly; don't substitute general figures.`,
- `Cooled (protected) area: 20 sq ft per resident, planned for 80% of licensed beds (Rule 59A-36.025, F.A.C.). ${beds?`${beds} licensed beds → ${plan} planned residents → at least ${needSq} sq ft.`:"Licensed beds: "+NA+", so the required area can't be worked out yet."} Entered cooled area: ${has(d.cooled)?`${num("cooled")} sq ft${beds?(num("cooled")>=needSq?" (meets it)":` (short by ${needSq-num("cooled")} sq ft)`):""}`:NA}.`,
+ `Cooled (protected) area: 20 sq ft per resident, planned for 80% of licensed beds (Rule 59A-36.025, F.A.C.). ${beds?`${beds} licensed beds → ${plan} planned residents (80%, rounded up) → at least ${needSq} sq ft.`:"Licensed beds "+NA+", so the required area can't be worked out yet; the administrator needs to enter licensed beds."} Entered cooled area: ${has(d.cooled)?`${num("cooled")} sq ft${beds?(num("cooled")>=needSq?" (meets it)":` (short by ${needSq-num("cooled")} sq ft)`):""}`:NA}.`,
  `Generator fuel on site: at least ${FUELH()} hours (${BIG()?"17 or more beds":"16 beds or fewer"}${beds?"":"; based on beds not yet entered"}), unless the generator runs on piped natural gas. Fuel: ${fv("fuel")}${gas?" (piped, so on-site hours don't apply)":has(d.fuelHrs)?`; stored ${num("fuelHrs")} hours${num("fuelHrs")>=FUELH()?" (meets it)":" (short)"}`:"; hours stored: "+NA}.`,
  `Food, water and supplies on site: at least ${CXDAYS()} days in ${CN()}. Entered: ${has(d.days)?num("days")+" days":NA}.`,
  `Drinking water: county training uses 2 gallons per resident per day. Entered: ${has(d.water)?num("water")+" gallons":NA}.`,
@@ -2275,7 +2297,7 @@ function askMount(){if($("#askFab"))return;const b=document.createElement("div")
 const ASKS=()=>({home:["What do I need before I submit?","How long does county review take?"],plan:["What does the county check in this section?","Do both host facilities need to be ALFs?"],floor:["What must the fire evacuation map show?","How big must the cooled area be?"],files:["Which attachments get plans sent back most?","Who signs the cover letter?"],answers:["Is this answer strong enough for a reviewer?","What does item 3.5.2 require?"],submit:["What happens after I submit?","What if the county sends it back?"]}[VIEW]||["What do I need before I submit?"]);
 function askRender(){const m=$("#askMsgs");if(!m)return;m.innerHTML=ASKH.length?ASKH.map(h=>`<div class="q">${esc(h.q)}</div><div class="a">${h.a===null?`<span class="aistat">${SPARK} Thinking…</span>`:esc(h.a).replace(/\n/g,"<br>")}</div>`).join(""):`<p class="muted" style="margin:0 0 10px">Ask anything about emergency planning for your facility. Answers use your facility's details and ${esc(CN())} rules.</p><div class="asksug">${ASKS().map(s=>`<button type="button" data-asks="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;m.scrollTop=m.scrollHeight}
 async function askSend(q){q=String(q||"").trim();if(!q)return;const h={q,a:null};ASKH.push(h);askRender();$("#askQ").value="";
- try{const r=await aiTask("ask",{rules:rulesTxt(),question:q,history:ASKH.filter(x=>x!==h&&x.a).map(x=>({q:x.q,a:x.a}))});h.a=r.text||"No answer came back; try asking another way."}catch(err){h.a=aiErr(err)}askRender()}
+ try{const r=await aiTask("ask",{rules:rulesTxt(),question:q,history:ASKH.filter(x=>x!==h&&x.a).map(x=>({q:x.q,a:x.a}))});h.a=String(r.text||"No answer came back; try asking another way.").replace(/\(not entered yet\)/gi,"not entered yet").replace(/\bNOT ANSWERED\b/gi,"not entered yet")}catch(err){h.a=aiErr(err)}askRender()}
 document.addEventListener("click",e=>{if(e.target.closest("#askFab")){const p=$("#askPanel"),open=p.hidden;p.hidden=!open;$("#askFab").setAttribute("aria-expanded",String(open));if(open){askRender();$("#askQ").focus()}return}
  if(e.target.closest("#askClose")){$("#askPanel").hidden=true;$("#askFab").setAttribute("aria-expanded","false");$("#askFab").focus();return}
  const s=e.target.closest("[data-asks]");if(s)askSend(s.dataset.asks)});
@@ -2397,7 +2419,10 @@ function cxBanner(){const x=CX(),p=CXP(),c=CTY();
  return `<div class="cxb"><b>${what}</b> Checked against <a href="${x.crit}" target="_blank" rel="noopener">${esc(CN())}'s published requirements</a> in ${esc(x.verified)}.${x.note?` ${esc(x.note)}`:""}</div>`}
 
 let AI=null;
-window.APP={get d(){return d},planHTML,myUploads,checks,readiness,CN,CEM,CALERT,CTY,coAddr,AHCA,isPBC,esc,has,arr,ROLES,sops,save,answers,refresh,go};
+/* answers the person typed or picked themselves (public-record fill-ins don't count) */
+function userAnswers(){const auto=new Set(d._auto||[]);let n=0;STEPS.forEach(st=>st.f.forEach(f=>{if(f.type==="rows"||f.ro&&d.mode==="new")return;if(has(d[f.id])&&!auto.has(f.id))n++}));
+ n+=arr("team").filter(p=>p.name).length+arr("vend").filter(x=>x.org).length+arr("ex").filter(x=>x.month&&x.type).length;return n}
+window.APP={get d(){return d},userAnswers,planHTML,myUploads,checks,readiness,CN,CEM,CALERT,CTY,coAddr,AHCA,isPBC,esc,has,arr,ROLES,sops,save,answers,refresh,go};
 render();
 (async()=>{
   const use=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
@@ -2560,7 +2585,7 @@ G.eecp={app:"Appendix G",title:"Emergency Environmental Control Plan",why:"Must 
   {k:"maint",l:"Maintenance and testing schedule",type:"area",def:()=>`${(A.arr("vend").find(x=>x.role==="Generator service")||{}).org||"Generator service company"} services the generator twice a year with an annual load test. Staff run and log a monthly test. The A/C is serviced twice a year.`},
   {k:"co",l:"Carbon monoxide alarm location",def:"Hallway outside the bedrooms"},{k:"coS",l:"CO alarm testing",def:"Tested monthly; batteries replaced every 6 months"}],
  ready:()=>has(v("gen"))&&v("gen")!=="None yet",
- render:s=>{const f=fac(),need=Math.ceil((n("beds")||0)*.8)*20,ok=+s.sqft>=need;const chk=b=>b?"☒":"☐";
+ render:s=>{const f=fac(),need=window.SDCALC.coolNeed(n("beds")),ok=+s.sqft>=need;const chk=b=>b?"☒":"☐";
   return page(`${head("Appendix G","Emergency Environmental Control Plan","Rule 59A-36.025, F.A.C. · Supplement to the Comprehensive Emergency Management Plan")}
   <h2>1. Facility information</h2>${kv([["Facility",esc(f.name)],["Address",esc(f.addr+", "+CN())],["Administrator",esc(IC().name||"")+" · "+esc(IC().phone||"")],["AHCA license / licensed beds",esc(f.lic)+" / "+esc(n("beds"))],["Building",`${chk(true)} Stand-alone single-story building &nbsp; ${chk(!!v("zone")&&v("zone")!=="None")} In an evacuation zone${v("zone")&&v("zone")!=="None"?" (Zone "+esc(v("zone"))+")":""}`]])}
   <h2>2. Alternate power source</h2>${kv([["Type",`${chk(/Fixed/.test(s.type))} Fixed generator &nbsp; ${chk(/Portable/.test(s.type))} Portable generator`],["Make, model, size",esc(s.make)],["Powers",esc(s.powers)],["Operational since",esc(fd(s.impl))||blank("",8)]])}
@@ -2697,7 +2722,7 @@ const rot=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.c
 const inPoly=(pt,ring)=>{let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,yi]=ring[i],[xj,yj]=ring[j];if((yi>pt[1])!==(yj>pt[1])&&pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi)c=!c}return c};
 const area=r=>Math.round(r.w*r.h);
 const sumArea=rs=>rs.reduce((a,r)=>a+area(r),0);
-const reqCool=()=>Math.ceil(n("beds")*.8)*20;
+const reqCool=()=>window.SDCALC.coolNeed(n("beds"));
 const streetName=()=>String(v("addr")).replace(/^\s*\d+[A-Za-z-]*\s+/,"").toUpperCase();
 
 /* ---------- public records ---------- */
@@ -2827,7 +2852,7 @@ function fpNotes(s){
  else{let far=0;for(const a of A.exits)for(const b of A.exits)far=Math.max(far,Math.hypot(a.x-b.x,a.y-b.y));const diag=Math.hypot(P.W,P.H);if(far<diag/3)add("tip",`Your exits are only ${Math.round(far)} ft apart. Exits close together can both be blocked by one fire; ask your fire inspector whether they count as separate.`)}
  const placed=P.rooms.reduce((a,r)=>a+(+r.res||0),0),beds_=n("beds");if(beds_&&placed!==beds_)add("fix",`Bedrooms hold ${placed} residents, but you're licensed for ${beds_}. Set residents on each bedroom (Layout tab).`);
  const ld=sumArea(P.rooms.filter(r=>["living","dining","family"].includes(r.t))),ldNeed=35*(beds_||6);if(ld<ldNeed)add("fix",`Living and dining space is ${ld} sq ft; Florida's ALF standard is 35 sq ft per resident (${ldNeed} sq ft for ${beds_||6}).`);
- const cool=sumArea(P.rooms.filter(r=>(s.maps.cool||[]).includes(r.id))),cn=reqCool();if(cn&&cool<cn)add("stop",`Protected (cooled) space is ${cool} sq ft; you need ${cn} sq ft (20 sq ft × ${Math.ceil(n("beds")*.8)} planned residents). Highlight more rooms on the Protected space map.`);
+ const cool=sumArea(P.rooms.filter(r=>(s.maps.cool||[]).includes(r.id))),cn=reqCool();if(cn&&cool<cn)add("stop",`Protected (cooled) space is ${cool} sq ft; you need ${cn} sq ft (20 sq ft × ${window.SDCALC.planRes(n("beds"))} planned residents). Highlight more rooms on the Protected space map.`);
  if(n("cooled")!==cool&&cool)add("tip",`Your plan says ${n("cooled")||0} sq ft of cooled space; this floor plan measures ${cool} sq ft. Use the button on the Protected space map to update the plan.`);
  if(D().receive==="Yes"&&!(s.maps.add||[]).length)add("fix","You receive evacuees, but no area is highlighted on the Additional Residents map.");
  if(!(s.maps.fam||[]).length)add("fix","Highlight where families of key staff shelter on the Family Sheltering map.");
@@ -2883,7 +2908,7 @@ function fpSummary(s,m,A,cool){const P=s.plan,ids=new Set((s.maps||{})[m]||[]),r
  if(m==="fire"){const rows=P.rooms.filter(r=>r.t==="bed").map(r=>{const R=A.res[r.id]||[];const w=A.win(r);return `<tr><td>${esc(r.name)}</td><td>${+r.res||0}</td><td>${R[0]?esc(R[0].exit.label||"Exit")+`, about ${R[0].ft} ft`:"<b>No route</b>"}</td><td>${R[1]?esc(R[1].exit.label||"Exit")+`, about ${R[1].ft} ft`:""}${w?(R[1]?"; ":"")+"escape window":""}</td></tr>`}).join("");
   return `<table class="tb"><thead><tr><th>Bedroom</th><th>Residents</th><th>Primary way out</th><th>Second way out</th></tr></thead><tbody>${rows}</tbody></table><p class="small">Staff follow R.A.C.E. (Rescue, Alarm, Confine, Extinguish or Evacuate), close doors behind them, and take a head count at the meeting point against the emergency log.</p>`}
  const tot=sumArea(rs);
- if(m==="cool")return `<p><b>Protected space: ${tot} sq ft</b> (${esc(rs.map(r=>r.name).join(", ")||"none highlighted")}). Required: ${reqCool()} sq ft = 20 sq ft × ${Math.ceil(n("beds")*.8)} planned residents (80% of ${n("beds")} licensed beds), Rule 59A-36.025. Kept at or below 81°F for at least 96 hours by the ${esc((v("genMake")||"generator").toString())}${v("fuel")?" on "+esc(v("fuel").toLowerCase()):""}.</p>`;
+ if(m==="cool")return `<p><b>Protected space: ${tot} sq ft</b> (${esc(rs.map(r=>r.name).join(", ")||"none highlighted")}). Required: ${reqCool()} sq ft = 20 sq ft × ${window.SDCALC.planRes(n("beds"))} planned residents (80% of ${n("beds")} licensed beds), Rule 59A-36.025. Kept at or below 81°F for at least 96 hours by the ${esc((v("genMake")||"generator").toString())}${v("fuel")?" on "+esc(v("fuel").toLowerCase()):""}.</p>`;
  if(m==="add")return `<p><b>${esc(rs.map(r=>r.name).join(", ")||"No area highlighted")}</b>${tot?` · ${tot} sq ft`:""}${n("receiveN")?` for up to ${n("receiveN")} additional residents (about ${Math.round(tot/(n("receiveN")||1))} sq ft each)`:""}. Evacuees arrive with their own staff, records and medications and are counted against the sending facility's log.</p>`;
  return `<p><b>${esc(rs.map(r=>r.name).join(", ")||"No area highlighted")}</b>${tot?` · ${tot} sq ft`:""}. Families of critical staff bring their own food, water, bedding and medications for 3 days and stay out of resident areas.</p>`}
 function fpPages(s){const {A,cool}=fpNotes(s);return Object.entries(FP).map(([k,f])=>`<div class="pg">${head(f[3],f[0],esc(f[2]))}<div class="fpDoc">${svgPlan(s,k,{A})}</div><div class="leg">${fpLegend(k)}<span>Street at bottom · ▲ N shows north</span></div>${fpSummary(s,k,A,cool)}<p class="small">Building outline from public records (${esc((s.rec&&s.rec.src)||"facility measurements")}); room layout drawn and checked by the facility. Not to exact scale for construction.</p>${foot(f[3],f[0])}</div>`).join("")}
@@ -2995,7 +3020,7 @@ function upLegend(s,m){const U=UP.S(s),used=new Set(U.pins.map(p=>p.t)),L=[];
 function areaSqft(s,k){const V=UP.vec(s),U=UP.S(s);if(!V)return 0;const ids=new Set((U.areas[k]||[]).filter(a=>a.room).map(a=>a.room));return Math.round(V.rooms.filter(r=>ids.has(r.id)).reduce((t,r)=>t+G2.area(r.pts),0)/((V.ppf||10)**2))}
 function upSummary(s,m){const U=UP.S(s),c=t=>U.pins.filter(p=>p.t===t).length,ne=UP.exits(s).length,rs=upRoutes(s),one=rs.filter(r=>!r.secondary).length,sq=areaSqft(s,m);
  if(m==="fire")return `<p class="small">${ne} exit${ne===1?"":"s"} to the outside. Every resident room shows a primary escape route (solid red) and, where the building has a second exit, a secondary route (dashed blue) to a different exit.${c("ext")?` ${c("ext")} fire extinguisher${c("ext")>1?"s":""}.`:""}${c("smoke")?` ${c("smoke")} smoke alarm${c("smoke")>1?"s":""}.`:""}${c("meet")?" The outdoor meeting point is marked M.":""}${one?` <b>${one} room${one>1?"s have":" has"} only one way out; mark a second exit.</b>`:""}</p>`;
- if(m==="cool"){const a=sq||n("cooled");return `<p class="small">Highlighted rooms are kept at or below 81°F on generator power for at least 96 hours${a?`: about ${a.toLocaleString()} sq ft`:""}${n("beds")?`, which must be at least ${Math.ceil(n("beds")*.8)*20} sq ft (20 sq ft for each of ${Math.ceil(n("beds")*.8)} residents)`:""}. Details are in the EECP (Appendix G).</p>`}
+ if(m==="cool"){const a=sq||n("cooled");return `<p class="small">Highlighted rooms are kept at or below 81°F on generator power for at least 96 hours${a?`: about ${a.toLocaleString()} sq ft`:""}${n("beds")?`, which must be at least ${window.SDCALC.planRes(n("beds"))*20} sq ft (20 sq ft for each of ${window.SDCALC.planRes(n("beds"))} residents)`:""}. Details are in the EECP (Appendix G).</p>`}
  if(m==="add")return `<p class="small">Highlighted area is where residents received from other facilities stay${n("receiveN")?`: up to ${n("receiveN")} additional residents`:""}${sq?` (${sq.toLocaleString()} sq ft)`:""}.</p>`;
  if(m==="fam")return `<p class="small">Highlighted area is where families of key staff shelter${v("famShelter")?`: ${esc(v("famShelter"))}`:""}. They stay out of resident rooms and care areas.</p>`;return ""}
 function upPages(s){return Object.entries(FP).map(([k,f])=>`<div class="pg">${head(f[3],f[0],esc(f[2]))}<div class="fpDoc">${upSvg(s,k)}</div><div class="leg">${upLegend(s,k)}</div>${upSummary(s,k)}${foot(f[3],f[0])}</div>`).join("")}
@@ -4333,7 +4358,7 @@ const FV={el:null,tab:"layout",tool:"sel",sel:null,hist:[],drag:null,
     ${i.ext&&dr.kind!=="window"?`<div class="f wide"><label for="iDl">Exit name</label><input id="iDl" data-di="label" value="${esc(dr.label||"")}" placeholder="e.g., Front door"></div><label class="chk wide"><input type="checkbox" data-di="exit" ${dr.exit!==false?"checked":""}> Counts as an exit</label>`:""}</div>
     <div class="row2"><button type="button" class="btn ghost sm" data-fpact="del">Delete</button></div></div>`}
    else top=`<div class="card"><h3>Make it match your house</h3><ol class="tight"><li>Drag rooms to where they really are; drag the orange corner to resize.</li><li>Click a room to rename it, change its type or set residents.</li><li>Add doors and bedroom windows where they really are.</li><li>Check the four map tabs above, then print.</li></ol></div>`}
-  else if(m==="cool"){const req=reqCool();top=`<div class="card"><h3>Protected (cooled) space</h3><div class="big ${cool>=req?"good":"bad"}">${cool} / ${req} sq ft</div><p class="hint">20 sq ft × ${Math.ceil(n("beds")*.8)} planned residents (80% of ${n("beds")||"—"} beds). Click rooms your generator keeps at 81°F or below.</p>${cool&&cool!==n("cooled")?`<button type="button" class="btn sm" data-fpact="cooled">Use ${cool} sq ft in my plan</button>`:cool?`<p class="ok">Matches your plan (${cool} sq ft).</p>`:""}</div>`}
+  else if(m==="cool"){const req=reqCool();top=`<div class="card"><h3>Protected (cooled) space</h3><div class="big ${cool>=req?"good":"bad"}">${cool} / ${req} sq ft</div><p class="hint">20 sq ft × ${window.SDCALC.planRes(n("beds"))} planned residents (80% of ${n("beds")||"—"} beds). Click rooms your generator keeps at 81°F or below.</p>${cool&&cool!==n("cooled")?`<button type="button" class="btn sm" data-fpact="cooled">Use ${cool} sq ft in my plan</button>`:cool?`<p class="ok">Matches your plan (${cool} sq ft).</p>`:""}</div>`}
   else if(m==="add"){const ids=new Set(s.maps.add||[]),a=sumArea(P.rooms.filter(r=>ids.has(r.id)));top=`<div class="card"><h3>Additional residents</h3><p><b>${a} sq ft</b> highlighted${n("receiveN")?` for up to ${n("receiveN")} extra residents`:""}.</p><p class="hint">Click the common rooms where evacuees from other facilities would stay.</p></div>`}
   else if(m==="fam"){top=`<div class="card"><h3>Family sheltering</h3><p class="hint">Click the room(s) where families of key staff stay. Your plan says: <b>${esc(v("famShelter")||"not set")}</b>.</p></div>`}
   else{const A=analyze(P);top=`<div class="card"><h3>Ways out</h3><ul class="routes">${P.rooms.filter(r=>r.t==="bed").map(r=>{const R=A.res[r.id]||[];return `<li><b>${esc(r.name)}</b>: ${R[0]?`${esc(R[0].exit.label||"Exit")}, ${R[0].ft} ft`:'<span class="warn">no route</span>'}${R[1]?` · 2nd: ${esc(R[1].exit.label||"Exit")}`:""}</li>`}).join("")}</ul></div>`}
@@ -4788,7 +4813,7 @@ async function autoCreate(){if(S.creating||!S.user||S.proj||!localWork())return;
  if(r.ok){S.proj={id:r.j.meta.id,rev:0,name:r.j.meta.name,dirty:true};S.list=[r.j.meta,...(S.list||[])];keepProj();sync()}}
 /* After the first real answer is saved, explain accounts once, at the next change of page, so it
    never interrupts typing. */
-let firstShown=false,firstReady=false;const firstSave=v=>{if(firstShown||firstReady||S.user||ls.get("sd-saveinfo"))return;try{const j=JSON.parse(v),x=j&&j.d;if(!(x&&x.started&&x.introSeen&&!j.sample&&(x.name||x.addr||x.lat)))return}catch(e){return}firstReady=true};
+let firstShown=false,firstReady=false;const firstSave=v=>{if(firstShown||firstReady||S.user||ls.get("sd-saveinfo"))return;try{const j=JSON.parse(v),x=j&&j.d;if(!(x&&x.started&&x.introSeen&&!j.sample))return;if(!(window.APP&&window.APP.userAnswers&&window.APP.userAnswers()>=5))return}catch(e){return}firstReady=true};
 window.addEventListener("sdview",()=>{if(!firstReady||firstShown||S.user||$("#acctOv")||ls.get("sd-saveinfo"))return;setTimeout(()=>{if(firstShown||S.user||$("#acctOv")||[...document.querySelectorAll("#ackOv,#cxOv,.cxov")].some(x=>x.offsetParent))return;firstShown=true;put("sd-saveinfo","1");open("saved")},600)});
 Storage.prototype.setItem=function(k,v){if(this===localStorage&&k===KEY&&!S.applying)try{firstSave(String(v))}catch(e){}const same=this===localStorage&&(k===KEY||k===KA)&&this.getItem(k)===String(v);_set.call(this,k,v);if(this===localStorage&&!S.applying&&!same&&(k===KEY||k===KA)){if(S.proj){S.proj.dirty=true;keepProj();if(S.user){setStatus("pending");schedule()}}else if(S.user&&S.offerDone)autoCreate()}};
 addEventListener("beforeunload",e=>{if(S.user&&S.proj&&(S.proj.dirty||S.syncing)){sync();e.preventDefault();e.returnValue=""}});
@@ -4807,6 +4832,15 @@ async function newProject(name){S.busy=true;S.msg="";paint();if(S.proj&&S.proj.d
  const r=await api("/api/projects/",{action:"create",name,named:!!name});
  if(!r.ok){S.busy=false;S.msg=r.j.error||"Couldn't create it.";return paint()}
  ls.del(KEY);ls.del(KA);S.proj={id:r.j.meta.id,rev:0,name:r.j.meta.name,dirty:false};keepProj();location.reload()}
+/* "Start a new facility" from a different landing-page address: keep the current plan in the account, then open a fresh project. */
+window.SDACCT={fresh:async()=>{const LIM="Free accounts hold one facility, and your current plan is using it. Paid plans hold many; email andrewjgallo96@gmail.com, or choose Open to keep working on the current one.";
+ try{if(!S.user)return {error:"Sign in first."};if(!S.list)await loadList();
+  if(S.proj){if(S.proj.dirty)await sync()}
+  else if(localWork()){if(S.list.length>=S.limit)return {error:LIM};const r=await api("/api/projects/",{action:"create",name:info().name||"My facility"});if(!r.ok)return {error:r.j.error||"Couldn't save your current plan."};S.proj={id:r.j.meta.id,rev:0,name:r.j.meta.name,dirty:true};keepProj();await sync();await loadList()}
+  if(S.list.length>=S.limit)return {error:LIM};
+  const r=await api("/api/projects/",{action:"create",name:"",named:false});if(!r.ok)return {error:r.j.error||"Couldn't start a new project."};
+  ls.del(KEY);ls.del(KA);S.proj={id:r.j.meta.id,rev:0,name:r.j.meta.name,dirty:false};keepProj();location.reload();return {}}
+ catch(e){return {error:"Couldn't reach your account. Try again."}}}};
 async function saveHereAsNew(){S.busy=true;paint();const r=await api("/api/projects/",{action:"create",name:info().name||"My facility"});
  if(!r.ok){S.busy=false;S.msg=r.j.error||"Couldn't create it.";return paint()}
  S.proj={id:r.j.meta.id,rev:0,name:r.j.meta.name,dirty:true};keepProj();ls.del("sd-later");await sync();S.busy=false;S.offerDone=true;await loadList();S.msg="Saved to your account.";open("account")}
@@ -4817,7 +4851,7 @@ async function afterSignIn(fresh){await loadList();
  if(S.proj){const m=await api("/api/projects/?id="+S.proj.id);
   if(m.status===404||(m.ok&&!(S.list||[]).some(p=>p.id===S.proj.id))){S.proj=null;keepProj()}
   else if(m.ok){const meta=m.j.meta;if(meta.rev>S.proj.rev){if(!S.proj.dirty)return openProject(S.proj.id);S.cmeta=meta;S.offerDone=true;return open("conflict")}S.offerDone=true;if(S.proj.dirty)sync();else setStatus("saved");return}}
- if(localWork()){if(fresh||!ls.get("sd-later"))return open("offer");setStatus("unsaved");S.offerDone=true;return}
+ if(localWork()){if(window.SDPEND||$("#pendOv")){S.offerDone=true;return}if(fresh||!ls.get("sd-later"))return open("offer");setStatus("unsaved");S.offerDone=true;return}
  S.offerDone=true;if(S.list.length)return openProject(S.list[0].id);if(fresh)open("account")}
 async function start(){S.busy=true;S.msg="";paint();const r=await api("/api/auth/",{action:"start",email:S.email,optIn:S.opt});S.busy=false;
  if(r.ok){S.view="code";S.msg=""}else S.msg=r.j.error||"Couldn't send the email.";paint();setTimeout(()=>{const c=$("#acCode");c&&c.focus()},40)}
