@@ -598,6 +598,14 @@ details.more{margin-top:40px}details.more summary{font-weight:500;font-size:14.5
 .asksug{display:grid;gap:6px}.asksug button{all:unset;cursor:pointer;background:var(--page);border-radius:12px;padding:9px 12px;font-size:14px}.asksug button:hover{background:var(--fill)}
 #askForm{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid var(--line)}#askForm textarea{flex:1;min-height:40px;resize:none;font-size:15px;padding:9px 11px}
 .askp[hidden]{display:none!important}
+.gbar{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:2px;align-items:center;background:var(--bg);border-radius:11px;box-shadow:0 2px 10px rgba(0,0,0,.12);padding:3px;max-width:calc(100% - 20px)}
+.gbar button{all:unset;cursor:pointer;padding:7px 11px;border-radius:8px;font-size:13.5px;font-weight:500;white-space:nowrap}.gbar button:hover{background:var(--fill)}.gbar button:focus-visible{outline:2px solid var(--g)}
+.gbar button.off{opacity:.38;pointer-events:none}.gbar button.on{background:#fce8e6;color:#a50e0e}.gsep{width:1px;height:20px;background:var(--line);margin:0 3px}
+.gtip{position:absolute;left:10px;top:56px;background:#fce8e6;color:#a50e0e;font-size:13px;padding:6px 10px;border-radius:8px}
+.gtoast{position:absolute;right:10px;top:10px;background:#1f2328;color:#fff;font-size:13.5px;padding:8px 8px 8px 14px;border-radius:10px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.2);white-space:nowrap}
+.gtoast button{all:unset;cursor:pointer;color:#7ee2b8;font-weight:600;padding:2px 6px;border-radius:6px}.gtoast button:hover{background:#ffffff1a}
+@media(max-width:700px){.gtoast{top:auto;bottom:56px;right:auto;left:10px}}
+
 .rem{margin-top:16px}.remg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.remg label{display:grid;gap:4px;font-size:13.5px;color:var(--mut)}.remg input{font-size:15px}
 @media(max-width:640px){.remg{grid-template-columns:1fr}}.remck{display:flex;gap:8px;align-items:center;margin:12px 0 0;font-size:14px;cursor:pointer}.remck input{width:18px;height:18px;flex:none;margin:0;padding:0;accent-color:var(--g)}
 .remlist{list-style:none;margin:12px 0 0;padding:0}.remlist li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}.remlist span{color:var(--mut)}
@@ -3235,10 +3243,10 @@ VE.svg=s=>{const V=s.vec,v=VE.vb(s),sels=new Set(VE.sels(s).map(o=>o.id));let g=
  for(const dr of (V.doors||[]).filter(q=>q.ext)){const nx=-Math.sin(dr.a||0),ny=Math.cos(dr.a||0),out=VE.outside(s,dr),ox=dr.x+nx*out*14*px*1.6,oy=dr.y+ny*out*14*px*1.6;g+=`<g><rect x="${ox-17*px}" y="${oy-8*px}" width="${34*px}" height="${16*px}" rx="${3*px}" fill="#dc2626"/><text x="${ox}" y="${oy+4.2*px}" font-size="${10.5*px}" font-weight="800" text-anchor="middle" fill="#fff">EXIT</text></g>`}
  return g+VE.dimLines(s)+VE.overlay(s)+"</svg>"};
 VE.outside=(s,dr)=>{const nx=-Math.sin(dr.a||0),ny=Math.cos(dr.a||0),d=s.vec.ppf*2,a=[dr.x+nx*d,dr.y+ny*d],inA=s.vec.rooms.some(r=>G2.inside(a,r.pts));return inA?-1:1};
-VE.paint=s=>{const box=UP.body&&UP.body.querySelector("#upSvg");if(!box)return;if(!VE.fitted){VE.fitted=true;const [x,y,w,h]=s.vec.rooms.length?VE.bbox(s.vec):[0,0,s.iw,s.ih];if(w*h<s.iw*s.ih*.45){const m=6*s.vec.ppf,W=Math.max(w+m*2,(h+m*2)*s.iw/s.ih);VE.view={x:x+w/2-W/2,y:y+h/2-W*s.ih/s.iw/2,w:W,h:W*s.ih/s.iw}}}box.innerHTML=VE.svg(s)+VE.zoomUI(s)};
+VE.paint=s=>{const box=UP.body&&UP.body.querySelector("#upSvg");if(!box)return;if(!VE.fitted){VE.fitted=true;const [x,y,w,h]=s.vec.rooms.length?VE.bbox(s.vec):[0,0,s.iw,s.ih];if(w*h<s.iw*s.ih*.45){const m=6*s.vec.ppf,W=Math.max(w+m*2,(h+m*2)*s.iw/s.ih);VE.view={x:x+w/2-W/2,y:y+h/2-W*s.ih/s.iw/2,w:W,h:W*s.ih/s.iw}}}box.innerHTML=VE.svg(s)+VE.zoomUI(s)+(s.vec.g&&typeof GD!=="undefined"?GD.bar(s):"")};
 VE.zoomUI=s=>`<div class="vzoom"><button type="button" data-vzoom="out" aria-label="Zoom out">−</button><button type="button" data-vzoom="fit" title="Fit drawing (F)">${Math.round(s.iw/VE.vb(s).w*100)}%</button><button type="button" data-vzoom="in" aria-label="Zoom in">+</button></div>`;
 VE.zoom=(s,f,c)=>{const v=VE.vb(s),w=clamp(v.w/f,s.iw/12,s.iw*1.2),h=w*s.ih/s.iw;c=c||[v.x+v.w/2,v.y+v.h/2];const rx=(c[0]-v.x)/v.w,ry=(c[1]-v.y)/v.h;VE.view={x:c[0]-rx*w,y:c[1]-ry*h,w,h};if(Math.abs(w-s.iw)<1)VE.view=null;VE.paint(s)};
-VE.fit=s=>{const V=s.vec;if(!V.rooms.length&&!V.halls.length){VE.view=null;return VE.paint(s)}const [x,y,w,h]=VE.bbox(V),m=6*V.ppf,W=Math.max(w+m*2,(h+m*2)*s.iw/s.ih),H=W*s.ih/s.iw;VE.view={x:x+w/2-W/2,y:y+h/2-H/2,w:W,h:H};VE.paint(s)};
+VE.fit=s=>{const V=s.vec;if(!V.rooms.length&&!V.halls.length){VE.view=null;return VE.paint(s)}const [x,y,w,h]=VE.bbox(V),m=6*V.ppf,top=V.g?h*.16+4*V.ppf:0,W=Math.max(w+m*2,(h+m*2+top)*s.iw/s.ih),H=W*s.ih/s.iw;VE.view={x:x+w/2-W/2,y:y+h/2-H/2-top/2,w:W,h:H};VE.paint(s)};
 
 /* ---- templates ---- */
 VE.TPL=[["Bedroom",10,12],["Shared bedroom",12,14],["Bathroom",5,8],["Accessible bath",8,8],["Kitchen",12,12],["Living room",16,14],["Dining room",12,12],["Medication room",6,8],["Office",10,10],["Laundry",6,8],["Closet",4,5],["Porch",8,12]];
@@ -3342,7 +3350,7 @@ VE.move=(e,s,p)=>{const V=s.vec;
   return VE.req(s)}
  if(VE.marq){VE.marq.b=p;return VE.req(s)}
  if(VE.rect){VE.rect.b=VE.snap(s,p,VE.rect.a,{noAngle:true});return VE.req(s)}
- const prev=VE.cur&&VE.cur.pts[VE.cur.pts.length-1];VE.hover=VE.tool==="select"||VE.tool==="hand"?p:VE.snap(s,p,prev||(Array.isArray(VE.split)?VE.split[VE.split.length-1]:null));if(VE.tool!=="select")VE.req(s)};
+ const prev=VE.cur&&VE.cur.pts[VE.cur.pts.length-1];VE.hover=VE.tool==="select"||VE.tool==="hand"||VE.tool==="gerase"?p:VE.snap(s,p,prev||(Array.isArray(VE.split)?VE.split[VE.split.length-1]:null));if(VE.tool!=="select")VE.req(s)};
 VE.req=s=>{if(!VE.raf)VE.raf=requestAnimationFrame(()=>{VE.raf=0;VE.paint(s)})};
 VE.up=(e,s)=>{const V=s.vec;if(VE.pan){VE.pan=null;return VE.paint(s)}
  if(VE.drag){const d2=VE.drag;VE.drag=null;VE.snapPt=null;VE.guides=[];if(d2.k==="m"&&!d2.moved)UP.hist.pop();UP.after(s);return}
@@ -3564,7 +3572,7 @@ const GD={steps:[["Outside walls","Trace the building's outline"],["Rooms","Divi
 GD.DIRS={r:[1,0,"→","right"],d:[0,1,"↓","down"],l:[-1,0,"←","left"],u:[0,-1,"↑","up"],dr:[1,1,"↘","down-right"],dl:[-1,1,"↙","down-left"],ul:[-1,-1,"↖","up-left"],ur:[1,-1,"↗","up-right"]};
 GD.walk=(s,dir,len)=>{const V=s.vec,D2=GD.DIRS[dir];if(!D2||!(len>0))return false;if(!VE.cur||VE.cur.t!=="room"){VE.tool="room";VE.cur={t:"room",pts:[[Math.round(s.iw*.16/V.ppf)*V.ppf,Math.round(s.ih*.16/V.ppf)*V.ppf]]}}
  const a=VE.cur.pts[VE.cur.pts.length-1],k=len*V.ppf/Math.hypot(D2[0],D2[1]),q=[a[0]+D2[0]*k,a[1]+D2[1]*k],f=VE.cur.pts[0];
- if(VE.cur.pts.length>=3&&Math.hypot(q[0]-f[0],q[1]-f[1])<V.ppf*.6){GD.close(s);return true}VE.cur.pts.push(q);VE.hover=q;GD.dir=dir;return true};
+ if(VE.cur.pts.length>=3&&Math.hypot(q[0]-f[0],q[1]-f[1])<V.ppf*.6){GD.close(s);return true}VE.cur.pts.push(q);VE.hover=q;GD.dir=dir;GD.toast(s,`Wall ${VE.cur.pts.length-1} added: ${FTI(len)} ${D2[3]}`);return true};
 GD.close=s=>{if(!VE.cur||VE.cur.pts.length<3)return;const P=VE.cur.pts;VE.cur=null;VE.hover=null;UP.snap(s);const r=VE.addRoom(s,P,"Open space");s.vec.g=2;VE.tool="split";VE.sel=null;VE.view=null;UP.after(s);VE.fit(s);return r};
 GD.rect=(s,W,H)=>{const V=s.vec;if(!(W>0&&H>0))return;UP.snap(s);const x0=Math.round(s.iw*.12/V.ppf)*V.ppf,y0=Math.round(s.ih*.12/V.ppf)*V.ppf;
  if(W*V.ppf>s.iw*.8||H*V.ppf>s.ih*.8)V.ppf=Math.max(2,Math.min(s.iw*.75/W,s.ih*.75/H));const w=W*V.ppf,h=H*V.ppf;VE.addRoom(s,[[x0,y0],[x0+w,y0],[x0+w,y0+h],[x0,y0+h]],"Open space");V.g=2;VE.tool="split";VE.sel=null;UP.after(s);VE.fit(s)};
@@ -3637,7 +3645,7 @@ VE.doSplitPath=(s,path)=>{const V=s.vec;if(path.length<2)return false;const m=[(
  const pa=[p0,...between(A0.t,B0.t),pN,...[...inner].reverse()],pb=[pN,...between(B0.t,A0.t),p0,...inner];
  const cl=q=>q.filter((p,k)=>Math.hypot(p[0]-q[(k+1)%q.length][0],p[1]-q[(k+1)%q.length][1])>.5);const qa=cl(pa),qb=cl(pb),mn=V.ppf*V.ppf*4;
  if(qa.length<3||qb.length<3||G2.area(qa)<mn||G2.area(qb)<mn)return false;
- UP.snap(s);const big=G2.area(qa)>=G2.area(qb)?qa:qb,small=big===qa?qb:qa;r.pts=big;const nr=VE.addRoom(s,small,"Room "+(V.rooms.length+1));if(r.outside)nr.outside=true;VE.sel=nr.id;UP.after(s);return true};
+ UP.snap(s);const big=G2.area(qa)>=G2.area(qb)?qa:qb,small=big===qa?qb:qa;r.pts=big;const nr=VE.addRoom(s,small,"Room "+(V.rooms.length+1));if(r.outside)nr.outside=true;VE.sel=nr.id;if(V.g)GD.toast(s,"Wall added. Pick a name for the new room");UP.after(s);return true};
 {const _down=VE.down;VE.down=(e,s,p,sv)=>{if(VE.tool==="split"&&!(e.button===1||VE.space)){const px=VE.px(s);
   if(!VE.split){const w=VE.wallAt(s,VE.snap(s,p))||VE.wallAt(s,p);if(!w){const r=[...s.vec.rooms].reverse().find(q=>G2.inside(p,q.pts));VE.sel=r?r.id:null;VE.selSet=[];UP.msg=r?"":"Start the new wall on an existing wall.";return UP.render(UP.body,s)}VE.split=[w.x];UP.msg="";return UP.render(UP.body,s)}
   const prev=VE.split[VE.split.length-1],q=VE.snap(s,p,prev),w=VE.wallAt(s,q);
@@ -3649,10 +3657,75 @@ VE.doSplitPath=(s,path)=>{const V=s.vec;if(path.length<2)return false;const m=[(
  return _down(e,s,p,sv)}}
 {const _ov=VE.overlay;VE.overlay=s=>{let g=_ov(s);if(Array.isArray(VE.split)&&VE.split.length){const px=VE.px(s),P=VE.hover?[...VE.split,VE.hover]:VE.split;g+=`<polyline points="${ptsS(P)}" fill="none" stroke="#e8710a" stroke-width="${2.5*px}" stroke-dasharray="${6*px} ${4*px}"/>`+VE.split.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${4*px}" fill="#e8710a"/>`).join("")+VE.lenLabels(s,P,false)}return g}}
 {const _key=VE.key;VE.key=(e,s)=>{const m={ArrowRight:"r",ArrowLeft:"l",ArrowUp:"u",ArrowDown:"d"}[e.key];if(m&&VE.cur&&VE.cur.t==="room"&&VE.input){e.preventDefault();const L=VE.parseLen(VE.input);VE.input="";if(L>0){GD.dir=m;GD.walk(s,m,L)}return UP.render(UP.body,s)}
+ if(e.key==="Backspace"&&VE.cur&&VE.cur.pts.length&&!VE.input){e.preventDefault();VE.cur.pts.pop();if(!VE.cur.pts.length)VE.cur=null;return UP.render(UP.body,s)}
  if(e.key==="Backspace"&&Array.isArray(VE.split)&&VE.split.length&&!VE.input){e.preventDefault();VE.split.pop();if(!VE.split.length)VE.split=null;return VE.paint(s)}
  if(e.key==="Escape"&&VE.split){VE.split=null;return UP.render(UP.body,s)}return _key(e,s)}}
 /* finishing a shape in step 1 closes the outline */
 {const _fin=VE.finish;VE.finish=s=>{if(s.vec&&s.vec.g===1&&VE.cur&&VE.cur.t==="room"&&VE.cur.pts.length>=3)return GD.close(s);return _fin(s)}}
+
+/* ---- step-by-step: fixing mistakes right on the drawing ---- */
+GD.toastMsg="";GD.toastT=0;
+GD.toast=(s,m)=>{GD.toastMsg=m;GD.toastT=Date.now();clearTimeout(GD.tt);GD.tt=setTimeout(()=>{GD.toastMsg="";const s2=FV.S();if(s2.vec&&UP.body&&UP.tab==="plan")VE.paint(s2)},4500)};
+/* what the eraser would remove under the pointer */
+GD.target=(s,p)=>{const V=s.vec,px=VE.px(s),tol=12*px;
+ for(const [k,L] of [["door",V.doors||[]],["win",V.wins||[]]])for(const o of L)if(Math.hypot(o.x-p[0],o.y-p[1])<Math.max(tol,(o.w||3)*V.ppf*.5))return {k,o};
+ const E=VE.edges(s);let best=null;
+ for(const e of E){if(e.hall)continue;const h=G2.seg(p,e.a,e.b);if(h.d>tol||(best&&h.d>=best.d))continue;const L=Math.hypot(e.b[0]-e.a[0],e.b[1]-e.a[1]),t=h.t*L,iv=VE.shared(s,e,E).find(q=>t>=q.lo-1&&t<=q.hi+1),other=iv&&iv.with.find(o=>V.rooms.includes(o));
+  best=other?{k:"wall",d:h.d,a:e.o,b:other,seg:[[e.a[0]+iv.ux*iv.lo,e.a[1]+iv.uy*iv.lo],[e.a[0]+iv.ux*iv.hi,e.a[1]+iv.uy*iv.hi]]}:{k:"outer",d:h.d,a:e.o,seg:[e.a,e.b]}}
+ if(best)return best;
+ const hl=V.halls.find(q=>q.pts.some((a,i)=>i<q.pts.length-1&&G2.seg(p,a,q.pts[i+1]).d<(q.w||4)*V.ppf/2));if(hl)return {k:"hall",o:hl};
+ return null};
+/* join two rooms that share a wall into one room */
+GD.merge=(A,B)=>{const eps=.75,sgn=P=>{let a=0;for(let i=0;i<P.length;i++){const q=P[i],r=P[(i+1)%P.length];a+=q[0]*r[1]-r[0]*q[1]}return a};
+ const pa=A.pts.map(p=>[...p]);let pb=B.pts.map(p=>[...p]);if(Math.sign(sgn(pa))!==Math.sign(sgn(pb)))pb.reverse();
+ /* make sure every corner of one that sits on the other's wall is a corner of both */
+ const ins=(P,Q)=>{for(const q of Q)for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],h=G2.seg(q,a,b);if(h.d<eps&&h.t>.001&&h.t<.999&&!P.some(v=>Math.hypot(v[0]-q[0],v[1]-q[1])<eps)){P.splice(i+1,0,[q[0],q[1]]);break}}};ins(pa,pb);ins(pb,pa);
+ const onB=(P,a,b)=>{const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];return P.some((v,i)=>G2.seg(m,v,P[(i+1)%P.length]).d<eps)};
+ const polys=[pa,pb],near=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])<eps,sh=(k,i)=>{const P=polys[k];return onB(polys[1-k],P[i],P[(i+1)%P.length])};
+ let k=0,i=pa.findIndex((v,j)=>!sh(0,j));if(i<0)return null;const i0=i,out=[];
+ for(let g=0;g<(pa.length+pb.length)*3;g++){const P=polys[k];out.push(P[i]);
+  if(sh(k,i)){const v=P[i],m=polys[1-k].findIndex(q=>near(q,v));if(m<0)return null;k=1-k;i=m;if(k===0&&i===i0)break;if(sh(k,i))return null}
+  i=(i+1)%polys[k].length;if(k===0&&i===i0)break}
+ const cl=[];for(const p of out)if(!cl.length||Math.hypot(p[0]-cl[cl.length-1][0],p[1]-cl[cl.length-1][1])>eps)cl.push(p);
+ const res=cl.filter((p,j)=>{const a=cl[(j-1+cl.length)%cl.length],c=cl[(j+1)%cl.length];return Math.abs((p[0]-a[0])*(c[1]-p[1])-(p[1]-a[1])*(c[0]-p[0]))>1});
+ const ar=G2.area(res),want=G2.area(A.pts)+G2.area(B.pts);return res.length>=3&&Math.abs(ar-want)/want<.02?res:null};
+GD.erase=(s,t)=>{const V=s.vec;if(!t)return;
+ if(t.k==="outer"){UP.msg="That's an outside wall. To change the outline, use Undo or go back to step 1.";return UP.render(UP.body,s)}
+ UP.snap(s);UP.msg="";
+ if(t.k==="door"){V.doors=V.doors.filter(q=>q!==t.o);GD.toast(s,t.o.ext?"Exit removed":"Door removed");return UP.after(s)}
+ if(t.k==="win"){V.wins=V.wins.filter(q=>q!==t.o);GD.toast(s,"Window removed");return UP.after(s)}
+ if(t.k==="hall"){V.halls=V.halls.filter(q=>q!==t.o);GD.toast(s,"Hallway removed");return UP.after(s)}
+ if(t.k==="wall"){const m=GD.merge(t.a,t.b);if(!m){UP.hist.pop();UP.msg="Couldn't join those two rooms. Use Undo instead.";return UP.render(UP.body,s)}
+  const gen=r=>/^(Room \d+|Open space|Living area)$/.test(r.name),keep=gen(t.a)&&!gen(t.b)?t.b:G2.area(t.a.pts)>=G2.area(t.b.pts)||!gen(t.a)?t.a:t.b,drop=keep===t.a?t.b:t.a;
+  keep.pts=m;if(drop.outside!==keep.outside&&!keep.outside)delete keep.outside;V.rooms=V.rooms.filter(r=>r!==drop);
+  const [a,b]=t.seg;V.doors=(V.doors||[]).filter(dr=>G2.seg([dr.x,dr.y],a,b).d>V.ppf*.4);
+  const U=UP.S(s);for(const kk of Object.keys(U.areas))U.areas[kk]=U.areas[kk].map(x=>x.room===drop.id?{...x,room:keep.id}:x).filter((x,j,L)=>!x.room||L.findIndex(y=>y.room===x.room)===j);
+  VE.sel=null;VE.selSet=[];GD.toast(s,"Wall removed. The two rooms are joined");return UP.after(s)}};
+/* the bar on the drawing */
+GD.bar=s=>{const V=s.vec,g=V.g||1,O=VE.sels(s),one=O.length===1?O[0]:null,B=(a,l,t,cls)=>`<button type="button" data-gact="${a}"${t?` title="${esc(t)}"`:""}${cls?` class="${cls}"`:""}>${l}</button>`;
+ const L=[B("undo","↶ Undo","Undo (Ctrl+Z)",UP.hist.length?"":"off"),B("redo","↷ Redo","Redo (Ctrl+Y)",VE.redoS.length?"":"off")],R=[];
+ if(VE.cur&&VE.cur.pts.length){R.push(B("back","⌫ Remove last wall","Backspace"));R.push(B("cancelOutline","Cancel"))}
+ else if(Array.isArray(VE.split)&&VE.split.length){R.push(B("backCorner",VE.split.length>1?"⌫ Remove last corner":"⌫ Remove start point","Backspace"));R.push(B("cancel","Cancel this wall","Esc"))}
+ else if(g>=2&&V.rooms.length){R.push(B("eraser",VE.tool==="gerase"?"✓ Eraser on":"Eraser",g===2?"Remove an inside wall to join two rooms":"Remove a door, exit or window",VE.tool==="gerase"?"on":""));
+  if(one&&(V.doors||[]).includes(one))R.push(B("delSel",one.ext?"Delete exit":"Delete door"));
+  else if(one&&V.rooms.includes(one)&&V.rooms.length>1)R.push(B("delSel","Delete room","Removes the room and leaves an empty gap"))}
+ if(g===1&&!VE.cur&&V.rooms.length)R.push(B("redo1","Start the outline over"));
+ const tip=VE.tool==="gerase"?(g===2?"Click an inside wall to join the two rooms, or a door to remove it.":"Click a door, exit or window to remove it."):"";
+ return `<div class="gbar">${L.join("")}${R.length?`<span class="gsep"></span>${R.join("")}`:""}</div>${tip?`<div class="gtip">${tip}</div>`:""}${GD.toastMsg?`<div class="gtoast" role="status">${esc(GD.toastMsg)} <button type="button" data-gact="undo">Undo</button></div>`:""}`};
+{const _ov=VE.overlay;VE.overlay=s=>{let g=_ov(s);if(VE.tool==="gerase"&&VE.hover){const t=GD.target(s,VE.hover),px=VE.px(s);if(t){const red="#d93025";
+  if(t.k==="door"||t.k==="win")g+=`<circle cx="${t.o.x}" cy="${t.o.y}" r="${(t.o.w||3)*s.vec.ppf*.62}" fill="${red}22" stroke="${red}" stroke-width="${2*px}"/>`;
+  else if(t.k==="wall")g+=`<line x1="${t.seg[0][0]}" y1="${t.seg[0][1]}" x2="${t.seg[1][0]}" y2="${t.seg[1][1]}" stroke="${red}" stroke-width="${7*px}" stroke-linecap="round" opacity=".75"/>`;
+  else if(t.k==="hall")g+=`<polyline points="${ptsS(t.o.pts)}" fill="none" stroke="${red}" stroke-opacity=".25" stroke-width="${(t.o.w||4)*s.vec.ppf}"/>`;
+  else g+=`<line x1="${t.seg[0][0]}" y1="${t.seg[0][1]}" x2="${t.seg[1][0]}" y2="${t.seg[1][1]}" stroke="#9aa0a6" stroke-width="${5*px}" stroke-dasharray="${5*px} ${4*px}"/>`;
+  const lab={door:t.o&&t.o.ext?"Remove exit":"Remove door",win:"Remove window",wall:"Remove wall",hall:"Remove hallway",outer:"Outside wall"}[t.k],w=(lab.length*7+18)*px,q=VE.hover;
+  g+=`<g><rect x="${q[0]+12*px}" y="${q[1]-30*px}" width="${w}" height="${22*px}" rx="${6*px}" fill="${t.k==="outer"?"#5f6368":red}"/><text x="${q[0]+21*px}" y="${q[1]-14.5*px}" font-size="${12.5*px}" fill="#fff">${lab}</text></g>`}}return g}}
+{const _d=VE.down;VE.down=(e,s,p,sv)=>{if(VE.tool==="gerase"&&!(e.button===1||VE.space)){GD.erase(s,GD.target(s,p));return}return _d(e,s,p,sv)}}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-gact]");if(!t||!UP.body||!UP.body.contains(t))return;const a=t.dataset.gact;if(!["undo","redo","backCorner","cancelOutline","eraser","delSel"].includes(a))return;e.stopPropagation();const s=FV.S(),V=s.vec;if(!V)return;
+ if(a==="undo"){VE.cur=null;VE.split=null;GD.toastMsg="";return UP.undo(s)}if(a==="redo"){GD.toastMsg="";return UP.redo(s)}
+ if(a==="backCorner"){VE.split.pop();if(!VE.split.length)VE.split=null;return UP.render(UP.body,s)}
+ if(a==="cancelOutline"){VE.cur=null;VE.hover=null;return UP.render(UP.body,s)}
+ if(a==="eraser"){VE.tool=VE.tool==="gerase"?(V.g===2?"split":V.g===3?"door":"select"):"gerase";VE.sel=null;VE.selSet=[];UP.msg="";return UP.render(UP.body,s)}
+ if(a==="delSel"){const one=VE.sels(s)[0];if(!one)return;const nm=V.rooms.includes(one)?`${one.name} deleted`:one.ext?"Exit deleted":"Door deleted";VE.del(s);GD.toast(s,nm)}},true);
 
 /* ---------- the Floor plan view ---------- */
 const TABS=[["layout","Layout"],["fire","Fire evacuation"],["cool","Protected space"],["add","Additional residents"],["fam","Family sheltering"]];
