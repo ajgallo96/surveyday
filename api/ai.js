@@ -10,7 +10,7 @@ const BIG = process.env.AI_MODEL || "claude-sonnet-5-5";
 const MODEL_FOR = { sort: SMALL, rewrite: SMALL, lesson: SMALL, ask: SMALL, agreement: SMALL, import: BIG, review: BIG };
 const KEY = String(process.env.ANTHROPIC_API_KEY || "").trim().replace(/^["'](.*)["']$/, "$1").trim();
 const PER_HOUR = { sort: 20, rewrite: 30, lesson: 20, import: 4, agreement: 10, review: 30, ask: 20 };
-const MAX_TOKENS = { sort: 2500, rewrite: 700, lesson: 450, import: 5000, agreement: 1000, review: 2500, ask: 600 };
+const MAX_TOKENS = { sort: 2500, rewrite: 700, lesson: 450, import: 8000, agreement: 1000, review: 2500, ask: 600 };
 const DAILY_CAP = +process.env.AI_DAILY_CAP || 500;
 const hits = new Map();
 let day = "", dayCount = 0;
@@ -66,7 +66,8 @@ Rules:
 - Numbers as plain numbers. Dates as YYYY-MM-DD when the document gives a full date.
 - People go in "team" with name, role (closest listed role), phone, email; vendors in "vend" with role, org, contact, phone, date.
 - Exercises in "ex" with month and type; past events and lessons learned in "ll" with date, event, lesson, action.
-- Never include resident names or health details about a person.
+- Never include resident names or health details about a person.${b.known ? `
+- The plan's contact pages were already read: leave "team" and "vend" empty unless someone is missing from the roster and contact list. Keep text answers short and factual (under 60 words each).` : ""}
 Reply with JSON only, in this shape:
 {"fields":{"id":"value"},"team":[...],"vend":[...],"ex":[...],"ll":[...],"notes":["anything important the fields don't cover, max 5 short items"]}
 ${b.text ? "Document text:\n" + S(b.text, 60000) : ""}` };
@@ -112,6 +113,31 @@ Answer as Surveyday's built-in helper for Florida assisted living emergency plan
 }
 
 const scrub = t => String(t || "").replace(/\(not entered yet\)/gi, "not entered yet").replace(/NOT ANSWERED/gi, "not entered yet");
+/* JSON from the model; if the reply was cut off, keep every complete item before the cut */
+export function readJSON(text) {
+  const t = String(text || ""), a = t.indexOf("{");
+  if (a < 0) return null;
+  const m = t.match(/\{[\s\S]*\}/);
+  if (m) try { return JSON.parse(m[0]) } catch (e) {}
+  const s = t.slice(a);
+  // positions just after a complete value, with the brackets still open there
+  const cuts = []; const st = []; let inStr = false, esc = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (inStr) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') { inStr = false; cuts.push([i + 1, st.join("")]) } continue }
+    if (c === '"') inStr = true;
+    else if (c === "{" || c === "[") st.push(c);
+    else if (c === "}" || c === "]") { st.pop(); cuts.push([i + 1, st.join("")]) }
+    else if (/[\d el]/.test(c) && /[,}\]\s]/.test(s[i + 1] || "")) cuts.push([i + 1, st.join("")]);
+  }
+  for (let k = cuts.length - 1, n = 0; k >= 0 && n < 400; k--, n++) {
+    const [p, open] = cuts[k];
+    const close = open.split("").reverse().map(o => o === "{" ? "}" : "]").join("");
+    try { return JSON.parse(s.slice(0, p).replace(/,\s*$/, "") + close) } catch (e) {}
+  }
+  return null;
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
   if (!allowedOrigin(req)) return res.status(403).json({ error: "Not allowed" });
@@ -134,7 +160,7 @@ export default async function handler(req, res) {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: { "content-type": "application/json", "x-api-key": KEY, "anthropic-version": "2023-06-01" },
-        body: JSON.stringify({ model, max_tokens: MAX_TOKENS[task], ...(model === SMALL ? { thinking: { type: "disabled" } } : {}), system: SYSTEM, messages: [{ role: "user", content }] })
+        body: JSON.stringify({ model, max_tokens: MAX_TOKENS[task], ...(model === SMALL || task === "import" ? { thinking: { type: "disabled" } } : {}), system: SYSTEM, messages: [{ role: "user", content }] })
       });
       const j = await r.json();
       return { ok: r.ok, j, text: (j.content || []).filter(c => c.type === "text").map(c => c.text).join("").trim() };
@@ -145,8 +171,10 @@ export default async function handler(req, res) {
     if (!out.ok) return res.status(502).json({ error: (out.j.error && out.j.error.message) || "AI error" });
     const text = P.json ? out.text : scrub(out.text);
     if (!P.json) return res.status(200).json(retried ? { text, retried } : { text });
-    try { return res.status(200).json({ json: JSON.parse((text.match(/\{[\s\S]*\}/) || ["{}"])[0]) }) }
-    catch (e) { return res.status(502).json({ error: "AI reply couldn't be read; try again." }) }
+    const parsed = readJSON(text);
+    if (parsed) return res.status(200).json(out.j.stop_reason === "max_tokens" ? { json: parsed, partial: true } : { json: parsed });
+    console.log("unreadable", task, out.j.stop_reason, text.slice(0, 200));
+    return res.status(502).json({ error: "AI reply couldn't be read; try again." })
   } catch (e) {
     return res.status(502).json({ error: "AI service unavailable" });
   }

@@ -2208,7 +2208,7 @@ const PRIV_NOTE=`To read it, the document is sent to our AI provider (Anthropic)
 
 /* 1. Import last year's plan */
 let IMP=null;
-function importSchema(){const L=[];STEPS.forEach(st=>st.f.forEach(f=>{if(f.type==="rows"||f.type==="pick"||f.id==="county")return;L.push(`${f.id}: ${f.l}${f.type==="select"?` [${f.o.filter(Boolean).join(" | ")}]`:f.type==="number"?" [number]":f.type==="date"?" [date]":""}`)}));
+function importSchema(skip){const L=[];STEPS.forEach(st=>st.f.forEach(f=>{if(f.type==="rows"||f.type==="pick"||f.id==="county"||(skip&&skip.has(f.id)))return;L.push(`${f.id}: ${f.l}${f.type==="select"?` [${f.o.filter(Boolean).join(" | ")}]`:f.type==="number"?" [number]":f.type==="date"?" [date]":""}`)}));
  L.push(`team: list of {name, role [${ROLES.join(" | ")}], phone, email}`,`vend: list of {role [${VROLES.join(" | ")}], org, contact, phone, date}`,`ex: list of {month [${MONTHS.filter(Boolean).join(" | ")}], type [${XTYPES.join(" | ")}]}`,`ll: list of {date, event, lesson, action}`);return L.join("\n")}
 const GL={h1:"Primary receiving facility",h2:"Alternate receiving facility"},TODAY=()=>new Date().toLocaleDateString("en-CA");
 const FLD={};STEPS.forEach(st=>st.f.forEach(f=>FLD[f.id]=f));
@@ -2440,7 +2440,7 @@ async function runImport(input){const list=Array.isArray(input)?input:input&&inp
   /* AI for what the portal layout didn't give us */
   let ai={fields:[],team:[],vend:[],ex:[],ll:[],notes:[]},aiNote="";
   if(doc&&(doc.text||doc.images)){say(nPortal?`Read ${nPortal} portal answers. AI is reading the free text…`:doc.images?"Reading the scanned pages with AI (about 30 seconds)…":"Reading your plan with AI (about 20 seconds)…");
-   try{const r=await aiTask("import",{text:doc.text?doc.text.slice(0,60000):"",images:doc.images||[],fields:importSchema()});ai=impClean(r.json||{})}catch(err){aiNote=err.code==="offline"?(nPortal?"":"AI isn't available here, so only the portal's own answers were read."):`AI couldn't read the free text (${aiErr(err)}). The portal answers below were still read.`}}
+   try{const known=new Set(Object.keys(PF.F)),r=await aiTask("import",{text:doc.text?doc.text.slice(0,60000):"",images:doc.images||[],fields:importSchema(known),known:nPortal?{team:PF.team.length,vend:(PF.vend||[]).length}:null});ai=impClean(r.json||{})}catch(err){aiNote=err.code==="offline"?(nPortal?"":"AI isn't available here, so only the portal's own answers were read."):`AI couldn't read the free text (${aiErr(err)}). The portal answers below were still read.`}}
   /* merge: portal answers first, AI fills the gaps */
   const fields=[],have=new Set();for(const [k,v] of Object.entries(PF.F)){const f=FLD[k];if(!f&&k!=="county")continue;have.add(k);const cur=d[k];fields.push({k,label:(f&&GL[f.g]?GL[f.g]+": ":"")+(f?f.l:"County"),v,cur,on:!has(cur)||String(cur)===String(v),src:"portal"})}
   for(const x of ai.fields)if(!have.has(x.k)){fields.push({...x,src:"ai"});have.add(x.k)}
