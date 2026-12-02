@@ -156,19 +156,22 @@ export default async function handler(req, res) {
 
   try {
     const content = P.imgs && P.imgs.length ? [...P.imgs, { type: "text", text: P.text }] : P.text;
-    const call = async model => {
+    const think = model => model === SMALL ? { thinking: { type: "disabled" } } : task === "import" ? { thinking: { type: "between_tools" } } : {};
+    const call = async (model, noThink) => {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: { "content-type": "application/json", "x-api-key": KEY, "anthropic-version": "2023-06-01" },
-        body: JSON.stringify({ model, max_tokens: MAX_TOKENS[task], ...(model === SMALL || task === "import" ? { thinking: { type: "disabled" } } : {}), system: SYSTEM, messages: [{ role: "user", content }] })
+        body: JSON.stringify({ model, max_tokens: MAX_TOKENS[task], ...(noThink ? {} : think(model)), system: SYSTEM, messages: [{ role: "user", content }] })
       });
       const j = await r.json();
       return { ok: r.ok, j, text: (j.content || []).filter(c => c.type === "text").map(c => c.text).join("").trim() };
     };
     let out = await call(MODEL_FOR[task]), retried = "";
+    // a model that doesn't take this thinking setting: ask again without it
+    if (!out.ok && /thinking/i.test(String(out.j.error && out.j.error.message))) { console.log("thinking setting refused", task, out.j.error.message); out = await call(MODEL_FOR[task], true) }
     // if the low-cost model comes back empty, try once with the stronger model
     if (out.ok && !out.text && MODEL_FOR[task] !== BIG) { retried = String(out.j.stop_reason || "empty"); console.log("empty", task, retried); out = await call(BIG) }
-    if (!out.ok) return res.status(502).json({ error: (out.j.error && out.j.error.message) || "AI error" });
+    if (!out.ok) { console.log("ai error", task, JSON.stringify(out.j.error || out.j).slice(0, 400)); return res.status(502).json({ error: out.j.error && /overloaded|rate/i.test(out.j.error.type + " " + out.j.error.message) ? "AI is busy right now; try again in a minute." : "AI service error; try again." }) }
     const text = P.json ? out.text : scrub(out.text);
     if (!P.json) return res.status(200).json(retried ? { text, retried } : { text });
     const parsed = readJSON(text);
