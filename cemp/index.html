@@ -194,7 +194,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g);box-s
 details.more{margin-top:28px;max-width:900px}details.more summary{cursor:pointer;font-weight:600;padding:8px 0;color:var(--mut)}
 .vlab{display:flex;align-items:center;gap:8px;font:500 13.5px var(--ft);margin-top:10px}.vlab input{width:80px;min-height:32px;padding:4px 8px}
 .updrop{text-align:center;padding:42px 24px;border:2px dashed var(--line);max-width:640px;margin:8px auto 12px}.updrop h3{margin:6px 0;font:700 22px var(--fd)}.upic{width:60px;height:60px;margin:0 auto;border-radius:18px;display:grid;place-items:center;font-size:28px;color:#fff;background:linear-gradient(135deg,var(--g),#22c55e)}
-@media(min-width:961px){.upgrid .fpstage{position:sticky;top:160px;align-self:start}}
+@media(min-width:961px){.upgrid .fpstage{position:sticky;top:112px;align-self:start}}
 .upstage svg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:12px;background:#fff;touch-action:none}.upstage.edit svg{cursor:crosshair}
 .upside h3{margin:0 0 4px;font:700 18px var(--fd)}.upstep{border-top:1px solid var(--line);padding:10px 0}.uph{display:flex;gap:10px;align-items:flex-start}.uph small{display:block;color:var(--mut);font-size:13px}
 .upn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--ft);border:1.5px solid var(--line);color:var(--mut)}.upstep.isok .upn{background:var(--g);border-color:var(--g);color:#fff}
@@ -601,6 +601,7 @@ details.more{margin-top:40px}details.more summary{font-weight:500;font-size:14.5
 .asksug{display:grid;gap:6px}.asksug button{all:unset;cursor:pointer;background:var(--page);border-radius:12px;padding:9px 12px;font-size:14px}.asksug button:hover{background:var(--fill)}
 #askForm{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid var(--line)}#askForm textarea{flex:1;min-height:40px;resize:none;font-size:15px;padding:9px 11px}
 .askp[hidden]{display:none!important}
+@media(min-width:701px){body:not(.vfull) #upSvg.upstage.vec{height:clamp(480px,68vh,700px)}#upSvg.upstage.vec>svg{width:100%;height:100%}.gbar2{flex-wrap:wrap;overflow:visible}}
 @media(max-width:700px){#upSvg.upstage.vec{height:min(72vh,600px)}#upSvg.upstage.vec>svg{width:100%;height:100%}body.vfull #upSvg.upstage.vec{height:auto}}
 
 .gbar2{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 160px);overflow-x:auto;scrollbar-width:none;display:flex;gap:2px;background:var(--bg);border-radius:11px;box-shadow:0 2px 10px rgba(0,0,0,.12);padding:3px}
@@ -3769,7 +3770,7 @@ VE.doSplitPath=(s,path)=>{const V=s.vec;if(path.length<2)return false;const m=[(
  VE.snapPt=null;VE.guides=[];UP.snap(s);const big=G2.area(qa)>=G2.area(qb)?qa:qb,small=big===qa?qb:qa;r.pts=big;const nr=VE.addRoom(s,small,"Room "+(V.rooms.length+1));if(r.outside)nr.outside=true;VE.sel=nr.id;if(V.g)GD.toast(s,"Wall added. Pick a name for the new room");UP.after(s);return true};
 {const _down=VE.down;VE.down=(e,s,p,sv)=>{if(VE.tool==="split"&&!(e.button===1||VE.space)){const px=VE.px(s);
   if(!VE.split){const w=VE.wallAt(s,VE.snap(s,p))||VE.wallAt(s,p);if(!w){const r=[...s.vec.rooms].reverse().find(q=>G2.inside(p,q.pts));VE.sel=r?r.id:null;VE.selSet=[];UP.msg=r?"":"Start the new wall on an existing wall.";return UP.render(UP.body,s)}VE.split=[w.x];UP.msg="";return UP.render(UP.body,s)}
-  const prev=VE.split[VE.split.length-1],q=VE.snap(s,p,prev),w=VE.wallAt(s,q);
+  const prev=VE.split[VE.split.length-1],q=VE.snap(s,p,prev);let w=VE.wallAt(s,q);if(w){const oe=TP.orthEnd(prev,w);if(oe)w={...w,x:oe}}
   if(w&&Math.hypot(w.x[0]-prev[0],w.x[1]-prev[1])>px*6){const path=[...VE.split,w.x];
    const along=path.length===2&&s.vec.rooms.some(r=>r.pts.some((a,i)=>{const b=r.pts[(i+1)%r.pts.length];return G2.seg(path[0],a,b).d<.5&&G2.seg(path[1],a,b).d<.5}));
    if(along){VE.split=[w.x];return VE.paint(s)}
@@ -3818,7 +3819,7 @@ GD.erase=(s,t)=>{const V=s.vec;if(!t)return;
  if(t.k==="hall"){V.halls=V.halls.filter(q=>q!==t.o);GD.toast(s,"Hallway removed");return UP.after(s)}
  if(t.k==="wall"){const m=GD.merge(t.a,t.b);if(!m){UP.hist.pop();UP.msg="Couldn't join those two rooms. Use Undo instead.";return UP.render(UP.body,s)}
   const gen=r=>/^(Room \d+|Open space|Living area)$/.test(r.name),keep=gen(t.a)&&!gen(t.b)?t.b:G2.area(t.a.pts)>=G2.area(t.b.pts)||!gen(t.a)?t.a:t.b,drop=keep===t.a?t.b:t.a;
-  keep.pts=m;if(drop.outside!==keep.outside&&!keep.outside)delete keep.outside;V.rooms=V.rooms.filter(r=>r!==drop);
+  keep.pts=m;if(drop.outside!==keep.outside&&!keep.outside)delete keep.outside;V.rooms=V.rooms.filter(r=>r!==drop);if(window.TP)TP.clean(V);
   const [a,b]=t.seg;V.doors=(V.doors||[]).filter(dr=>G2.seg([dr.x,dr.y],a,b).d>V.ppf*.4);
   const U=UP.S(s);for(const kk of Object.keys(U.areas))U.areas[kk]=U.areas[kk].map(x=>x.room===drop.id?{...x,room:keep.id}:x).filter((x,j,L)=>!x.room||L.findIndex(y=>y.room===x.room)===j);
   VE.sel=null;VE.selSet=[];GD.toast(s,"Wall removed. The two rooms are joined");return UP.after(s)}};
@@ -3926,6 +3927,219 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.class
 {const _z=VE.zoomUI;VE.zoomUI=s=>_z(s)+VE.fullBtn()}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-g3s]");if(!t||!UP.body||!UP.body.contains(t))return;const s=FV.S(),f=UP.body.querySelector("#vWidth");if(!s.vec||!f)return;const ft=VE.parseLen(f.value),bw=VE.bbox(s.vec)[2];
  if(ft>=4&&bw>0){UP.snap(s);s.vec.ppf=bw/ft;GD.toast(s,`Scale set: the building is ${FTI(ft)} wide`);UP.after(s)}else{UP.msg="Enter the building's width in feet, like 64 or 64'6.";UP.render(UP.body,s)}});
+
+/* ---------- ve4: rooms stay joined while you fix them ----------
+   Fixing a room never pulls the plan apart:
+   - shared corners and T-junctions are kept as shared points (weld)
+   - dragging a wall moves the whole straight wall; its ends ride along the walls they meet
+   - a corner where a wall meets a straight wall slides along that wall
+   - after step 1 the outside walls are locked (unlock from the drawing's bar)
+   - rooms joined to others are never dragged off by accident
+   - typed wall lengths and room sizes move the neighboring walls too
+   - "Add a room" in step 2 carves the new room out of the room you click */
+const TP={};
+window.TP=TP;TP.tol=V=>Math.max(.75,V.ppf*.1);
+TP.k=p=>Math.round(p[0]*20)+","+Math.round(p[1]*20);
+TP.ek=(a,b)=>{const x=TP.k(a),y=TP.k(b);return x<y?x+"|"+y:y+"|"+x};
+TP.sa=P=>{let a=0;for(let i=0;i<P.length;i++){const q=P[i],r=P[(i+1)%P.length];a+=q[0]*r[1]-r[0]*q[1]}return a/2};
+TP.near=(a,b,t)=>Math.abs(a[0]-b[0])<=t&&Math.abs(a[1]-b[1])<=t;
+/* merge corners that sit on the same spot and add a shared corner wherever a wall ends on another room's wall */
+TP.weld=V=>{if(!V||!V.rooms)return;const t=TP.tol(V),R=V.rooms,P=R.flatMap(r=>r.pts);
+ for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];if(a!==b&&(a[0]!==b[0]||a[1]!==b[1])&&TP.near(a,b,t)){b[0]=a[0];b[1]=a[1]}}
+ for(const r of R){for(let i=0;i<r.pts.length;i++){const a=r.pts[i],b=r.pts[(i+1)%r.pts.length],ka=TP.k(a),kb=TP.k(b),ins=[];
+   const mine=new Set(r.pts.map(TP.k));for(const q of R){if(q===r)continue;for(const v of q.pts){const kv=TP.k(v);if(mine.has(kv)||ins.some(x=>x[2]===kv))continue;const h=G2.seg(v,a,b);if(h.d<=t&&h.t>0&&h.t<1)ins.push([h.t,v,kv])}}
+   if(ins.length){ins.sort((x,y)=>x[0]-y[0]);r.pts.splice(i+1,0,...ins.map(x=>[x[1][0],x[1][1]]));i+=ins.length}}
+  r.pts=r.pts.filter((p,i,A)=>A.length<4||TP.k(p)!==TP.k(A[(i+1)%A.length]))}};
+TP.ecount=V=>{const m=new Map();for(const r of V.rooms)r.pts.forEach((a,i)=>{const k=TP.ek(a,r.pts[(i+1)%r.pts.length]);m.set(k,(m.get(k)||0)+1)});return m};
+TP.joined=(V,r,E)=>r.pts.some((a,i)=>(E.get(TP.ek(a,r.pts[(i+1)%r.pts.length]))||0)>1);
+TP.lock=V=>!!(V&&V.g>=2&&!VE.openOut);
+/* is this wall part of the building's outside walls (and locked)? */
+TP.outer=(V,a,b,E)=>{E=E||TP.ecount(V);if((E.get(TP.ek(a,b))||0)!==1)return false;const ek=TP.ek(a,b),r=V.rooms.find(q=>q.pts.some((p,i)=>TP.ek(p,q.pts[(i+1)%q.pts.length])===ek));return !!(r&&TP.joined(V,r,E))};
+/* everything that sits on a spot: room corners and hallway points */
+TP.at=(V,p,t)=>{const out=[];for(const o of [...V.rooms,...V.halls])o.pts.forEach((q,i)=>{if(TP.near(q,p,t))out.push({o,i})});return out};
+/* every wall end that meets this spot, as unit directions, with whether it's an outside wall */
+TP.arms=(V,p,E)=>{const t=TP.tol(V),out=[];for(const r of V.rooms){const n=r.pts.length;r.pts.forEach((q,i)=>{if(!TP.near(q,p,t))return;for(const nb of [r.pts[(i-1+n)%n],r.pts[(i+1)%n]]){const L=Math.hypot(nb[0]-q[0],nb[1]-q[1]);if(L<1e-6)continue;out.push({u:[(nb[0]-q[0])/L,(nb[1]-q[1])/L],to:nb,L,out:TP.outer(V,q,nb,E),r})}})}return out};
+TP.cross=(u,v)=>u[0]*v[1]-u[1]*v[0];
+TP.simple=P0=>{const P=P0.filter((p,i)=>{const q=P0[(i+1)%P0.length];return Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])>.01}),n=P.length;if(n<3)return false;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;const c=P[j],d=P[(j+1)%n];if(TP.hit(a,b,c,d))return false}}return true};
+TP.hit=(a,b,c,d)=>{const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]),d1=o(c,d,a),d2=o(c,d,b),d3=o(a,b,c),d4=o(a,b,d);return ((d1>1e-9&&d2<-1e-9)||(d1<-1e-9&&d2>1e-9))&&((d3>1e-9&&d4<-1e-9)||(d3<-1e-9&&d4>1e-9))};
+/* doors and windows remember which wall they're on and where along it */
+TP.pinDocs=V=>{const out=[];for(const d of [...(V.doors||[]),...(V.wins||[])]){let b=null;for(const r of V.rooms)r.pts.forEach((a,i)=>{const h=G2.seg([d.x,d.y],a,r.pts[(i+1)%r.pts.length]);if(!b||h.d<b.d)b={d:h.d,r,i,t:h.t}});if(b&&b.d<V.ppf*.6)out.push({d,r:b.r,i:b.i,t:b.t})}return out};
+TP.placeDocs=L=>{for(const x of L){const P=x.r.pts,a=P[x.i],b=P[(x.i+1)%P.length];if(!a||!b)continue;x.d.x=a[0]+(b[0]-a[0])*x.t;x.d.y=a[1]+(b[1]-a[1])*x.t;const an=Math.atan2(b[1]-a[1],b[0]-a[0]);x.d.a=Math.cos(an-(x.d.a||0))<0?an+Math.PI:an}};
+/* a wall that doubles back on itself (after a wall slid past a corner) */
+TP.despike=P=>{let Q=P.slice(),ch=true,g=0;while(ch&&Q.length>3&&g++<200){ch=false;for(let i=0;i<Q.length&&Q.length>3;i++){const a=Q[(i-1+Q.length)%Q.length],p=Q[i],b=Q[(i+1)%Q.length],u=[p[0]-a[0],p[1]-a[1]],v=[b[0]-p[0],b[1]-p[1]],lu=Math.hypot(...u),lv=Math.hypot(...v);
+  if(lu<.01||(lv>.01&&Math.abs(TP.cross(u,v))/(lu*lv)<.01&&u[0]*v[0]+u[1]*v[1]<0)){Q.splice(i,1);ch=true;break}}}return Q};
+/* remove corners that no longer turn and that no other room uses */
+TP.clean=(V,keys)=>{for(const r of V.rooms)r.pts=TP.despike(r.pts);const t=TP.tol(V),use=new Map();for(const r of V.rooms)for(const p of r.pts){const k=TP.k(p);use.set(k,(use.get(k)||0)+1)}
+ for(const r of V.rooms){let i=0;while(r.pts.length>3&&i<r.pts.length){const n=r.pts.length,a=r.pts[(i-1+n)%n],p=r.pts[i],b=r.pts[(i+1)%n],k=TP.k(p);
+  const dup=TP.k(a)===k,flat=!dup&&(use.get(k)||0)<=1&&(!keys||keys.has(k))&&(()=>{const h=G2.seg(p,a,b);return h.d<=t*.6&&h.t>0&&h.t<1})();
+  if(dup||flat){r.pts.splice(i,1);use.set(k,(use.get(k)||1)-1)}else i++}}};
+/* rooms that use any of these spots */
+TP.rooms=(V,keys)=>V.rooms.filter(r=>r.pts.some(p=>keys.has(TP.k(p))));
+
+/* the whole straight wall through edge i of room o; an outside wall carries on across rooms */
+TP.span=(V,o,i,E,full)=>{E=E||TP.ecount(V);const t=TP.tol(V),n=o.pts.length,col=(a,b,c)=>{const h=G2.seg(b,a,c);return h.d<=t*.6&&h.t>0&&h.t<1};
+ let i0=i,i1=(i+1)%n,g=0;while(g++<n&&col(o.pts[(i0-1+n)%n],o.pts[i0],o.pts[i1])&&(i0-1+n)%n!==i1)i0=(i0-1+n)%n;g=0;while(g++<n&&col(o.pts[i0],o.pts[i1],o.pts[(i1+1)%n])&&(i1+1)%n!==i0)i1=(i1+1)%n;
+ let A=[...o.pts[i0]],B=[...o.pts[i1]];const L=Math.hypot(B[0]-A[0],B[1]-A[1]);if(L<1)return null;const u=[(B[0]-A[0])/L,(B[1]-A[1])/L];
+ let ext=false,outer=false;for(let k=i0,g2=0;k!==i1&&g2<n;k=(k+1)%n,g2++){const c=E.get(TP.ek(o.pts[k],o.pts[(k+1)%n]))||0;if(c===1)ext=true;if(TP.outer(V,o.pts[k],o.pts[(k+1)%n],E))outer=true}
+ if(ext||full){const grow=(P,d)=>{for(let g3=0;g3<60;g3++){let nx=null;for(const r of V.rooms)r.pts.forEach((a,j)=>{const b=r.pts[(j+1)%r.pts.length];for(const [p,q] of [[a,b],[b,a]]){if(!TP.near(p,P,t)||(!full&&(E.get(TP.ek(a,b))||0)!==1))continue;const l=Math.hypot(q[0]-p[0],q[1]-p[1]);if(l<1e-6)continue;if((q[0]-p[0])/l*d[0]+(q[1]-p[1])/l*d[1]>.999)nx=q}});if(!nx)return P;P=[...nx]}return P};B=grow(B,u);A=grow(A,[-u[0],-u[1]])}
+ return {A,B,u,L:Math.hypot(B[0]-A[0],B[1]-A[1]),outer,ext}};
+/* ---- plan a wall move: the whole straight wall of room o through edge i ---- */
+TP.planWall=(s,o,i,opt={})=>{const V=s.vec,t=TP.tol(V),E=TP.ecount(V),sp0=TP.span(V,o,i,E,opt.full);if(!sp0)return {err:"short"};const {A,B,u}=sp0,nr=[-u[1],u[0]];
+ const lock=TP.lock(V)&&!opt.nolock;
+ if(sp0.outer&&lock)return {err:"outer"};
+ /* every spot on the wall moves; ends ride along the walls they meet */
+ const spots=new Map();for(const ob of [...V.rooms,...V.halls])ob.pts.forEach(q=>{const h=G2.seg(q,A,B);if(h.d<=t){const k=TP.k(q);if(!spots.has(k))spots.set(k,{p:[...q],end:TP.near(q,A,t)?"A":TP.near(q,B,t)?"B":null})}});
+ for(const sp of spots.values()){sp.v=nr;if(!sp.end){if(lock&&TP.arms(V,sp.p,E).some(a=>a.out))return {err:"pinch"};continue}const out=sp.end==="B"?u:[-u[0],-u[1]],all=TP.arms(V,sp.p,E),arms=all.filter(a=>Math.abs(TP.cross(a.u,u))>.08);sp.out=out;sp.jog=all.some(a=>a.u[0]*out[0]+a.u[1]*out[1]>.98);
+  if(lock){const oa=arms.filter(a=>a.out);if(oa.length){const st=oa.length===2&&Math.abs(TP.cross(oa[0].u,oa[1].u))<.06;if(oa.length>2||(oa.length===2&&!st))return {err:"corner"};sp.v=oa[0].u;sp.rail=oa;continue}}
+  const f=opt.rail&&opt.rail[TP.k(sp.p)];if(f){sp.v=f;continue}
+  if(arms.length){arms.sort((x,y)=>Math.abs(y.u[0]*nr[0]+y.u[1]*nr[1])-Math.abs(x.u[0]*nr[0]+x.u[1]*nr[1]));sp.v=arms[0].u}}
+ /* where the wall line carries on past an end (a long hallway wall), the moving part breaks off with a short new wall */
+ const refs=new Map();for(const sp of spots.values()){const dn=sp.v[0]*nr[0]+sp.v[1]*nr[1];if(Math.abs(dn)<.25){sp.v=nr;sp.f=1}else sp.f=1/dn;if(!sp.jog)continue;const back=[-sp.out[0],-sp.out[1]],R=[];
+  for(const r of V.rooms){const j=r.pts.findIndex(q=>TP.near(q,sp.p,t));if(j<0)continue;const m=r.pts.length,dir=q=>{const L=Math.hypot(q[0]-sp.p[0],q[1]-sp.p[1])||1;return [(q[0]-sp.p[0])/L,(q[1]-sp.p[1])/L]},is=(q,w)=>{const d=dir(q);return d[0]*w[0]+d[1]*w[1]>.98};
+   const pv=r.pts[(j-1+m)%m],nx=r.pts[(j+1)%m],pB=is(pv,back),nB=is(nx,back),pC=is(pv,sp.out),nC=is(nx,sp.out);
+   if((pB&&nC)||(nB&&pC)){const np=[...sp.p];r.pts.splice(pB?j:j+1,0,np);R.push([r,np])}else if(pB||nB)R.push([r,r.pts[j]])}
+  for(const hl of V.halls)hl.pts.forEach(q=>{if(TP.near(q,sp.p,t))R.push([hl,q])});refs.set(sp,R)}
+ for(const sp of spots.values())sp.grp=sp.jog?refs.get(sp).map(([o,q])=>({o,i:o.pts.indexOf(q)})).filter(g=>g.i>=0):TP.at(V,sp.p,t);
+ const keys=new Set(spots.keys()),aff=TP.rooms(V,keys),sg=new Map(aff.map(r=>[r,Math.sign(TP.sa(r.pts))]));
+ /* other walls parallel to this one, to line up with */
+ const lines=[];for(const r of V.rooms)r.pts.forEach((a,j)=>{const b=r.pts[(j+1)%r.pts.length];if(keys.has(TP.k(a))&&keys.has(TP.k(b)))return;const L2=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L2<1)return;if(Math.abs(TP.cross([(b[0]-a[0])/L2,(b[1]-a[1])/L2],u))<.02)lines.push((a[0]-A[0])*nr[0]+(a[1]-A[1])*nr[1])});
+ const PL={A,B,u,n:nr,spots:[...spots.values()],keys,aff,sg,lines,docs:TP.pinDocs(V),last:0,o,i};PL.skip=TP.base(V,aff,PL);return PL};
+/* a change is allowed when no room folds, flips, shrinks to nothing, crosses another room or swallows a corner of one */
+TP.bad=(V,r,Q,o,O,oc)=>{const own=new Set(Q.map(TP.k));for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];for(let j=0;j<O.length;j++)if(TP.hit(a,b,O[j],O[(j+1)%O.length]))return true;
+  if(oc)for(const v of O){const kv=TP.k(v);if(own.has(kv)||!oc.has(kv))continue;const h=G2.seg(v,a,b);if(h.d<TP.tol(V)*1.6&&h.t>.001&&h.t<.999)return true}}
+ for(const v of O){if(own.has(TP.k(v)))continue;if(G2.inside(v,Q)&&!Q.some((a,i)=>G2.seg(v,a,Q[(i+1)%Q.length]).d<.5))return true}return false};
+TP.base=(V,aff,P)=>{const sk=new Set();if(P)P.oc=TP.ocorners(V);for(const r of aff)for(const o of V.rooms)if(o!==r&&(TP.bad(V,r,r.pts,o,o.pts)||TP.bad(V,o,o.pts,r,r.pts)))sk.add(r.id+"|"+o.id);return sk};
+TP.ocorners=V=>{const E=TP.ecount(V),out=new Set();if(!TP.lock(V))return out;for(const r of V.rooms)r.pts.forEach((p,i)=>{const n=r.pts.length,a=r.pts[(i-1+n)%n],b=r.pts[(i+1)%n];if(((E.get(TP.ek(a,p))||0)===1||(E.get(TP.ek(p,b))||0)===1)&&TP.joined(V,r,E))out.add(TP.k(p))});return out};
+TP.valid=(V,P)=>{const min=V.ppf*V.ppf*2,Qs=new Map();for(const r of P.aff){const Q=TP.despike(r.pts);if(!TP.simple(Q)||Math.sign(TP.sa(Q))!==P.sg.get(r)||Math.abs(TP.sa(Q))<min)return false;Qs.set(r,Q)}
+ for(const [r,Q] of Qs)for(const o of V.rooms){if(o===r||P.skip.has(r.id+"|"+o.id))continue;const O=Qs.get(o)||o.pts;if(TP.bad(V,r,Q,o,O,P.oc))return false}return true};
+TP.applyWall=(s,P,dist)=>{const set=d=>{for(const sp of P.spots){const m=sp.v[0]*d*sp.f,k=sp.v[1]*d*sp.f;for(const g of sp.grp)g.o.pts[g.i]=[sp.p[0]+m,sp.p[1]+k]}};
+ const ok=d=>{set(d);return TP.valid(s.vec,P)};
+ if(!ok(dist)){/* stop exactly where the room would fold */let lo=P.last,hi=dist;for(let k=0;k<14;k++){const m=(lo+hi)/2;if(ok(m))lo=m;else hi=m}for(const L of P.lines)if(Math.abs(L-lo)<1.5&&Math.abs(L-P.last)>.05&&ok(L)){lo=L;break}P.last=Math.abs(lo-P.last)<.05?P.last:lo;set(P.last);TP.placeDocs(P.docs);return false}P.last=dist;TP.placeDocs(P.docs);return true};
+/* ---- plan a corner move ---- */
+TP.planCorner=(s,p)=>{const V=s.vec,t=TP.tol(V),E=TP.ecount(V),arms=TP.arms(V,p,E),lock=TP.lock(V),grp=TP.at(V,p,t);
+ const per=new Map();for(const a of arms){if(!per.has(a.r))per.set(a.r,[]);per.get(a.r).push(a)}
+ let rail=null,bad=null;const straight=[],corner=[];for(const [r,L] of per){if(L.length===2&&Math.abs(TP.cross(L[0].u,L[1].u))<.04&&L[0].u[0]*L[1].u[0]+L[0].u[1]*L[1].u[1]<0)straight.push(L);else corner.push(L)}
+ if(lock){const oa=arms.filter(a=>a.out),uq=[];for(const a of oa)if(!uq.some(b=>TP.k(b.to)===TP.k(a.to)))uq.push(a);
+  if(uq.length){if(uq.length===2&&Math.abs(TP.cross(uq[0].u,uq[1].u))<.04)rail={u:uq[0].u,lo:-uq[1].L,hi:uq[0].L,why:"outer"};else bad="outer"}}
+ if(!bad&&straight.length&&corner.length){const L=straight[0],u=L[0].u,r2={u,lo:-L[1].L,hi:L[0].L};
+  for(const S of straight){if(Math.abs(TP.cross(S[0].u,u))>.04){bad="tee";break}const same=S[0].u[0]*u[0]+S[0].u[1]*u[1]>0;r2.hi=Math.min(r2.hi,same?S[0].L:S[1].L);r2.lo=Math.max(r2.lo,same?-S[1].L:-S[0].L)}
+  if(!bad){if(rail&&Math.abs(TP.cross(rail.u,u))>.04)bad="tee";else if(rail){const same=rail.u[0]*u[0]+rail.u[1]*u[1]>0;rail.hi=Math.min(rail.hi,same?r2.hi:-r2.lo);rail.lo=Math.max(rail.lo,same?r2.lo:-r2.hi)}else rail=r2}}
+ if(bad)return {err:bad};
+ const keys=new Set([TP.k(p)]),aff=TP.rooms(V,keys);const PL={p:[...p],grp,rail,keys,aff,sg:new Map(aff.map(r=>[r,Math.sign(TP.sa(r.pts))])),docs:TP.pinDocs(V),last:[...p]};PL.skip=TP.base(V,aff,PL);return PL};
+TP.applyCorner=(s,P,q)=>{const V=s.vec,m=TP.tol(V)*3;if(P.rail){const u=P.rail.u;let d=(q[0]-P.p[0])*u[0]+(q[1]-P.p[1])*u[1];d=Math.max(P.rail.lo+m,Math.min(P.rail.hi-m,d));q=[P.p[0]+u[0]*d,P.p[1]+u[1]*d]}
+ const set=x=>{for(const g of P.grp)g.o.pts[g.i]=[x[0],x[1]]},ok=x=>{set(x);return TP.valid(V,P)};
+ if(!ok(q)){let lo=0,hi=1;const a=P.last,L=t2=>[a[0]+(q[0]-a[0])*t2,a[1]+(q[1]-a[1])*t2];for(let k=0;k<14;k++){const m=(lo+hi)/2;if(ok(L(m)))lo=m;else hi=m}P.last=L(lo);set(P.last);TP.placeDocs(P.docs);return false}P.last=q;TP.placeDocs(P.docs);return true};
+TP.why={outer:"Outside walls are locked so rooms can't pull the building out of shape. To change them, click “🔒 Outside walls” on the drawing to unlock them.",corner:"That wall ends at a corner of the outside walls, so it can't slide. Drag the corner where it meets another wall instead, or unlock the outside walls.",tee:"Walls meet from more than one side here. Drag one of the walls instead.",short:"That wall is too short to move.",pinch:"This wall touches the outside walls partway along, so it can't move while they're locked."};
+
+/* ---- tidy the plan after every change ---- */
+{const _after=UP.after;UP.after=s=>{if(s.vec&&s.base==="vec"&&s.vec.rooms&&s.vec.rooms.length>1)TP.weld(s.vec);_after(s)}}
+
+/* ---- the select tool: walls and corners ---- */
+{const _ha=VE.handleAt;VE.handleAt=(s,p)=>{const h=_ha(s,p);if(h&&h.k==="scale"&&!TP.closedSel(s))return null;return h}}
+TP.closedSel=s=>{const V=s.vec,O=VE.sels(s).filter(o=>V.rooms.includes(o));if(!O.length)return true;const inK=new Set(O.flatMap(o=>o.pts.map(TP.k)));return V.rooms.every(r=>O.includes(r)||!r.pts.some(p=>inK.has(TP.k(p))))};
+/* a wall or corner under the pointer: any room, not just the selected one, so walls can be grabbed directly */
+TP.pick=(s,p)=>{const V=s.vec,px=VE.px(s)*TP.coarse();let best=null;
+ for(const r of V.rooms)r.pts.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<9*px&&(!best||best.k!=="v"||d<best.d))best={k:"v",o:r,i,d}});
+ if(best)return best;
+ for(const r of V.rooms)r.pts.forEach((a,i)=>{const b=r.pts[(i+1)%r.pts.length],h=G2.seg(p,a,b),L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(h.d<6*px&&h.t*L>7*px&&(1-h.t)*L>7*px&&(!best||h.d<best.d-.01))best={k:"e",o:r,i,d:h.d}});
+ if(!best)return null;const E=TP.ecount(V),ek=TP.ek(best.o.pts[best.i],best.o.pts[(best.i+1)%best.o.pts.length]),sel=VE.sels(s),C=[];
+ for(const r of V.rooms)r.pts.forEach((a,i)=>{if(TP.ek(a,r.pts[(i+1)%r.pts.length])===ek)C.push({k:"e",o:r,i,d:best.d})});
+ let pick=C.find(c=>sel.includes(c.o));const full=!pick;pick=pick||best;pick.full=full;pick.span=TP.span(V,pick.o,pick.i,E,full);return pick};
+{const _down=VE.down;VE.down=(e,s,p,sv)=>{const V=s.vec;
+ if(VE.tool==="select"&&V&&V.rooms&&!(e.button===1||VE.space)&&!(e.target.closest&&e.target.closest("[data-vedge]"))){
+  const hs=VE.handleAt(s,p);if(hs&&hs.k==="scale")return _down(e,s,p,sv);
+  const dr=[...(V.doors||[]),...(V.wins||[])].find(q=>Math.hypot(q.x-p[0],q.y-p[1])<Math.max(12*VE.px(s),(q.w||3)*V.ppf*.5));
+  const h=dr?null:TP.pick(s,p),now=Date.now(),L=TP.lastClick;TP.lastClick={t:now,p};
+  if(h&&h.k==="e"&&L&&now-L.t<380&&Math.hypot(L.p[0]-p[0],L.p[1]-p[1])<10*VE.px(s)){TP.lastClick=null;VE.dbl(s,p);GD.toast(s,"Corner added. Drag it to bend the wall.");return}
+  if(h){TP.weld(V);const h2=TP.pick(s,p)||h;
+   if(h2.k==="v"){const P=TP.planCorner(s,h2.o.pts[h2.i]);if(P.err){GD.toast(s,TP.why[P.err]);VE.req(s);return}UP.snap(s);VE.drag={k:"v4",P,start:p,moved:false,o:h2.o,i:h2.i};VE.sel=h2.o.id;VE.selSet=[];sv.setPointerCapture&&sv.setPointerCapture(e.pointerId);VE.lastDown=null;return}
+   const P=TP.planWall(s,h2.o,h2.i,{full:h2.full});if(P.err){GD.toast(s,TP.why[P.err]);VE.req(s);return}UP.snap(s);VE.drag={k:"e4",P,start:p,moved:false,dist:0};VE.sel=h2.o.id;VE.selSet=[];sv.setPointerCapture&&sv.setPointerCapture(e.pointerId);VE.lastDown=null;return}}
+ return _down(e,s,p,sv)}}
+{const _move=VE.move;VE.move=(e,s,p)=>{const d2=VE.drag,V=s.vec;
+ if(d2&&d2.k==="v4"){const px=VE.px(s);if(!d2.moved&&Math.hypot(p[0]-d2.start[0],p[1]-d2.start[1])<4*px)return;const free=VE.free||e.altKey;
+  let q=free?p:VE.snap(s,p,null,{skipPt:d2.P.p,noAngle:true});if(d2.P.rail&&!free){const u=d2.P.rail.u,gs=V.ppf/2;let d=(p[0]-d2.P.p[0])*u[0]+(p[1]-d2.P.p[1])*u[1];d=Math.round(d/gs)*gs;q=[d2.P.p[0]+u[0]*d,d2.P.p[1]+u[1]*d]}
+  if(!TP.applyCorner(s,d2.P,q))d2.blocked=true;d2.moved=true;return VE.req(s)}
+ if(d2&&d2.k==="e4"){const px=VE.px(s),P=d2.P;let dist=(p[0]-d2.start[0])*P.n[0]+(p[1]-d2.start[1])*P.n[1];if(!d2.moved&&Math.abs(dist)<3*px)return;
+  VE.guides=[];if(!(VE.free||e.altKey)){let best=null;for(const L of P.lines)if(Math.abs(L-dist)<7*px&&(!best||Math.abs(L-dist)<Math.abs(best-dist)))best=L;if(best!==null){dist=best;const c=[P.A[0]+P.n[0]*dist,P.A[1]+P.n[1]*dist];VE.guides=[[[c[0]-P.u[0]*4000,c[1]-P.u[1]*4000],[c[0]+P.u[0]*4000,c[1]+P.u[1]*4000]]]}else{const gs=V.ppf/2;dist=Math.round(dist/gs)*gs}}
+  if(!TP.applyWall(s,P,dist))d2.blocked=true;d2.dist=P.last;d2.moved=true;return VE.req(s)}
+ if(d2&&d2.k==="m"){if(d2.stuck)return;const px=VE.px(s);if(!d2.moved&&Math.hypot(p[0]-d2.start[0],p[1]-d2.start[1])<5*px)return;
+  if(d2.stuck===undefined){const O=d2.O.filter(o=>V.rooms.includes(o)||V.halls.includes(o));d2.stuck=O.length>0&&!TP.closedSel(s);if(d2.stuck){GD.toast(s,"This room shares walls with other rooms, so it stays in place. Drag one of its walls or corners to reshape it.");return VE.req(s)}}}
+ if(!d2&&VE.tool==="select"&&V&&V.rooms){const r=_move(e,s,p),h=TP.pick(s,p),sv=UP.body&&UP.body.querySelector("#upSvg svg");VE.hoverP=p;VE.hoverH=null;VE.hoverL=null;VE.hoverW=null;VE.hoverV=h&&h.k==="v"?h:null;
+  if(sv&&h){let c="move",lockd=false;if(h.k==="e"){const a=h.o.pts[h.i],b=h.o.pts[(h.i+1)%h.o.pts.length];lockd=TP.lock(V)&&!!(h.span&&h.span.outer);c=lockd?"not-allowed":Math.abs(b[0]-a[0])>Math.abs(b[1]-a[1])?"ns-resize":"ew-resize"}else{const a=h.o.pts[h.i];lockd=TP.lock(V)&&TP.arms(V,a).some(x=>x.out)&&!TP.planCorner(s,a).rail;c=lockd?"not-allowed":"move"}VE.hoverLock=lockd;VE.hoverW=null;if(h.k==="e"){if(lockd)VE.hoverL=h;else VE.hoverW=h}sv.style.cursor=c}else{VE.hoverLock=false}
+  VE.req(s);return r}
+ return _move(e,s,p)}}
+{const _up=VE.up;VE.up=(e,s)=>{const d2=VE.drag;
+ if(d2&&(d2.k==="v4"||d2.k==="e4")){VE.drag=null;VE.snapPt=null;VE.guides=[];
+  if(!d2.moved||(d2.k==="e4"&&!d2.P.last)||(d2.k==="v4"&&TP.near(d2.P.last,d2.P.p,.01))){if(d2.k==="e4")TP.applyWall(s,d2.P,0);TP.clean(s.vec,new Set());UP.hist.pop();if(d2.blocked)GD.toast(s,"That would fold a room over itself, so it stopped there.");UP.render(UP.body,s);return}
+  TP.clean(s.vec,d2.k==="v4"?new Set([TP.k(d2.P.last)]):new Set(d2.P.spots.map(sp=>TP.k(sp.grp[0]?sp.grp[0].o.pts[sp.grp[0].i]:sp.p))));
+  GD.toast(s,d2.k==="e4"?`Wall moved ${FTI(Math.abs(d2.P.last)/s.vec.ppf)}${d2.blocked?" (it stopped where a room would fold over)":""}`:d2.P.rail?"Corner slid along the wall":"Corner moved");UP.after(s);return}
+ if(d2&&d2.k==="m"&&d2.stuck){VE.drag=null;UP.hist.pop();UP.render(UP.body,s);return}
+ return _up(e,s)}}
+/* hover feedback: the wall that will move, locked walls in gray, the rail a corner will slide on */
+{const _ov=VE.overlay;VE.overlay=s=>{let g=_ov(s);const V=s.vec,px=VE.px(s);
+ if(VE.tool==="select"&&!VE.drag&&VE.hoverL&&VE.hoverP){const q=VE.hoverP;g+=`<g pointer-events="none"><rect x="${q[0]+12*px}" y="${q[1]-30*px}" width="${132*px}" height="${22*px}" rx="${6*px}" fill="#4b5563"/><text x="${q[0]+78*px}" y="${q[1]-14.5*px}" font-size="${12*px}" text-anchor="middle" fill="#fff">Outside wall · locked</text></g>`}
+ if(VE.tool==="select"&&!VE.drag&&(VE.hoverL||VE.hoverW)){const h=VE.hoverL||VE.hoverW,sp=h.span,a=sp?sp.A:h.o.pts[h.i],b=sp?sp.B:h.o.pts[(h.i+1)%h.o.pts.length];if(!VE.hoverL)g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#0a7c59" stroke-width="${6*px}" stroke-linecap="round" opacity=".45"/>`;else g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#8a8f98" stroke-width="${6*px}" stroke-linecap="round" opacity=".5"/>`}
+ if(VE.tool==="select"&&!VE.drag&&VE.hoverV){const q=VE.hoverV.o.pts[VE.hoverV.i];g+=`<circle cx="${q[0]}" cy="${q[1]}" r="${6*px}" fill="#fff" stroke="${VE.hoverLock?"#8a8f98":"#0a7c59"}" stroke-width="${2*px}"/>`}
+ const d=VE.drag;if(d&&d.k==="e4"){const P=d.P,a=[P.A[0]+P.n[0]*P.last,P.A[1]+P.n[1]*P.last],b=[P.B[0]+P.n[0]*P.last,P.B[1]+P.n[1]*P.last];g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#0a7c59" stroke-width="${5*px}" stroke-linecap="round" opacity=".5"/><g><rect x="${d.start[0]+14*px}" y="${d.start[1]-34*px}" width="${92*px}" height="${22*px}" rx="${6*px}" fill="#0a7c59"/><text x="${d.start[0]+60*px}" y="${d.start[1]-18.5*px}" font-size="${12.5*px}" text-anchor="middle" fill="#fff">${P.last>=0?"+":"−"}${FTI(Math.abs(P.last)/V.ppf)}</text></g>`}
+ if(d&&d.k==="v4"&&d.P.rail){const P=d.P,u=P.rail.u,a=[P.p[0]+u[0]*P.rail.lo,P.p[1]+u[1]*P.rail.lo],b=[P.p[0]+u[0]*P.rail.hi,P.p[1]+u[1]*P.rail.hi];g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#e8710a" stroke-width="${2*px}" stroke-dasharray="${5*px} ${4*px}"/>`}
+ if(d&&d.k==="v4"){const q=d.P.last;g+=`<circle cx="${q[0]}" cy="${q[1]}" r="${6*px}" fill="#0a7c59"/>`}
+ return g}}
+
+/* ---- typed lengths and sizes move the neighboring walls too ---- */
+VE.setEdge=(s,o,i,ft)=>{const V=s.vec,a0=[...o.pts[i]],b0=[...o.pts[(i+1)%o.pts.length]],L=Math.hypot(b0[0]-a0[0],b0[1]-a0[1]);if(!(ft>0)||L<1)return;
+ TP.weld(V);const t=TP.tol(V),ib=o.pts.findIndex(p=>TP.near(p,b0,t)),ia=o.pts.findIndex(p=>TP.near(p,a0,t));if(ib<0||ia<0)return;const u=[(b0[0]-a0[0])/L,(b0[1]-a0[1])/L],dl=ft*V.ppf-L;
+ const tryEnd=(idx,sign,end)=>{const n=o.pts.length,ei=sign>0?idx:(idx-1+n)%n,P=TP.planWall(s,o,ei,{rail:{[TP.k(end)]:sign>0?u:[-u[0],-u[1]]}});if(P.err)return P.err;
+  const v=sign>0?u:[-u[0],-u[1]],dn=v[0]*P.n[0]+v[1]*P.n[1];if(Math.abs(dn)<.25)return "short";if(!TP.applyWall(s,P,dl*dn)||Math.abs(P.last-dl*dn)>.5){TP.applyWall(s,P,0);TP.clean(V,new Set());return "fold"}TP.clean(V,P.keys);return null};
+ UP.snap(s);const e1=tryEnd(ib,1,b0);if(!e1){UP.msg="";return UP.after(s)}const e2=tryEnd(ia,-1,a0);if(!e2){UP.msg="";return UP.after(s)}
+ UP.hist.pop();UP.msg=e1==="outer"||e2==="outer"||e1==="corner"||e2==="corner"?"Both ends of this wall are held by the outside walls. Unlock the outside walls on the drawing to change it.":e1==="fold"||e2==="fold"?"That length would fold a room over itself.":"This wall can't be set to that length here. Drag its corners instead.";UP.render(UP.body,s)};
+VE.setWH=(s,o,W,H)=>{const V=s.vec;TP.weld(V);const xs=o.pts.map(p=>p[0]),ys=o.pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),t=TP.tol(V);let msg="";UP.snap(s);let any=false;
+ const go=(ax,want)=>{if(!(want>0))return;const cur=ax==="x"?x1-x0:y1-y0,dl=want*V.ppf-cur;if(Math.abs(dl)<.5)return;
+  const pick=hi=>{let best=-1,bl=0;o.pts.forEach((a,i)=>{const b=o.pts[(i+1)%o.pts.length],c=ax==="x"?[a[0],b[0]]:[a[1],b[1]],ref=ax==="x"?(hi?x1:x0):(hi?y1:y0);if(Math.abs(c[0]-ref)<t&&Math.abs(c[1]-ref)<t){const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L>bl){bl=L;best=i}}});return best};
+  for(const hi of [true,false]){const ei=pick(hi);if(ei<0)continue;const P=TP.planWall(s,o,ei);if(P.err){msg=TP.why[P.err];continue}const dir=ax==="x"?[hi?1:-1,0]:[0,hi?1:-1],dn=dir[0]*P.n[0]+dir[1]*P.n[1];if(Math.abs(dn)<.5)continue;
+   if(TP.applyWall(s,P,dl*dn)&&Math.abs(P.last-dl*dn)<.5){TP.clean(V,P.keys);any=true;msg="";return}TP.applyWall(s,P,0);TP.clean(V,new Set());msg="That size would fold a room over itself."}};
+ go("x",W);go("y",H);if(!any){UP.hist.pop();UP.msg=msg||"That size can't be set here.";return UP.render(UP.body,s)}UP.msg=msg;UP.after(s)};
+/* arrow keys only move rooms that stand on their own */
+{const _n=VE.nudge;VE.nudge=(s,dx,dy)=>{if(!TP.closedSel(s)){GD.toast(s,"This room shares walls with other rooms, so arrow keys don't move it. Drag a wall or corner instead.");return VE.req(s)}return _n(s,dx,dy)}}
+
+/* ---- Add a room (step 2): carve it out of the room you click, against the nearest wall ---- */
+TP.carve=(s,p)=>{const V=s.vec;if(!VE.tpl)return null;const host=[...V.rooms].reverse().find(q=>G2.inside(p,q.pts));if(!host)return null;let w=VE.tpl.w*V.ppf,h=VE.tpl.h*V.ppf;if(VE.tplRot)[w,h]=[h,w];
+ const t=TP.tol(V),n=host.pts.length;let best=null;host.pts.forEach((a,i)=>{const b=host.pts[(i+1)%n],hz=Math.abs(a[1]-b[1])<t,vt=Math.abs(a[0]-b[0])<t;if(!hz&&!vt)return;const H2=G2.seg(p,a,b);if(!best||H2.d<best.d)best={d:H2.d,a,b,hz,i}});if(!best)return null;
+ const {a,b,hz}=best,ax=hz?0:1,bx=1-ax,lo=Math.min(a[ax],b[ax]),hi=Math.max(a[ax],b[ax]),len=hz?w:h,dep=hz?h:w,wall=a[bx],sg=p[bx]>wall?1:-1;if(hi-lo<len*.6)return null;
+ let s0=Math.max(lo,Math.min(hi-len,p[ax]-len/2)),s1=s0+len;const near=Math.min(len*.5,V.ppf*6);let cl=false,cr=false;if(s0-lo<near){s0=lo;s1=lo+len;cl=true}if(hi-s1<near){s1=hi;s0=Math.max(lo,hi-len);cr=true;if(s0===lo)cl=true}
+ const f=wall+sg*dep,P=(u,v)=>ax===0?[u,v]:[v,u];
+ const path=cl&&cr?[P(s0,f),P(s1,f)]:cl?[P(s0,f),P(s1,f),P(s1,wall)]:cr?[P(s0,wall),P(s0,f),P(s1,f)]:[P(s0,wall),P(s0,f),P(s1,f),P(s1,wall)];
+ const rect=[P(s0,wall),P(s1,wall),P(s1,f),P(s0,f)];if(!rect.every(q=>G2.inside(q,host.pts)||host.pts.some((c,j)=>G2.seg(q,c,host.pts[(j+1)%n]).d<t)))return null;
+ const c=[(rect[0][0]+rect[2][0])/2,(rect[0][1]+rect[2][1])/2];return {host,path,rect,c}};
+{const _tp=VE.tplPts;VE.tplPts=(s,p)=>{if(s.vec&&s.vec.g>=2){const c=TP.carve(s,p);if(c)return c.rect}return _tp(s,p)}}
+{const _down=VE.down;VE.down=(e,s,p,sv)=>{if(VE.tool==="tpl"&&VE.tpl&&s.vec&&s.vec.g>=2&&!(e.button===1||VE.space)){const c=TP.carve(s,p);
+  if(!c){UP.msg="Click inside a room, near the wall the new room should sit against.";return UP.render(UP.body,s)}
+  const name=VE.newName(s,VE.tpl.n),hn=c.host.name,before=s.vec.rooms.length;if(!VE.doSplitPath(s,c.path)){UP.msg="There isn't room for that here. Try a smaller room or another spot.";return UP.render(UP.body,s)}
+  const V=s.vec,nr=V.rooms[V.rooms.length-1],host=V.rooms.find(r=>r.id===c.host.id);if(V.rooms.length>before&&host){const inNew=G2.inside(c.c,nr.pts);if(inNew){nr.name=name}else{host.name=name;nr.name=hn}VE.sel=inNew?nr.id:host.id}
+  UP.msg="";GD.toast(s,`${name} added. Drag its walls to fit.`);VE.tool="select";return UP.after(s)}
+ return _down(e,s,p,sv)}}
+
+/* a split wall that's almost straight up/down or across is made exactly square */
+TP.orthEnd=(prev,w)=>{const a=w.r.pts[w.i],b=w.r.pts[(w.i+1)%w.r.pts.length],dx=w.x[0]-prev[0],dy=w.x[1]-prev[1];
+ const hitX=x=>{if(Math.abs(b[0]-a[0])<1e-6)return null;const t=(x-a[0])/(b[0]-a[0]);return t>=0&&t<=1?[x,a[1]+(b[1]-a[1])*t]:null},hitY=y=>{if(Math.abs(b[1]-a[1])<1e-6)return null;const t=(y-a[1])/(b[1]-a[1]);return t>=0&&t<=1?[a[0]+(b[0]-a[0])*t,y]:null};
+ if(Math.abs(dx)<Math.abs(dy)*.12)return hitX(prev[0]);if(Math.abs(dy)<Math.abs(dx)*.12)return hitY(prev[1]);return null};
+/* the remaining space keeps a placeholder name once rooms are split off it */
+{const _after=UP.after;UP.after=s=>{const V=s.vec;if(V&&V.g>=2&&V.rooms&&V.rooms.length>1)for(const r of V.rooms)if(r.name==="Building outline")r.name="Open space";_after(s)}}
+/* doors and windows slide along the walls instead of floating off them */
+{const _move=VE.move;VE.move=(e,s,p)=>{const d2=VE.drag,V=s.vec;if(d2&&d2.k==="m"&&d2.O&&d2.O.length===1&&V&&[...(V.doors||[]),...(V.wins||[])].includes(d2.O[0])){const o=d2.O[0],ed=VE.edge(s,p);
+  if(ed&&ed.d<40*VE.px(s)){const flip=Math.cos(ed.a-(o.a||0))<0;o.x=ed.x[0];o.y=ed.x[1];o.a=flip?ed.a+Math.PI:ed.a;d2.moved=true}return VE.req(s)}return _move(e,s,p)}}
+/* deleting a room in step 2 or later gives its space to the neighbor it shares the most wall with */
+{const _del=VE.del;VE.del=s=>{const V=s.vec,O=VE.sels(s);if(!(V&&V.g>=2&&O.length===1&&V.rooms.includes(O[0])))return _del(s);const r=O[0];TP.weld(V);
+ const E=new Map();r.pts.forEach((a,i)=>E.set(TP.ek(a,r.pts[(i+1)%r.pts.length]),Math.hypot(r.pts[(i+1)%r.pts.length][0]-a[0],r.pts[(i+1)%r.pts.length][1]-a[1])));
+ let best=null,bl=0;for(const q of V.rooms){if(q===r)continue;let L=0;q.pts.forEach((a,i)=>{const k=TP.ek(a,q.pts[(i+1)%q.pts.length]);if(E.has(k))L+=E.get(k)});if(L>bl){bl=L;best=q}}
+ if(!best)return _del(s);UP.snap(s);const m=GD.merge(best,r);if(!m){UP.hist.pop();return _del(s)}best.pts=m;V.rooms=V.rooms.filter(q=>q!==r);
+ const keep=new Set(best.pts.map(TP.k));V.doors=(V.doors||[]).filter(d=>!(G2.inside([d.x,d.y],best.pts)&&!best.pts.some((a,i)=>G2.seg([d.x,d.y],a,best.pts[(i+1)%best.pts.length]).d<V.ppf*.6)));
+ TP.clean(V);VE.sel=best.id;VE.selSet=[];GD.toast(s,`${r.name} removed. Its space is now part of ${best.name}.`);UP.after(s)}}
+/* bigger targets for fingers */
+TP.coarse=()=>window.matchMedia&&matchMedia("(pointer:coarse)").matches?2:1;
+/* ---- the lock button on the drawing ---- */
+{const _bar=GD.bar;GD.bar=s=>{const V=s.vec;let h=_bar(s);if(V&&V.g>=2&&V.rooms.length>1)h=h.replace(/(<div class="gbar2">)/,`$1<button type="button" data-g4="lock" class="${VE.openOut?"":"on2"}" title="${VE.openOut?"Outside walls can be moved":"Outside walls stay put while you fix rooms"}">${VE.openOut?"🔓 Outside walls open":"🔒 Outside walls"}</button>`);return h}}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-g4]");if(!t||!UP.body||!UP.body.contains(t))return;e.stopPropagation();const s=FV.S();if(!s.vec)return;VE.openOut=!VE.openOut;GD.toast(s,VE.openOut?"Outside walls unlocked. Drag them to fix the outline, then lock them again.":"Outside walls locked.");UP.render(UP.body,s)},true);
+document.addEventListener("click",e=>{const t=e.target.closest("[data-gstep]");if(t&&UP.body&&UP.body.contains(t))VE.openOut=false},true);
 
 /* ---------- the Floor plan view ---------- */
 const TABS=[["layout","Layout"],["fire","Fire evacuation"],["cool","Protected space"],["add","Additional residents"],["fam","Family sheltering"]];
