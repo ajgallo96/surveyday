@@ -642,7 +642,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 .remlist{list-style:none;margin:12px 0 0;padding:0}.remlist li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}.remlist span{color:var(--mut)}
 
 /* start from records + guided drafting */
-.bstart{text-align:left;padding:26px}.bstart h3{margin:0 0 4px}.bopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 6px}
+.bstart{text-align:left;padding:26px}.bback{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;margin:0 0 16px;border-radius:12px;background:color-mix(in srgb,var(--g) 10%,transparent);font-size:14.5px}.bstart h3{margin:0 0 4px}.bopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 6px}
 .bopt{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}.bopt h4{margin:0;font-size:16px}.bopt p{margin:0;font-size:14px;color:var(--mut);flex:1}.bopt .btn{align-self:flex-start}
 .bopt .btn{align-self:stretch;text-align:center;justify-content:center}.bopt.main{border-color:var(--g);box-shadow:0 0 0 1px var(--g) inset}
 @media(max-width:760px){.bopts{grid-template-columns:1fr}}
@@ -3045,7 +3045,7 @@ UP.planSide=s=>{const V=s.vec&&s.base==="vec"?s.vec:null;
   <p class="hint" style="margin:10px 0 0"><b>Redraw</b> makes a new drawing you can edit. <b>Clean up</b> keeps your own plan: whiter paper, darker lines, small breaks filled${s.orig?". <button type=\"button\" class=\"link\" data-upact=\"restore\">Restore the original</button>":""}.</p>
   <label class="polink"><input type="checkbox" id="polInk" ${UP.keepInk?"":"checked"}> Remove colored pen marks and notes</label>
   <p class="hint" id="polMsg" style="margin:8px 0 0">${esc(UP.msg||"")}</p>
-  <div class="uprow" style="margin-top:14px"><button type="button" class="mk" data-upact="rotate">Rotate</button><label class="mk" for="upFile2">Replace plan</label><input type="file" id="upFile2" accept="image/*,application/pdf,.pdf" hidden><button type="button" class="mk" data-uptab="layout">Use it as is</button></div></div>`}
+  <div class="uprow" style="margin-top:14px"><button type="button" class="mk" data-upact="rotate">Rotate</button><label class="mk" for="upFile2">Replace plan</label><input type="file" id="upFile2" accept="image/*,application/pdf,.pdf" hidden><button type="button" class="mk" data-uptab="layout">Use it as is</button></div><p style="margin:12px 0 0"><button type="button" class="link" data-upact="restart">Start a different way</button></p></div>`}
  const sel=VE.sel&&(V.rooms.find(r=>r.id===VE.sel)||V.halls.find(h=>h.id===VE.sel)),isHall=sel&&V.halls.includes(sel),total=Math.round(V.rooms.reduce((t,r)=>t+G2.area(r.pts),0)/(V.ppf*V.ppf)),liv=+D().livArea||0;
  const T=(k,l,h)=>`<button type="button" class="mk${VE.tool===k?" on":""}" data-vtool="${k}" title="${esc(h)}">${l}</button>`;
  const unnamed=V.rooms.filter(r=>/^Room \d+$/.test(r.name)).length;
@@ -3059,7 +3059,7 @@ UP.planSide=s=>{const V=s.vec&&s.base==="vec"?s.vec:null;
   <div class="uprow" style="margin-top:10px"><button type="button" class="mk" data-upact="undo" ${UP.hist.length?"":"disabled"}>Undo</button>${s.img?`<button type="button" class="mk${V.under?" on":""}" data-vact="under">Original underneath</button><button type="button" class="mk" data-vact="useimg">Use the original instead</button>`:""}<button type="button" class="mk${VE.free?" on":""}" data-vact="free" title="Turn snapping off for freehand angles">Snap ${VE.free?"off":"on"}</button></div>
   <button type="button" class="btn" style="margin-top:12px" data-uptab="layout">Next: Mark up</button></div>`};
 VE.bbox=V=>{const P=[...V.rooms,...V.halls].flatMap(q=>q.pts);if(!P.length)return [0,0,0,0];const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);return [Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)]};
-UP.render=(body,s)=>{UP.body=body;UP.S(s);
+UP.render=(body,s)=>{UP.body=body;UP.S(s);if(s.prev&&UP.has(s)){delete s.prev;A.save()}
  if(!UP.has(s)){body.innerHTML=UP.start(s);return}
  if(UP.tab==="plan"&&s.base==="vec"&&!s.vec)vecNew(s);
  const isPlan=UP.tab==="plan",isVec=isPlan&&s.base==="vec"&&s.vec;
@@ -3069,7 +3069,8 @@ UP.render=(body,s)=>{UP.body=body;UP.S(s);
  UP.paint(s)};
 UP.start=s=>{const d=D(),c=A.CTY&&A.CTY(),pcn=String(d.parcel||"").replace(/\D/g,""),rec=d.county==="Palm Beach"&&pcn.length===17?`https://pbcpao.gov/Property/Details?parcelId=${pcn}`:c&&c.pa||"";
  const R=BLD.res,res=BLD.busy?`<div class="bres"><p class="hint"><span class="spin" aria-hidden="true"></span> ${esc(BLD.msg)}</p></div>`:R&&R.length?`<div class="bres"><div class="bresh"><h4>Found ${R.length} starting point${R.length>1?"s":""}</h4><button type="button" class="link" data-bld="close">Close</button></div>${R.map((o,i)=>`<div class="bcard">${BLD.mini(o)}<div><b>${esc(o.title)}</b><p class="hint">${esc(o.sub)}</p><small>${esc(o.src)}</small></div><button type="button" class="btn sm" data-bld="${i}">Use this</button></div>`).join("")}<p class="hint">You get the outside walls${R.some(o=>o.k==="sketch")?" (porches and garages shaded)":""}. Next you divide it into rooms. Check every measurement against the building.</p></div>`:BLD.msg?`<div class="bres"><p class="hint">${esc(BLD.msg)}</p></div>`:"";
- return `<div class="updrop card bstart" id="upDrop"><h3>Start your floor plan</h3><p class="hint">Begin from public records, draw it step by step, or upload a plan you already have. Everything stays in this browser.</p>
+ const back=s.prev?`<div class="bback"><span>Your earlier floor plan is saved.</span><button type="button" class="btn ghost sm" data-upact="back">Go back to it</button></div>`:"";
+ return `<div class="updrop card bstart" id="upDrop">${back}<h3>Start your floor plan</h3><p class="hint">Begin from public records, draw it step by step, or upload a plan you already have. Everything stays in this browser.</p>
  <div class="bopts"><div class="bopt main"><h4>Find my building</h4><p>${d.lat?`We check public records for ${esc(d.addr||"your address")}: the county appraiser's building sketch where we can read it, and the building outline from aerial imagery.`:"Look up your facility's address on the Overview first. Then we can find the building in public records."}</p><button type="button" class="btn" data-bld="find" ${d.lat&&!BLD.busy?"":"disabled"}>Find my building</button></div>
  <div class="bopt"><h4>Draw it step by step</h4><p>Trace the outside walls, divide them into rooms, then add doors. No drafting experience needed.</p><button type="button" class="btn ghost" data-upact="draw">Start drawing</button></div>
  <div class="bopt"><h4>Upload a plan</h4><p>A licensing floor plan, architect's drawing, appraiser sketch, permit drawing or a listing's floor plan image.</p><label class="btn ghost" for="upFile">Upload a plan</label><input type="file" id="upFile" accept="image/*,application/pdf,.pdf" hidden></div></div>
@@ -3099,6 +3100,9 @@ function bindUpload(el){
   if(t.dataset.upact==="hallEnd"){const U=UP.S(s);if(UP.hallCur!==null&&U.hall[UP.hallCur]&&U.hall[UP.hallCur].length<2)U.hall.splice(UP.hallCur,1);UP.hallCur=null;A.save();UP.render(UP.body,s);return}
   if(t.dataset.upact==="undo"){UP.hallCur=null;VE.cur=null;UP.undo(s);return}
   if(t.dataset.upact==="rotate"){await upRotate(s);UP.after(s);return}
+  if(t.dataset.upact==="restart"){if(!confirm("Go back to choose how to start your floor plan? Your current plan is kept, and you can come back to it from that page."))return;
+   s.prev=JSON.stringify({vec:s.vec||null,img:s.img||null,base:s.base||null,iw:s.iw,ih:s.ih,up:s.up||null,q:s.q||null,orig:s.orig||null});s.vec=null;s.img=null;s.base=null;s.orig=null;UP.hist=[];VE.cur=null;VE.split=null;VE.sel=null;VE.view=null;BLD.res=null;BLD.msg="";UP.msg="";UP.tab="plan";A.save();UP.render(UP.body,s);return}
+  if(t.dataset.upact==="back"){try{const o=JSON.parse(s.prev);Object.assign(s,o);delete s.prev;VE.fitted=false;UP.tab="plan";A.save();UP.after(s)}catch(e){}return}
   if(t.dataset.upact==="draw"){vecNew(s);s.vec.g=1;VE.tool="room";VE.view=null;UP.tab="plan";UP.after(s);return}
   if(t.dataset.upact==="clean"){t.disabled=true;const m=UP.body.querySelector("#polMsg");if(m)m.textContent="Cleaning up the scan…";
    try{const r=await cleanScan(s,{ink:!UP.keepInk});if(!s.orig)s.orig=s.img;s.img=r.src;s.q=Object.assign({},s.q||{},{low:false});UP.msg="Cleaned up. Polish again, redraw it, or use it as is.";A.save();UP.after(s)}catch(err){UP.msg=err.message||"Couldn't clean up this plan.";t.disabled=false;UP.render(UP.body,s)}return}
@@ -3434,7 +3438,7 @@ UP.planSide=s=>{const V=s.vec&&s.base==="vec"?s.vec:null;
   <p class="hint" style="margin:10px 0 0"><b>Redraw</b> makes a new drawing you can edit. <b>Clean up</b> keeps your own plan: whiter paper, darker lines, small breaks filled${s.orig?". <button type=\"button\" class=\"link\" data-upact=\"restore\">Restore the original</button>":""}.</p>
   <label class="polink"><input type="checkbox" id="polInk" ${UP.keepInk?"":"checked"}> Remove colored pen marks and notes</label>
   <p class="hint" id="polMsg" style="margin:8px 0 0">${esc(UP.msg||"")}</p>
-  <div class="uprow" style="margin-top:14px"><button type="button" class="mk" data-upact="rotate">Rotate</button><label class="mk" for="upFile2">Replace plan</label><input type="file" id="upFile2" accept="image/*,application/pdf,.pdf" hidden><button type="button" class="mk" data-uptab="layout">Use it as is</button></div></div>`}
+  <div class="uprow" style="margin-top:14px"><button type="button" class="mk" data-upact="rotate">Rotate</button><label class="mk" for="upFile2">Replace plan</label><input type="file" id="upFile2" accept="image/*,application/pdf,.pdf" hidden><button type="button" class="mk" data-uptab="layout">Use it as is</button></div><p style="margin:12px 0 0"><button type="button" class="link" data-upact="restart">Start a different way</button></p></div>`}
  const O=VE.sels(s),one=O.length===1?O[0]:null,isRoom=one&&V.rooms.includes(one),isHall=one&&V.halls.includes(one),isDoor=one&&(V.doors||[]).includes(one),isWin=one&&(V.wins||[]).includes(one);
  const total=Math.round(V.rooms.reduce((t,r)=>t+G2.area(r.pts),0)/(V.ppf*V.ppf)),liv=+D().livArea||0,unnamed=V.rooms.filter(r=>/^Room \d+$/.test(r.name)).length;
  const T=(k,l,key,h)=>`<button type="button" class="vt${VE.tool===k?" on":""}" data-vtool="${k}" title="${esc(h)} (${key})"><span>${l}</span><kbd>${key}</kbd></button>`;
@@ -3468,7 +3472,7 @@ UP.planSide=s=>{const V=s.vec&&s.base==="vec"?s.vec:null;
   <div class="uprow" style="margin-top:10px"><button type="button" class="mk" data-upact="undo" ${UP.hist.length?"":"disabled"}>Undo</button><button type="button" class="mk" data-vact="redo" ${VE.redoS.length?"":"disabled"}>Redo</button>${s.img?`<button type="button" class="mk${V.under?" on":""}" data-vact="under">${V.aer?"Aerial photo underneath":"Original underneath"}</button>`:""}<button type="button" class="mk" data-vact="png" ${V.rooms.length?"":"disabled"}>Download drawing</button></div>
   <details class="vkeys"><summary>Shortcuts</summary><p>V select · R room · P shape · H hallway · D door · X exit · W window · S split · E erase · Space+drag pan · scroll to zoom · F fit · arrows nudge (Shift ×10) · O rotate · M mirror · ⌘/Ctrl D repeat · ⌘/Ctrl C/V copy · ⌘/Ctrl Z/Y undo/redo · type a length, Enter</p></details>
   ${s.img&&!V.aer?`<button type="button" class="link" style="margin-top:6px" data-vact="useimg">Use the original image instead</button>`:""}
-  <button type="button" class="btn" style="margin-top:12px;width:100%" data-uptab="layout">Next: Mark up</button></div>`};
+  <button type="button" class="btn" style="margin-top:12px;width:100%" data-uptab="layout">Next: Mark up</button><p style="margin:10px 0 0;text-align:center"><button type="button" class="link" data-upact="restart">Start a different way</button></p></div>`};
 
 /* side panel actions */
 document.addEventListener("click",e=>{const tv=e.target.closest("[data-vtool]");if(tv&&UP.body&&UP.body.contains(tv)){e.stopPropagation();const s=FV.S();VE.tool=tv.dataset.vtool;VE.cur=null;VE.split=null;VE.input="";VE.rect=null;UP.msg="";if(VE.tool!=="select"){VE.sel=null;VE.selSet=[];VE.edgeSel=null}return UP.render(UP.body,s)}
@@ -3712,7 +3716,7 @@ GD.side=s=>{const V=s.vec,g=V.g||1,d=D(),chk=VE.check(s),one=VE.sels(s).length==
   <div class="uprow"><button type="button" class="mk" data-vact="png">Download drawing</button><button type="button" class="mk" data-gact="pro">Fine-tune with all tools</button></div>
   <button type="button" class="btn" style="width:100%;margin-top:12px" data-uptab="layout">Next: mark up the maps</button>`}
  return `<div class="card upside vside gside">${head}${UP.msg?`<p class="hint" style="color:var(--amber)">${esc(UP.msg)}</p>`:""}${body}
-  <div class="gfoot"><button type="button" class="link" data-upact="undo" ${UP.hist.length?"":"disabled"}>Undo</button><button type="button" class="link" data-gact="pro">All tools</button></div></div>`};
+  <div class="gfoot"><button type="button" class="link" data-upact="undo" ${UP.hist.length?"":"disabled"}>Undo</button><button type="button" class="link" data-upact="restart">Start a different way</button><button type="button" class="link" data-gact="pro">All tools</button></div></div>`};
 {const _ps=UP.planSide;UP.planSide=s=>{const V=s.vec&&s.base==="vec"?s.vec:null;if(V&&V.g)return GD.side(s);const h=_ps(s);return V?h.replace('<div class="vtools">','<button type="button" class="link gback" data-gact="guided">Step-by-step mode</button><div class="vtools">'):h}}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-gstep],[data-gdir],[data-gact],[data-gsel],[data-bld]");if(!t||!UP.body||!UP.body.contains(t))return;e.stopPropagation();const s=FV.S(),V=s.vec;
  if(t.dataset.bld!==undefined){const a=t.dataset.bld;if(a==="find")return BLD.find(s);if(a==="close"){BLD.res=null;BLD.msg="";return UP.render(UP.body,s)}const o=BLD.res&&BLD.res[+a];if(o)BLD.apply(s,o);return}
