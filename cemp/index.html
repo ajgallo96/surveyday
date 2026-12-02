@@ -4147,8 +4147,8 @@ async function sync(force){if(!S.user||!S.proj)return;if(S.syncing){S.again=true
  try{const data=await pack(),N=800000,parts=[];for(let i=0;i<data.length;i+=N)parts.push(data.slice(i,i+N));if(!parts.length)parts.push("");
   if(parts.length>24){setStatus("toobig");S.syncing=false;return}
   const up=Math.random().toString(36).slice(2,12)+Date.now().toString(36);
-  for(let i=0;i<parts.length;i++){const r=await api("/api/projects",{action:"put",id:S.proj.id,up,part:i,of:parts.length,data:parts[i]});if(!r.ok)throw r}
-  const r=await api("/api/projects",{action:"commit",id:S.proj.id,up,of:parts.length,base:S.proj.rev,force:!!force,info:info()});
+  for(let i=0;i<parts.length;i++){const r=await api("/api/projects/",{action:"put",id:S.proj.id,up,part:i,of:parts.length,data:parts[i]});if(!r.ok)throw r}
+  const r=await api("/api/projects/",{action:"commit",id:S.proj.id,up,of:parts.length,base:S.proj.rev,force:!!force,info:info()});
   if(r.status===409){S.syncing=false;setStatus("conflict");S.cmeta=r.j.meta;return open("conflict")}
   if(r.status===401){S.user=null;S.syncing=false;setStatus("signedout");return}
   if(r.status===404){S.proj=null;keepProj();S.syncing=false;setStatus("");return}
@@ -4159,42 +4159,42 @@ async function sync(force){if(!S.user||!S.proj)return;if(S.syncing){S.again=true
  S.syncing=false;if(S.again){S.again=false;sync()}}
 const schedule=()=>{clearTimeout(S.t);S.t=setTimeout(()=>sync(),2500)};
 async function autoCreate(){if(S.creating||!S.user||S.proj||!localWork())return;if(!S.list)await loadList();if(S.list.length>=S.limit){setStatus("unsaved");return}
- S.creating=true;const r=await api("/api/projects",{action:"create",name:info().name||"My facility"});S.creating=false;
+ S.creating=true;const r=await api("/api/projects/",{action:"create",name:info().name||"My facility"});S.creating=false;
  if(r.ok){S.proj={id:r.j.meta.id,rev:0,name:r.j.meta.name,dirty:true};S.list=[r.j.meta,...(S.list||[])];keepProj();sync()}}
 Storage.prototype.setItem=function(k,v){const same=this===localStorage&&(k===KEY||k===KA)&&this.getItem(k)===String(v);_set.call(this,k,v);if(this===localStorage&&!S.applying&&!same&&(k===KEY||k===KA)){if(S.proj){S.proj.dirty=true;keepProj();if(S.user){setStatus("pending");schedule()}}else if(S.user&&S.offerDone)autoCreate()}};
 addEventListener("beforeunload",e=>{if(S.user&&S.proj&&(S.proj.dirty||S.syncing)){sync();e.preventDefault();e.returnValue=""}});
 
 /* ---- projects ---- */
-async function loadList(){const r=await api("/api/projects");if(r.ok){S.list=r.j.projects;S.limit=r.j.limit}else S.list=S.list||[];return S.list}
+async function loadList(){const r=await api("/api/projects/");if(r.ok){S.list=r.j.projects;S.limit=r.j.limit}else S.list=S.list||[];return S.list}
 async function openProject(id,opts={}){S.busy=true;S.msg="Opening…";paint();
  try{if(S.proj&&S.proj.id!==id&&S.proj.dirty&&!opts.discard)await sync();
-  const m=await api("/api/projects?id="+id);if(!m.ok)throw new Error(m.j.error||"Couldn't open it.");const meta=m.j.meta;let data="";
-  for(let i=0;i<meta.parts;i++){const r=await api(`/api/projects?id=${id}&part=${i}`);if(!r.ok)throw new Error("Couldn't download it.");data+=r.j.data}
+  const m=await api("/api/projects/?id="+id);if(!m.ok)throw new Error(m.j.error||"Couldn't open it.");const meta=m.j.meta;let data="";
+  for(let i=0;i<meta.parts;i++){const r=await api(`/api/projects/?id=${id}&part=${i}`);if(!r.ok)throw new Error("Couldn't download it.");data+=r.j.data}
   const o=await unpack(data);
   if(o.main)put(KEY,o.main);else ls.del(KEY);if(o.att)put(KA,o.att);else ls.del(KA);
   S.proj={id,rev:meta.rev,name:meta.name,at:meta.updated,dirty:false};keepProj();location.reload()}
  catch(e){S.busy=false;S.msg=e.message||"Couldn't open it.";paint()}}
 async function newProject(name){S.busy=true;S.msg="";paint();if(S.proj&&S.proj.dirty)await sync();
- const r=await api("/api/projects",{action:"create",name,named:!!name});
+ const r=await api("/api/projects/",{action:"create",name,named:!!name});
  if(!r.ok){S.busy=false;S.msg=r.j.error||"Couldn't create it.";return paint()}
  ls.del(KEY);ls.del(KA);S.proj={id:r.j.meta.id,rev:0,name:r.j.meta.name,dirty:false};keepProj();location.reload()}
-async function saveHereAsNew(){S.busy=true;paint();const r=await api("/api/projects",{action:"create",name:info().name||"My facility"});
+async function saveHereAsNew(){S.busy=true;paint();const r=await api("/api/projects/",{action:"create",name:info().name||"My facility"});
  if(!r.ok){S.busy=false;S.msg=r.j.error||"Couldn't create it.";return paint()}
  S.proj={id:r.j.meta.id,rev:0,name:r.j.meta.name,dirty:true};keepProj();ls.del("sd-later");await sync();S.busy=false;S.offerDone=true;await loadList();S.msg="Saved to your account.";open("account")}
 async function overwrite(id){S.busy=true;paint();const m=(S.list||[]).find(p=>p.id===id);S.proj={id,rev:m?m.rev:0,name:m?m.name:"",dirty:true};keepProj();await sync(true);S.busy=false;S.offerDone=true;await loadList();S.msg="Saved over your project.";open("account")}
 
 /* ---- sign in ---- */
 async function afterSignIn(fresh){await loadList();
- if(S.proj){const m=await api("/api/projects?id="+S.proj.id);
+ if(S.proj){const m=await api("/api/projects/?id="+S.proj.id);
   if(m.status===404||(m.ok&&!(S.list||[]).some(p=>p.id===S.proj.id))){S.proj=null;keepProj()}
   else if(m.ok){const meta=m.j.meta;if(meta.rev>S.proj.rev){if(!S.proj.dirty)return openProject(S.proj.id);S.cmeta=meta;S.offerDone=true;return open("conflict")}S.offerDone=true;if(S.proj.dirty)sync();else setStatus("saved");return}}
  if(localWork()){if(fresh||!ls.get("sd-later"))return open("offer");setStatus("unsaved");S.offerDone=true;return}
  S.offerDone=true;if(S.list.length)return openProject(S.list[0].id);if(fresh)open("account")}
-async function start(){S.busy=true;S.msg="";paint();const r=await api("/api/auth",{action:"start",email:S.email,optIn:S.opt});S.busy=false;
+async function start(){S.busy=true;S.msg="";paint();const r=await api("/api/auth/",{action:"start",email:S.email,optIn:S.opt});S.busy=false;
  if(r.ok){S.view="code";S.msg=""}else S.msg=r.j.error||"Couldn't send the email.";paint();setTimeout(()=>{const c=$("#acCode");c&&c.focus()},40)}
-async function verify(body){S.busy=true;S.msg="";paint();const r=await api("/api/auth",{action:"verify",...body});S.busy=false;
+async function verify(body){S.busy=true;S.msg="";paint();const r=await api("/api/auth/",{action:"verify",...body});S.busy=false;
  if(!r.ok){S.msg=r.j.error||"Couldn't sign you in.";return paint()}S.user=r.j.user;S.limit=S.user.limit;window.SDACC=S.user;paintBtn();close();afterSignIn(true)}
-async function signOut(){S.busy=true;paint();if(S.proj&&S.proj.dirty)await sync();await api("/api/auth",{action:"logout"});
+async function signOut(){S.busy=true;paint();if(S.proj&&S.proj.dirty)await sync();await api("/api/auth/",{action:"logout"});
  ls.del(KEY);ls.del(KA);ls.del(PK);location.reload()}
 
 /* ---- UI ---- */
@@ -4241,11 +4241,11 @@ document.addEventListener("click",async e=>{if(e.target.id==="acctOv"){close();r
  if(a==="savehere")return saveHereAsNew();
  if(a==="over"){if(!confirm("Replace your saved project with the plan in this browser? The saved version will be overwritten."))return;return overwrite(id)}
  if(a==="force"){S.busy=true;paint();S.proj.rev=(S.cmeta||{}).rev||S.proj.rev;await sync(true);S.busy=false;close();return}
- if(a==="rename"){const p=(S.list||[]).find(x=>x.id===id),nm=prompt("Project name",p?p.name:"");if(!nm||!nm.trim())return;const r=await api("/api/projects",{action:"rename",id,name:nm.trim()});if(r.ok){Object.assign(p,r.j.meta);if(S.proj&&S.proj.id===id){S.proj.name=r.j.meta.name;keepProj();paintBtn()}}else S.msg=r.j.error||"";return paint()}
- if(a==="del"){const p=(S.list||[]).find(x=>x.id===id);if(!confirm(`Delete “${p?p.name:"this project"}” from your account? This can't be undone.`))return;const r=await api("/api/projects",{action:"delete",id});if(!r.ok){S.msg=r.j.error||"Couldn't delete it.";return paint()}
+ if(a==="rename"){const p=(S.list||[]).find(x=>x.id===id),nm=prompt("Project name",p?p.name:"");if(!nm||!nm.trim())return;const r=await api("/api/projects/",{action:"rename",id,name:nm.trim()});if(r.ok){Object.assign(p,r.j.meta);if(S.proj&&S.proj.id===id){S.proj.name=r.j.meta.name;keepProj();paintBtn()}}else S.msg=r.j.error||"";return paint()}
+ if(a==="del"){const p=(S.list||[]).find(x=>x.id===id);if(!confirm(`Delete “${p?p.name:"this project"}” from your account? This can't be undone.`))return;const r=await api("/api/projects/",{action:"delete",id});if(!r.ok){S.msg=r.j.error||"Couldn't delete it.";return paint()}
   S.list=S.list.filter(x=>x.id!==id);if(S.proj&&S.proj.id===id){S.proj=null;ls.del(PK);ls.del(KEY);ls.del(KA);location.reload();return}S.msg="Project deleted.";return paint()}
  if(a==="out")return signOut()});
-document.addEventListener("change",async e=>{if(e.target.id!=="acOpt2")return;const r=await api("/api/auth",{action:"prefs",optIn:e.target.checked});if(r.ok){S.user=r.j.user;window.SDACC=S.user}});
+document.addEventListener("change",async e=>{if(e.target.id!=="acOpt2")return;const r=await api("/api/auth/",{action:"prefs",optIn:e.target.checked});if(r.ok){S.user=r.j.user;window.SDACC=S.user}});
 document.addEventListener("keydown",e=>{if(!$("#acctOv"))return;if(e.key==="Escape")close();if(e.key==="Enter"){const t=e.target.id;if(t==="acEmail")$('[data-ac="start"]').click();if(t==="acCode")$('[data-ac="code"]').click();if(t==="acNew")$('[data-ac="new"]').click()}});
 
 /* ---- boot ---- */
@@ -4253,7 +4253,7 @@ document.addEventListener("keydown",e=>{if(!$("#acctOv"))return;if(e.key==="Esca
  let tok=null;try{const q=new URLSearchParams(location.search);tok=q.get("signin");if(tok){q.delete("signin");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:""))}}catch(e){}
  if(tok){open("code");S.msg="Signing you in…";S.busy=true;paint();return verify({token:tok})}
  const wantSign=location.hash==="#signin";if(wantSign)history.replaceState(null,"",location.pathname);
- try{const r=await api("/api/auth");if(r.ok&&r.j.user){S.user=r.j.user;S.limit=S.user.limit;window.SDACC=S.user;paintBtn();afterSignIn(false);if(wantSign&&!$("#acctOv"))open("account")}else{if(S.proj)setStatus("signedout");if(wantSign)open("signin")}}catch(e){}})();
+ try{const r=await api("/api/auth/");if(r.ok&&r.j.user){S.user=r.j.user;S.limit=S.user.limit;window.SDACC=S.user;paintBtn();afterSignIn(false);if(wantSign&&!$("#acctOv"))open("account")}else{if(S.proj)setStatus("signedout");if(wantSign)open("signin")}}catch(e){}})();
 window.SDA={state:S,sync,open};
 })();
 </script>

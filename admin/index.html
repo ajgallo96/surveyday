@@ -23,7 +23,7 @@ th{font-size:12.5px;color:var(--mut);font-weight:500;background:#fafafb}tr:last-
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let U=[],q="",f="all";const day=s=>s?new Date(s).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"";
-async function load(){const r=await fetch("/api/admin",{cache:"no-store"}),j=await r.json().catch(()=>({}));
+async function load(){const r=await fetch("/api/admin/",{cache:"no-store"}),j=await r.json().catch(()=>({}));
  if(!r.ok){$("#app").innerHTML=`<p class="msg">${esc(j.error||"Couldn't load contacts.")} ${r.status===401?`<a href="/cemp/">Sign in from the builder</a> with an admin email, then come back.`:""}</p>`;return}U=j.users;paint()}
 function rows(){const t=q.toLowerCase();return U.filter(u=>(f==="all"||(f==="opt"&&u.optIn)||(f==="paid"&&u.paid))&&(!t||(u.email+" "+u.projects.map(p=>p.name+" "+p.county+" "+p.addr).join(" ")).toLowerCase().includes(t)))}
 function paint(){const R=rows(),wk=U.filter(u=>Date.now()-Date.parse(u.created)<7*864e5).length;
@@ -38,6 +38,6 @@ document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;con
 document.addEventListener("click",async e=>{const t=e.target;if(t.dataset.f){f=t.dataset.f;paint()}
  if(t.id==="csv"){const c=v=>`"${String(v??"").replace(/"/g,'""')}"`,lines=[["Email","Wants updates","Plan","Joined","Last active","Facilities","Counties"].map(c).join(",")].concat(rows().map(u=>[u.email,u.optIn?"Yes":"No",u.paid?"Paid":"Free",day(u.created),day(u.last),u.projects.map(p=>p.name).join("; "),[...new Set(u.projects.map(p=>p.county).filter(Boolean))].join("; ")].map(c).join(",")));
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));a.download="surveyday-contacts.csv";a.click()}
- if(t.dataset.paid){t.disabled=true;const r=await fetch("/api/admin",{method:"POST",headers:{"content-type":"application/json","x-surveyday":"1"},body:JSON.stringify({action:"paid",email:t.dataset.paid,paid:t.dataset.v==="1"})});if(r.ok)load();else t.disabled=false}});
+ if(t.dataset.paid){t.disabled=true;const r=await fetch("/api/admin/",{method:"POST",headers:{"content-type":"application/json","x-surveyday":"1"},body:JSON.stringify({action:"paid",email:t.dataset.paid,paid:t.dataset.v==="1"})});if(r.ok)load();else t.disabled=false}});
 load();
 </script></body></html>
