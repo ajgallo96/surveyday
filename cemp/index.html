@@ -4070,7 +4070,7 @@ TP.pick=(s,p)=>{const V=s.vec,px=VE.px(s)*TP.coarse();let best=null;
   let q=free?p:VE.snap(s,p,null,{skipPt:d2.P.p,noAngle:true});if(d2.P.rail&&!free){const u=d2.P.rail.u,gs=V.ppf/2;let d=(p[0]-d2.P.p[0])*u[0]+(p[1]-d2.P.p[1])*u[1];d=Math.round(d/gs)*gs;q=[d2.P.p[0]+u[0]*d,d2.P.p[1]+u[1]*d]}
   if(!TP.applyCorner(s,d2.P,q))d2.blocked=true;d2.moved=true;return VE.req(s)}
  if(d2&&d2.k==="e4"){const px=VE.px(s),P=d2.P;let dist=(p[0]-d2.start[0])*P.n[0]+(p[1]-d2.start[1])*P.n[1];if(!d2.moved&&Math.abs(dist)<3*px)return;
-  VE.guides=[];if(!(VE.free||e.altKey)){let best=null;for(const L of P.lines)if(Math.abs(L-dist)<7*px&&(!best||Math.abs(L-dist)<Math.abs(best-dist)))best=L;if(best!==null){dist=best;const c=[P.A[0]+P.n[0]*dist,P.A[1]+P.n[1]*dist];VE.guides=[[[c[0]-P.u[0]*4000,c[1]-P.u[1]*4000],[c[0]+P.u[0]*4000,c[1]+P.u[1]*4000]]]}else{const gs=V.ppf/2;dist=Math.round(dist/gs)*gs}}
+  VE.guides=[];VE.wallGuide=null;if(!(VE.free||e.altKey)){let best=null;for(const L of P.lines)if(Math.abs(L-dist)<7*px&&(!best||Math.abs(L-dist)<Math.abs(best-dist)))best=L;if(best!==null){dist=best;const c=[P.A[0]+P.n[0]*dist,P.A[1]+P.n[1]*dist];VE.wallGuide=[[c[0]-P.u[0]*4000,c[1]-P.u[1]*4000],[c[0]+P.u[0]*4000,c[1]+P.u[1]*4000]]}else{const gs=V.ppf/2;dist=Math.round(dist/gs)*gs}}
   if(!TP.applyWall(s,P,dist))d2.blocked=true;d2.dist=P.last;d2.moved=true;return VE.req(s)}
  if(d2&&d2.k==="m"){if(d2.stuck)return;const px=VE.px(s);if(!d2.moved&&Math.hypot(p[0]-d2.start[0],p[1]-d2.start[1])<5*px)return;
   if(d2.stuck===undefined){const O=d2.O.filter(o=>V.rooms.includes(o)||V.halls.includes(o));d2.stuck=!!V.g&&O.length>0&&!TP.closedSel(s);if(d2.stuck){GD.toast(s,"This room shares walls with other rooms, so it stays in place. Drag one of its walls or corners to reshape it.");return VE.req(s)}}}
@@ -4078,9 +4078,9 @@ TP.pick=(s,p)=>{const V=s.vec,px=VE.px(s)*TP.coarse();let best=null;
   if(sv&&h){let c="move",lockd=false;if(h.k==="e"){const a=h.o.pts[h.i],b=h.o.pts[(h.i+1)%h.o.pts.length];lockd=TP.lock(V)&&!!(h.span&&h.span.outer);c=lockd?"not-allowed":Math.abs(b[0]-a[0])>Math.abs(b[1]-a[1])?"ns-resize":"ew-resize"}else{const a=h.o.pts[h.i];lockd=TP.lock(V)&&TP.arms(V,a).some(x=>x.out)&&!TP.planCorner(s,a).rail;c=lockd?"not-allowed":"move"}VE.hoverLock=lockd;VE.hoverW=null;if(h.k==="e"){if(lockd)VE.hoverL=h;else VE.hoverW=h}sv.style.cursor=c}else{VE.hoverLock=false}
   VE.req(s);return r}
  return _move(e,s,p)}}
-{const _up=VE.up;VE.up=(e,s)=>{const d2=VE.drag;
+{const _up=VE.up;VE.up=(e,s)=>{const d2=VE.drag;VE.hoverV=VE.hoverW=VE.hoverL=null;
  if(d2&&d2.k==="lk"){VE.drag=null;if(!d2.told){VE.sel=d2.o.id;VE.selSet=[];VE.edgeSel=d2.e?{id:d2.o.id,i:d2.i}:null}UP.render(UP.body,s);return}
- if(d2&&(d2.k==="v4"||d2.k==="e4")){VE.drag=null;VE.snapPt=null;VE.guides=[];
+ if(d2&&(d2.k==="v4"||d2.k==="e4")){VE.drag=null;VE.snapPt=null;VE.guides=[];VE.wallGuide=null;
   if(!d2.moved||(d2.k==="e4"&&!d2.P.last)||(d2.k==="v4"&&TP.near(d2.P.last,d2.P.p,.01))){if(d2.k==="e4"){TP.applyWall(s,d2.P,0);if(!d2.moved)VE.edgeSel={id:d2.P.o.id,i:d2.P.i}}TP.clean(s.vec,new Set());UP.hist.pop();if(d2.blocked)GD.toast(s,"That would fold a room over itself, so it stopped there.");UP.render(UP.body,s);return}
   TP.clean(s.vec,d2.k==="v4"?new Set([TP.k(d2.P.last)]):new Set(d2.P.spots.map(sp=>TP.k(sp.grp[0]?sp.grp[0].o.pts[sp.grp[0].i]:sp.p))));
   GD.toast(s,d2.k==="e4"?`Wall moved ${FTI(Math.abs(d2.P.last)/s.vec.ppf)}${d2.blocked?" (it stopped where a room would fold over)":""}`:d2.P.rail?"Corner slid along the wall":"Corner moved");UP.after(s);return}
@@ -4088,14 +4088,21 @@ TP.pick=(s,p)=>{const V=s.vec,px=VE.px(s)*TP.coarse();let best=null;
  return _up(e,s)}}
 /* hover feedback: the wall that will move, locked walls in gray, the rail a corner will slide on */
 {const _ov=VE.overlay;VE.overlay=s=>{let g=_ov(s);const V=s.vec,px=VE.px(s);
+ /* hover and chosen-wall markers point into room corner lists; drop any that went stale after an edit */
+ const live=h=>h&&h.o&&(V.rooms.includes(h.o)||V.halls.includes(h.o))&&h.o.pts[h.i]&&h.o.pts[(h.i+1)%h.o.pts.length];
+ if(!live(VE.hoverV))VE.hoverV=null;if(!live(VE.hoverW))VE.hoverW=null;if(!live(VE.hoverL))VE.hoverL=null;
+ try{
  if(VE.tool==="select"&&!VE.drag&&VE.hoverL&&VE.hoverP){const q=VE.hoverP;g+=`<g pointer-events="none"><rect x="${q[0]+12*px}" y="${q[1]-30*px}" width="${132*px}" height="${22*px}" rx="${6*px}" fill="#4b5563"/><text x="${q[0]+78*px}" y="${q[1]-14.5*px}" font-size="${12*px}" text-anchor="middle" fill="#fff">Outside wall · locked</text></g>`}
  if(VE.tool==="select"&&!VE.drag&&(VE.hoverL||VE.hoverW)){const h=VE.hoverL||VE.hoverW,sp=h.span,a=sp?sp.A:h.o.pts[h.i],b=sp?sp.B:h.o.pts[(h.i+1)%h.o.pts.length];if(!VE.hoverL){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2],t2=FTI(L/V.ppf),w2=(t2.length*7+14)*px;g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#0a7c59" stroke-width="${6*px}" stroke-linecap="round" opacity=".45"/><g pointer-events="none"><rect x="${m[0]-w2/2}" y="${m[1]-11*px}" width="${w2}" height="${20*px}" rx="${5*px}" fill="#0a7c59"/><text x="${m[0]}" y="${m[1]+3.5*px}" font-size="${11.5*px}" text-anchor="middle" fill="#fff">${t2}</text></g>`}else g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#8a8f98" stroke-width="${6*px}" stroke-linecap="round" opacity=".5"/>`}
  if(VE.tool==="select"&&!VE.drag&&VE.hoverV){const q=VE.hoverV.o.pts[VE.hoverV.i];g+=`<circle cx="${q[0]}" cy="${q[1]}" r="${6*px}" fill="#fff" stroke="${VE.hoverLock?"#8a8f98":"#0a7c59"}" stroke-width="${2*px}"/>`}
  if(VE.edgeSel&&!VE.drag&&V.g){const o=V.rooms.find(r=>r.id===VE.edgeSel.id);if(o&&o.pts[VE.edgeSel.i]){const sp=TP.span(V,o,VE.edgeSel.i,null,false,true);if(sp)g+=`<line x1="${sp.A[0]}" y1="${sp.A[1]}" x2="${sp.B[0]}" y2="${sp.B[1]}" stroke="#e8710a" stroke-width="${4*px}" stroke-linecap="round" opacity=".85" pointer-events="none"/>`}}
- const d=VE.drag;if(d&&d.k==="e4"){const P=d.P,a=[P.A[0]+P.n[0]*P.last,P.A[1]+P.n[1]*P.last],b=[P.B[0]+P.n[0]*P.last,P.B[1]+P.n[1]*P.last];g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#0a7c59" stroke-width="${5*px}" stroke-linecap="round" opacity=".5"/><g><rect x="${d.start[0]+14*px}" y="${d.start[1]-34*px}" width="${92*px}" height="${22*px}" rx="${6*px}" fill="#0a7c59"/><text x="${d.start[0]+60*px}" y="${d.start[1]-18.5*px}" font-size="${12.5*px}" text-anchor="middle" fill="#fff">${P.last>=0?"+":"−"}${FTI(Math.abs(P.last)/V.ppf)}</text></g>`}
+ const d=VE.drag;if(d&&d.k==="e4"&&VE.wallGuide){const [a,b]=VE.wallGuide;g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#e8710a" stroke-width="${px}" stroke-dasharray="${5*px} ${4*px}" pointer-events="none"/>`}
+ if(d&&d.k==="e4"){const P=d.P,a=[P.A[0]+P.n[0]*P.last,P.A[1]+P.n[1]*P.last],b=[P.B[0]+P.n[0]*P.last,P.B[1]+P.n[1]*P.last];g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#0a7c59" stroke-width="${5*px}" stroke-linecap="round" opacity=".5"/><g><rect x="${d.start[0]+14*px}" y="${d.start[1]-34*px}" width="${92*px}" height="${22*px}" rx="${6*px}" fill="#0a7c59"/><text x="${d.start[0]+60*px}" y="${d.start[1]-18.5*px}" font-size="${12.5*px}" text-anchor="middle" fill="#fff">${P.last>=0?"+":"−"}${FTI(Math.abs(P.last)/V.ppf)}</text></g>`}
  if(d&&d.k==="v4"&&d.P.rail){const P=d.P,u=P.rail.u,a=[P.p[0]+u[0]*P.rail.lo,P.p[1]+u[1]*P.rail.lo],b=[P.p[0]+u[0]*P.rail.hi,P.p[1]+u[1]*P.rail.hi];g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#e8710a" stroke-width="${2*px}" stroke-dasharray="${5*px} ${4*px}"/>`}
  if(d&&d.k==="v4"){const q=d.P.last;g+=`<circle cx="${q[0]}" cy="${q[1]}" r="${6*px}" fill="#0a7c59"/>`}
- return g}}
+ }catch(err){console.error(err)}return g}}
+/* a drawing aid must never take the drawing down with it */
+{const _ov=VE.overlay;VE.overlay=s=>{try{return _ov(s)}catch(err){console.error(err);VE.hoverV=VE.hoverW=VE.hoverL=VE.hoverH=null;return ""}}}
 
 /* ---- typed lengths and sizes move the neighboring walls too ---- */
 VE.setEdge=(s,o,i,ft)=>{const V=s.vec;TP.weld(V);i=Math.min(i,o.pts.length-1);const sp=TP.span(V,o,i,null,false,true);if(!sp)return;const a0=[...sp.A],b0=[...sp.B],L=Math.hypot(b0[0]-a0[0],b0[1]-a0[1]);if(!(ft>0)||L<1)return;
