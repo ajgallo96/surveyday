@@ -7,10 +7,10 @@
 // Small jobs use the low-cost model; reading whole plans and the reviewer check use the stronger one.
 const SMALL = process.env.AI_MODEL_SMALL || "claude-haiku-5-5";
 const BIG = process.env.AI_MODEL || "claude-sonnet-5-5";
-const MODEL_FOR = { rewrite: SMALL, lesson: SMALL, ask: SMALL, agreement: SMALL, import: BIG, review: BIG };
+const MODEL_FOR = { sort: SMALL, rewrite: SMALL, lesson: SMALL, ask: SMALL, agreement: SMALL, import: BIG, review: BIG };
 const KEY = String(process.env.ANTHROPIC_API_KEY || "").trim().replace(/^["'](.*)["']$/, "$1").trim();
-const PER_HOUR = { rewrite: 30, lesson: 20, import: 4, agreement: 10, review: 30, ask: 20 };
-const MAX_TOKENS = { rewrite: 700, lesson: 450, import: 5000, agreement: 1000, review: 2500, ask: 600 };
+const PER_HOUR = { sort: 20, rewrite: 30, lesson: 20, import: 4, agreement: 10, review: 30, ask: 20 };
+const MAX_TOKENS = { sort: 2500, rewrite: 700, lesson: 450, import: 5000, agreement: 1000, review: 2500, ask: 600 };
 const DAILY_CAP = +process.env.AI_DAILY_CAP || 500;
 const hits = new Map();
 let day = "", dayCount = 0;
@@ -89,6 +89,16 @@ Reply with JSON only:
 {"findings":[{"n":"item number","level":"stop|fix|tip","issue":"one plain sentence a reviewer would write","fix":"full replacement answer or empty"}]}
 "stop" = would get the plan sent back; "fix" = should be fixed; "tip" = would make it stronger.` };
 
+  if (task === "sort") {
+    const files = (Array.isArray(b.files) ? b.files : []).slice(0, 12);
+    return { json: true, imgs: images(b.images), text: `These files came with a Florida assisted living facility's emergency plan (CEMP) from the county portal. The facility is: ${S(b.facility, 120) || "(name unknown)"}.
+Sort each file into one slot, using its name and its first page${(b.images || []).length ? " (scanned files are shown as images, in the order listed)" : ""}:
+${S(b.slots, 1500)}
+Files:
+${files.map(f => `#${Number(f.i)} name: ${S(f.name, 160)}${f.hint ? ` (name suggests: ${S(f.hint, 60)})` : ""}${f.img !== undefined ? ` [image ${Number(f.img) + 1}]` : ""}\n${S(f.text, 2000) || "(no text)"}`).join("\n---\n")}
+For each file also give: party = the other organization (receiving facility, transport company or vendor) for agreements, else ""; date = the date it was signed, issued or approved (YYYY-MM-DD) or ""; role = for vendor agreements one of Generator service, Fuel supplier, Food and water, Pharmacy, Oxygen / medical equipment, Other; names_facility = true if the document names the facility above, false if it names a different facility, null if you can't tell.
+Reply with JSON only: {"files":[{"i":0,"slot":"host","party":"","date":"","role":"","names_facility":null}]}` };
+  }
   if (task === "ask") return { text: `Facility facts (use them when relevant):
 ${facts}
 County: ${county}
