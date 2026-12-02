@@ -28,9 +28,10 @@ export default async function handler(req, res) {
           `${it.label} for ${o.facility} is due ${when}, on ${fmtDate(it.due)}.\n\nOpen the CEMP Builder to update and resubmit: ${SITE}/cemp/\n\nStop these reminders: ${unsub}`,
           mailWrap(`<p style="font-size:17px"><b>${esc(it.label)}</b> for ${esc(o.facility)} is due ${when}, on ${fmtDate(it.due)}.</p><p>Your saved answers are still in the CEMP Builder on the computer you used. Review what changed this year (staff, residents, contracts, generator, phone numbers), update the plan and resubmit it to ${esc(o.county ? o.county + " County" : "your county")} emergency management.</p><p><a href="${SITE}/cemp/" style="display:inline-block;background:#0a7c59;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none">Open the CEMP Builder</a></p>`, unsub));
         it.sent = { ...(it.sent || {}), [it.due + ":" + mark]: new Date().toISOString() }; dirty = true; sent++;
-      } catch (e) { failed++; }
+      } catch (e) { failed++; console.error("remind-cron send", e.message); }
     }
     if (dirty) await kv("SET", "rem:" + id, JSON.stringify(o));
   }
+  console.log(`remind-cron ${today}: checked ${ids.length}, sent ${sent}, failed ${failed}`);
   return res.status(200).json({ checked: ids.length, sent, failed });
 }
