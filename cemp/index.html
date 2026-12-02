@@ -3914,7 +3914,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-gstep]");i
 /* canvas bar extras: select, select all, snap, measurements, full screen */
 {const _bar=GD.bar;GD.bar=s=>{const V=s.vec,g=V.g||1,B=(a,l,t,on)=>`<button type="button" data-g3="${a}"${t?` title="${esc(t)}"`:""} class="${on?"on2":""}">${l}</button>`;
  let h=_bar(s);const extra=[g>=2||V.rooms.length?B("sel",VE.tool==="select"?"✓ Select":"Select","Select rooms, drag corners or whole walls",VE.tool==="select"):"",V.rooms.length>1?B("all","Select all","Select everything to move or resize the whole plan"):"",
-  B("snap",VE.free?"Snap off":"✓ Snap","Line up with the grid and other walls. Hold Alt to place freely.",!VE.free),B("meas",VE.meas(V)?"✓ Measurements":"Measurements","Show wall lengths and sizes",VE.meas(V)),B("full",document.body.classList.contains("vfull")?"Exit full screen":"Full screen","Use the whole screen for drawing")].join("");
+  B("snap",VE.free?"Snap off":"✓ Snap","Line up with the grid and other walls. Hold Alt to place freely.",!VE.free),B("meas",VE.meas(V)?"✓ Measurements":"Measurements","Show wall lengths and sizes",VE.meas(V)),B("full",document.body.classList.contains("vfull")?"Exit full screen":"⤢ Full","Use the whole screen for drawing")].join("");
  return h.replace(/<\/div>/,`</div><div class="gbar2">${extra}</div>`)}}
 VE.fullBtn=()=>`<button type="button" class="vfullb" data-g3="full" title="Full screen">${document.body.classList.contains("vfull")?"Exit full screen":"⤢ Full screen"}</button>`;
 document.addEventListener("click",e=>{const t=e.target.closest("[data-g3]");if(!t||!UP.body||!UP.body.contains(t))return;e.stopPropagation();const s=FV.S(),V=s.vec;if(!V)return;const a=t.dataset.g3;
@@ -3951,7 +3951,7 @@ TP.weld=V=>{if(!V||!V.rooms)return;const t=TP.tol(V),R=V.rooms,P=R.flatMap(r=>r.
    const mine=new Set(r.pts.map(TP.k));for(const q of R){if(q===r)continue;for(const v of q.pts){const kv=TP.k(v);if(mine.has(kv)||ins.some(x=>x[2]===kv))continue;const h=G2.seg(v,a,b);if(h.d<=t&&h.t>0&&h.t<1)ins.push([h.t,v,kv])}}
    if(ins.length){ins.sort((x,y)=>x[0]-y[0]);r.pts.splice(i+1,0,...ins.map(x=>[x[1][0],x[1][1]]));i+=ins.length}}
   r.pts=r.pts.filter((p,i,A)=>A.length<4||TP.k(p)!==TP.k(A[(i+1)%A.length]))}};
-TP.ecount=V=>{const m=new Map();for(const r of V.rooms)r.pts.forEach((a,i)=>{const k=TP.ek(a,r.pts[(i+1)%r.pts.length]);m.set(k,(m.get(k)||0)+1)});return m};
+TP.ecount=V=>{const m=new Map();for(const r of V.rooms)r.pts.forEach((a,i)=>{const b=r.pts[(i+1)%r.pts.length];if(TP.k(a)===TP.k(b))return;const k=TP.ek(a,b);m.set(k,(m.get(k)||0)+1)});return m};
 TP.joined=(V,r,E)=>r.pts.some((a,i)=>(E.get(TP.ek(a,r.pts[(i+1)%r.pts.length]))||0)>1);
 TP.lock=V=>!!(V&&V.g>=2&&!VE.openOut);
 /* is this wall part of the building's outside walls (and locked)? */
@@ -3961,14 +3961,16 @@ TP.at=(V,p,t)=>{const out=[];for(const o of [...V.rooms,...V.halls])o.pts.forEac
 /* every wall end that meets this spot, as unit directions, with whether it's an outside wall */
 TP.arms=(V,p,E)=>{const t=TP.tol(V),out=[];for(const r of V.rooms){const n=r.pts.length;r.pts.forEach((q,i)=>{if(!TP.near(q,p,t))return;for(const nb of [r.pts[(i-1+n)%n],r.pts[(i+1)%n]]){const L=Math.hypot(nb[0]-q[0],nb[1]-q[1]);if(L<1e-6)continue;out.push({u:[(nb[0]-q[0])/L,(nb[1]-q[1])/L],to:nb,L,out:TP.outer(V,q,nb,E),r})}})}return out};
 TP.cross=(u,v)=>u[0]*v[1]-u[1]*v[0];
-TP.simple=P0=>{const P=P0.filter((p,i)=>{const q=P0[(i+1)%P0.length];return Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])>.01}),n=P.length;if(n<3)return false;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;const c=P[j],d=P[(j+1)%n];if(TP.hit(a,b,c,d))return false}}return true};
+TP.simple=(P0,eps)=>{const P=P0.filter((p,i)=>{const q=P0[(i+1)%P0.length];return Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])>.01}),n=P.length;if(n<3)return false;
+ if(eps)for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(j===i||(j+1)%n===i)continue;const h=G2.seg(P[i],P[j],P[(j+1)%n]);if(h.d<eps)return false}
+ for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;const c=P[j],d=P[(j+1)%n];if(TP.hit(a,b,c,d))return false}}return true};
 TP.hit=(a,b,c,d)=>{const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]),d1=o(c,d,a),d2=o(c,d,b),d3=o(a,b,c),d4=o(a,b,d);return ((d1>1e-9&&d2<-1e-9)||(d1<-1e-9&&d2>1e-9))&&((d3>1e-9&&d4<-1e-9)||(d3<-1e-9&&d4>1e-9))};
 /* doors and windows remember which wall they're on and where along it */
 TP.pinDocs=V=>{const out=[];for(const d of [...(V.doors||[]),...(V.wins||[])]){let b=null;for(const r of V.rooms)r.pts.forEach((a,i)=>{const h=G2.seg([d.x,d.y],a,r.pts[(i+1)%r.pts.length]);if(!b||h.d<b.d)b={d:h.d,r,i,t:h.t}});if(b&&b.d<V.ppf*.6)out.push({d,r:b.r,i:b.i,t:b.t})}return out};
 TP.placeDocs=L=>{for(const x of L){const P=x.r.pts,a=P[x.i],b=P[(x.i+1)%P.length];if(!a||!b)continue;x.d.x=a[0]+(b[0]-a[0])*x.t;x.d.y=a[1]+(b[1]-a[1])*x.t;const an=Math.atan2(b[1]-a[1],b[0]-a[0]);x.d.a=Math.cos(an-(x.d.a||0))<0?an+Math.PI:an}};
 /* a wall that doubles back on itself (after a wall slid past a corner) */
 TP.despike=P=>{let Q=P.slice(),ch=true,g=0;while(ch&&Q.length>3&&g++<200){ch=false;for(let i=0;i<Q.length&&Q.length>3;i++){const a=Q[(i-1+Q.length)%Q.length],p=Q[i],b=Q[(i+1)%Q.length],u=[p[0]-a[0],p[1]-a[1]],v=[b[0]-p[0],b[1]-p[1]],lu=Math.hypot(...u),lv=Math.hypot(...v);
-  if(lu<.01||(lv>.01&&Math.abs(TP.cross(u,v))/(lu*lv)<.01&&u[0]*v[0]+u[1]*v[1]<0)){Q.splice(i,1);ch=true;break}}}return Q};
+  if(lu<.01||(lv>.01&&Math.abs(TP.cross(u,v))/Math.max(lu,lv)<.05&&u[0]*v[0]+u[1]*v[1]<0)){Q.splice(i,1);ch=true;break}}}return Q};
 /* remove corners that no longer turn and that no other room uses */
 TP.clean=(V,keys)=>{for(const r of V.rooms)r.pts=TP.despike(r.pts);const t=TP.tol(V),use=new Map();for(const r of V.rooms)for(const p of r.pts){const k=TP.k(p);use.set(k,(use.get(k)||0)+1)}
  for(const r of V.rooms){let i=0;while(r.pts.length>3&&i<r.pts.length){const n=r.pts.length,a=r.pts[(i-1+n)%n],p=r.pts[i],b=r.pts[(i+1)%n],k=TP.k(p);
@@ -3990,14 +3992,19 @@ TP.planWall=(s,o,i,opt={})=>{const V=s.vec,t=TP.tol(V),E=TP.ecount(V),sp0=TP.spa
  if(sp0.outer&&lock)return {err:"outer"};
  /* every spot on the wall moves; ends ride along the walls they meet */
  const spots=new Map();for(const ob of [...V.rooms,...V.halls])ob.pts.forEach(q=>{const h=G2.seg(q,A,B);if(h.d<=t){const k=TP.k(q);if(!spots.has(k))spots.set(k,{p:[...q],end:TP.near(q,A,t)?"A":TP.near(q,B,t)?"B":null})}});
- for(const sp of spots.values()){sp.v=nr;if(!sp.end){if(lock&&TP.arms(V,sp.p,E).some(a=>a.out))return {err:"pinch"};continue}const out=sp.end==="B"?u:[-u[0],-u[1]],all=TP.arms(V,sp.p,E),arms=all.filter(a=>Math.abs(TP.cross(a.u,u))>.08);sp.out=out;sp.jog=all.some(a=>a.u[0]*out[0]+a.u[1]*out[1]>.98);
-  if(lock){const oa=arms.filter(a=>a.out);if(oa.length){const st=oa.length===2&&Math.abs(TP.cross(oa[0].u,oa[1].u))<.06;if(oa.length>2||(oa.length===2&&!st))return {err:"corner"};sp.v=oa[0].u;sp.rail=oa;continue}}
+ for(const sp of spots.values()){sp.v=nr;if(!sp.end){if(lock&&TP.arms(V,sp.p,E).some(a=>a.out))return {err:"pinch"};continue}const out=sp.end==="B"?u:[-u[0],-u[1]],all=TP.arms(V,sp.p,E),arms=all.filter(a=>Math.abs(TP.cross(a.u,u))>.08);sp.out=out;const onL=q=>Math.abs((q[0]-A[0])*nr[0]+(q[1]-A[1])*nr[1])<=t;sp.jog=all.some(a=>a.u[0]*out[0]+a.u[1]*out[1]>.9&&onL(a.to)&&G2.seg(a.to,A,B).d>t);
+  if(lock){const oa=all.filter(a=>a.out&&G2.seg(a.to,A,B).d>t);if(oa.length){const st=oa.length===2&&Math.abs(TP.cross(oa[0].u,oa[1].u))<.06;if(oa.length>2||(oa.length===2&&!st))return {err:"corner"};sp.v=oa[0].u;sp.rail=oa;continue}}
   const f=opt.rail&&opt.rail[TP.k(sp.p)];if(f){sp.v=f;continue}
   if(arms.length){arms.sort((x,y)=>Math.abs(y.u[0]*nr[0]+y.u[1]*nr[1])-Math.abs(x.u[0]*nr[0]+x.u[1]*nr[1]));sp.v=arms[0].u}}
  /* where the wall line carries on past an end (a long hallway wall), the moving part breaks off with a short new wall */
- const refs=new Map();for(const sp of spots.values()){const dn=sp.v[0]*nr[0]+sp.v[1]*nr[1];if(Math.abs(dn)<.25){sp.v=nr;sp.f=1}else sp.f=1/dn;if(!sp.jog)continue;const back=[-sp.out[0],-sp.out[1]],R=[];
-  for(const r of V.rooms){const j=r.pts.findIndex(q=>TP.near(q,sp.p,t));if(j<0)continue;const m=r.pts.length,dir=q=>{const L=Math.hypot(q[0]-sp.p[0],q[1]-sp.p[1])||1;return [(q[0]-sp.p[0])/L,(q[1]-sp.p[1])/L]},is=(q,w)=>{const d=dir(q);return d[0]*w[0]+d[1]*w[1]>.98};
-   const pv=r.pts[(j-1+m)%m],nx=r.pts[(j+1)%m],pB=is(pv,back),nB=is(nx,back),pC=is(pv,sp.out),nC=is(nx,sp.out);
+ const refs=new Map();for(const sp of spots.values()){const dn=sp.v[0]*nr[0]+sp.v[1]*nr[1];if(sp.rail){if(Math.abs(dn)<.06)return {err:"oblique"};sp.f=1/dn}else if(Math.abs(dn)<.25){sp.v=nr;sp.f=1}else sp.f=1/dn;if(!sp.jog)continue;const back=[-sp.out[0],-sp.out[1]],R=[],rv=sp.v;let clean=true;
+  /* only break the wall off when every room that turns here turns along the line the end slides on; otherwise move the junction as one */
+  for(const r of V.rooms){const j=r.pts.findIndex(q=>TP.near(q,sp.p,t));if(j<0)continue;const m=r.pts.length,dir=q=>{const L=Math.hypot(q[0]-sp.p[0],q[1]-sp.p[1])||1;return [(q[0]-sp.p[0])/L,(q[1]-sp.p[1])/L]};
+   const Q2=[r.pts[(j-1+m)%m],r.pts[(j+1)%m]],isBk=q=>G2.seg(q,A,B).d<=t,isCt=q=>!isBk(q)&&Math.abs((q[0]-A[0])*nr[0]+(q[1]-A[1])*nr[1])<=t&&dir(q)[0]*sp.out[0]+dir(q)[1]*sp.out[1]>.9,hasB=Q2.some(isBk),hasC=Q2.some(isCt);
+   if(hasB&&!hasC){const oq=Q2.find(q=>!isBk(q)),other=oq&&dir(oq);if(!other||Math.abs(TP.cross(other,rv))>.03)clean=false}}
+  if(!clean){sp.jog=false;continue}
+  for(const r of V.rooms){const j=r.pts.findIndex(q=>TP.near(q,sp.p,t));if(j<0)continue;const m=r.pts.length,dir=q=>{const L=Math.hypot(q[0]-sp.p[0],q[1]-sp.p[1])||1;return [(q[0]-sp.p[0])/L,(q[1]-sp.p[1])/L]},is=(q,w)=>{const d=dir(q);return d[0]*w[0]+d[1]*w[1]>.9};
+   const pv=r.pts[(j-1+m)%m],nx=r.pts[(j+1)%m],isBk=q=>G2.seg(q,A,B).d<=t,isCt=q=>!isBk(q)&&Math.abs((q[0]-A[0])*nr[0]+(q[1]-A[1])*nr[1])<=t&&is(q,sp.out),pB=isBk(pv),nB=isBk(nx),pC=isCt(pv),nC=isCt(nx);
    if((pB&&nC)||(nB&&pC)){const np=[...sp.p];r.pts.splice(pB?j:j+1,0,np);R.push([r,np])}else if(pB||nB)R.push([r,r.pts[j]])}
   for(const hl of V.halls)hl.pts.forEach(q=>{if(TP.near(q,sp.p,t))R.push([hl,q])});refs.set(sp,R)}
  for(const sp of spots.values())sp.grp=sp.jog?refs.get(sp).map(([o,q])=>({o,i:o.pts.indexOf(q)})).filter(g=>g.i>=0):TP.at(V,sp.p,t);
@@ -4010,8 +4017,8 @@ TP.bad=(V,r,Q,o,O,oc)=>{const own=new Set(Q.map(TP.k));for(let i=0;i<Q.length;i+
   if(oc)for(const v of O){const kv=TP.k(v);if(own.has(kv)||!oc.has(kv))continue;const h=G2.seg(v,a,b);if(h.d<TP.tol(V)*1.6&&h.t>.001&&h.t<.999)return true}}
  for(const v of O){if(own.has(TP.k(v)))continue;if(G2.inside(v,Q)&&!Q.some((a,i)=>G2.seg(v,a,Q[(i+1)%Q.length]).d<.5))return true}return false};
 TP.base=(V,aff,P)=>{const sk=new Set();if(P)P.oc=TP.ocorners(V);for(const r of aff)for(const o of V.rooms)if(o!==r&&(TP.bad(V,r,r.pts,o,o.pts)||TP.bad(V,o,o.pts,r,r.pts)))sk.add(r.id+"|"+o.id);return sk};
-TP.ocorners=V=>{const E=TP.ecount(V),out=new Set();if(!TP.lock(V))return out;for(const r of V.rooms)r.pts.forEach((p,i)=>{const n=r.pts.length,a=r.pts[(i-1+n)%n],b=r.pts[(i+1)%n];if(((E.get(TP.ek(a,p))||0)===1||(E.get(TP.ek(p,b))||0)===1)&&TP.joined(V,r,E))out.add(TP.k(p))});return out};
-TP.valid=(V,P)=>{const min=V.ppf*V.ppf*2,Qs=new Map();for(const r of P.aff){const Q=TP.despike(r.pts);if(!TP.simple(Q)||Math.sign(TP.sa(Q))!==P.sg.get(r)||Math.abs(TP.sa(Q))<min)return false;Qs.set(r,Q)}
+TP.ocorners=V=>{const E=TP.ecount(V),out=new Set();if(!TP.lock(V))return out;for(const r of V.rooms)r.pts.forEach((p,i)=>{const n=r.pts.length,kp=TP.k(p);let a=null,b=null;for(let j=1;j<n&&!a;j++){const q=r.pts[(i-j+n)%n];if(TP.k(q)!==kp)a=q}for(let j=1;j<n&&!b;j++){const q=r.pts[(i+j)%n];if(TP.k(q)!==kp)b=q}if(!a||!b)return;if(((E.get(TP.ek(a,p))||0)===1||(E.get(TP.ek(p,b))||0)===1)&&TP.joined(V,r,E))out.add(TP.k(p))});return out};
+TP.valid=(V,P)=>{const min=V.ppf*V.ppf*2,Qs=new Map();for(const r of P.aff){const Q=TP.despike(r.pts);if(!TP.simple(Q,TP.tol(V)*1.6)||Math.sign(TP.sa(Q))!==P.sg.get(r)||Math.abs(TP.sa(Q))<min)return false;Qs.set(r,Q)}
  for(const [r,Q] of Qs)for(const o of V.rooms){if(o===r||P.skip.has(r.id+"|"+o.id))continue;const O=Qs.get(o)||o.pts;if(TP.bad(V,r,Q,o,O,P.oc))return false}return true};
 TP.applyWall=(s,P,dist)=>{const set=d=>{for(const sp of P.spots){const m=sp.v[0]*d*sp.f,k=sp.v[1]*d*sp.f;for(const g of sp.grp)g.o.pts[g.i]=[sp.p[0]+m,sp.p[1]+k]}};
  const ok=d=>{set(d);return TP.valid(s.vec,P)};
@@ -4030,7 +4037,7 @@ TP.planCorner=(s,p)=>{const V=s.vec,t=TP.tol(V),E=TP.ecount(V),arms=TP.arms(V,p,
 TP.applyCorner=(s,P,q)=>{const V=s.vec,m=TP.tol(V)*3;if(P.rail){const u=P.rail.u;let d=(q[0]-P.p[0])*u[0]+(q[1]-P.p[1])*u[1];d=Math.max(P.rail.lo+m,Math.min(P.rail.hi-m,d));q=[P.p[0]+u[0]*d,P.p[1]+u[1]*d]}
  const set=x=>{for(const g of P.grp)g.o.pts[g.i]=[x[0],x[1]]},ok=x=>{set(x);return TP.valid(V,P)};
  if(!ok(q)){let lo=0,hi=1;const a=P.last,L=t2=>[a[0]+(q[0]-a[0])*t2,a[1]+(q[1]-a[1])*t2];for(let k=0;k<14;k++){const m=(lo+hi)/2;if(ok(L(m)))lo=m;else hi=m}P.last=L(lo);set(P.last);TP.placeDocs(P.docs);return false}P.last=q;TP.placeDocs(P.docs);return true};
-TP.why={outer:"Outside walls are locked so rooms can't pull the building out of shape. To change them, click “🔒 Outside walls” on the drawing to unlock them.",corner:"That wall ends at a corner of the outside walls, so it can't slide. Drag the corner where it meets another wall instead, or unlock the outside walls.",tee:"Walls meet from more than one side here. Drag one of the walls instead.",short:"That wall is too short to move.",pinch:"This wall touches the outside walls partway along, so it can't move while they're locked."};
+TP.why={outer:"Outside walls are locked so rooms can't pull the building out of shape. To change them, click “🔒 Outside walls” on the drawing to unlock them.",corner:"That wall ends at a corner of the outside walls, so it can't slide. Drag the corner where it meets another wall instead, or unlock the outside walls.",tee:"Walls meet from more than one side here. Drag one of the walls instead.",short:"That wall is too short to move.",oblique:"This wall meets the outside wall at too shallow an angle to slide along it. Drag its corners instead.",pinch:"This wall touches the outside walls partway along, so it can't move while they're locked."};
 
 /* ---- tidy the plan after every change ---- */
 {const _after=UP.after;UP.after=s=>{if(s.vec&&s.base==="vec"&&s.vec.rooms&&s.vec.rooms.length>1)TP.weld(s.vec);_after(s)}}
@@ -4113,6 +4120,12 @@ TP.applySize=s=>{const one=VE.sels(s)[0];if(!one||!one.pts)return;const W=VE.par
 TP.applyWallLen=s=>{const one=VE.sels(s)[0];if(!one||!VE.edgeSel)return;const L=VE.parseLen(UP.body.querySelector("#gWall").value);if(!(L>0)){UP.msg="Enter the wall length in feet, like 12 or 12'6.";return UP.render(UP.body,s)}VE.setEdge(s,one,VE.edgeSel.i,L);if(!UP.msg){GD.toast(s,`Wall set to ${FTI(L)}`);UP.render(UP.body,s)}};
 document.addEventListener("click",e=>{const t=e.target.closest("[data-g5]");if(!t||!UP.body||!UP.body.contains(t))return;e.stopPropagation();const s=FV.S();if(!s.vec)return;t.dataset.g5==="size"?TP.applySize(s):TP.applyWallLen(s)},true);
 document.addEventListener("keydown",e=>{const f=e.target;if(!UP.body||!UP.body.contains(f)||e.key!=="Enter")return;if(f.id==="gRW"||f.id==="gRD"){e.preventDefault();e.stopPropagation();TP.applySize(FV.S())}if(f.id==="gWall"){e.preventDefault();e.stopPropagation();TP.applyWallLen(FV.S())}},true);
+/* arrow keys move the chosen wall: half a foot, or 5 feet with Shift */
+{const _key=VE.key;VE.key=(e,s)=>{const V=s.vec,m={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(m&&V&&V.g&&VE.edgeSel&&!VE.cur&&!VE.input&&!(e.metaKey||e.ctrlKey)){const o=V.rooms.find(r=>r.id===VE.edgeSel.id);if(o&&o.pts[VE.edgeSel.i]){e.preventDefault();TP.weld(V);const P=TP.planWall(s,o,Math.min(VE.edgeSel.i,o.pts.length-1));
+  if(P.err){GD.toast(s,TP.why[P.err]);return VE.req(s)}const dn=m[0]*P.n[0]+m[1]*P.n[1];if(Math.abs(dn)<.5){TP.applyWall(s,P,0);TP.clean(V,new Set());return}UP.snap(s);const st=(e.shiftKey?5:.5)*V.ppf*Math.sign(dn);
+  if(!TP.applyWall(s,P,st)&&!P.last){UP.hist.pop();TP.clean(V,new Set());GD.toast(s,"That would fold a room over itself.");return VE.req(s)}TP.clean(V,P.keys);UP.after(s);return}}
+ return _key(e,s)}}
 /* arrow keys only move rooms that stand on their own */
 {const _n=VE.nudge;VE.nudge=(s,dx,dy)=>{if(s.vec.g&&!TP.closedSel(s)){GD.toast(s,"This room shares walls with other rooms, so arrow keys don't move it. Drag a wall or corner instead.");return VE.req(s)}return _n(s,dx,dy)}}
 
