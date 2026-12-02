@@ -34,7 +34,7 @@ export const body = req => { const b = req.body; if (!b) return {}; if (typeof b
 /* accounts */
 export const ADMINS = () => (env("ADMIN_EMAILS") || "andrewjgallo96@gmail.com,babygotstr12@gmail.com").toLowerCase().split(/[,\s]+/).filter(Boolean);
 export const paidByEnv = email => env("PAID_EMAILS").toLowerCase().split(/[,\s]+/).includes(normEmail(email));
-export const isPaid = (email, user) => !!((user && user.paid) || paidByEnv(email));
+export const isPaid = (email, user) => !!((user && user.paid) || paidByEnv(email) || ADMINS().includes(normEmail(email)));
 export const projectLimit = (email, user) => isPaid(email, user) ? 50 : 1;
 export const publicUser = (email, u) => ({ email, optIn: !!(u && u.optIn), paid: isPaid(email, u), limit: projectLimit(email, u), admin: ADMINS().includes(email), created: u && u.created });
 

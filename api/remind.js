@@ -30,7 +30,7 @@ export const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;",
 export const fmtDate = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 export const mailWrap = (body, unsub) => `<div style="font:15px/1.55 -apple-system,Segoe UI,Arial,sans-serif;color:#1d1d1f;max-width:560px">${body}<p style="color:#6e6e73;font-size:12.5px;margin-top:28px">Surveyday is a drafting tool, not legal advice. Your county emergency management office sets the final requirements.<br><a href="${unsub}" style="color:#6e6e73">Stop these reminders</a></p></div>`;
 
-const isPaid = async email => { if (env("PAID_EMAILS").toLowerCase().split(/[,\s]+/).includes(email.toLowerCase())) return true; try { const u = JSON.parse((await kv("GET", "user:" + email.toLowerCase())) || "null"); return !!(u && u.paid) } catch (e) { return false } };
+const isPaid = async email => { if ((env("ADMIN_EMAILS") || "andrewjgallo96@gmail.com,babygotstr12@gmail.com").toLowerCase().split(/[,\s]+/).includes(email.toLowerCase())) return true; if (env("PAID_EMAILS").toLowerCase().split(/[,\s]+/).includes(email.toLowerCase())) return true; try { const u = JSON.parse((await kv("GET", "user:" + email.toLowerCase())) || "null"); return !!(u && u.paid) } catch (e) { return false } };
 const HITS = new Map();
 const okDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + "T12:00:00Z"));
 
