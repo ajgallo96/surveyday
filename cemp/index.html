@@ -3257,7 +3257,7 @@ VE.down=(e,s,p,sv)=>{const V=s.vec,px=VE.px(s),now=Date.now(),L=VE.lastDown;VE.l
    if(!VE.sels(s).some(o=>o.id===r.id)){VE.sel=r.id;VE.selSet=[];VE.edgeSel=null}UP.snap(s);const O=VE.sels(s);VE.drag={k:"m",O,start:p,orig:JSON.stringify(O.map(o=>o.pts||[o.x,o.y])),docs:JSON.stringify((V.doors||[]).concat(V.wins||[]).map(d=>[d.x,d.y])),moved:false};sv.setPointerCapture&&sv.setPointerCapture(e.pointerId);UP.render(UP.body,s);return}
   VE.sel=null;VE.selSet=[];VE.edgeSel=null;VE.marq={a:p,b:p};sv.setPointerCapture&&sv.setPointerCapture(e.pointerId);UP.render(UP.body,s);return}
  if(VE.tool==="rect"){const q=VE.snap(s,p);VE.rect={a:q,b:q};sv.setPointerCapture&&sv.setPointerCapture(e.pointerId);return}
- if(VE.tool==="tpl"&&VE.tpl){UP.snap(s);VE.addRoom(s,VE.tplPts(s,p),VE.newName(s,VE.tpl.n));UP.after(s);return}
+ if(VE.tool==="tpl"&&VE.tpl){UP.snap(s);VE.addRoom(s,VE.tplPts(s,p),VE.newName(s,VE.tpl.n));VE.tool="select";VE.hover=null;UP.after(s);return}
  if(VE.tool==="split"){const q=VE.snap(s,p);if(!VE.split){VE.split=q;VE.paint(s);return}const a=VE.split;VE.split=null;if(!VE.doSplit(s,a,q)){UP.msg="Draw the cut all the way across one room.";UP.render(UP.body,s)}return}
  if(VE.tool==="room"||VE.tool==="hall"){const prev=VE.cur&&VE.cur.pts[VE.cur.pts.length-1],q=VE.snap(s,p,prev);
   if(!VE.cur)VE.cur={t:VE.tool,pts:[q]};else{const f=VE.cur.pts[0];if(VE.cur.t==="room"&&VE.cur.pts.length>=3&&Math.hypot(f[0]-q[0],f[1]-q[1])<10*px){VE.finish(s);return}VE.cur.pts.push(q)}VE.input="";UP.render(UP.body,s);return}
