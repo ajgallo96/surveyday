@@ -4052,7 +4052,7 @@ TP.pick=(s,p)=>{const V=s.vec,px=VE.px(s)*TP.coarse();let best=null;
  for(const r of V.rooms)r.pts.forEach((a,i)=>{const b=r.pts[(i+1)%r.pts.length],h=G2.seg(p,a,b),L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(h.d<6*px&&h.t*L>7*px&&(1-h.t)*L>7*px&&(!best||h.d<best.d-.01))best={k:"e",o:r,i,d:h.d}});
  if(!best)return null;const E=TP.ecount(V),ek=TP.ek(best.o.pts[best.i],best.o.pts[(best.i+1)%best.o.pts.length]),sel=VE.sels(s),C=[];
  for(const r of V.rooms)r.pts.forEach((a,i)=>{if(TP.ek(a,r.pts[(i+1)%r.pts.length])===ek)C.push({k:"e",o:r,i,d:best.d})});
- let pick=C.find(c=>sel.includes(c.o));const full=!pick;pick=pick||best;pick.full=full;pick.span=TP.span(V,pick.o,pick.i,E,full);return pick};
+ let pick=C.find(c=>sel.includes(c.o));const full=!pick;if(!pick){pick=best;let ba=Infinity;for(const c of C){const a2=Math.abs(TP.sa(c.o.pts));if(a2<ba){ba=a2;pick=c}}}pick.full=full;pick.span=TP.span(V,pick.o,pick.i,E,full);return pick};
 {const _down=VE.down;VE.down=(e,s,p,sv)=>{const V=s.vec;
  if(VE.tool==="select"&&V&&V.rooms&&!(e.button===1||VE.space)&&!(e.target.closest&&e.target.closest("[data-vedge]"))){
   const hs=VE.handleAt(s,p);if(hs&&hs.k==="scale")return _down(e,s,p,sv);
@@ -4138,19 +4138,24 @@ document.addEventListener("keydown",e=>{const f=e.target;if(!UP.body||!UP.body.c
 
 /* ---- Add a room (step 2): carve it out of the room you click, against the nearest wall ---- */
 TP.carve=(s,p)=>{const V=s.vec;if(!VE.tpl)return null;const host=[...V.rooms].reverse().find(q=>G2.inside(p,q.pts));if(!host)return null;let w=VE.tpl.w*V.ppf,h=VE.tpl.h*V.ppf;if(VE.tplRot)[w,h]=[h,w];
- const t=TP.tol(V),n=host.pts.length;let best=null;host.pts.forEach((a,i)=>{const b=host.pts[(i+1)%n],hz=Math.abs(a[1]-b[1])<t,vt=Math.abs(a[0]-b[0])<t;if(!hz&&!vt)return;const H2=G2.seg(p,a,b);if(!best||H2.d<best.d)best={d:H2.d,a,b,hz,i}});if(!best)return null;
- const {a,b,hz}=best,ax=hz?0:1,bx=1-ax,lo=Math.min(a[ax],b[ax]),hi=Math.max(a[ax],b[ax]),len=hz?w:h,dep=hz?h:w,wall=a[bx],sg=p[bx]>wall?1:-1;if(hi-lo<len*.6)return null;
- let s0=Math.max(lo,Math.min(hi-len,p[ax]-len/2)),s1=s0+len;const near=Math.min(len*.5,V.ppf*6);let cl=false,cr=false;if(s0-lo<near){s0=lo;s1=lo+len;cl=true}if(hi-s1<near){s1=hi;s0=Math.max(lo,hi-len);cr=true;if(s0===lo)cl=true}
- const f=wall+sg*dep,P=(u,v)=>ax===0?[u,v]:[v,u];
- const path=cl&&cr?[P(s0,f),P(s1,f)]:cl?[P(s0,f),P(s1,f),P(s1,wall)]:cr?[P(s0,wall),P(s0,f),P(s1,f)]:[P(s0,wall),P(s0,f),P(s1,f),P(s1,wall)];
- const rect=[P(s0,wall),P(s1,wall),P(s1,f),P(s0,f)];if(!rect.every(q=>G2.inside(q,host.pts)||host.pts.some((c,j)=>G2.seg(q,c,host.pts[(j+1)%n]).d<t)))return null;
- const c=[(rect[0][0]+rect[2][0])/2,(rect[0][1]+rect[2][1])/2];return {host,path,rect,c}};
+ const t=TP.tol(V),n=host.pts.length,onB=q=>host.pts.some((c,j)=>G2.seg(q,c,host.pts[(j+1)%n]).d<t),inH=q=>G2.inside(q,host.pts)&&!onB(q);
+ /* walls the new room can stand against, nearest first */
+ const C=[];host.pts.forEach((a,i)=>{const b=host.pts[(i+1)%n],hz=Math.abs(a[1]-b[1])<t,vt=Math.abs(a[0]-b[0])<t;if(!hz&&!vt)return;C.push({d:G2.seg(p,a,b).d,a,b,hz})});C.sort((x,y)=>x.d-y.d);
+ for(const {a,b,hz} of C){const ax=hz?0:1,bx=1-ax,lo=Math.min(a[ax],b[ax]),hi=Math.max(a[ax],b[ax]),len=hz?w:h,dep=hz?h:w,wall=a[bx],sg=p[bx]>wall?1:-1;if(hi-lo<V.ppf*2)continue;
+  const L=Math.min(len,hi-lo);let s0=Math.max(lo,Math.min(hi-L,p[ax]-L/2)),s1=s0+L;const near=Math.min(L*.5,V.ppf*6);if(s0-lo<near){s0=lo;s1=lo+L}if(hi-s1<near){s1=hi;s0=hi-L}
+  const cl=Math.abs(s0-lo)<1e-6,cr=Math.abs(s1-hi)<1e-6,f=wall+sg*dep,P=(u,v)=>ax===0?[u,v]:[v,u];
+  const path=cl&&cr?[P(s0,f),P(s1,f)]:cl?[P(s0,f),P(s1,f),P(s1,wall)]:cr?[P(s0,wall),P(s0,f),P(s1,f)]:[P(s0,wall),P(s0,f),P(s1,f),P(s1,wall)];
+  /* the path must start and end on walls and run through the room in between */
+  if(!onB(path[0])||!onB(path[path.length-1]))continue;if(!path.slice(1,-1).every(inH))continue;
+  let ok=true;for(let k=0;k<path.length-1&&ok;k++){const m=[(path[k][0]+path[k+1][0])/2,(path[k][1]+path[k+1][1])/2];if(!inH(m))ok=false;for(let j=0;j<n&&ok;j++)if(TP.hit(path[k],path[k+1],host.pts[j],host.pts[(j+1)%n]))ok=false}if(!ok)continue;
+  const rect=[P(s0,wall),P(s1,wall),P(s1,f),P(s0,f)],c=[(rect[0][0]+rect[2][0])/2,(rect[0][1]+rect[2][1])/2];return {host,path,rect,c}}
+ return null};
 {const _tp=VE.tplPts;VE.tplPts=(s,p)=>{if(s.vec&&s.vec.g>=2){const c=TP.carve(s,p);if(c)return c.rect}return _tp(s,p)}}
 {const _down=VE.down;VE.down=(e,s,p,sv)=>{if(VE.tool==="tpl"&&VE.tpl&&s.vec&&s.vec.g>=2&&!(e.button===1||VE.space)){const c=TP.carve(s,p);
-  if(!c){UP.msg="Click inside a room, near the wall the new room should sit against.";return UP.render(UP.body,s)}
-  const name=VE.newName(s,VE.tpl.n),hn=c.host.name,before=s.vec.rooms.length;if(!VE.doSplitPath(s,c.path)){UP.msg="There isn't room for that here. Try a smaller room or another spot.";return UP.render(UP.body,s)}
+  if(!c){GD.toast(s,"Click inside a room. The new room goes against the nearest straight wall.");return VE.req(s)}
+  const name=VE.newName(s,VE.tpl.n),hn=c.host.name,before=s.vec.rooms.length;if(!VE.doSplitPath(s,c.path)){GD.toast(s,"That room doesn't fit there. Try another spot or a smaller room.");return VE.req(s)}
   const V=s.vec,nr=V.rooms[V.rooms.length-1],host=V.rooms.find(r=>r.id===c.host.id);if(V.rooms.length>before&&host){const inNew=G2.inside(c.c,nr.pts);if(inNew){nr.name=name}else{host.name=name;nr.name=hn}VE.sel=inNew?nr.id:host.id}
-  UP.msg="";GD.toast(s,`${name} added. Drag its walls to fit.`);VE.tool="select";return UP.after(s)}
+  UP.msg="";GD.toast(s,`${name} added. Click to add another, or choose Select to drag its walls.`);return UP.after(s)}
  return _down(e,s,p,sv)}}
 
 /* a split wall that's almost straight up/down or across is made exactly square */
