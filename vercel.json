@@ -35,6 +35,9 @@
     },
     "api/remind-cron.js": {
       "maxDuration": 60
+    },
+    "api/outline.js": {
+      "maxDuration": 60
     }
   },
   "crons": [

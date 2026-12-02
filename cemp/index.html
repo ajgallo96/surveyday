@@ -631,7 +631,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 
 .gbar{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:2px;align-items:center;background:var(--bg);border-radius:11px;box-shadow:0 2px 10px rgba(0,0,0,.12);padding:3px;max-width:calc(100% - 20px)}
 .gbar button{all:unset;cursor:pointer;padding:7px 11px;border-radius:8px;font-size:13.5px;font-weight:500;white-space:nowrap}.gbar button:hover{background:var(--fill)}.gbar button:focus-visible{outline:2px solid var(--g)}
-.gbar button.off{opacity:.38;pointer-events:none}.gbar button.on{background:#fce8e6;color:#a50e0e}.gsep{width:1px;height:20px;background:var(--line);margin:0 3px}
+.gbar button.off{opacity:.38;pointer-events:none}.gbar button.on{background:#fce8e6;color:#a50e0e}.gbar button.on2{background:color-mix(in srgb,var(--g) 14%,transparent);color:var(--g)}.gsep{width:1px;height:20px;background:var(--line);margin:0 3px}
 .gtip{position:absolute;left:10px;top:56px;background:#fce8e6;color:#a50e0e;font-size:13px;padding:6px 10px;border-radius:8px}
 .gtoast{position:absolute;right:10px;top:10px;background:#1f2328;color:#fff;font-size:13.5px;padding:8px 8px 8px 14px;border-radius:10px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.2);white-space:nowrap}
 .gtoast button{all:unset;cursor:pointer;color:#7ee2b8;font-weight:600;padding:2px 6px;border-radius:6px}.gtoast button:hover{background:#ffffff1a}
@@ -648,7 +648,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 @media(max-width:760px){.bopts{grid-template-columns:1fr}}
 .bres{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.bresh{display:flex;justify-content:space-between;align-items:baseline}.bresh h4{margin:0 0 8px}
 .bcard{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:center;padding:10px;border-radius:12px;background:var(--page);margin-bottom:8px}.bcard p{margin:2px 0}.bcard small{color:var(--mut);font-size:12px}
-.bmini{width:96px;height:72px;background:#fff;border-radius:8px}.bsrc{margin-top:10px}
+.bmini{width:96px;height:72px;background:#fff;border-radius:8px}.bmini.aer{width:120px;height:90px;background:#333}.bcard:has(.aer){grid-template-columns:120px 1fr auto}.bsrc{margin-top:10px}
 .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--g);border-radius:50%;animation:spn .8s linear infinite;vertical-align:-1px}@keyframes spn{to{transform:rotate(1turn)}}
 .gside .gh{margin:14px 0 4px;font-size:17px}.gsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .gsteps button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;text-align:center;color:var(--mut);padding:4px 2px;border-radius:8px}
@@ -2815,7 +2815,7 @@ function upRoutes(s){const ex=UP.exits(s),rooms=UP.rooms(s).filter(r=>!NOROUTE.t
 
 /* The clean drawing: walls, hallways, doors, names and square footage. */
 function vecBase(s,o={}){const V=s.vec,ppf=V.ppf||10,u=Math.max(s.iw,s.ih)/100,wall=Math.max(2.5,ppf*.45);let g="";
- if(s.img&&o.under)g+=`<image href="${s.img}" xlink:href="${s.img}" x="0" y="0" width="${s.iw}" height="${s.ih}" opacity=".28"/>`;
+ if(s.img&&o.under)g+=`<image href="${s.img}" xlink:href="${s.img}" x="0" y="0" width="${s.iw}" height="${s.ih}" opacity="${V.aer?.8:.28}"/>`;
  for(const h of V.halls)if(h.pts.length>1)g+=`<polyline points="${ptsS(h.pts)}" fill="none" stroke="#1f2328" stroke-width="${(h.w||4)*ppf+wall*2}" stroke-linejoin="miter" stroke-linecap="butt"/>`;
  for(const h of V.halls)if(h.pts.length>1)g+=`<polyline points="${ptsS(h.pts)}" fill="none" stroke="#f2f2f4" stroke-width="${(h.w||4)*ppf}" stroke-linejoin="miter" stroke-linecap="square" data-vhall="${h.id}"/>`;
  for(const r of V.rooms)if(r.pts.length>2)g+=`<polygon points="${ptsS(r.pts)}" fill="${o.sel===r.id?"#eaf6f0":"#fff"}" stroke="#1f2328" stroke-width="${wall}" stroke-linejoin="miter" data-vroom="${r.id}"/>`;
@@ -3220,9 +3220,9 @@ VE.snap=(s,p,prev,o={})=>{const V=s.vec,px=VE.px(s),tol=10*px;VE.guides=[];VE.sn
 
 /* ---- architectural rendering (used by the editor and the maps) ---- */
 vecBase=function(s,o={}){const V=s.vec,ppf=V.ppf||10,u=o.u||Math.max(s.iw,s.ih)/100,ext=Math.max(2.4,ppf*.5),int=Math.max(1.8,ppf*.34);let g="";
- if(s.img&&o.under)g+=`<image href="${s.img}" xlink:href="${s.img}" x="0" y="0" width="${s.iw}" height="${s.ih}" opacity=".28"/>`;
+ if(s.img&&o.under)g+=`<image href="${s.img}" xlink:href="${s.img}" x="0" y="0" width="${s.iw}" height="${s.ih}" opacity="${V.aer?.8:.28}"/>`;
  for(const h of V.halls)if(h.pts.length>1)g+=`<polyline points="${ptsS(h.pts)}" fill="none" stroke="${o.sel===h.id?"#e3f2ea":"#f4f5f7"}" stroke-width="${(h.w||4)*ppf}" stroke-linejoin="miter" stroke-linecap="square" data-vhall="${h.id}"/>`;
- for(const r of V.rooms)if(r.pts.length>2)g+=`<polygon points="${ptsS(r.pts)}" fill="${o.sel===r.id||(o.sels&&o.sels.has(r.id))?"#e8f5ee":r.outside?"#f3f4f6":"#fff"}" data-vroom="${r.id}"/>`;
+ for(const r of V.rooms)if(r.pts.length>2)g+=`<polygon points="${ptsS(r.pts)}" fill="${o.sel===r.id||(o.sels&&o.sels.has(r.id))?"#e8f5ee":r.outside?"#f3f4f6":"#fff"}"${s.img&&o.under&&V.aer?' fill-opacity=".35"':""} data-vroom="${r.id}"/>`;
  /* walls: thick where exterior, thin where shared */
  const E=VE.edges(s);let wE="",wI="";for(const e of E){const sh=VE.shared(s,e,E),L=Math.hypot(e.b[0]-e.a[0],e.b[1]-e.a[1]);if(L<1)continue;const ux=(e.b[0]-e.a[0])/L,uy=(e.b[1]-e.a[1])/L,P=t=>[e.a[0]+ux*t,e.a[1]+uy*t];let t=0;
   const seg=(t0,t1,cls)=>{if(t1-t0<.5)return;const a=P(t0),b=P(t1);const d=`M${a[0].toFixed(1)},${a[1].toFixed(1)}L${b[0].toFixed(1)},${b[1].toFixed(1)}`;if(cls)wI+=d;else wE+=d};
@@ -3465,9 +3465,9 @@ UP.planSide=s=>{const V=s.vec&&s.base==="vec"?s.vec:null;
   <div class="vsec"><div class="hint">${V.rooms.length} rooms · ${total.toLocaleString()} sq ft${liv?` · records ${liv.toLocaleString()}`:""}</div>
    <div class="vgrid2"><label>Building width<input type="text" id="vWidth" value="${V.rooms.length?FTI(VE.bbox(V)[2]/V.ppf).replace(/′-?/,"'").replace("″",""):""}"></label><span class="hint">Type the real width to set the scale.</span></div>
    <div class="seg3 vsnap" title="Angle snapping">${[["90","90°"],["45","45°"],["15","15°"],["free","Free"]].map(([k,l])=>`<button type="button" class="${VE.angle===k&&!VE.free?"on":""}" data-vang="${k}">${l}</button>`).join("")}<button type="button" class="${VE.free?"on":""}" data-vact="free" title="Turn all snapping off">No snap</button></div></div>
-  <div class="uprow" style="margin-top:10px"><button type="button" class="mk" data-upact="undo" ${UP.hist.length?"":"disabled"}>Undo</button><button type="button" class="mk" data-vact="redo" ${VE.redoS.length?"":"disabled"}>Redo</button>${s.img?`<button type="button" class="mk${V.under?" on":""}" data-vact="under">Original underneath</button>`:""}<button type="button" class="mk" data-vact="png" ${V.rooms.length?"":"disabled"}>Download drawing</button></div>
+  <div class="uprow" style="margin-top:10px"><button type="button" class="mk" data-upact="undo" ${UP.hist.length?"":"disabled"}>Undo</button><button type="button" class="mk" data-vact="redo" ${VE.redoS.length?"":"disabled"}>Redo</button>${s.img?`<button type="button" class="mk${V.under?" on":""}" data-vact="under">${V.aer?"Aerial photo underneath":"Original underneath"}</button>`:""}<button type="button" class="mk" data-vact="png" ${V.rooms.length?"":"disabled"}>Download drawing</button></div>
   <details class="vkeys"><summary>Shortcuts</summary><p>V select · R room · P shape · H hallway · D door · X exit · W window · S split · E erase · Space+drag pan · scroll to zoom · F fit · arrows nudge (Shift ×10) · O rotate · M mirror · ⌘/Ctrl D repeat · ⌘/Ctrl C/V copy · ⌘/Ctrl Z/Y undo/redo · type a length, Enter</p></details>
-  ${s.img?`<button type="button" class="link" style="margin-top:6px" data-vact="useimg">Use the original image instead</button>`:""}
+  ${s.img&&!V.aer?`<button type="button" class="link" style="margin-top:6px" data-vact="useimg">Use the original image instead</button>`:""}
   <button type="button" class="btn" style="margin-top:12px;width:100%" data-uptab="layout">Next: Mark up</button></div>`};
 
 /* side panel actions */
@@ -3561,17 +3561,32 @@ BLD.fromSketch=(regs,subs)=>{if(!regs.length)return null;const R=[...regs].sort(
 BLD.weld=(rooms,tol)=>{for(const r of rooms)r.pts=r.pts.map(v=>{let best=null;for(const o of rooms){if(o===r)continue;for(const q of o.pts){const d2=Math.hypot(q[0]-v[0],q[1]-v[1]);if(d2<tol&&(!best||d2<best.d))best={d:d2,p:q}}}if(best)return [best.p[0],best.p[1]];
   for(const o of rooms){if(o===r)continue;for(let i=0;i<o.pts.length;i++){const h2=G2.seg(v,o.pts[i],o.pts[(i+1)%o.pts.length]);if(h2.d>.01&&h2.d<tol&&h2.t>0&&h2.t<1)return [h2.x[0],h2.x[1]]}}return v})};
 
-/* ---- statewide: building footprints (FEMA / ORNL USA Structures) inside the parcel ---- */
-BLD.foot=async(lat,lon)=>{const q=`geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=true&outSR=4326&f=json`;
- const [st,par]=await Promise.all([BLD.get(`https://services2.arcgis.com/FiaPA4ga0iQKduv3/ArcGIS/rest/services/USA_Structures_View/FeatureServer/0/query?${q}&distance=90&units=esriSRUnit_Meter&outFields=SQFEET,OUTBLDG,PRIM_OCC,HEIGHT,PROP_ADDR`).catch(()=>null),
-  BLD.get(`https://services9.arcgis.com/Gh9awoU677aKree0/arcgis/rest/services/Florida_Statewide_Cadastral/FeatureServer/0/query?${q}&outFields=PARCEL_ID`).catch(()=>null)]);
+/* ---- statewide: building footprints (FEMA / ORNL USA Structures), trimmed to the lot ---- */
+/* raster intersection of two polygons (feet), traced back to a clean outline */
+BLD.clip=(A,B,res)=>{res=res||.5;const xs=A.map(p=>p[0]),ys=A.map(p=>p[1]),x0=Math.min(...xs)-res,y0=Math.min(...ys)-res,W=Math.ceil((Math.max(...xs)-x0)/res)+2,H=Math.ceil((Math.max(...ys)-y0)/res)+2;if(W*H>4e6)return null;
+ const m=new Uint8Array(W*H);let n=0;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const q=[x0+(i+.5)*res,y0+(j+.5)*res];if(G2.inside(q,A)&&G2.inside(q,B)){m[j*W+i]=1;n++}}
+ if(n<8)return null;const loop=BLD.contour(m,W,H).map(p=>[x0+p[0]*res,y0+p[1]*res]);return {pts:BLD.ortho(BLD.dp(loop,res*1.3),.12),area:n*res*res}};
+BLD.iou=(A,B)=>{const P=[...A,...B],xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),r=Math.max(.5,(Math.max(...xs)-x0)/200);let i=0,u=0;
+ for(let y=y0;y<Math.max(...ys);y+=r)for(let x=x0;x<Math.max(...xs);x+=r){const a=G2.inside([x,y],A),b=G2.inside([x,y],B);if(a&&b)i++;if(a||b)u++}return u?i/u:0};
+BLD.foot=async(lat,lon,pcn)=>{const CAD="https://services9.arcgis.com/Gh9awoU677aKree0/arcgis/rest/services/Florida_Statewide_Cadastral/FeatureServer/0/query?",ST="https://services2.arcgis.com/FiaPA4ga0iQKduv3/ArcGIS/rest/services/USA_Structures_View/FeatureServer/0/query?";
+ const pq=`geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=true&outSR=4326&f=json`;
+ /* the lot: by parcel number when we have it (geocoded points can land in the street), else under the point */
+ let par=null;const id=String(pcn||"").replace(/[^0-9A-Za-z]/g,"");
+ if(id.length>=10)par=await BLD.get(CAD+`where=${encodeURIComponent(`PARCEL_ID='${id}'`)}&outFields=PARCEL_ID,TOT_LVG_AR&returnGeometry=true&outSR=4326&f=json`).catch(()=>null);
+ if(!par||!par.features||!par.features.length)par=await BLD.get(CAD+pq+"&outFields=PARCEL_ID,TOT_LVG_AR").catch(()=>null);
+ const lot=par&&par.features&&par.features[0]&&par.features[0].geometry&&par.features[0].geometry.rings&&par.features[0].geometry.rings[0];
+ const st=lot?await BLD.get(ST+`geometry=${encodeURIComponent(JSON.stringify({rings:[lot],spatialReference:{wkid:4326}}))}&geometryType=esriGeometryPolygon&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=true&outSR=4326&f=json&outFields=SQFEET,OUTBLDG,PRIM_OCC`).catch(()=>null)
+  :await BLD.get(ST+pq+"&distance=60&units=esriSRUnit_Meter&outFields=SQFEET,OUTBLDG,PRIM_OCC").catch(()=>null);
  const F=((st&&st.features)||[]).filter(f=>f.geometry&&f.geometry.rings&&f.geometry.rings[0]);if(!F.length)return null;
- const ring=par&&par.features&&par.features[0]&&par.features[0].geometry&&par.features[0].geometry.rings&&par.features[0].geometry.rings[0];
- const c0=f=>{const r=f.geometry.rings[0];return [r.reduce((t,p)=>t+p[0],0)/r.length,r.reduce((t,p)=>t+p[1],0)/r.length]};
- let pick=ring?F.filter(f=>G2.inside(c0(f),ring)):[];if(!pick.length){const inn=F.filter(f=>G2.inside([lon,lat],f.geometry.rings[0]));pick=inn.length?inn:[F.sort((a,b)=>{const A2=c0(a),B2=c0(b);return Math.hypot(A2[0]-lon,A2[1]-lat)-Math.hypot(B2[0]-lon,B2[1]-lat)})[0]]}
- const main=pick.filter(f=>!/^y/i.test(f.attributes.OUTBLDG||""));if(main.length)pick=main;pick=pick.sort((a,b)=>(b.attributes.SQFEET||0)-(a.attributes.SQFEET||0)).slice(0,8);
  const lat0=lat,lon0=lon,k=Math.cos(lat0*Math.PI/180),toFt=p=>[(p[0]-lon0)*FT_DEG*k,-(p[1]-lat0)*FT_DEG];
- let shapes=pick.map(f=>({pts:f.geometry.rings[0].slice(0,-1).map(toFt),sqft:f.attributes.SQFEET,occ:f.attributes.PRIM_OCC,out:/^y/i.test(f.attributes.OUTBLDG||"")}));
+ const lotFt=lot?lot.slice(0,-1).map(toFt):null;let shapes=[],trimmed=0;
+ for(const f of F){const pts=f.geometry.rings[0].slice(0,-1).map(toFt),A=G2.area(pts),out=/^y/i.test(f.attributes.OUTBLDG||"");
+  if(!lotFt){shapes.push({pts,out});continue}
+  const c=BLD.clip(pts,lotFt);if(!c)continue;const share=c.area/A;
+  if(share>.88)shapes.push({pts,out});            /* the building sits on this lot */
+  else if(c.area>180&&share>.18){shapes.push({pts:c.pts,out,cut:true});trimmed++} /* attached to a neighbor: keep only this lot's part */}
+ if(!shapes.length){if(lotFt)return null;const c=toFt([lon,lat]);shapes=[{pts:F.map(f=>f.geometry.rings[0].slice(0,-1).map(toFt)).sort((a,b)=>Math.hypot(...G2.cent(a).map((v,i)=>v-c[i]))-Math.hypot(...G2.cent(b).map((v,i)=>v-c[i])))[0]}]}
+ const main=shapes.filter(x=>!x.out);if(main.length)shapes=main;shapes.sort((a,b)=>G2.area(b.pts)-G2.area(a.pts));shapes=shapes.slice(0,8);
  /* turn the drawing so the main walls run straight across; remember where north points */
  const P=shapes[0].pts;let sx=0,sy=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),an=Math.atan2(b[1]-a[1],b[0]-a[0])*4;sx+=Math.cos(an)*L;sy+=Math.sin(an)*L}
  let phi=-Math.atan2(sy,sx)/4;const rot=(p,f)=>[p[0]*Math.cos(f)-p[1]*Math.sin(f),p[0]*Math.sin(f)+p[1]*Math.cos(f)],bb=f=>{const Q=shapes.flatMap(s2=>s2.pts.map(p=>rot(p,f))),xs=Q.map(p=>p[0]),ys=Q.map(p=>p[1]);return [Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)]};
@@ -3579,7 +3594,29 @@ BLD.foot=async(lat,lon)=>{const q=`geometry=${lon},${lat}&geometryType=esriGeome
  shapes=shapes.map(s2=>({...s2,pts:BLD.ortho(BLD.dp(s2.pts.map(p=>rot(p,phi)),.8),.16)}));
  const all=shapes.flatMap(s2=>s2.pts),ox=Math.min(...all.map(p=>p[0])),oy=Math.min(...all.map(p=>p[1])),rd=v=>Math.round(v*2)/2;
  for(const s2 of shapes)s2.pts=s2.pts.map(p=>[rd(p[0]-ox),rd(p[1]-oy)]);
- return {shapes:shapes.filter(s2=>s2.pts.length>=3),north:phi*180/Math.PI}};
+ const geo={lat0,lon0,k,phi,ox,oy,lot,lotFt:lotFt?lotFt.map(p=>{const q=rot(p,phi);return [q[0]-ox,q[1]-oy]}):null,liv:par&&par.features&&par.features[0]&&par.features[0].attributes.TOT_LVG_AR};
+ return {shapes:shapes.filter(s2=>s2.pts.length>=3),north:phi*180/Math.PI,trimmed,geo}};
+/* feet in the drawing frame <-> longitude/latitude */
+BLD.ftToLL=(g,p)=>{const c=Math.cos(-g.phi),s=Math.sin(-g.phi),x=p[0]+g.ox,y=p[1]+g.oy,lx=x*c-y*s,ly=x*s+y*c;return [g.lon0+lx/(FT_DEG*g.k),g.lat0-ly/FT_DEG]};
+BLD.llToFt=(g,q)=>{const lx=(q[0]-g.lon0)*FT_DEG*g.k,ly=-(q[1]-g.lat0)*FT_DEG,c=Math.cos(g.phi),s=Math.sin(g.phi);return [lx*c-ly*s-g.ox,lx*s+ly*c-g.oy]};
+/* the newest aerial photo of the lot, north up, about 4 px per foot */
+BLD.aerial=async(g,shapes)=>{const P=[...(g.lotFt||[]),...shapes.flatMap(x=>x.pts)].map(p=>BLD.ftToLL(g,p)),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
+ const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,hFt=Math.max((Math.max(...ys)-Math.min(...ys))*FT_DEG,(Math.max(...xs)-Math.min(...xs))*FT_DEG*g.k)*1.35+30,dy=hFt/FT_DEG/2,dx=hFt/(FT_DEG*g.k)/2,N=Math.min(1600,Math.max(800,Math.round(hFt*5)));
+ const box=[cx-dx,cy-dy,cx+dx,cy+dy],u=`https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/export?bbox=${box.join(",")}&bboxSR=4326&imageSR=4326&size=${N},${N}&format=jpg&f=image`;
+ const bm=await createImageBitmap(await BLD.get(u,"blob",25000));return {bm,N,box,ftPerPx:hFt/N,toPx:q=>[(q[0]-box[0])/(box[2]-box[0])*N,(box[3]-q[1])/(box[3]-box[1])*N],toLL:p=>[box[0]+p[0]/N*(box[2]-box[0]),box[3]-p[1]/N*(box[3]-box[1])]}};
+/* ask AI to trace the building on this lot from the aerial photo; keep it only if it agrees with the records */
+BLD.aiTrace=async(g,shapes,A)=>{const cv=document.createElement("canvas");cv.width=cv.height=Math.min(A.N,1200);const sc=cv.width/A.N,x=cv.getContext("2d");x.drawImage(A.bm,0,0,cv.width,cv.height);
+ const path=(L,col,w,dash)=>{x.beginPath();L.forEach((p,i)=>{const q=A.toPx(BLD.ftToLL(g,p));i?x.lineTo(q[0]*sc,q[1]*sc):x.moveTo(q[0]*sc,q[1]*sc)});x.closePath();x.setLineDash(dash||[]);x.strokeStyle=col;x.lineWidth=w;x.stroke()};
+ if(g.lotFt)path(g.lotFt,"#ffd400",3);for(const s2 of shapes)path(s2.pts,"#00e5ff",2,[8,6]);
+ const r=await fetch("/api/outline/",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({image:cv.toDataURL("image/jpeg",.9),ftPerPx:A.ftPerPx/sc,lot:!!g.lotFt,attached:shapes.some(s2=>s2.cut)})});
+ if(!r.ok)return null;const j=await r.json();if(!j.points||j.points.length<3)return null;
+ let pts=j.points.map(p=>BLD.llToFt(g,A.toLL([p[0]/sc,p[1]/sc])));pts=BLD.ortho(BLD.dp(pts,.7),.14);const rd=v=>Math.round(v*2)/2;pts=pts.map(p=>[rd(p[0]),rd(p[1])]);
+ const ref=shapes[0].pts,ar=G2.area(pts)/G2.area(ref),io=BLD.iou(pts,ref),inLot=!g.lotFt||G2.inside(G2.cent(pts),g.lotFt);
+ return {pts,ok:pts.length>=3&&ar>.55&&ar<1.7&&io>.5&&inLot&&(+j.confidence||0)>=.45,iou:io,conf:j.confidence,note:j.note||""}};
+/* the aerial photo, turned and scaled to sit exactly under the drawing */
+BLD.under=(s,o)=>{const A=o.aerial,g=o.geo,V=s.vec;if(!A||!g)return null;const cv=document.createElement("canvas");cv.width=s.iw;cv.height=s.ih;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);
+ const Sx=(A.box[2]-A.box[0])/A.N*FT_DEG*g.k,Sy=(A.box[3]-A.box[1])/A.N*FT_DEG,Tx=(A.box[0]-g.lon0)*FT_DEG*g.k,Ty=-(A.box[3]-g.lat0)*FT_DEG,c=Math.cos(g.phi),sn=Math.sin(g.phi),p=V.ppf,O=o.off;
+ x.setTransform(p*c*Sx,p*sn*Sx,-p*sn*Sy,p*c*Sy,O[0]+p*(c*Tx-sn*Ty-g.ox),O[1]+p*(sn*Tx+c*Ty-g.oy));x.drawImage(A.bm,0,0);x.setTransform(1,0,0,1,0,0);return cv.toDataURL("image/jpeg",.85)};
 
 /* ---- run every source we can for this address ---- */
 BLD.find=async s=>{const d=D(),opts=[];BLD.busy=true;BLD.res=null;BLD.msg="Looking up public records…";UP.render(UP.body,s);
@@ -3587,17 +3624,26 @@ BLD.find=async s=>{const d=D(),opts=[];BLD.busy=true;BLD.res=null;BLD.msg="Looki
  if(d.county==="Palm Beach"&&d.parcel)jobs.push(BLD.pbc(d.parcel).then(async r=>{if(!r)return;for(const b of r.bld){if(!b.sk)continue;try{const regs=await BLD.trace(b.sk),sk=BLD.fromSketch(regs,b.subs);if(sk&&sk.rooms.length){const tot=b.subs.reduce((t,x)=>t+x.sqft,0);
    opts.push({k:"sketch",n:b.n,rooms:sk.rooms,src:"Palm Beach County Property Appraiser building sketch",title:r.bld.length>1?`Appraiser sketch, building ${b.n}`:"Appraiser sketch",
     sub:`${sk.rooms.length} area${sk.rooms.length>1?"s":""} with measured walls · ${tot.toLocaleString()} sq ft on record${b.yb?` · built ${b.yb}`:""}${sk.upper?" · upper floor not drawn":""}`,fit:sk.fit,rank:0})}}catch(e){}}}).catch(()=>{}));
- if(d.lat&&d.lon)jobs.push(BLD.foot(+d.lat,+d.lon).then(f=>{if(!f||!f.shapes.length)return;const tot=f.shapes.reduce((t,x)=>t+G2.area(x.pts),0);
-   opts.push({k:"foot",rooms:f.shapes.map((x,i)=>({pts:x.pts,name:f.shapes.length>1?`Building ${i+1}`:"Building outline",living:true})),north:f.north,src:"FEMA / ORNL USA Structures footprints (from aerial imagery)",title:f.shapes.length>1?`Outline of ${f.shapes.length} buildings on the parcel`:"Building outline from aerial imagery",
-    sub:`About ${Math.round(tot).toLocaleString()} sq ft of roof outline · turned so the long walls run across, north marked`,rank:1})}).catch(()=>{}));
+ if(d.lat&&d.lon)jobs.push(BLD.foot(+d.lat,+d.lon,d.parcel).then(async f=>{if(!f||!f.shapes.length)return;const tot=f.shapes.reduce((t,x)=>t+G2.area(x.pts),0);
+   const base={rooms:f.shapes.map((x,i)=>({pts:x.pts,name:f.shapes.length>1?`Building ${i+1}`:"Building outline",living:true})),north:f.north,geo:f.geo};
+   const rec={...base,k:"foot",src:"FEMA / ORNL USA Structures building footprints, trimmed to the county lot line",title:f.trimmed?"Outline from building records, cut at the lot line":f.shapes.length>1?`Outline of ${f.shapes.length} buildings on the lot`:"Outline from building records",
+    sub:`About ${Math.round(tot).toLocaleString()} sq ft of roof outline${f.trimmed?" · this building shares a wall with a neighbor, so only your side is kept":""}`,rank:2};opts.push(rec);
+   BLD.msg="Getting the aerial photo of your lot…";UP.render(UP.body,s);
+   let A=null;try{A=await BLD.aerial(f.geo,f.shapes)}catch(e){}if(!A)return;rec.aerial=A;
+   BLD.msg="Tracing your building from the aerial photo with AI…";UP.render(UP.body,s);
+   let t=null;try{t=await BLD.aiTrace(f.geo,f.shapes,A)}catch(e){}
+   if(t&&t.ok){opts.push({...base,k:"ai",aerial:A,rooms:[{pts:t.pts,name:"Building outline",living:true}],src:"Traced by AI from the latest aerial photo, checked against the lot line and building records",title:"Traced from the aerial photo",sub:`About ${Math.round(G2.area(t.pts)).toLocaleString()} sq ft · ${Math.round(t.iou*100)}% overlap with the records${t.note?" · "+t.note:""}`,rank:1})}
+   else if(t)rec.sub+=" · the AI tracing didn't match the records closely enough to offer"}).catch(()=>{}));
  await Promise.all(jobs);opts.sort((a,b)=>a.rank-b.rank||(a.n||0)-(b.n||0));BLD.busy=false;BLD.res=opts;BLD.pick=0;
  BLD.msg=opts.length?"":d.lat?"No outline found in public records for this address. Draw it step by step, or upload a plan.":"Look up your facility's address on the Overview first, then come back.";UP.render(UP.body,s)};
 BLD.mini=o=>{const P=o.rooms.flatMap(r=>r.pts),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0||1,h=Math.max(...ys)-y0||1,m=Math.max(w,h)*.08;
- return `<svg viewBox="${x0-m} ${y0-m} ${w+m*2} ${h+m*2}" class="bmini" aria-hidden="true">${o.rooms.map(r=>`<polygon points="${ptsS(r.pts)}" fill="${r.living?"#fff":"#f1f3f4"}" stroke="#1f2328" stroke-width="${Math.max(w,h)/90}" stroke-linejoin="miter"/>`).join("")}</svg>`};
+ let bg="";if(o.aerial&&o.geo){try{if(!o.thumb){const W=240,p=W/Math.max(w+m*2,h+m*2);o.thumb=BLD.under({iw:Math.round((w+m*2)*p),ih:Math.round((h+m*2)*p),vec:{ppf:p}},{...o,off:[-(x0-m)*p,-(y0-m)*p]})}bg=`<image href="${o.thumb}" x="${x0-m}" y="${y0-m}" width="${w+m*2}" height="${h+m*2}" preserveAspectRatio="none"/>`}catch(e){}}
+ const lotL=o.geo&&o.geo.lotFt?`<polygon points="${ptsS(o.geo.lotFt)}" fill="none" stroke="#ffd400" stroke-width="${Math.max(w,h)/110}" stroke-dasharray="${Math.max(w,h)/30}"/>`:"";
+ return `<svg viewBox="${x0-m} ${y0-m} ${w+m*2} ${h+m*2}" class="bmini${bg?" aer":""}" aria-hidden="true">${bg}${lotL}${o.rooms.map(r=>`<polygon points="${ptsS(r.pts)}" fill="${bg?"#ffffff55":r.living?"#fff":"#f1f3f4"}" stroke="${bg?"#00e5ff":"#1f2328"}" stroke-width="${Math.max(w,h)/90}" stroke-linejoin="miter"/>`).join("")}</svg>`};
 /* put the chosen outline into the drawing, sized to fit */
 BLD.apply=(s,o)=>{if(!s.vec||s.base!=="vec")vecNew(s);UP.snap(s);const V=s.vec,P=o.rooms.flatMap(r=>r.pts),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys);
  const ppf=Math.max(2,Math.min(12,s.iw*.72/w,s.ih*.66/h)),ox=(s.iw-w*ppf)/2-Math.min(...xs)*ppf,oy=(s.ih-h*ppf)/2-Math.min(...ys)*ppf;
- V.ppf=ppf;V.rooms=o.rooms.map(r=>({id:vid(),pts:r.pts.map(p=>[ox+p[0]*ppf,oy+p[1]*ppf]),name:r.name,...(r.living?{}:{outside:true})}));V.halls=[];V.doors=[];V.wins=[];V.under=false;
+ V.ppf=ppf;if(o.aerial&&o.geo){try{s.img=BLD.under(s,{...o,off:[ox,oy]});V.aer=true}catch(e){}}else if(V.aer){s.img=null;V.aer=false}V.rooms=o.rooms.map(r=>({id:vid(),pts:r.pts.map(p=>[ox+p[0]*ppf,oy+p[1]*ppf]),name:r.name,...(r.living?{}:{outside:true})}));V.halls=[];V.doors=[];V.wins=[];V.under=!!(o.aerial&&s.img&&V.aer);
  if(o.north!==undefined)V.north=o.north;else delete V.north;V.src=o.src;V.g=2;VE.tool="split";VE.sel=null;VE.selSet=[];VE.view=null;VE.fitted=false;BLD.res=null;UP.tab="plan";UP.msg="";UP.after(s)};
 
 /* ================= guided drafting ================= */
@@ -3743,8 +3789,9 @@ GD.bar=s=>{const V=s.vec,g=V.g||1,O=VE.sels(s),one=O.length===1?O[0]:null,B=(a,l
   if(one&&(V.doors||[]).includes(one))R.push(B("delSel",one.ext?"Delete exit":"Delete door"));
   else if(one&&V.rooms.includes(one)&&V.rooms.length>1)R.push(B("delSel","Delete room","Removes the room and leaves an empty gap"))}
  if(g===1&&!VE.cur&&V.rooms.length)R.push(B("redo1","Start the outline over"));
+ const photo=s.img?`<span class="gsep"></span><button type="button" data-vact="under" class="${V.under?"on2":""}" title="Show the ${V.aer?"aerial photo":"original plan"} under the drawing">${V.under?"✓ ":""}${V.aer?"Aerial photo":"Original"}</button>`:"";
  const tip=VE.tool==="gerase"?(g===2?"Click an inside wall to join the two rooms, or a door to remove it.":"Click a door, exit or window to remove it."):"";
- return `<div class="gbar">${L.join("")}${R.length?`<span class="gsep"></span>${R.join("")}`:""}</div>${tip?`<div class="gtip">${tip}</div>`:""}${GD.toastMsg?`<div class="gtoast" role="status">${esc(GD.toastMsg)} <button type="button" data-gact="undo">Undo</button></div>`:""}`};
+ return `<div class="gbar">${L.join("")}${R.length?`<span class="gsep"></span>${R.join("")}`:""}${photo}</div>${tip?`<div class="gtip">${tip}</div>`:""}${GD.toastMsg?`<div class="gtoast" role="status">${esc(GD.toastMsg)} <button type="button" data-gact="undo">Undo</button></div>`:""}`};
 {const _ov=VE.overlay;VE.overlay=s=>{let g=_ov(s);if(VE.tool==="gerase"&&VE.hover){const t=GD.target(s,VE.hover),px=VE.px(s);if(t){const red="#d93025";
   if(t.k==="door"||t.k==="win")g+=`<circle cx="${t.o.x}" cy="${t.o.y}" r="${(t.o.w||3)*s.vec.ppf*.62}" fill="${red}22" stroke="${red}" stroke-width="${2*px}"/>`;
   else if(t.k==="wall")g+=`<line x1="${t.seg[0][0]}" y1="${t.seg[0][1]}" x2="${t.seg[1][0]}" y2="${t.seg[1][1]}" stroke="${red}" stroke-width="${7*px}" stroke-linecap="round" opacity=".75"/>`;
