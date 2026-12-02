@@ -7,7 +7,7 @@
 // until billing is connected; isPaid() is the one place to swap in the billing check.
 import crypto from "node:crypto";
 
-const env = k => String(process.env[k] || "").trim();
+const env = k => String(process.env[k] || "").trim().replace(/^["'](.*)["']$/, "$1").replace(new RegExp("^" + k + "\\s*=\\s*"), "").trim();
 export const KV_URL = env("KV_REST_API_URL") || env("UPSTASH_REDIS_REST_URL");
 export const KV_TOKEN = env("KV_REST_API_TOKEN") || env("UPSTASH_REDIS_REST_TOKEN");
 export const FROM = env("REMIND_FROM") || "Surveyday <reminders@mysurveyday.com>";
@@ -78,6 +78,6 @@ export default async function handler(req, res) {
     await sendMail(email, `Reminders set for ${facility}`,
       `We'll email you a month and two weeks before each date:\n${items.map(x => `- ${x.label}: due ${fmtDate(x.due)}`).join("\n")}\n\nStop these reminders: ${unsub}`,
       mailWrap(`<p>Reminders are set for <b>${esc(facility)}</b>. We'll email you a month and two weeks before each date:</p><ul>${list}</ul><p>When it's time, open the <a href="${SITE}/cemp/">CEMP Builder</a> to update the plan.</p>`, unsub));
-  } catch (e) { console.error("remind confirm", e.message); const m = String(e.message || "").match(/"message"\s*:\s*"([^"]+)"/); return res.status(502).json({ error: "Saved, but the confirmation email didn't send.", detail: m ? m[1] : String(e.message || "").slice(0, 160) }); }
+  } catch (e) { console.error("remind confirm", e.message); const m = String(e.message || "").match(/"message"\s*:\s*"([^"]+)"/); return res.status(502).json({ error: "Saved, but the confirmation email didn't send.", detail: m ? m[1] : String(e.message || "").slice(0, 160), key: { startsWithRe: env("RESEND_API_KEY").startsWith("re_"), length: env("RESEND_API_KEY").length }, from: FROM }); }
   return res.status(200).json({ ok: true, id, items: items.map(x => ({ k: x.k, due: x.due })) });
 }
