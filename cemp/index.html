@@ -3599,23 +3599,41 @@ BLD.foot=async(lat,lon,pcn)=>{const CAD="https://services9.arcgis.com/Gh9awoU677
 /* feet in the drawing frame <-> longitude/latitude */
 BLD.ftToLL=(g,p)=>{const c=Math.cos(-g.phi),s=Math.sin(-g.phi),x=p[0]+g.ox,y=p[1]+g.oy,lx=x*c-y*s,ly=x*s+y*c;return [g.lon0+lx/(FT_DEG*g.k),g.lat0-ly/FT_DEG]};
 BLD.llToFt=(g,q)=>{const lx=(q[0]-g.lon0)*FT_DEG*g.k,ly=-(q[1]-g.lat0)*FT_DEG,c=Math.cos(g.phi),s=Math.sin(g.phi);return [lx*c-ly*s-g.ox,lx*s+ly*c-g.oy]};
-/* the newest aerial photo of the lot, north up, about 4 px per foot */
-BLD.aerial=async(g,shapes)=>{const P=[...(g.lotFt||[]),...shapes.flatMap(x=>x.pts)].map(p=>BLD.ftToLL(g,p)),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
- const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,hFt=Math.max((Math.max(...ys)-Math.min(...ys))*FT_DEG,(Math.max(...xs)-Math.min(...xs))*FT_DEG*g.k)*1.35+30,dy=hFt/FT_DEG/2,dx=hFt/(FT_DEG*g.k)/2,N=Math.min(1600,Math.max(800,Math.round(hFt*5)));
- const box=[cx-dx,cy-dy,cx+dx,cy+dy],u=`https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/export?bbox=${box.join(",")}&bboxSR=4326&imageSR=4326&size=${N},${N}&format=jpg&f=image`;
- const bm=await createImageBitmap(await BLD.get(u,"blob",25000));return {bm,N,box,ftPerPx:hFt/N,toPx:q=>[(q[0]-box[0])/(box[2]-box[0])*N,(box[3]-q[1])/(box[3]-box[1])*N],toLL:p=>[box[0]+p[0]/N*(box[2]-box[0]),box[3]-p[1]/N*(box[3]-box[1])]}};
-/* ask AI to trace the building on this lot from the aerial photo; keep it only if it agrees with the records */
-BLD.aiTrace=async(g,shapes,A)=>{const cv=document.createElement("canvas");cv.width=cv.height=Math.min(A.N,1200);const sc=cv.width/A.N,x=cv.getContext("2d");x.drawImage(A.bm,0,0,cv.width,cv.height);
- const path=(L,col,w,dash)=>{x.beginPath();L.forEach((p,i)=>{const q=A.toPx(BLD.ftToLL(g,p));i?x.lineTo(q[0]*sc,q[1]*sc):x.moveTo(q[0]*sc,q[1]*sc)});x.closePath();x.setLineDash(dash||[]);x.strokeStyle=col;x.lineWidth=w;x.stroke()};
+/* the newest aerial photo of the lot: map tiles at the closest zoom that has imagery here, stitched north-up */
+BLD.aerial=async(g,shapes)=>{const P=[...(g.lotFt||[]),...shapes.flatMap(x=>x.pts)].map(p=>BLD.ftToLL(g,p)),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),padX=(Math.max(...xs)-Math.min(...xs))*.25+12/(FT_DEG*g.k),padY=(Math.max(...ys)-Math.min(...ys))*.25+12/FT_DEG;
+ const L=Math.min(...xs)-padX,R=Math.max(...xs)+padX,B=Math.min(...ys)-padY,T=Math.max(...ys)+padY,TS="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/";
+ const tx=(lon,z)=>(lon+180)/360*2**z,ty=(lat,z)=>(1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*2**z,lonOf=(x,z)=>x/2**z*360-180,latOf=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/2**z)))*180/Math.PI;
+ for(const z of [21,20,19,18]){const x0=Math.floor(tx(L,z)),x1=Math.floor(tx(R,z)),y0=Math.floor(ty(T,z)),y1=Math.floor(ty(B,z)),nx=x1-x0+1,ny=y1-y0+1;if(nx*ny>64)continue;
+  let miss=0;const tiles=await Promise.all([...Array(nx*ny)].map(async(_,i)=>{const x=x0+i%nx,y=y0+Math.floor(i/nx);try{const b=await BLD.get(`${TS}${z}/${y}/${x}`,"blob",15000);if(b.size<4500){miss++;return null}return {x,y,bm:await createImageBitmap(b)}}catch(e){miss++;return null}}));
+  if(miss>nx*ny*.15)continue;
+  const cv=document.createElement("canvas");cv.width=nx*256;cv.height=ny*256;const cx=cv.getContext("2d");cx.fillStyle="#777";cx.fillRect(0,0,cv.width,cv.height);for(const t of tiles)if(t)cx.drawImage(t.bm,(t.x-x0)*256,(t.y-y0)*256);
+  /* crop to the lot area */
+  const px=(lon,lat)=>[(tx(lon,z)-x0)*256,(ty(lat,z)-y0)*256],a2=px(L,T),b2=px(R,B),W=Math.round(b2[0]-a2[0]),H=Math.round(b2[1]-a2[1]),out=document.createElement("canvas");out.width=W;out.height=H;out.getContext("2d").drawImage(cv,a2[0],a2[1],W,H,0,0,W,H);
+  const box=[L,B,R,T],bm=await createImageBitmap(out);
+  return {bm,W,H,N:W,z,box,ftPerPx:(R-L)*FT_DEG*g.k/W,toPx:q=>[(q[0]-L)/(R-L)*W,(T-q[1])/(T-B)*H],toLL:p=>[L+p[0]/W*(R-L),T-p[1]/H*(T-B)]}}
+ return null};
+/* ask AI to trace the building from the photo, turned so the walls run straight; then snap each wall to the roof edge in the photo.
+   The result is offered only when it agrees with the lot line and the building records. */
+BLD.edgeSnap=(img,W,H,pts,rad)=>{const G=new Float32Array(W*H);for(let i=0;i<W*H;i++)G[i]=img[i*4]*.3+img[i*4+1]*.59+img[i*4+2]*.11;const at=(x,y)=>G[Math.max(0,Math.min(H-1,y|0))*W+Math.max(0,Math.min(W-1,x|0))];
+ const P=pts.map(p=>[...p]);for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],hor=Math.abs(a[1]-b[1])<.5,ver=Math.abs(a[0]-b[0])<.5;if(!hor&&!ver)continue;
+  const lo=Math.min(hor?a[0]:a[1],hor?b[0]:b[1]),hi=Math.max(hor?a[0]:a[1],hor?b[0]:b[1]),m=(hi-lo)*.15;if(hi-lo<6)continue;const c0=hor?a[1]:a[0];let best=0,bv=-1;
+  for(let d=-rad;d<=rad;d++){let sum=0,n=0;for(let t=lo+m;t<=hi-m;t+=1){const g=hor?Math.abs(at(t,c0+d+1)-at(t,c0+d-1)):Math.abs(at(c0+d+1,t)-at(c0+d-1,t));sum+=g;n++}const v=n?sum/n*(1-Math.abs(d)/(rad*3)):0;if(v>bv){bv=v;best=d}}
+  if(hor){a[1]+=best;b[1]+=best}else{a[0]+=best;b[0]+=best}}return P};
+BLD.aiTrace=async(g,shapes,A)=>{const all=[...(g.lotFt||[]),...shapes.flatMap(x=>x.pts)],xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),x0=Math.min(...xs)-8,y0=Math.min(...ys)-8,w=Math.max(...xs)+8-x0,h=Math.max(...ys)+8-y0;
+ const p=Math.min(1100/w,1100/h,Math.max(2,3/A.ftPerPx)),W=Math.round(w*p),H=Math.round(h*p),toPx=q=>[(q[0]-x0)*p,(q[1]-y0)*p];
+ const clean=BLD.under({iw:W,ih:H,vec:{ppf:p}},{aerial:A,geo:g,off:[-x0*p,-y0*p]}),im=new Image();im.src=clean;await new Promise((ok,no)=>{im.onload=ok;im.onerror=no});
+ const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");x.drawImage(im,0,0);const raw=x.getImageData(0,0,W,H).data;
+ const path=(L,col,lw,dash)=>{x.beginPath();L.forEach((q,i)=>{const r=toPx(q);i?x.lineTo(r[0],r[1]):x.moveTo(r[0],r[1])});x.closePath();x.setLineDash(dash||[]);x.strokeStyle=col;x.lineWidth=lw;x.stroke()};
  if(g.lotFt)path(g.lotFt,"#ffd400",3);for(const s2 of shapes)path(s2.pts,"#00e5ff",2,[8,6]);
- const r=await fetch("/api/outline/",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({image:cv.toDataURL("image/jpeg",.9),ftPerPx:A.ftPerPx/sc,lot:!!g.lotFt,attached:shapes.some(s2=>s2.cut)})});
+ const r=await fetch("/api/outline/",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({image:cv.toDataURL("image/jpeg",.9),ftPerPx:1/p,lot:!!g.lotFt,attached:shapes.some(s2=>s2.cut),rotated:true})});
  if(!r.ok)return null;const j=await r.json();if(!j.points||j.points.length<3)return null;
- let pts=j.points.map(p=>BLD.llToFt(g,A.toLL([p[0]/sc,p[1]/sc])));pts=BLD.ortho(BLD.dp(pts,.7),.14);const rd=v=>Math.round(v*2)/2;pts=pts.map(p=>[rd(p[0]),rd(p[1])]);
- const ref=shapes[0].pts,ar=G2.area(pts)/G2.area(ref),io=BLD.iou(pts,ref),inLot=!g.lotFt||G2.inside(G2.cent(pts),g.lotFt);
- return {pts,ok:pts.length>=3&&ar>.55&&ar<1.7&&io>.5&&inLot&&(+j.confidence||0)>=.45,iou:io,conf:j.confidence,note:j.note||""}};
+ let px=BLD.ortho(j.points.map(q=>[+q[0],+q[1]]),.3);px=BLD.edgeSnap(raw,W,H,px,Math.round(3*p));
+ const rd=v=>Math.round(v*2)/2;let pts=BLD.ortho(px.map(q=>[q[0]/p+x0,q[1]/p+y0]),.12).map(q=>[rd(q[0]),rd(q[1])]);
+ const ref=shapes[0].pts,ar=pts.length>=3?G2.area(pts)/G2.area(ref):0,io=pts.length>=3?BLD.iou(pts,ref):0,inLot=!g.lotFt||(pts.length>=3&&G2.inside(G2.cent(pts),g.lotFt));
+ return {pts,ok:pts.length>=4&&ar>.55&&ar<1.7&&io>.5&&inLot&&(+j.confidence||0)>=.45,iou:io,conf:j.confidence,note:j.note||""}};
 /* the aerial photo, turned and scaled to sit exactly under the drawing */
 BLD.under=(s,o)=>{const A=o.aerial,g=o.geo,V=s.vec;if(!A||!g)return null;const cv=document.createElement("canvas");cv.width=s.iw;cv.height=s.ih;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);
- const Sx=(A.box[2]-A.box[0])/A.N*FT_DEG*g.k,Sy=(A.box[3]-A.box[1])/A.N*FT_DEG,Tx=(A.box[0]-g.lon0)*FT_DEG*g.k,Ty=-(A.box[3]-g.lat0)*FT_DEG,c=Math.cos(g.phi),sn=Math.sin(g.phi),p=V.ppf,O=o.off;
+ const Sx=(A.box[2]-A.box[0])/A.W*FT_DEG*g.k,Sy=(A.box[3]-A.box[1])/A.H*FT_DEG,Tx=(A.box[0]-g.lon0)*FT_DEG*g.k,Ty=-(A.box[3]-g.lat0)*FT_DEG,c=Math.cos(g.phi),sn=Math.sin(g.phi),p=V.ppf,O=o.off;
  x.setTransform(p*c*Sx,p*sn*Sx,-p*sn*Sy,p*c*Sy,O[0]+p*(c*Tx-sn*Ty-g.ox),O[1]+p*(sn*Tx+c*Ty-g.oy));x.drawImage(A.bm,0,0);x.setTransform(1,0,0,1,0,0);return cv.toDataURL("image/jpeg",.85)};
 
 /* ---- run every source we can for this address ---- */
@@ -3629,7 +3647,7 @@ BLD.find=async s=>{const d=D(),opts=[];BLD.busy=true;BLD.res=null;BLD.msg="Looki
    const rec={...base,k:"foot",src:"FEMA / ORNL USA Structures building footprints, trimmed to the county lot line",title:f.trimmed?"Outline from building records, cut at the lot line":f.shapes.length>1?`Outline of ${f.shapes.length} buildings on the lot`:"Outline from building records",
     sub:`About ${Math.round(tot).toLocaleString()} sq ft of roof outline${f.trimmed?" · this building shares a wall with a neighbor, so only your side is kept":""}`,rank:2};opts.push(rec);
    BLD.msg="Getting the aerial photo of your lot…";UP.render(UP.body,s);
-   let A=null;try{A=await BLD.aerial(f.geo,f.shapes)}catch(e){}if(!A)return;rec.aerial=A;
+   let A=null;try{A=await BLD.aerial(f.geo,f.shapes)}catch(e){}if(!A)return;rec.aerial=A;rec.sub+=` · aerial photo at ${A.ftPerPx<.4?"high":"standard"} detail (${(A.ftPerPx*12).toFixed(1)} inches per pixel)`;
    BLD.msg="Tracing your building from the aerial photo with AI…";UP.render(UP.body,s);
    let t=null;try{t=await BLD.aiTrace(f.geo,f.shapes,A)}catch(e){}
    if(t&&t.ok){opts.push({...base,k:"ai",aerial:A,rooms:[{pts:t.pts,name:"Building outline",living:true}],src:"Traced by AI from the latest aerial photo, checked against the lot line and building records",title:"Traced from the aerial photo",sub:`About ${Math.round(G2.area(t.pts)).toLocaleString()} sq ft · ${Math.round(t.iou*100)}% overlap with the records${t.note?" · "+t.note:""}`,rank:1})}

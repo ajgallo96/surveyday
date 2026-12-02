@@ -23,14 +23,15 @@ export default async function handler(req, res) {
   if (!m || m[2].length > 5.5e6) return res.status(400).json({ error: "Send a JPEG or PNG data URL" });
   const ft = Math.max(.02, Math.min(2, +b.ftPerPx || .25));
 
-  const prompt = `This is a straight-down aerial photo, north at the top, about ${ft.toFixed(2)} feet per pixel.
+  const prompt = `This is a straight-down aerial photo, about ${ft.toFixed(2)} feet per pixel.${b.rotated ? " It has been turned so the building's walls run straight across and straight up and down." : " North is at the top."}
 ${b.lot ? "The solid yellow line is the property line of the lot we care about." : "There is no lot line; the building of interest is the one under the dashed cyan line."}
 The dashed cyan line is a rough building outline from a national dataset. It can be offset, simplified, or ${b.attached ? "it may include an attached neighbor (a duplex, townhouse or zero-lot-line home that shares a wall). " : ""}include parts that aren't this building.
 
 Trace the outer edge of the roof of the one main building on this lot, as seen in the photo.
 - If the building shares a wall with a neighbor, stop at the shared wall. The shared wall usually sits on or very near the lot line.
 - Include attached garages and covered porches that are under the same roof. Leave out pools, pool cages, sheds, driveways, trees and the neighbor's house.
-- Follow the real corners: give one point per corner, in order around the building. Most walls are straight and meet at right angles.
+- Follow the real corners: give one point per corner, in order around the building.${b.rotated ? " Every wall should be exactly horizontal or exactly vertical in this picture, so consecutive points share an x or a y value." : " Most walls are straight and meet at right angles."}
+- Trace the edge of the roof itself, not its shadow.
 - Give coordinates in pixels of this picture (0,0 is the top-left corner).
 - If the building is hidden by trees or you can't tell where it is, say so with a low confidence.
 
