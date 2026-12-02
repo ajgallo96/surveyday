@@ -97,8 +97,8 @@ Sort each file into one slot, using its name and its first page${(b.images || []
 ${S(b.slots, 1500)}
 Files:
 ${files.map(f => `#${Number(f.i)} name: ${S(f.name, 160)}${f.hint ? ` (name suggests: ${S(f.hint, 60)})` : ""}${f.img !== undefined ? ` [image ${Number(f.img) + 1}]` : ""}\n${S(f.text, 2000) || "(no text)"}`).join("\n---\n")}
-For each file also give: party = the other organization (receiving facility, transport company or vendor) for agreements, else ""; date = the date it was signed, issued or approved (YYYY-MM-DD), including handwritten dates next to a signature, or ""; role = for vendor agreements one of Generator service, Fuel supplier, Food and water, Pharmacy, Oxygen / medical equipment, Other; names_facility = true if the document names the facility above, false if it names a different facility, null if you can't tell.
-Reply with JSON only: {"files":[{"i":0,"slot":"host","party":"","date":"","role":"","names_facility":null}]}` };
+For each file also give: party = the other organization (receiving facility, transport company or vendor) for agreements, else ""; date = the date it was signed, issued or approved (YYYY-MM-DD), including handwritten dates next to a signature, or ""; role = for vendor agreements one of Generator service, Fuel supplier, Food and water, Pharmacy, Oxygen / medical equipment, Other; names_facility = true if the document names the facility above, false if it names a different facility, null if you can't tell; expires = for a license or anything with a printed expiration date, that date (YYYY-MM-DD), else "".
+Reply with JSON only: {"files":[{"i":0,"slot":"host","party":"","date":"","role":"","names_facility":null,"expires":""}]}` };
   }
   if (task === "ask") return { text: `Facility facts (use them when relevant):
 ${facts}

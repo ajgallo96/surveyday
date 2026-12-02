@@ -1,83 +1,176 @@
-// CEMP Builder: plan review reminders.
-// POST /api/remind  {email, facility, county, items:[{k,label,due:"YYYY-MM-DD"}]}  -> sign up (or update)
-// GET  /api/remind?u=<token>                                                       -> unsubscribe
-// Storage: Upstash Redis / Vercel KV over REST (KV_REST_API_URL + KV_REST_API_TOKEN, or
-// UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN). Email: Resend (RESEND_API_KEY, REMIND_FROM).
-// Paid plans: set REMIND_REQUIRE_PAID=1 and list paying emails in PAID_EMAILS (comma separated)
-// until billing is connected; isPaid() is the one place to swap in the billing check.
+// Expiration reminders for signed-in account holders (opt-in only; off by default).
+// POST /api/remind {action:"get"}                                   -> settings
+// POST {action:"optin", types[], facility:{key,name,county,items}}  -> turns reminders on (consent recorded)
+// POST {action:"sync", facility}                                    -> updates one facility's confirmed dates
+// POST {action:"types", types[]} | {action:"email", email} | {action:"snooze", fac, item, until} | {action:"unsnooze", fac, item}
+// POST {action:"stop"}                                              -> stops everything at once
+// POST {action:"forget", fac}                                       -> removes a facility's dates
+// POST {action:"test"}                                              -> one of each email, only to REMIND_TEST_TO
+// GET  ?stop=TOKEN (link) | POST ?stop=TOKEN (List-Unsubscribe-Post) -> stops, no sign-in needed
+// GET  ?confirm=TOKEN                                               -> confirms a changed reminder address
+// GET  ?preview=1                                                   -> every template with sample data
+// POST ?hook=resend                                                 -> Resend webhook: bounces and complaints stop sending
+// GET  ?u=TOKEN                                                     -> legacy stop link from the first reminder version
+// Stored per opted-in user: email, types, consent (time, text, version), facility names, items (label, type, due).
+// No resident data and no document contents are ever sent here.
 import crypto from "node:crypto";
+import { env, kv, kvJSON, rand, sha, body, sessionEmail, sameSite, normEmail, okEmail, esc, SITE, storeReady, mailReady } from "./_lib/core.js";
+import { TYPES, TYPE_KEYS, CONSENT_VER, CONSENT_TEXT, allowed, BETA, okDate, fmt, reminderMail, summaryMail, confirmMail, onMail, deliver, TEST_TO, TEST_MODE, REPLY_TO, POSTAL } from "./_lib/reminders.js";
 
-const env = k => String(process.env[k] || "").trim().replace(/^["'](.*)["']$/, "$1").replace(new RegExp("^" + k + "\\s*=\\s*"), "").trim();
-export const KV_URL = env("KV_REST_API_URL") || env("UPSTASH_REDIS_REST_URL");
-export const KV_TOKEN = env("KV_REST_API_TOKEN") || env("UPSTASH_REDIS_REST_TOKEN");
-export const FROM = env("REMIND_FROM") || "Surveyday <reminders@mysurveyday.com>";
-export const SITE = env("SITE_URL") || "https://www.mysurveyday.com";
-
-export async function kv(...cmd) {
-  const r = await fetch(KV_URL, { method: "POST", headers: { authorization: `Bearer ${KV_TOKEN}`, "content-type": "application/json" }, body: JSON.stringify(cmd) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok || j.error) throw new Error("storage: " + (j.error || r.status));
-  return j.result;
-}
-export async function sendMail(to, subject, text, html) {
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST", headers: { authorization: `Bearer ${env("RESEND_API_KEY")}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: FROM, to: [to], subject, text, html })
-  });
-  if (!r.ok) throw new Error("email: HTTP " + r.status + " " + (await r.text()).slice(0, 200));
-}
-export const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-export const fmtDate = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
-export const mailWrap = (body, unsub) => `<div style="font:15px/1.55 -apple-system,Segoe UI,Arial,sans-serif;color:#1d1d1f;max-width:560px">${body}<p style="color:#6e6e73;font-size:12.5px;margin-top:28px">Surveyday is a drafting tool, not legal advice. Your county emergency management office sets the final requirements.<br><a href="${unsub}" style="color:#6e6e73">Stop these reminders</a></p></div>`;
-
-const isPaid = async email => { if ((env("ADMIN_EMAILS") || "andrewjgallo96@gmail.com,babygotstr12@gmail.com").toLowerCase().split(/[,\s]+/).includes(email.toLowerCase())) return true; if (env("PAID_EMAILS").toLowerCase().split(/[,\s]+/).includes(email.toLowerCase())) return true; try { const u = JSON.parse((await kv("GET", "user:" + email.toLowerCase())) || "null"); return !!(u && u.paid) } catch (e) { return false } };
+export const config = { api: { bodyParser: false } };
+/* the raw body (the webhook signature covers the exact bytes); falls back to a parsed body where one is given */
+const readRaw = async req => { if (typeof req[Symbol.asyncIterator] === "function" && req.readableEnded !== true) { let s = ""; for await (const c of req) s += c; if (s) return s } const b = req.body; return typeof b === "string" ? b : b && typeof b === "object" ? JSON.stringify(b) : "" };
+const page = (title, msg) => `<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><title>Surveyday reminders</title><div style="font:16px/1.55 -apple-system,Segoe UI,Arial,sans-serif;max-width:520px;margin:72px auto;padding:0 20px;color:#1d1d1f"><p style="font-weight:700;color:#0a7c59">Surveyday</p><h1 style="font-size:24px;margin:8px 0 12px">${title}</h1><p>${msg}</p><p><a href="${SITE}/cemp/#reminders">Reminder settings</a> · <a href="${SITE}/cemp/">CEMP Builder</a></p></div>`;
+const clean = (s, n) => String(s ?? "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 const HITS = new Map();
-const okDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + "T12:00:00Z"));
+const limited = (k, max, ms) => { const now = Date.now(), h = (HITS.get(k) || []).filter(t => now - t < ms); if (h.length >= max) return true; HITS.set(k, [...h, now]); return false };
+const ukey = e => "r2:u:" + normEmail(e);
+const stopUrl = tok => `${SITE}/api/remind/?stop=${tok}`;
+export { stopUrl as remStopUrl };
+
+function cleanFacility(f) {
+  if (!f || typeof f !== "object") return null;
+  const key = clean(f.key, 40).replace(/[^\w-]/g, ""); if (!key) return null;
+  const items = (Array.isArray(f.items) ? f.items : []).slice(0, 60).map(x => ({ id: clean(x && x.id, 40).replace(/[^\w:.-]/g, ""), type: String(x && x.type), label: clean(x && x.label, 120), due: String(x && x.due) }))
+    .filter(x => x.id && TYPES[x.type] && x.type !== "summary" && x.label && okDate(x.due));
+  return { key, name: clean(f.name, 120) || "Your facility", county: clean(f.county, 40), items, updated: new Date().toISOString() };
+}
+const pub = r => r ? { on: !!r.on, email: r.email, pending: r.pending ? r.pending.email : "", types: r.types || [], consent: r.consent || null, facilities: Object.values(r.facilities || {}).map(f => ({ key: f.key, name: f.name, items: f.items })), snooze: r.snooze || {}, bounced: r.bounced || null, stoppedAt: r.stoppedAt || null } : { on: false, types: [], facilities: [], snooze: {} };
+async function stopByToken(tok) {
+  if (!/^[a-f0-9]{40}$/.test(tok)) return null;
+  const email = await kv("GET", "r2:tok:" + tok); if (!email) return null;
+  const r = await kvJSON(ukey(email)); if (!r) return null;
+  r.on = false; r.stoppedAt = new Date().toISOString(); await kv("SET", ukey(email), JSON.stringify(r)); return r;
+}
+/* Resend signs webhooks with Svix: HMAC-SHA256 of "id.timestamp.body" with the base64 secret after "whsec_" */
+function svixOK(req, raw) {
+  const secret = env("RESEND_WEBHOOK_SECRET"); if (!secret) return false;
+  const id = req.headers["svix-id"], ts = req.headers["svix-timestamp"], sig = String(req.headers["svix-signature"] || "");
+  if (!id || !ts || Math.abs(Date.now() / 1000 - Number(ts)) > 600) return false;
+  const key = Buffer.from(secret.replace(/^whsec_/, ""), "base64"), mac = crypto.createHmac("sha256", key).update(`${id}.${ts}.${raw}`).digest("base64");
+  return sig.split(" ").some(p => { const v = p.split(",")[1] || ""; return v.length === mac.length && crypto.timingSafeEqual(Buffer.from(v), Buffer.from(mac)) });
+}
 
 export default async function handler(req, res) {
   res.setHeader("cache-control", "no-store");
-  const configured = !!(KV_URL && KV_TOKEN && env("RESEND_API_KEY"));
+  const q = req.query || {};
+  const ready = storeReady() && mailReady();
 
-  if (req.method === "GET") {
-    const tok = String(req.query.u || "");
+  /* ---------- links from emails (no sign-in) ---------- */
+  if (q.stop === "test") { if (req.method === "POST") return res.status(200).json({ ok: true }); res.setHeader("content-type", "text/html; charset=utf-8"); return res.status(200).send(page("This was a test email", "Test emails aren't tied to any reminders, so there's nothing to stop. On a real reminder this link stops them at once.")) }
+  if (q.stop !== undefined) {
+    if (req.method === "POST") { if (ready) await stopByToken(String(q.stop)); return res.status(200).json({ ok: true }) }
     res.setHeader("content-type", "text/html; charset=utf-8");
-    const page = m => `<!doctype html><meta name=viewport content="width=device-width"><title>Surveyday reminders</title><div style="font:16px/1.5 -apple-system,Segoe UI,Arial,sans-serif;max-width:520px;margin:80px auto;padding:0 20px"><h1 style="font-size:24px">${m}</h1><p><a href="${SITE}/cemp/">Back to the CEMP Builder</a></p></div>`;
-    if (!configured || !/^[a-f0-9]{32}$/.test(tok)) return res.status(400).send(page("That link isn't valid."));
-    const rec = await kv("GET", "rem:" + tok);
-    if (rec) { const o = JSON.parse(rec); await kv("DEL", "rem:" + tok); await kv("SREM", "rem:ids", tok); await kv("DEL", "rem:e:" + o.key); }
-    return res.status(200).send(page("Reminders stopped. You won't get any more emails about this plan."));
+    const r = ready ? await stopByToken(String(q.stop)) : null;
+    return res.status(r ? 200 : 400).send(r ? page("Reminders stopped", `We won't email ${esc(r.email)} any more deadline reminders. You can turn them back on any time in Surveyday.`) : page("That link isn't valid", "It may be old. You can manage reminders in Surveyday."));
   }
+  if (q.confirm !== undefined && req.method === "GET") {
+    res.setHeader("content-type", "text/html; charset=utf-8");
+    const tok = String(q.confirm); if (!ready || !/^[a-f0-9]{40}$/.test(tok)) return res.status(400).send(page("That link isn't valid", "Ask for a new confirmation from reminder settings."));
+    const owner = await kv("GET", "r2:conf:" + tok); const r = owner && await kvJSON(ukey(owner));
+    if (!r || !r.pending || r.pending.tok !== tok) return res.status(400).send(page("That link has expired", "Ask for a new confirmation from reminder settings."));
+    r.email = r.pending.email; r.pending = null; r.bounced = null; await kv("SET", ukey(owner), JSON.stringify(r)); await kv("DEL", "r2:conf:" + tok);
+    return res.status(200).send(page("Address confirmed", `Reminders will go to ${esc(r.email)}.`));
+  }
+  if (q.u !== undefined && req.method === "GET") { /* first version's stop link */
+    res.setHeader("content-type", "text/html; charset=utf-8");
+    const tok = String(q.u); if (ready && /^[a-f0-9]{32}$/.test(tok)) { const rec = await kv("GET", "rem:" + tok); if (rec) { const o = JSON.parse(rec); await kv("DEL", "rem:" + tok); await kv("SREM", "rem:ids", tok); await kv("DEL", "rem:e:" + o.key) } }
+    return res.status(200).send(page("Reminders stopped", "You won't get any more emails about this plan."));
+  }
+  if (q.preview !== undefined && req.method === "GET") {
+    res.setHeader("content-type", "text/html; charset=utf-8");
+    const S = sample(), su = `${SITE}/api/remind/?stop=${"0".repeat(40)}`, at = new Date().toISOString();
+    const parts = [...S.items.map(it => reminderMail(it, S.fac, S.county, su, at)), summaryMail(S.items.map(x => ({ ...x, fac: S.fac })), su, at), onMail(["agreements", "fire", "cemp"], [S.fac], su, at), confirmMail("#", "you@example.com")];
+    return res.status(200).send(`<!doctype html><meta name=viewport content="width=device-width"><title>Reminder email previews</title><div style="font:14px -apple-system,Arial;max-width:680px;margin:30px auto;padding:0 16px"><h1>Reminder email previews (sample data)</h1><p>From ${esc(env("REMIND_FROM") || "Surveyday <reminders@mysurveyday.com>")} · Reply-To ${esc(REPLY_TO())} · Postal address: ${esc(POSTAL() || "NOT SET (SD_POSTAL_ADDRESS)")} · Test mode: ${TEST_MODE() ? "on, all mail to " + esc(TEST_TO()) : "off"}</p>${parts.map(m => `<h3 style="margin-top:34px">${esc(m.subject)}</h3><iframe style="width:100%;height:560px;border:1px solid #ddd;border-radius:10px" srcdoc="${esc(m.html)}"></iframe>`).join("")}</div>`);
+  }
+
+  /* ---------- Resend webhook ---------- */
+  if (q.hook === "resend") {
+    if (req.method !== "POST") return res.status(405).end();
+    const raw = await readRaw(req); if (!svixOK(req, raw)) return res.status(401).json({ error: "bad signature" });
+    let ev = {}; try { ev = JSON.parse(raw) } catch (e) {}
+    const t = String(ev.type || ""), to = [].concat((ev.data && ev.data.to) || []).map(normEmail);
+    const hard = t === "email.bounced" && !/soft|transient|temporary/i.test(JSON.stringify((ev.data && ev.data.bounce) || ""));
+    if (hard || t === "email.complained") for (const e of to) {
+      const owner = (await kv("GET", "r2:addr:" + e)) || e, r = await kvJSON(ukey(owner));
+      if (r) { r.on = false; r.bounced = { at: new Date().toISOString(), reason: t === "email.complained" ? "marked as spam" : "bounced", email: e }; await kv("SET", ukey(owner), JSON.stringify(r)) }
+      await kv("LPUSH", "r2:log", JSON.stringify({ at: new Date().toISOString(), user: owner, to: e, tag: "webhook", subject: t, id: ev.data && ev.data.email_id || "", status: "stopped" }));
+    }
+    return res.status(200).json({ ok: true });
+  }
+
+  /* ---------- the signed-in person's own settings ---------- */
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
-  if (!configured) return res.status(503).json({ configured: false, error: "Email reminders aren't switched on yet." });
+  if (!ready) return res.status(503).json({ error: "Email reminders aren't switched on yet." });
+  let b = {}; try { b = JSON.parse(await readRaw(req) || "{}") } catch (e) {}
+  const a = String(b.action || "");
+  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0] || "x";
+  if (limited("r:" + ip, 120, 3600e3)) return res.status(429).json({ error: "Too many requests. Try again later." });
 
-  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0] || "x", now = Date.now(), h = (HITS.get(ip) || []).filter(t => now - t < 3600e3);
-  if (h.length >= 12) return res.status(429).json({ error: "Too many requests. Try again later." });
-  HITS.set(ip, [...h, now]);
+  if (a === "test") { /* only ever to the owner's test address */
+    const n = await kv("INCR", "r2:testn"); if (n === 1) await kv("EXPIRE", "r2:testn", 3600);
+    if (n > 3) return res.status(429).json({ error: "Test emails were already sent this hour." });
+    const S = sample(), to = TEST_TO(), at = new Date().toISOString(), tok = await tokenFor(to), su = stopUrl(tok), ids = [];
+    for (const it of S.items) ids.push(await deliver(to, reminderMail(it, S.fac, S.county, su, at), { stopUrl: su, tag: "test-" + it.type, user: to }));
+    ids.push(await deliver(to, summaryMail(S.items.map(x => ({ ...x, fac: S.fac })), su, at), { stopUrl: su, tag: "test-summary", user: to }));
+    return res.status(200).json({ ok: true, to, sent: ids.length });
+  }
 
-  const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
-  const email = String(b.email || "").trim().slice(0, 200), facility = String(b.facility || "Your facility").trim().slice(0, 160), county = String(b.county || "").trim().slice(0, 60);
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: "Enter a valid email address." });
-  const items = (Array.isArray(b.items) ? b.items : []).slice(0, 6).filter(x => x && okDate(String(x.due))).map(x => ({ k: String(x.k || "plan").slice(0, 20), label: String(x.label || "Plan review").slice(0, 120), due: String(x.due), sent: {} }));
-  if (!items.length) return res.status(400).json({ error: "Add the date your plan was last approved." });
-  if (env("REMIND_REQUIRE_PAID") === "1" && !(await isPaid(email))) return res.status(402).json({ error: "Email reminders are part of the paid plan." });
+  if (!sameSite(req)) return res.status(403).json({ error: "Missing header." });
+  const email = await sessionEmail(req); if (!email) return res.status(401).json({ error: "Sign in first." });
+  const user = await kvJSON("user:" + email);
+  let r = await kvJSON(ukey(email));
+  const save = async () => { r.updated = new Date().toISOString(); await kv("SET", ukey(email), JSON.stringify(r)); await kv("SADD", "r2:users", email); await kv("SET", "r2:addr:" + normEmail(r.email), email) };
+  const meta = { beta: BETA(), allowed: allowed(user), consentText: CONSENT_TEXT, consentVer: CONSENT_VER, types: Object.fromEntries(TYPE_KEYS.map(k => [k, TYPES[k].label])) };
 
-  const key = crypto.createHash("sha256").update(email.toLowerCase() + "|" + facility.toLowerCase()).digest("hex").slice(0, 40);
-  let id = await kv("GET", "rem:e:" + key);
-  const fresh = !id;
-  if (!id) id = crypto.randomBytes(16).toString("hex");
-  const old = fresh ? null : JSON.parse((await kv("GET", "rem:" + id)) || "null");
-  for (const it of items) { const o = old && old.items.find(x => x.k === it.k && x.due === it.due); if (o) it.sent = o.sent || {}; }
-  const rec = { id, key, email, facility, county, items, created: old ? old.created : new Date().toISOString(), updated: new Date().toISOString() };
-  await kv("SET", "rem:" + id, JSON.stringify(rec));
-  await kv("SET", "rem:e:" + key, id);
-  await kv("SADD", "rem:ids", id);
+  if (a === "get") return res.status(200).json({ ...meta, rem: pub(r) });
+  if (!allowed(user)) return res.status(402).json({ error: "Reminders are part of paid plans." });
 
-  const unsub = `${SITE}/api/remind?u=${id}`;
-  const list = items.map(x => `<li><b>${esc(x.label)}</b>: due ${fmtDate(x.due)}</li>`).join("");
-  try {
-    await sendMail(email, `Reminders set for ${facility}`,
-      `We'll email you a month and two weeks before each date:\n${items.map(x => `- ${x.label}: due ${fmtDate(x.due)}`).join("\n")}\n\nStop these reminders: ${unsub}`,
-      mailWrap(`<p>Reminders are set for <b>${esc(facility)}</b>. We'll email you a month and two weeks before each date:</p><ul>${list}</ul><p>When it's time, open the <a href="${SITE}/cemp/">CEMP Builder</a> to update the plan.</p>`, unsub));
-  } catch (e) { console.error("remind confirm", e.message); const m = String(e.message || "").match(/"message"\s*:\s*"([^"]+)"/); return res.status(502).json({ error: "Saved, but the confirmation email didn't send.", detail: m ? m[1] : String(e.message || "").slice(0, 160) }); }
-  return res.status(200).json({ ok: true, id, items: items.map(x => ({ k: x.k, due: x.due })) });
+  if (a === "optin") {
+    const types = (Array.isArray(b.types) ? b.types : []).filter(t => TYPES[t]);
+    if (!types.length) return res.status(400).json({ error: "Check at least one kind of reminder." });
+    if (b.consentVer !== CONSENT_VER) return res.status(400).json({ error: "Reload the page and try again." });
+    const f = cleanFacility(b.facility);
+    r = r || { email, created: new Date().toISOString(), facilities: {}, snooze: {} };
+    if (!r.tok) { r.tok = rand(20); await kv("SET", "r2:tok:" + r.tok, email) }
+    r.on = true; r.types = types; r.stoppedAt = null; r.bounced = null; r.email = r.email || email;
+    r.consent = { at: new Date().toISOString(), ver: CONSENT_VER, text: CONSENT_TEXT, types, ip: sha(ip).slice(0, 16) };
+    if (f) r.facilities[f.key] = f;
+    await save();
+    try { await deliver(r.email, onMail(types, Object.values(r.facilities).map(x => x.name), stopUrl(r.tok), r.consent.at), { stopUrl: stopUrl(r.tok), tag: "on", user: email }) } catch (e) { console.error("remind on", e.message) }
+    return res.status(200).json({ ...meta, rem: pub(r) });
+  }
+  if (!r) return res.status(200).json({ ...meta, rem: pub(null) });
+  if (a === "mytest") {
+    if (limited("mt:" + email, 3, 3600e3)) return res.status(429).json({ error: "You can send test reminders 3 times an hour." });
+    if (!r.tok) { r.tok = rand(20); await kv("SET", "r2:tok:" + r.tok, email); await save() }
+    const to = r.email, su = stopUrl(r.tok); let n = 0;
+    for (const f of Object.values(r.facilities || {})) for (const it of f.items) { if (n >= 12) break; const m = reminderMail(it, f.name, f.county, su, r.consent && r.consent.at); m.subject = "[Test] " + m.subject; await deliver(to, m, { stopUrl: su, tag: "mytest-" + it.type, user: email }); n++ }
+    return res.status(200).json({ ok: true, sent: n, to: TEST_MODE() ? TEST_TO() : to });
+  }
+  if (a === "sync") { const f = cleanFacility(b.facility); if (!f) return res.status(400).json({ error: "Nothing to save." }); r.facilities = r.facilities || {}; if (Object.keys(r.facilities).length >= 60 && !r.facilities[f.key]) return res.status(400).json({ error: "Too many facilities." }); r.facilities[f.key] = f; await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }
+  if (a === "forget") { delete (r.facilities || {})[clean(b.fac, 40)]; await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }
+  if (a === "types") { const types = (Array.isArray(b.types) ? b.types : []).filter(t => TYPES[t]); r.types = types; if (!types.length) { r.on = false; r.stoppedAt = new Date().toISOString() } r.consent = { ...(r.consent || {}), types, typesAt: new Date().toISOString() }; await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }
+  if (a === "stop") { r.on = false; r.stoppedAt = new Date().toISOString(); await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }
+  if (a === "snooze" || a === "unsnooze") { const k = clean(b.fac, 40) + "|" + clean(b.item, 40); r.snooze = r.snooze || {}; if (a === "snooze" && okDate(b.until)) r.snooze[k] = b.until; else delete r.snooze[k]; await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }
+  if (a === "email") {
+    const ne = normEmail(b.email); if (!okEmail(ne)) return res.status(400).json({ error: "Enter a valid email address." });
+    if (ne === normEmail(email)) { r.email = email; r.pending = null; await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }
+    if (limited("re:" + email, 5, 3600e3)) return res.status(429).json({ error: "Too many requests. Try again later." });
+    const tok = rand(20); r.pending = { email: ne, tok, at: new Date().toISOString() }; await kv("SET", "r2:conf:" + tok, email, "EX", 7 * 86400); await save();
+    try { await deliver(ne, confirmMail(`${SITE}/api/remind/?confirm=${tok}`, email), { tag: "confirm", user: email }) } catch (e) { return res.status(502).json({ error: "We couldn't send the confirmation email. Check the address." }) }
+    return res.status(200).json({ ...meta, rem: pub(r) });
+  }
+  return res.status(400).json({ error: "Unknown action." });
+}
+async function tokenFor(email) { const owner = (await kv("GET", "r2:addr:" + normEmail(email))) || email, r = await kvJSON(ukey(owner)); return r && r.tok ? r.tok : "test" }
+function sample() {
+  const t = new Date(), iso = n => new Date(t.getTime() + n * 864e5).toISOString().slice(0, 10);
+  return { fac: "Amazing Grace Assisted Living Home I", county: "Palm Beach", items: [
+    { id: "vend:beeline", type: "agreements", label: "Beeline Distributors fuel agreement", due: iso(90) },
+    { id: "fire", type: "fire", label: "Fire safety plan approval letter", due: iso(60) },
+    { id: "eecp", type: "eecp", label: "EECP approval check", due: iso(30) },
+    { id: "license", type: "license", label: "AHCA license", due: iso(60) },
+    { id: "cemp", type: "cemp", label: "CEMP annual renewal", due: iso(75) },
+    { id: "ex:0", type: "drills", label: "Fire drill", due: iso(0) }] };
 }

@@ -36,7 +36,9 @@ export const ADMINS = () => (env("ADMIN_EMAILS") || "andrewjgallo96@gmail.com,ba
 export const paidByEnv = email => env("PAID_EMAILS").toLowerCase().split(/[,\s]+/).includes(normEmail(email));
 export const isPaid = (email, user) => !!((user && user.paid) || paidByEnv(email) || ADMINS().includes(normEmail(email)));
 export const projectLimit = (email, user) => isPaid(email, user) ? 50 : 1;
-export const publicUser = (email, u) => ({ email, optIn: !!(u && u.optIn), paid: isPaid(email, u), limit: projectLimit(email, u), admin: ADMINS().includes(email), created: u && u.created });
+/* plan flag: "free" or "paid"; features read it so limits can change later without code changes */
+export const planOf = (email, u) => isPaid(email, u) ? "paid" : "free";
+export const publicUser = (email, u) => ({ email, optIn: !!(u && u.optIn), paid: isPaid(email, u), plan: planOf(email, u), remindBeta: env("REMIND_BETA") !== "0", limit: projectLimit(email, u), admin: ADMINS().includes(email), created: u && u.created });
 
 /* sessions */
 const COOKIE = "sd_s", DAYS = 60;

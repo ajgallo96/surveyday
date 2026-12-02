@@ -557,6 +557,21 @@ details.more{margin-top:40px}details.more summary{font-weight:500;font-size:14.5
 .dz-over{outline:2px dashed var(--g);outline-offset:3px;border-radius:12px;background:color-mix(in srgb,var(--g) 8%,transparent)!important}
 .droptip{position:fixed;z-index:9999;max-width:280px;padding:9px 13px;border-radius:10px;background:#1d2430;color:#fff;font-size:14px;line-height:1.35;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
 .droptip.on{opacity:1;transform:none}
+.rrow,.rnw{display:grid;grid-template-columns:minmax(0,1.6fr) auto minmax(150px,1fr) auto;gap:10px 16px;align-items:center;padding:14px 18px;border-top:1px solid var(--line)}
+.rrow:first-child,.rnw:first-of-type{border-top:0}.rnw{grid-template-columns:1fr}
+.rmain b{display:block;font-weight:600}.rmain small{display:block;color:var(--mut,#64748b);font-size:13px;margin-top:2px}
+.rdate{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mut,#64748b)}.rdate input,.rdate select{font:inherit;font-size:14.5px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:inherit}
+.rdue{display:flex;flex-direction:column;gap:1px;font-size:14px}.rdue small{color:var(--mut,#64748b);font-size:12.5px}
+.rst{align-self:flex-start;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--g) 12%,transparent);color:var(--g)}
+.rst.now{background:color-mix(in srgb,#d97706 16%,transparent);color:#b45309}.rst.late{background:color-mix(in srgb,var(--coral) 14%,transparent);color:var(--coral)}
+.ract{display:flex;gap:10px;align-items:center;justify-content:flex-end;white-space:nowrap}.rok{background:color-mix(in srgb,var(--g) 4%,transparent)}
+.rnwgo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}.rnwgo input[type=text]{flex:1 1 240px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:inherit}
+.rtypes{display:grid;gap:6px;margin-top:8px}
+.tline{list-style:none;margin:0;padding:0}.tline>li{margin:0 0 14px}.tline h4{margin:0 0 6px;font-size:13px;color:var(--mut,#64748b);font-weight:600}
+.tline ul{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line)}.tev{position:relative;display:flex;gap:12px;align-items:baseline;padding:5px 0 5px 10px;font-size:14.5px}
+.tdot{position:absolute;left:-20px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--g)}.tev.start .tdot{background:var(--bg);border:2px solid var(--g);width:6px;height:6px}
+.tev.now .tdot{background:#d97706}.tev.late .tdot{background:var(--coral)}.tday{min-width:52px;color:var(--mut,#64748b);font-variant-numeric:tabular-nums}.tev.start .ttxt{color:var(--mut,#64748b)}.tev .link{margin-left:auto}
+@media (max-width:760px){.rrow{grid-template-columns:1fr 1fr}.rmain{grid-column:1/-1}.ract{justify-content:flex-start}}
 .privl{display:block;margin-top:6px;font-size:12.5px;color:var(--mut,#64748b);font-weight:400}
 .draftnote{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#f59e0b 12%,transparent);border:1px solid color-mix(in srgb,#f59e0b 40%,transparent);font-size:13.5px;line-height:1.45}
 .draftnote b{display:block}
@@ -828,6 +843,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
   <div class="items" id="items"></div>
   <div class="nextbar"><button type="button" class="btn ghost" data-nav="files">Back: Documents</button><button type="button" class="btn" data-nav="submit">Next: Submit →</button></div>
 </section>
+<section class="view" id="v-dates" hidden></section>
 <section class="view" id="v-submit" hidden>
   <div class="vhead"><p class="eyebrow">Last step</p><h1>Submit to the county</h1><p class="lead">Four steps: check the plan, put your files together, submit in the county portal, and set reminders for next year.</p></div>
   <div id="submitBody"></div>
@@ -1791,7 +1807,7 @@ function fixedNotice(){let C,S;try{C=checks();S=answers()}catch(e){return}const 
   if(gone.length){let el=document.querySelector(".fixtoast");if(!el){el=document.createElement("div");el.className="fixtoast";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el)}
    el.innerHTML=`<b>✓ Fixed: this now meets the requirement</b>${gone.slice(0,2).map(c=>`<s>${esc(c.t)}</s>`).join("<br>")}${gone.length>2?`<br>and ${gone.length-2} more`:""}`;el.classList.add("on");clearTimeout(FIXT);FIXT=setTimeout(()=>el.classList.remove("on"),5000)}}
  FAILS=now;GAPN=gaps}
-function refresh(fromRoutes){clearTimeout(window.__fxT);window.__fxT=setTimeout(fixedNotice,300);if(fromRoutes===true&&VIEW==="plan"&&STEPS[step].t==="Evacuation"&&!$("#form").contains(document.activeElement))setTimeout(renderForm,0);renderPanel();renderItems();renderCards();save();window.ATT&&window.ATT.list();renderSteps();renderChrome();if(["home","roadmap","submit"].includes(VIEW)&&!(document.activeElement&&document.activeElement.id==="homeAddr"))renderView(VIEW)}
+function refresh(fromRoutes){if(VIEW==="dates"&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#v-dates")))setTimeout(datesPaint,0);clearTimeout(window.__fxT);window.__fxT=setTimeout(fixedNotice,300);if(fromRoutes===true&&VIEW==="plan"&&STEPS[step].t==="Evacuation"&&!$("#form").contains(document.activeElement))setTimeout(renderForm,0);renderPanel();renderItems();renderCards();save();window.ATT&&window.ATT.list();renderSteps();renderChrome();if(["home","roadmap","submit"].includes(VIEW)&&!(document.activeElement&&document.activeElement.id==="homeAddr"))renderView(VIEW)}
 function render(){renderForm();refresh()}
 const touch=()=>{if(isSample){isSample=false;$("#sampleNote").hidden=true}};
 
@@ -1961,7 +1977,9 @@ const remItems=()=>{const r=d.rem||{},ap=r.approved||"",out=[];if(/^\d{4}-\d{2}-
   const today=new Date().toISOString().slice(0,10);while(due<today){const [a,b,c]=due.split("-").map(Number);due=`${a+1}-${String(b).padStart(2,"0")}-${String(c).padStart(2,"0")}`}out.push({k:"plan",label:"Annual CEMP review and resubmission",due})}
  if(r.train!==false&&has(d.trainMonth)){const mi=MONTHS.indexOf(d.trainMonth);if(mi>=0){const now=new Date();let y=now.getFullYear();if(mi<now.getMonth()||(mi===now.getMonth()&&now.getDate()>1))y++;out.push({k:"train",label:"Annual all-staff emergency training",due:`${y}-${String(mi+1).padStart(2,"0")}-01`})}}return out};
 const remDate=iso=>new Date(iso+"T12:00:00Z").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric",timeZone:"UTC"});
-function remHTML(){const r=d.rem||{},it=remItems();
+function remHTML(){const L=radarItems(),okN=L.filter(x=>x.ok&&x.type!=="info").length,need=L.filter(x=>!x.ok&&x.type!=="info").length;
+ return `<section class="sec rem"><div class="list pad"><p style="margin:0 0 10px">Agreements, the fire approval letter, the EECP, the license and next year's renewal all have dates. Keep them in one place: ${okN} confirmed${need?`, ${need} still to confirm`:""}.</p><div class="uprow"><button type="button" class="btn sm" data-nav="dates">Open your dates</button></div><p class="muted" style="font-size:13.5px;margin:10px 0 0">Optional email reminders can be turned on there. They're off unless you choose them.</p></div></section>`}
+function remHTMLOld(){const r=d.rem||{},it=remItems();
  return `<section class="sec rem"><div class="sechead"><h2>Review reminders</h2>${r.on?`<span class="good">On</span>`:""}</div><div class="list pad">
  <p class="muted" style="margin:0 0 12px">Florida requires assisted living facilities to review and resubmit the emergency plan every year (Rule 59A-36.019, F.A.C.). We'll email you a month before it's due and again two weeks before, so you're not tracking it yourself.</p>
  <div class="remg"><label>Date your current plan was approved<input type="date" id="remAp" value="${esc(r.approved||"")}"></label><label>Email for reminders<input type="email" id="remEm" autocomplete="email" placeholder="you@facility.com" value="${esc(r.email||(window.SDACC&&window.SDACC.email)||d.email||"")}"></label></div>
@@ -1987,6 +2005,143 @@ document.addEventListener("click",async e=>{const t=e.target.closest("#remOn,#re
   else REM.msg=j.error||"Couldn't set up reminders. Try again."}
  catch(x){REM.msg="Couldn't reach Surveyday. Check your connection, or use “Add to my calendar”."}
  REM.busy=false;remPaint()});
+/* ================= Expiration dates ("Dates" view) =================
+   Every date that expires or repeats, next to where it came from. Only dates the person confirms go on
+   the timeline, into the calendar file and into reminders. Surveyday never contacts anyone about them. */
+const RSTAGES={agreements:[90],fire:[60,30],eecp:[30],license:[60,30],cemp:[75,30,14],drills:[0]};
+const RTYPE={agreements:"Agreement",fire:"Fire approval",eecp:"EECP",license:"AHCA license",cemp:"CEMP",drills:"Drills and training",info:"For your records"};
+const isoD=t=>new Date(t).toISOString().slice(0,10),todayISO=()=>new Date().toLocaleDateString("en-CA");
+const addY=(iso,n=1)=>{const [y,m,dd]=iso.split("-").map(Number),last=new Date(Date.UTC(y+n,m,0)).getUTCDate();return `${y+n}-${String(m).padStart(2,"0")}-${String(Math.min(dd,last)).padStart(2,"0")}`};
+const addDs=(iso,n)=>isoD(Date.parse(iso+"T12:00:00Z")+n*864e5);
+const dayDiff=(a,b)=>Math.round((Date.parse(a+"T12:00:00Z")-Date.parse(b+"T12:00:00Z"))/864e5);
+const okISO=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s||""))&&!isNaN(Date.parse(s));
+const nextAnniv=iso=>{let x=addY(iso);const t=todayISO();while(x<t)x=addY(x);return x};
+const monthDue=mn=>{const mi=MONTHS.indexOf(mn);if(mi<0)return "";const now=new Date();let y=now.getFullYear();if(mi<now.getMonth())y++;return `${y}-${String(mi+1).padStart(2,"0")}-01`};
+const srcText=s=>!s?"You entered it":s.doc?`${s.doc}${s.page?`, page ${s.page}`:""}${s.item?` (item ${s.item})`:""}`:s.you?"You entered it":String(s);
+function radarItems(){const out=[],src=d._src||{},ok=d.radarOK||{};
+ const add=o=>{o.ok=!!o.date&&ok[o.id]===o.date;out.push(o)};
+ add({id:"cemp",type:"cemp",label:"CEMP annual renewal",what:"Last county approval (1.2.1)",dl:"Approved",date:val("appr"),due:okISO(val("appr"))?nextAnniv(val("appr")):"",rule:"Due each year on the approval anniversary",src:src.appr,set:v=>{d.appr=v}});
+ add({id:"fire",type:"fire",label:"Fire safety plan approval letter",what:"Fire approval letter",dl:"Letter dated",date:val("fireDate"),due:okISO(val("fireDate"))?addY(val("fireDate")):"",rule:"Valid one year from the letter date",src:src.fireDate,set:v=>{d.fireDate=v}});
+ add({id:"eecp",type:"eecp",label:"EECP approval check",what:"EECP approval letter",dl:"Approved",date:val("eecp"),due:okISO(val("eecp"))?nextAnniv(val("eecp")):"",rule:"Check yearly that nothing changed; a change needs a new approval",src:src.eecp,set:v=>{d.eecp=v}});
+ add({id:"license",type:"license",label:"AHCA license",what:"AHCA license",dl:"Expires",date:val("licExp"),due:okISO(val("licExp"))?val("licExp"):"",rule:"The expiration printed on the license",src:src.licExp,set:v=>{d.licExp=v}});
+ for(const i of [1,2])if(val("host"+i))add({id:"host"+i,type:"agreements",agr:"mutual"+i,label:`Mutual aid agreement with ${val("host"+i)}`,what:`Mutual aid agreement: ${val("host"+i)} (${i===1?"primary":"alternate"})`,dl:"Signed",date:val("host"+i+"Date"),due:okISO(val("host"+i+"Date"))?addY(val("host"+i+"Date")):"",rule:"Agreements are renewed every year",src:src["host"+i+"Date"],set:v=>{d["host"+i+"Date"]=v}});
+ if(val("transName")||val("transDate"))add({id:"trans",type:"agreements",agr:"transport",label:`Transportation agreements${val("transName")?` (${val("transName")})`:""}`,what:"Transportation agreements",dl:"Signed",date:val("transDate"),due:okISO(val("transDate"))?addY(val("transDate")):"",rule:"Agreements are renewed every year",src:src.transDate,set:v=>{d.transDate=v}});
+ arr("vend").forEach((v,i)=>{if(!v.org)return;add({id:"vend:"+normN(v.org).replace(/\s+/g,"-").slice(0,30),type:"agreements",agr:"vendor",vi:i,label:`${v.org} agreement (${v.role||"vendor"})`,what:`${v.org} agreement`,dl:"Signed",date:v.date||"",due:okISO(v.date)?addY(v.date):"",rule:"Agreements are renewed every year",src:v.src,set:x=>{arr("vend")[i].date=x}})});
+ arr("ex").forEach((x,i)=>{if(!x.month||!x.type)return;const due=monthDue(x.month);add({id:"ex:"+i,type:"drills",label:x.type,what:`${x.type}, scheduled for ${x.month}`,dl:"Month",month:true,date:x.month,due,rule:"Start of the scheduled month",src:{you:true}})});
+ if(val("trainMonth"))add({id:"train",type:"drills",label:"Annual staff emergency training",what:`Annual training, ${val("trainMonth")}`,dl:"Month",month:true,date:val("trainMonth"),due:monthDue(val("trainMonth")),rule:"Start of the scheduled month",src:{you:true}});
+ add({id:"gensvc",type:"info",label:"Last generator service",what:"Last generator service",dl:"Serviced",date:val("genSvc"),due:"",rule:"For your records",src:src.genSvc,set:v=>{d.genSvc=v}});
+ add({id:"hfrs",type:"info",label:"HFRS registration",what:"HFRS registration",dl:"Registered",date:val("hfrsDate"),due:"",rule:"For your records",src:src.hfrsDate,set:v=>{d.hfrsDate=v}});
+ add({id:"alertreg",type:"info",label:`${CALERT()} registration`,what:`${CALERT()} registration`,dl:"Registered",date:val("alertDate"),due:"",rule:"For your records",src:src.alertDate,set:v=>{d.alertDate=v}});
+ return out}
+const startBy=it=>it.due&&RSTAGES[it.type]?addDs(it.due,-Math.max(...RSTAGES[it.type])):"";
+const statusOf=it=>{if(!it.due)return "none";const t=todayISO(),left=dayDiff(it.due,t);if(left<0)return "late";const sb=startBy(it);return sb&&t>=sb?"now":"ok"};
+/* the next review: the planned submit date, else the CEMP anniversary */
+const nextReview=()=>has(d.submit)&&okISO(d.submit)?d.submit:okISO(val("appr"))?nextAnniv(val("appr")):addY(todayISO());
+window.SDDATES={items:radarItems,summary:()=>radarItems().filter(x=>x.ok&&x.due&&x.type!=="info").sort((a,b)=>a.due.localeCompare(b.due)).slice(0,8).map(x=>({label:x.label,due:x.due,ok:true}))};
+
+let RD={msg:"",acc:null,rem:null,remMsg:"",busy:false,list:null};
+function datesHTML(){const L=radarItems(),t=todayISO(),need=L.filter(x=>!x.ok&&x.type!=="info"),done=L.filter(x=>x.ok&&x.type!=="info"),info=L.filter(x=>x.type==="info");
+ const row=x=>{const st=statusOf(x);return `<div class="rrow${x.ok?" rok":""}" data-rid="${esc(x.id)}"><div class="rmain"><b>${esc(x.what)}</b><small>${esc(x.date?srcText(x.src):"Not entered yet")}${x.rule?` · ${esc(x.rule)}`:""}</small></div>
+  <label class="rdate"><span>${esc(x.dl)}</span>${x.month?`<select data-rset="${esc(x.id)}" disabled><option>${esc(x.date)}</option></select>`:`<input type="date" data-rset="${esc(x.id)}" value="${esc(x.date||"")}">`}</label>
+  <div class="rdue">${x.due?`<span class="rst ${st}">${st==="late"?"Expired":st==="now"?"Start now":"Due"}</span><b>${esc(fdate(x.due))}</b>${startBy(x)&&st!=="late"?`<small>Start by ${esc(fdate(startBy(x)))}</small>`:""}`:x.type==="info"?"":`<small class="need">Enter the date</small>`}</div>
+  <div class="ract">${x.type==="info"?(x.date?`<span class="good">Saved</span>`:""):x.ok?`<span class="good">✓ Confirmed</span><button type="button" class="link" data-runok="${esc(x.id)}">Change</button>`:`<button type="button" class="btn sm" data-rok="${esc(x.id)}" ${x.date?"":"disabled"}>Confirm</button>`}</div></div>`};
+ const nr=nextReview(),renew=L.filter(x=>x.type==="agreements"&&x.due&&x.due<=addDs(nr,60));
+ return `<div class="vhead"><p class="eyebrow">Year-round</p><h1>Your dates</h1><p class="lead">Every expiration we found in your plan and documents, with where it came from. Confirm each one; only confirmed dates go on the timeline, in the calendar file and in reminders. Surveyday never contacts anyone for you.</p></div>
+ ${RD.list&&RD.list.length>1?dashHTML():""}
+ ${need.length?`<section class="sec"><div class="sechead"><h2>To confirm</h2><span class="muted">${need.length} date${need.length===1?"":"s"} · not on the timeline yet</span></div><div class="list">${need.map(row).join("")}</div></section>`:""}
+ ${renew.length?renewHTML2(renew,nr):""}
+ <section class="sec"><div class="sechead"><h2>Timeline</h2><span class="muted">${done.length} confirmed</span></div><div class="list pad">${timelineHTML(done)}
+  <div class="uprow" style="margin-top:12px"><button type="button" class="btn ghost sm" id="rdIcs" ${done.length?"":"disabled"}>Download calendar (.ics)</button><span class="muted" style="font-size:13.5px">Adds every confirmed date and its start-by alerts to Google, Outlook or Apple Calendar.</span></div></div></section>
+ ${done.length?`<section class="sec"><div class="sechead"><h2>Confirmed</h2></div><div class="list">${done.map(row).join("")}</div></section>`:""}
+ <section class="sec"><div class="sechead"><h2>For your records</h2><span class="muted">no reminders</span></div><div class="list">${info.map(row).join("")}</div></section>
+ ${remCardHTML(done)}
+ <p class="status" id="rdS" role="status">${esc(RD.msg)}</p>`}
+function timelineHTML(done){if(!done.length)return `<p class="muted" style="margin:0">Confirm a date above and it appears here, with when to start.</p>`;
+ const t=todayISO(),ev=[];for(const x of done){if(!x.due)continue;ev.push({d:x.due,k:"due",x});const sb=startBy(x);if(sb&&sb>t&&sb<x.due)ev.push({d:sb,k:"start",x})}
+ ev.sort((a,b)=>a.d.localeCompare(b.d));const groups=new Map();for(const e of ev){const k=e.d<t?"Past due":new Date(e.d+"T12:00:00Z").toLocaleDateString("en-US",{month:"long",year:"numeric",timeZone:"UTC"});if(!groups.has(k))groups.set(k,[]);groups.get(k).push(e)}
+ const snz=(RD.rem&&RD.rem.snooze)||{},fk=facKey();
+ return `<ol class="tline">${[...groups].map(([m,es])=>`<li><h4>${esc(m)}</h4><ul>${es.map(e=>{const st=statusOf(e.x),sz=snz[fk+"|"+e.x.id];return `<li class="tev ${e.k} ${e.k==="due"?st:""}"><span class="tdot" aria-hidden="true"></span><span class="tday">${esc(new Date(e.d+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"}))}</span><span class="ttxt">${e.k==="start"?`Start: ${esc(e.x.label)}`:`${esc(e.x.label)} ${e.x.type==="drills"?"":st==="late"?"expired":"due"}`}${sz?` <small class="muted">· snoozed until ${esc(fdate(sz))}</small>`:""}</span>${RD.rem&&RD.rem.on&&e.k==="due"&&e.x.type!=="drills"?`<button type="button" class="link" data-rsnooze="${esc(e.x.id)}">${sz?"Unsnooze":"Snooze 2 weeks"}</button>`:""}</li>`}).join("")}</ul></li>`).join("")}</ol>`}
+/* ---- Part A: agreements ending before the next review: decide, draft, file the signed copy ---- */
+function renewHTML2(list,nr){const dec=d.renewDec||{};
+ return `<section class="sec" id="rdRenew"><div class="sechead"><h2>Agreements to renew</h2><span class="muted">ending before ${esc(fdate(addDs(nr,60)))}</span></div><div class="list">
+ <p class="pad muted" style="margin:0;font-size:14px">These end before your next review (${esc(fdate(nr))}) or within 60 days of it; reviewers send back plans with agreements that expire within 60 days of submission. Drafts are starting points you review, change and have signed yourself; Surveyday doesn't send them to anyone.</p>
+ ${list.map(x=>{const c=dec[x.id]||{},drop=c.dec==="drop"?dropImpact(x):null;return `<div class="rnw" data-rnw="${esc(x.id)}"><div class="rmain"><b>${esc(x.label)}</b><small>${statusOf(x)==="late"?"Expired":"Ends"} ${esc(fdate(x.due))}${x.src?` · from ${esc(srcText(x.src))}`:""}</small></div>
+  <div class="chips2" role="radiogroup" aria-label="What to do with ${esc(x.label)}">${[["keep","Keep partner"],["change","Change partner"],["drop","Drop it"],["self","I'll handle it"]].map(([k,l])=>`<label><input type="radio" name="dec-${esc(x.id)}" value="${k}" data-rdec="${esc(x.id)}" ${c.dec===k?"checked":""}><span>${l}</span></label>`).join("")}</div>
+  ${c.dec==="keep"?`<div class="rnwgo"><button type="button" class="btn sm" data-rdraft="${esc(x.id)}">Open the renewal draft</button><span class="muted">PDF or Word, editable. Have both parties sign it.</span></div>`:""}
+  ${c.dec==="change"?`<div class="rnwgo"><input type="text" placeholder="New organization's legal name" value="${esc(c.org||"")}" data-rorg="${esc(x.id)}" aria-label="New organization"><button type="button" class="btn sm" data-rdraft="${esc(x.id)}" ${c.org?"":"disabled"}>Start a new agreement</button></div>`:""}
+  ${c.dec==="drop"?`<div class="rnwgo"><span class="${drop.length?"bad":"good"}">${drop.length?`Dropping it leaves this for the reviewer: ${esc(drop.join(" "))}`:"Dropping it doesn't leave a reviewer check open."}</span></div>`:""}
+  ${c.dec==="self"?`<div class="rnwgo"><span class="muted">You'll renew it on your own. Add the signed copy here when you have it.</span></div>`:""}
+  ${c.dec&&c.dec!=="drop"?`<div class="rnwgo"><label class="btn ghost sm">Add the signed copy<input type="file" accept=".pdf,image/*" data-rsigned="${esc(x.id)}" hidden></label><label class="rdate"><span>Date signed</span><input type="date" data-rsdate="${esc(x.id)}" value="${esc(c.signed||"")}"></label></div>`:""}
+ </div>`}).join("")}</div></section>`}
+function dropImpact(x){const before=new Set(checks().filter(c=>!c.ok&&!c.na).map(c=>c.t)),snap=JSON.stringify(d);
+ try{if(/^host[12]$/.test(x.id)){const i=x.id[4];d["host"+i]="";d["host"+i+"Addr"]="";d["host"+i+"Date"]=""}else if(x.id==="trans"){d.transName="";d.transDate=""}else if(x.vi!==undefined){d.vend=arr("vend").filter((_,j)=>j!==x.vi)}
+  return checks().filter(c=>!c.ok&&!c.na&&c.lvl!=="tip"&&!before.has(c.t)).map(c=>c.t)}finally{const o=JSON.parse(snap);for(const k of Object.keys(d))if(!(k in o))delete d[k];Object.assign(d,o)}}
+function openDraft(x){const c=(d.renewDec||{})[x.id]||{},docId=x.agr,A2=window.ATT;if(!A2||!A2.prep)return;
+ const start=x.due&&x.due>todayISO()?x.due:todayISO();
+ A2.prep(docId,s=>{s.eff=start;if(c.dec==="change"&&c.org){if(/^mutual/.test(docId)){s.host=c.org;s.haddr="";s.hph="";s.hadm="";s.hlic=""}else if(docId==="vendor"){s.newOrg=c.org}}else if(docId==="vendor"){const v=arr("vend")[x.vi];if(v)s.pick=`${v.role}: ${v.org}`}});
+ A2.open(docId)}
+/* ---- Part C: opt-in reminders (off by default; signed-in only) ---- */
+const facKey=()=>{const p=window.SDACCT&&window.SDACCT.projId&&window.SDACCT.projId();if(p)return "p"+p;if(!d._fk){d._fk="l"+Math.random().toString(36).slice(2,12);save()}return d._fk};
+function remCardHTML(done){const acc=window.SDACC,R=RD.rem,meta=RD.meta||{};
+ const types=["agreements","fire","eecp","license","cemp","drills","summary"],cnt=k=>done.filter(x=>x.type===k).length;
+ const beta=`<p class="muted" style="font-size:13.5px;margin:10px 0 0">Free during beta. Later, reminders will be part of paid plans. We'll tell you before anything changes, and nothing will be charged without your agreement.</p>`;
+ let body;
+ if(!done.length)body=`<p class="muted" style="margin:0">Confirm at least one date above, then you can choose to get email reminders before it.</p>`;
+ else if(!acc)body=`<p style="margin:0 0 10px">Email reminders are for signed-in accounts. They're off unless you turn them on.</p><button type="button" class="btn sm" data-acct="signin">Sign in to set up reminders</button>`;
+ else if(!R)body=`<p class="muted" style="margin:0">${RD.busy?"Loading your reminder settings…":esc(RD.remMsg||"Loading…")}</p>`;
+ else if(!R.on)body=`${R.stoppedAt&&!R.bounced?`<p class="muted" style="margin:0 0 10px">Reminders were stopped on ${esc(fdate(R.stoppedAt.slice(0,10)))}. Nothing is being emailed. You can turn them back on below.</p>`:""}${R.bounced?`<p class="bad" style="margin:0 0 10px">Reminders stopped: emails to ${esc(R.bounced.email||R.email)} ${esc(R.bounced.reason)}. Check the address below before turning them back on.</p>`:""}
+  <p style="margin:0 0 6px">We'll email <b>${esc(R.email||acc.email)}</b> before the dates you confirmed. Usually one to three emails per date, weeks ahead (90 days before agreements end, 60 and 30 before the fire approval, 75, 30 and 14 before the CEMP renewal, the first of a drill's month). Check what you want:</p>
+  <div class="rtypes">${types.map(k=>`<label class="remck"><input type="checkbox" data-rtype="${k}"> ${esc((meta.types||{})[k]||k)}${k!=="summary"?` <span class="muted">(${cnt(k)} confirmed)</span>`:""}</label>`).join("")}</div>
+  <p class="small" style="margin:10px 0 0">Reminders are a convenience. You're responsible for your deadlines. They never sign you up for news; that's a separate setting in your account.</p>
+  <div class="uprow" style="margin-top:12px"><button type="button" class="btn sm" id="rdOn" disabled>Turn on reminders</button></div>${beta}`;
+ else body=`<p style="margin:0 0 6px"><b class="good">Reminders are on</b> for ${esc(R.email)}${R.pending?` <span class="muted">(waiting for ${esc(R.pending)} to confirm)</span>`:""}. Turned on ${esc(fdate((R.consent&&R.consent.at||"").slice(0,10)))}.</p>
+  <div class="rtypes">${types.map(k=>`<label class="remck"><input type="checkbox" data-rtset="${k}" ${R.types.includes(k)?"checked":""}> ${esc((meta.types||{})[k]||k)}</label>`).join("")}</div>
+  <div class="uprow" style="margin-top:10px"><label class="rdate"><span>Send reminders to</span><input type="email" id="rdEmail" value="${esc(R.pending||R.email)}"></label><button type="button" class="btn ghost sm" id="rdEmailGo">Change address</button></div>
+  <div class="uprow" style="margin-top:10px"><button type="button" class="btn ghost sm" id="rdMyTest">Email me a test of my reminders</button><button type="button" class="btn ghost sm" id="rdStop">Stop all reminders</button></div>
+  <p class="small" style="margin:10px 0 0">Reminders are a convenience. You're responsible for your deadlines. Snooze a single date from the timeline.</p>${beta}`;
+ return `<section class="sec" id="reminders"><div class="sechead"><h2>Email reminders</h2>${R&&R.on?`<span class="good">On</span>`:`<span class="muted">Off</span>`}</div><div class="list pad">${body}<p class="status" id="rdRS" role="status">${esc(RD.remMsg)}</p></div></section>`}
+function dashHTML(){const L=(RD.list||[]).map(p=>({p,next:((p.info&&p.info.dates)||[]).slice().sort((a,b)=>a.due.localeCompare(b.due))})).sort((a,b)=>((a.next[0]||{}).due||"9").localeCompare((b.next[0]||{}).due||"9"));
+ return `<section class="sec"><div class="sechead"><h2>All your facilities</h2><span class="muted">sorted by what expires next</span></div><div class="list">${L.map(({p,next})=>`<div class="rrow"><div class="rmain"><b>${esc(p.name||"Facility")}</b><small>${esc((p.info&&p.info.addr)||"")}</small></div><div class="rdue">${next[0]?`<span class="rst ${dayDiff(next[0].due,todayISO())<0?"late":dayDiff(next[0].due,todayISO())<90?"now":"ok"}">Next</span><b>${esc(next[0].label)}</b><small>${esc(fdate(next[0].due))}${next.length>1?` · then ${esc(next[1].label)}, ${esc(fdate(next[1].due))}`:""}</small>`:`<small class="muted">No confirmed dates yet</small>`}</div></div>`).join("")}</div></section>`}
+async function remApi(body){const r=await fetch("/api/remind/",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json","x-surveyday":"1"},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,j}}
+const remFacility=()=>({key:facKey(),name:val("name")||"Your facility",county:d.county||"",items:radarItems().filter(x=>x.ok&&x.due&&x.type!=="info"&&x.due>=todayISO()&&((d.renewDec||{})[x.id]||{}).dec!=="drop").map(x=>({id:x.id,type:x.type,label:x.label,due:x.due}))});
+async function remLoad(){if(!window.SDACC){RD.rem=null;return}RD.busy=true;try{const r=await remApi({action:"get"});if(r.ok){RD.rem=r.j.rem;RD.meta=r.j}else RD.remMsg=r.status===503?"Email reminders aren't switched on on this site yet. Use the calendar file for now.":r.j.error||"Couldn't load reminder settings."}catch(e){RD.remMsg="Couldn't reach Surveyday."}RD.busy=false;
+ try{if(window.SDACCT&&window.SDACCT.list)RD.list=await window.SDACCT.list()}catch(e){}datesPaint()}
+let RSYNC=0;function remSyncSoon(){if(!RD.rem||!RD.rem.on)return;clearTimeout(RSYNC);RSYNC=setTimeout(async()=>{try{const r=await remApi({action:"sync",facility:remFacility()});if(r.ok)RD.rem=r.j.rem}catch(e){}},4000)}
+function datesPaint(){const v=$("#v-dates");if(!v||v.hidden)return;const y=scrollY,a=document.activeElement&&document.activeElement.id;v.innerHTML=datesHTML();if(a){const e=document.getElementById(a);e&&e.focus({preventScroll:true})}scrollTo(0,y)}
+function renderDates(){$("#v-dates").innerHTML=datesHTML();if(window.SDACC&&!RD.busy)remLoad()}
+function radarIcs(){const L=radarItems().filter(x=>x.ok&&x.due&&x.type!=="info"),nm=val("name")||"Facility",st=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,""),f=s=>String(s).replace(/[,;\\]/g,m=>"\\"+m);
+ const ev=L.map(x=>{const dt=x.due.replace(/-/g,""),nx=addDs(x.due,1).replace(/-/g,"");return ["BEGIN:VEVENT",`UID:${x.id.replace(/[^\w-]/g,"")}-${dt}-${facKey()}@mysurveyday.com`,`DTSTAMP:${st}`,`DTSTART;VALUE=DATE:${dt}`,`DTEND;VALUE=DATE:${nx}`,`SUMMARY:${f(`${x.label} ${x.type==="drills"?"":"due"}: ${nm}`)}`,`DESCRIPTION:${f(`${x.rule}. Open your dates in Surveyday: https://www.mysurveyday.com/cemp/#dates`)}`,
+  ...(RSTAGES[x.type]||[]).filter(n=>n>0).flatMap(n=>["BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${f(`Start now: ${x.label} (${n} days left)`)}`,`TRIGGER:-P${n}D`,"END:VALARM"]),"END:VEVENT"].join("\r\n")});
+ const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Surveyday//Dates//EN","CALSCALE:GREGORIAN",...ev,"END:VCALENDAR"].join("\r\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download=(d.short||nm).replace(/[\\/:*?"<>|]/g,"")+" - dates.ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const itemById=id=>radarItems().find(x=>x.id===id);
+document.addEventListener("change",async e=>{const t=e.target;if(!t.closest||!t.closest("#v-dates"))return;
+ if(t.dataset.rset){const x=itemById(t.dataset.rset);if(x&&x.set){x.set(t.value);if(d._auto)d._auto=d._auto.filter(k=>k!==x.id);save();refresh();datesPaint();remSyncSoon()}return}
+ if(t.dataset.rdec){d.renewDec=d.renewDec||{};d.renewDec[t.dataset.rdec]={...(d.renewDec[t.dataset.rdec]||{}),dec:t.value};save();datesPaint();remSyncSoon();return}
+ if(t.dataset.rorg!==undefined){d.renewDec[t.dataset.rorg].org=t.value.trim();save();datesPaint();return}
+ if(t.dataset.rsdate){d.renewDec[t.dataset.rsdate].signed=t.value;save();return}
+ if(t.dataset.rsigned){const id=t.dataset.rsigned,f=t.files&&t.files[0];if(!f)return;const c=d.renewDec[id]||{};if(!okISO(c.signed)){RD.msg="Enter the date it was signed first, then add the file.";t.value="";return datesPaint()}
+  const x=itemById(id);try{await window.ATT.FILES.put("x_prev",f)}catch(err){RD.msg="This browser couldn't keep that file.";return datesPaint()}
+  if(c.dec==="change"&&c.org){if(/^host[12]$/.test(id))d[id]=c.org;else if(x&&x.vi!==undefined)arr("vend")[x.vi].org=c.org}
+  if(x&&x.set)x.set(c.signed);if(/^host[12]$/.test(id))d[id+"Ok"]="Yes";
+  const nx=itemById(/^host[12]$/.test(id)||id==="trans"?id:x&&x.vi!==undefined?"vend:"+normN(arr("vend")[x.vi].org).replace(/\s+/g,"-").slice(0,30):id);if(nx){d.radarOK=d.radarOK||{};d.radarOK[nx.id]=nx.date}
+  d._src=d._src||{};d._src[/^host/.test(id)?id+"Date":id==="trans"?"transDate":"x"]={doc:f.name,page:1};if(x&&x.vi!==undefined)arr("vend")[x.vi].src={doc:f.name,page:1};
+  delete d.renewDec[id];save();refresh();RD.msg=`Filed ${f.name}. The new dates are confirmed and the reviewer check is updated.`;datesPaint();remSyncSoon();return}
+ if(t.dataset.rtype){const any=[...document.querySelectorAll("[data-rtype]")].some(c=>c.checked);const b=$("#rdOn");if(b)b.disabled=!any;return}
+ if(t.dataset.rtset){const types=[...document.querySelectorAll("[data-rtset]")].filter(c=>c.checked).map(c=>c.dataset.rtset);const r=await remApi({action:"types",types});if(r.ok){RD.rem=r.j.rem;RD.remMsg=types.length?"Saved.":"All reminder types are off, so reminders are stopped."}else RD.remMsg=r.j.error||"Couldn't save.";datesPaint();return}});
+document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("#v-dates button, #v-dates [data-acct]");if(!t)return;
+ if(t.dataset.rok){const x=itemById(t.dataset.rok);if(x&&x.date){d.radarOK=d.radarOK||{};d.radarOK[x.id]=x.date;save();RD.msg="";datesPaint();remSyncSoon()}return}
+ if(t.dataset.runok){if(d.radarOK)delete d.radarOK[t.dataset.runok];save();datesPaint();remSyncSoon();return}
+ if(t.dataset.rdraft){const x=itemById(t.dataset.rdraft);if(x)openDraft(x);return}
+ if(t.id==="rdIcs"){radarIcs();RD.msg="Calendar file saved. Open it to add your confirmed dates and start-by alerts.";return datesPaint()}
+ if(t.dataset.acct==="signin"){window.SDACCT&&window.SDACCT.open?window.SDACCT.open("signin"):$("#acctBtn")&&$("#acctBtn").click();return}
+ if(t.dataset.rsnooze){const fk=facKey(),k=fk+"|"+t.dataset.rsnooze,on=RD.rem&&RD.rem.snooze&&RD.rem.snooze[k];const r=await remApi(on?{action:"unsnooze",fac:fk,item:t.dataset.rsnooze}:{action:"snooze",fac:fk,item:t.dataset.rsnooze,until:addDs(todayISO(),14)});if(r.ok)RD.rem=r.j.rem;datesPaint();return}
+ if(t.id==="rdOn"){const types=[...document.querySelectorAll("[data-rtype]")].filter(c=>c.checked).map(c=>c.dataset.rtype);if(!types.length)return;t.disabled=true;RD.remMsg="Turning on reminders…";
+  const r=await remApi({action:"optin",types,consentVer:(RD.meta||{}).consentVer,facility:remFacility()});if(r.ok){RD.rem=r.j.rem;RD.remMsg=`Reminders are on. We sent a confirmation to ${r.j.rem.email}.`}else RD.remMsg=r.j.error||"Couldn't turn on reminders.";return datesPaint()}
+ if(t.id==="rdStop"){const r=await remApi({action:"stop"});if(r.ok){RD.rem=r.j.rem;RD.remMsg="All reminders are stopped. Nothing more will be emailed."}else RD.remMsg=r.j.error||"Couldn't stop reminders.";return datesPaint()}
+ if(t.id==="rdEmailGo"){const em=($("#rdEmail")||{}).value||"";const r=await remApi({action:"email",email:em});if(r.ok){RD.rem=r.j.rem;RD.remMsg=r.j.rem.pending?`We sent a confirmation link to ${r.j.rem.pending}. Reminders keep going to ${r.j.rem.email} until it's confirmed.`:"Saved."}else RD.remMsg=r.j.error||"Couldn't change the address.";return datesPaint()}
+ if(t.id==="rdMyTest"){t.disabled=true;const r=await remApi({action:"mytest"});RD.remMsg=r.ok?`Sent ${r.j.sent} test reminder${r.j.sent===1?"":"s"} to ${r.j.to}.`:r.j.error||"Couldn't send the test.";return datesPaint()}});
+window.addEventListener("sdaccount",()=>{RD.rem=null;if(VIEW==="dates")remLoad()});
+
 function myUploads(){return [["x_lic",`AHCA license${d.mode==="new"?" (once issued)":""}`,"A copy of the current license"],["x_fire","Fire safety plan and approval letter",`Appendix F. The separate plan approved by ${val("fireAHJ")||"your fire authority"}`],["x_eecp","EECP and approval letter","Appendix G. The separate plan approved by the county"],["x_alert",`${CALERT()} registration`,"A screenshot of the confirmation"],["x_hfrs","HFRS registration","A screenshot of the confirmation"],...((CX()&&CX().uploads)||CTY().extras||[]).filter(e=>!/^fire safety plan/i.test(e)).map((e,i)=>["x_c"+i,e,`${CN()} asks for this`]),...((d.myFiles||{}).x_prev?[["x_prev","Other attachments from last year's plan","Agreements, maps and letters brought in from last year. Check each is still current."]]:[])]}
 function renderSubmit(){const R=readiness(),items=window.ATT&&window.ATT.items?window.ATT.items():[],done=d.attDone||(d.attDone={}),mine=myUploads(),MF=d.myFiles||{};
   const all=items.length+mine.length,ck=items.filter(x=>x.up).length+mine.filter(m=>done[m[0]]).length,T=id=>(window.ATT.title&&window.ATT.title(id))||id;
@@ -2019,11 +2174,11 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-upt]
   const one=async id=>{const st=document.getElementById("pdfS-"+id);if(st)st.textContent="…";try{const r=await window.ATT.pdf(id);if(st)st.textContent=r==="print"?"Print":"Saved"}catch(err){if(st)st.textContent="Use Documents"}};
   if(t.dataset.pdf){t.disabled=true;await one(t.dataset.pdf);t.disabled=false;return}
   if(t.id==="pdfAll"){const its=window.ATT.items().filter(x=>x.ready&&!window.ATT.isMap(x.id)),s2=$("#pdfAllS");t.disabled=true;for(const [i,x] of its.entries()){s2.textContent=`Making ${i+1} of ${its.length}…`;await one(x.id)}s2.textContent=`${its.length} PDFs downloaded. Map attachments open to print one at a time.`;t.disabled=false}});
-const VIEWS=[["home","Overview"],["plan","Details"],["floor","Floor plan"],["files","Documents"],["answers","Answers"],["submit","Submit"]];
+const VIEWS=[["home","Overview"],["plan","Details"],["floor","Floor plan"],["files","Documents"],["answers","Answers"],["submit","Submit"],["dates","Dates"]];
 const visViews=()=>VIEWS.filter(([k])=>d.started||k==="home").map(([k,l])=>[k,k==="answers"&&!CTY().portalAnswers?"Your plan":l]);
 function renderSteps(){const C=checks().filter(c=>!c.ok&&!c.na&&c.lvl!=="tip");$("#steps").innerHTML=STEPS.map((x,i)=>{const k=C.filter(c=>FSTEP[c.k]===i).length;return `<button type="button" data-s="${i}" aria-current="${i===step}"><span class="n">${i+1}</span>${esc(x.t)}${k?`<span class="cnt" title="${k} to fix">${k}</span>`:""}</button>`}).join("")}
-function renderView(k){if(k==="home")renderHome();if(k==="intro")renderIntro();if(k==="plan"){renderForm();renderPanel()}if(k==="floor"&&window.ATT)window.ATT.floorView($("#floorView"));if(k==="files"&&window.ATT)window.ATT.list();if(k==="answers")renderItems();if(k==="submit"){renderSubmit();renderCards()}}
-function go(k,noFocus){if(k==="choose"){CHOOSE=!!d.started;k="home"}else if(k!=="home")CHOOSE=false;if(d.started&&!isSample&&!ackOk()&&k!=="intro"&&!(k==="home"&&CHOOSE)){ackShow(k,noFocus);return}
+function renderView(k){if(k==="home")renderHome();if(k==="intro")renderIntro();if(k==="plan"){renderForm();renderPanel()}if(k==="floor"&&window.ATT)window.ATT.floorView($("#floorView"));if(k==="files"&&window.ATT)window.ATT.list();if(k==="answers")renderItems();if(k==="submit"){renderSubmit();renderCards()}if(k==="dates")renderDates()}
+function go(k,noFocus){if(k==="reminders"){go("dates",noFocus);setTimeout(()=>{const r=$("#reminders");r&&r.scrollIntoView({block:"start"})},400);return}if(k==="choose"){CHOOSE=!!d.started;k="home"}else if(k!=="home")CHOOSE=false;if(d.started&&!isSample&&!ackOk()&&k!=="intro"&&!(k==="home"&&CHOOSE)){ackShow(k,noFocus);return}
  if(d.started&&!isSample&&d.county&&!CX()&&d.cxSeen!==d.county&&k!=="intro"&&!$("#ackOv"))setTimeout(cxShow,350);if(d.started)askMount();if(k==="roadmap"){go("home",noFocus);const c=$("#checklist");c&&c.scrollIntoView({block:"start"});return}if(!(k==="intro"&&d.started)&&!visViews().some(v=>v[0]===k))k="home";VIEW=k;try{window.dispatchEvent(new CustomEvent("sdview",{detail:k}))}catch(e){}document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+k);renderView(k);renderNav();try{history.replaceState(null,"","#"+k)}catch(e){}window.scrollTo(0,0);
   if(!noFocus){const h=document.querySelector("#v-"+k+" h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
 let PEND=null;try{const q=new URLSearchParams(location.search);if(q.get("addr"))PEND={a:q.get("addr"),mk:q.get("mk")||""};if(PEND)history.replaceState(null,"",location.pathname);if(!PEND){const k=sessionStorage.getItem("sd-pend");if(k){sessionStorage.removeItem("sd-pend");PEND=JSON.parse(k)}}}catch(e){}
@@ -2308,7 +2463,7 @@ async function pdfRead(file,maxPages,say){const lib=await usePDF();const doc=awa
   for(const it of tc.items){const s=cleanT(it.str);if(!s.trim())continue;const y=Math.round(it.transform[5]/2.5);if(!rows.has(y))rows.set(y,[]);rows.get(y).push({x:it.transform[4],w:it.width||s.length*4,s})}
   const ys=[...rows.keys()].sort((a,b)=>b-a),lines=[];
   for(const y of ys){const R=rows.get(y).sort((a,b)=>a.x-b.x),cells=[];let cur=null,end=-1e9;for(const r of R){if(!cur||r.x-end>14){cur={t:r.s};cells.push(cur)}else cur.t+=(r.x-end>1.5&&!/\s$/.test(cur.t)?" ":"")+r.s;end=r.x+r.w}
-   const ln=cells.map(c=>c.t.replace(/\s+/g," ").trim()).filter(Boolean);ln.x=Math.round(R[0].x);lines.push(ln)}
+   const ln=cells.map(c=>c.t.replace(/\s+/g," ").trim()).filter(Boolean);ln.x=Math.round(R[0].x);ln.pg=i;lines.push(ln)}
   pages.push(lines)}
  const text=pages.map(p=>p.map(l=>l.join("  ")).join("\n")).join("\n\n");
  let img=null;if(text.replace(/\s/g,"").length<80*Math.min(n,2))img=await pageImg(doc);
@@ -2350,7 +2505,7 @@ function pbcParseX(L,T){const NUM=/^(\d+(?:\.\d+){1,3})\.?(?:\s+(.*))?$/,out={};
  for(const l of L){const j=l.join("  ").trim();
   if(l.x<T){
    if(/^\d+\.\s+[A-Z]/.test(j)){cur=null;pend=[];continue}
-   const m=j.match(NUM);if(m){const n=m[1];if(!(cur&&cur.n===n))cur=out[n]||(out[n]={n,q:(m[2]||"").trim(),a:"",groups:[],cells:[]});pend=[];continue}
+   const m=j.match(NUM);if(m){const n=m[1];if(!(cur&&cur.n===n))cur=out[n]||(out[n]={n,q:(m[2]||"").trim(),a:"",groups:[],cells:[],page:l.pg});pend=[];continue}
    if(!cur||/^\(.*\)\.?$/.test(j))continue;
    /* "Label    answer" on one line */
    if(l.length>=2&&l[0].length<=48&&/^[A-Z]/.test(l[0])&&!/[.?]$/.test(l[0])){cur.groups.push({label:l[0].replace(/:\s*$/,""),lines:[l.slice(1).join(" ")]});pend=[];continue}
@@ -2517,7 +2672,7 @@ async function runImport(input){const list=Array.isArray(input)?input:input&&inp
   const hostN=[PF.F.host1||val("host1"),PF.F.host2||val("host2")].filter(Boolean),vendL=[...vend.map(x=>x.v),...arr("vend").filter(q=>q.org)],people=[...(PF.drivers||[]),...team.map(t=>t.v.name),...arr("team").map(q=>q.name)].filter(Boolean);
   for(const [i,f] of others.entries()){say(`Sorting attachments: ${i+1} of ${others.length}, ${f.name}`);const k=fileKey(f.name),ref=refs.find(r=>r.key===k)||refs.find(r=>r.key.length>8&&(k.includes(r.key)||r.key.includes(k)));
    const a={name:f.name,file:f,slot:(ref&&ref.slot)||slotByName(f.name),where:ref?`plan item ${ref.n}${ref.label?" ("+ref.label.replace(/\s*\(.*$/,"")+")":""}`:"",fromPlan:!!(ref&&ref.slot),date:"",party:"",names:null,on:true,dates:[],warn:[]};
-   try{if(extOf(f.name)==="pdf"){const r=await rd(f,2,`Reading ${f.name}`);a.text=r.text.slice(0,2500);a.img=r.img}else if(extOf(f.name)==="docx"){const r=await readDoc(f);a.text=String(r.text||"").slice(0,2500)}else if(/^image\//.test(f.type)){const r=await readDoc(f);a.img=r.images&&r.images[0]}
+   try{if(extOf(f.name)==="pdf"){const r=await rd(f,2,`Reading ${f.name}`);a.text=r.text.slice(0,2500);a.img=r.img;a.pages=r.pages.map(p=>p.map(l=>l.join(" ")).join("\n"))}else if(extOf(f.name)==="docx"){const r=await readDoc(f);a.text=String(r.text||"").slice(0,2500)}else if(/^image\//.test(f.type)){const r=await readDoc(f);a.img=r.images&&r.images[0]}
     const T=a.text||"";if(T.replace(/\s/g,"").length>40){if(!a.fromPlan&&(!a.slot||a.slot==="other")){const s2=slotByText(T);if(s2)a.slot=s2}a.names=facN?namesFac(T,facN):null}
     a.dates=datesIn(T);if(!a.dates.length)a.dates=datesIn(f.name);
     /* resident records (logs, rosters, medication lists) stay in this browser: never sent to AI */
@@ -2541,16 +2696,16 @@ async function runImport(input){const list=Array.isArray(input)?input:input&&inp
   if(att.length&&AI_ON){say("Sorting attachments with AI…");try{
     for(let s0=0;s0<att.length;s0+=12){const B=att.slice(s0,s0+12),imgs=[];const files2=B.map((a,j)=>{const o={i:s0+j,name:a.name,hint:a.slot?SLOTN[a.slot]:"",text:a.private?"(not sent: may hold resident information)":a.text||""};if(a.img&&!a.private&&imgs.length<8&&((!a.fromPlan&&(!a.slot||a.slot==="other"))||/^(host|transport|vendor|fire_letter|eecp_letter|county_letter)$/.test(a.slot))){o.img=imgs.length;imgs.push(a.img)}return o});
      const r=await aiTask("sort",{facility:facN||"",files:files2,images:imgs,slots:SLOTS.filter(s=>s[0]!=="skip").map(s=>s[0]+": "+s[1]).join("\n")});
-     for(const x of (r.json&&r.json.files)||[]){const a=att[x.i];if(!a)continue;if(x.slot&&SLOTN[x.slot]&&!a.fromPlan&&(!a.slot||a.slot==="other"))a.slot=x.slot;if(x.party&&!a.party)a.party=String(x.party).slice(0,100);if(x.date&&/^\d{4}-\d{2}-\d{2}$/.test(x.date))a.date=x.date;if(a.names===null&&typeof x.names_facility==="boolean")a.names=x.names_facility;if(x.role)a.role=String(x.role)}}}
+     for(const x of (r.json&&r.json.files)||[]){const a=att[x.i];if(!a)continue;if(x.slot&&SLOTN[x.slot]&&!a.fromPlan&&(!a.slot||a.slot==="other"))a.slot=x.slot;if(x.party&&!a.party)a.party=String(x.party).slice(0,100);if(x.date&&/^\d{4}-\d{2}-\d{2}$/.test(x.date))a.date=x.date;if(a.names===null&&typeof x.names_facility==="boolean")a.names=x.names_facility;if(x.expires&&/^\d{4}-\d{2}-\d{2}$/.test(x.expires))a.expires=x.expires;if(x.role)a.role=String(x.role)}}}
    catch(err){aiNote=aiNote||(err.code==="offline"?"":`AI couldn't sort the attachments (${aiErr(err)}); they're sorted by file name. Check each one.`)}}
-  for(const a of att){if(!a.slot)a.slot="other";if(!a.date)a.date=(["fire_letter","eecp_letter","county_letter"].includes(a.slot)?a.dates[0]:a.dates.slice().sort().pop())||"";if(a.slot==="vendor"&&!a.role)a.role=vendRole(a.name+" "+(a.text||"").slice(0,400));a.problems=attProblems(a,facN);delete a.text;delete a.img}
+  for(const a of att){if(!a.slot)a.slot="other";if(!a.date)a.date=(["fire_letter","eecp_letter","county_letter"].includes(a.slot)?a.dates[0]:a.dates.slice().sort().pop())||"";if(a.slot==="vendor"&&!a.role)a.role=vendRole(a.name+" "+(a.text||"").slice(0,400));a.problems=attProblems(a,facN);a.page=a.date&&a.pages?Math.max(1,a.pages.findIndex(p=>datesIn(p).includes(a.date))+1):1;delete a.pages;delete a.text;delete a.img}
   att.sort((x,y)=>SLOTS.findIndex(s=>s[0]===x.slot)-SLOTS.findIndex(s=>s[0]===y.slot));
   /* the EECP worksheet carries the generator's make, model and size and the cooled area */
   for(const a of att.filter(a=>a.slot==="eecp"&&extOf(a.name)==="pdf")){try{say(`Reading the EECP: ${a.name}…`);const r=await rd(a.file,8,`Reading ${a.name}`);const EF=eecpFields(r.text);
    for(const [k,v] of Object.entries(EF)){const ex=fields.find(x=>x.k===k);if(ex&&ex.src==="portal"&&k!=="genMake")continue;const cur=d[k],lc=String(cur??"").toLowerCase(),row={k,label:(GL[FLD[k].g]?GL[FLD[k].g]+": ":"")+FLD[k].l,v,cur,on:!has(cur)||String(cur)===String(v)||(lc.length>2&&String(v).toLowerCase().includes(lc)),src:"eecp"};if(ex)Object.assign(ex,row);else fields.push(row);have.add(k)}}catch(e){}}
   /* a county approval letter dates the last approval when the plan didn't */
   const cl=att.find(a=>a.slot==="county_letter"&&a.date);if(cl&&!have.has("appr"))fields.push({k:"appr",label:FLD.appr.l,v:cl.date,cur:d.appr,on:!has(d.appr),src:"letter"});
-  IMP={name:nm,res:{fields,team,vend,hostAdm:PF.hostAdm||{},ex:ai.ex,ll:ai.ll,notes,att,bad:[...bad,...(mainErr?[{name:main.name,msg:mainErr}]:[])],main:main&&main.name,portal:nPortal,aiNote}}}
+  IMP={name:nm,res:{mainName:main&&main.name,apprPage:(P["1.2.1"]||{}).page||null,fields,team,vend,hostAdm:PF.hostAdm||{},ex:ai.ex,ll:ai.ll,notes,att,bad:[...bad,...(mainErr?[{name:main.name,msg:mainErr}]:[])],main:main&&main.name,portal:nPortal,aiNote}}}
  catch(err){console.error(err);IMP={name:nm,err:err.code?aiErr(err):`${err.message||"Something went wrong reading those files."} Try again, or upload the plan PDF on its own.`}}
  renderHome();const b=$("#impBox");b&&b.scrollIntoView({block:"start",behavior:"smooth"})}
 
@@ -2607,20 +2762,21 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-imp]
   for(const i of [1,2]){const st=val("host"+i+"Street"),ct=val("host"+i+"City"),zp=val("host"+i+"Zip");if(st&&I.fields.some(x=>x.on&&/^host[12](Street|City|Zip)$/.test(x.k)))d["host"+i+"Addr"]=`${st}, ${ct}${ct?", ":""}FL${zp?" "+zp:""}`.replace(", , ",", ")}
   for(const g of ["team","vend","ex","ll"])for(const x of I[g])if(x.on){const L=arr(g),blank=g==="team"?L.find(q=>!q.name&&q.role===x.v.role)||L.find(q=>!q.name&&!q.phone&&!ROLES.slice(0,2).includes(q.role)):g==="vend"?L.find(q=>!q.org&&q.role===x.v.role):g==="ex"?L.find(q=>!q.month&&!q.type):L.find(q=>!q.event&&!q.lesson&&!q.action&&!q.date);if(blank)Object.assign(blank,x.v);else L.push(x.v);n2++}
   /* attachments: files to the Submit page and the one PDF; dates and parties to the plan */
+  d._src=d._src||{};const SRC=(k,a)=>{d._src[k]={doc:a.name,page:a.page||1}};if(I.fields.some(x=>x.on&&x.k==="appr"&&x.src==="portal")&&I.mainName)d._src.appr={doc:I.mainName,page:I.apprPage,item:"1.2.1"};
   const FS=window.ATT&&window.ATT.FILES,put=async(id,f)=>{if(FS)try{await FS.put(id,f)}catch(e){}},hosts=[];let fileN=0,tDate="";
   for(const a of (I.att||[]))if(a.on&&a.slot!=="skip"){n2++;const s0=a.slot;
-   if(s0==="license"){await put("x_lic",a.file);fileN++}
-   else if(s0==="fire_plan"||s0==="fire_letter"){await put("x_fire",a.file);fileN++;if(s0==="fire_letter"&&a.date)d.fireDate=a.date}
-   else if(s0==="eecp"||s0==="eecp_letter"){await put("x_eecp",a.file);fileN++;if(s0==="eecp_letter"&&a.date)d.eecp=a.date}
-   else if(s0==="hfrs"){await put("x_hfrs",a.file);fileN++;d.hfrsProof="Yes"}
-   else if(s0==="alert"){await put("x_alert",a.file);fileN++;d.alert="Yes"}
+   if(s0==="license"){await put("x_lic",a.file);fileN++;if(a.expires){d.licExp=a.expires;SRC("licExp",a)}}
+   else if(s0==="fire_plan"||s0==="fire_letter"){await put("x_fire",a.file);fileN++;if(s0==="fire_letter"&&a.date){d.fireDate=a.date;SRC("fireDate",a)}}
+   else if(s0==="eecp"||s0==="eecp_letter"){await put("x_eecp",a.file);fileN++;if(s0==="eecp_letter"&&a.date){d.eecp=a.date;SRC("eecp",a)}}
+   else if(s0==="hfrs"){await put("x_hfrs",a.file);fileN++;d.hfrsProof="Yes";if(a.date&&!d.hfrsDate){d.hfrsDate=a.date;SRC("hfrsDate",a)}}
+   else if(s0==="alert"){await put("x_alert",a.file);fileN++;d.alert="Yes";if(a.date&&!d.alertDate){d.alertDate=a.date;SRC("alertDate",a)}}
    else{await put("x_prev",a.file);fileN++;
     if(s0==="county_letter"&&a.date&&!has(d.appr))d.appr=a.date;
     if(s0==="host")hosts.push(a);
-    if(s0==="transport"){if(a.party){const L2=val("transName")?val("transName").split(/\s*,\s*/):[];if(!L2.some(n=>samePerson(n,a.party)))L2.push(a.party);d.transName=L2.join(", ")}if(a.date&&(!tDate||a.date<tDate)){tDate=a.date;d.transDate=a.date}}
-    if(s0==="vendor"&&a.party){const L=arr("vend"),role=VROLES.includes(a.role)?a.role:"Other",ex2=L.find(q=>q.org&&sameOrg(q.org,a.party))||L.find(q=>!q.org&&q.role===role);const v={role,org:a.party,date:a.date||"",ok:a.names===true?"Yes":a.names===false?"No":""};if(ex2)Object.assign(ex2,{...v,org:ex2.org||v.org,role:ex2.role||role,date:v.date||ex2.date||"",ok:v.ok||ex2.ok});else L.push(v)}}}
+    if(s0==="transport"){if(a.party){const L2=val("transName")?val("transName").split(/\s*,\s*/):[];if(!L2.some(n=>samePerson(n,a.party)))L2.push(a.party);d.transName=L2.join(", ")}if(a.date&&(!tDate||a.date<tDate)){tDate=a.date;d.transDate=a.date;SRC("transDate",a)}}
+    if(s0==="vendor"&&a.party){const L=arr("vend"),role=VROLES.includes(a.role)?a.role:"Other",ex2=L.find(q=>q.org&&sameOrg(q.org,a.party))||L.find(q=>!q.org&&q.role===role);const v={role,org:a.party,date:a.date||"",ok:a.names===true?"Yes":a.names===false?"No":"",src:a.date?{doc:a.name,page:a.page||1}:undefined};if(ex2)Object.assign(ex2,{...v,org:ex2.org||v.org,role:ex2.role||role,date:v.date||ex2.date||"",ok:v.ok||ex2.ok});else L.push(v)}}}
   hosts.sort((x,y)=>(y.date||"").localeCompare(x.date||""));
-  for(const a of hosts){if(!a.party||a.names===false)continue;const i=!val("host1")||normN(val("host1"))===normN(a.party)?1:!val("host2")||normN(val("host2"))===normN(a.party)?2:0;if(!i)continue;d["host"+i]=a.party;if(a.date)d["host"+i+"Date"]=a.date;if(a.names!==null)d["host"+i+"Ok"]=a.names?"Yes":"No"}
+  for(const a of hosts){if(!a.party||a.names===false)continue;const i=!val("host1")||normN(val("host1"))===normN(a.party)?1:!val("host2")||normN(val("host2"))===normN(a.party)?2:0;if(!i)continue;d["host"+i]=a.party;if(a.date){d["host"+i+"Date"]=a.date;SRC("host"+i+"Date",a)}if(a.names!==null)d["host"+i+"Ok"]=a.names?"Yes":"No"}
   for(const i of [1,2])if(I.hostAdm&&I.hostAdm[i]&&!val("host"+i+"Adm"))d["host"+i+"Adm"]=I.hostAdm[i];
   const veh=(I.att||[]).filter(a=>a.on&&a.slot==="transport"&&a.vehicle).map(a=>a.vehicle);if(veh.length&&window.ATT&&window.ATT.setRows)window.ATT.setRows("transport",veh.map(v=>({wc:"No",store:"Rear cargo area",...Object.fromEntries(Object.entries(v).filter(([,x])=>has(x)))})));
   const floorF=(I.att||[]).filter(a=>a.on&&a.slot==="floor"&&/pdf|image/i.test(a.file.type+" "+extOf(a.name))).sort((x,y)=>(/floor/i.test(y.name)?1:0)-(/floor/i.test(x.name)?1:0))[0];
@@ -2969,7 +3125,7 @@ const VT={
 G.vendor={agreement:true,app:"Appendix D",title:"Vendor emergency agreements",why:"The reviewer checks that each agreement names this facility and address, and is signed and current.",
  spec:()=>{const vv=A.arr("vend").filter(x=>x.org);return [{k:"pick",l:"Vendor",type:"select",o:vv.length?vv.map(x=>`${x.role}: ${x.org}`):["(add vendors in step 6)"]},{k:"vaddr",l:"Vendor address"},{k:"vph",l:"Vendor 24-hour phone",def:()=>(vv[0]||{}).phone||""},{k:"acct",l:"Account number (optional)"},{k:"qty",l:"Quantity / frequency",h:"Fuel: gallons for 48 hours · Food: number of people · Pharmacy: days of early refill · Generator: services per year"},{k:"resp",l:"Response time (hours)",def:4},{k:"fuelType",l:"Fuel type",def:()=>v("fuel")},{k:"custom",l:"For 'Other': what they provide",type:"area"},{k:"eff",l:"Effective date",type:"date",def:today}]},
  ready:()=>A.arr("vend").some(x=>x.org),
- render:s=>{const vv=A.arr("vend").filter(x=>x.org);const x=vv.find(z=>`${z.role}: ${z.org}`===s.pick)||vv[0];if(!x)return page(`${head("Appendix D","Vendor Agreement")}<p>Add your vendors in step 6 (Vendors).</p>`);
+ render:s=>{const vv=A.arr("vend").filter(x=>x.org);const x0=vv.find(z=>`${z.role}: ${z.org}`===s.pick)||vv[0],x=x0&&s.newOrg?{...x0,org:s.newOrg}:x0;if(!x)return page(`${head("Appendix D","Vendor Agreement")}<p>Add your vendors in step 6 (Vendors).</p>`);
   const T=VT[x.role]||VT.Other,f=fac(),exp=plusYear(s.eff);
   return page(`${head("Appendix D",T.t,`Effective ${esc(fd(s.eff))} through ${esc(fd(exp))}`)}
   <table class="tb two"><thead><tr><th>Vendor</th><th>Facility served (this agreement covers only this location)</th></tr></thead><tbody><tr><td><b>${esc(x.org)}</b><br>${blank(s.vaddr,14)}<br>Contact: ${esc(x.contact||"")}<br>24-hour phone: ${esc(s.vph||x.phone||"")}${s.acct?`<br>Account: ${esc(s.acct)}`:""}</td><td><b>${esc(f.name)}</b><br>${esc(f.addr)}<br>AHCA License ${esc(f.lic)}<br>Administrator: ${esc(IC().name||"")}, ${esc(IC().phone||"")}</td></tr></tbody></table>
@@ -5196,7 +5352,7 @@ async function bundle(win,mine){const msg=t=>{try{const el=win.document.getEleme
  win.document.open();win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(nm)}</title><style>${css}</style></head><body><div class="bar"><span>Choose “Save as PDF” as the printer to get one file.</span><button onclick="print()">Print or save as PDF</button></div><div class="wrap">${cover}${parts.join("")}</div><script>Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>setTimeout(()=>print(),500))<\/script></body></html>`);win.document.close();
  return {parts:toc.length,missing}}
 
-window.ATT={setRows:(id,rows)=>{const s=ST(id),x=G[id];const L=s.list||(x&&x.rowsDef?x.rowsDef():[]);for(const r of rows){const ex=L.find(q=>q.owner&&r.owner&&A.samePerson(q.owner,r.owner));if(ex){for(const [k,v2] of Object.entries(r))if(has(v2)&&!has(ex[k]))ex[k]=v2}else L.push(r)}s.list=L;A.save()},gaps:()=>Object.fromEntries(allIds().map(id=>[id,[G[id].ruleOK(),G[id].gaps()]])),list,WS,stats,items,pdf,isMap,floorReady:()=>G.floor.ready(),floorView,autoRoutes,bundle,FILES,title:id=>G[id]&&G[id].title,app:id=>G[id]&&G[id].app};setTimeout(()=>autoRoutes(),1500);list();
+window.ATT={prep:(id,fn)=>{fn(ST(id));A.save()},open:id=>WS.open(id),setRows:(id,rows)=>{const s=ST(id),x=G[id];const L=s.list||(x&&x.rowsDef?x.rowsDef():[]);for(const r of rows){const ex=L.find(q=>q.owner&&r.owner&&A.samePerson(q.owner,r.owner));if(ex){for(const [k,v2] of Object.entries(r))if(has(v2)&&!has(ex[k]))ex[k]=v2}else L.push(r)}s.list=L;A.save()},gaps:()=>Object.fromEntries(allIds().map(id=>[id,[G[id].ruleOK(),G[id].gaps()]])),list,WS,stats,items,pdf,isMap,floorReady:()=>G.floor.ready(),floorView,autoRoutes,bundle,FILES,title:id=>G[id]&&G[id].title,app:id=>G[id]&&G[id].app};setTimeout(()=>autoRoutes(),1500);list();
 A.go((location.hash||"").slice(1)||"home",true);
 }
 
@@ -5217,7 +5373,7 @@ try{S.proj=JSON.parse(ls.get(PK)||"null")}catch(e){}
 const keepProj=()=>S.proj?put(PK,JSON.stringify(S.proj)):ls.del(PK);
 const api=async(path,b)=>{const r=await fetch(path,b?{method:"POST",headers:HJ,body:JSON.stringify(b)}:{cache:"no-store"});let j={};try{j=await r.json()}catch(e){}return {ok:r.ok,status:r.status,j}};
 const localWork=()=>{try{const o=JSON.parse(ls.get(KEY)||"null");return !!(o&&!o.sample&&o.d&&(o.d.started||o.d.lat||o.d.name))}catch(e){return false}};
-const info=()=>{const d=(window.APP&&window.APP.d)||{};return {name:d.name||"",addr:[d.addr,d.city].filter(Boolean).join(", "),county:d.county||""}};
+const info=()=>{const d=(window.APP&&window.APP.d)||{};let dates=[];try{dates=window.SDDATES?window.SDDATES.summary():[]}catch(e){}return {name:d.name||"",addr:[d.addr,d.city].filter(Boolean).join(", "),county:d.county||"",dates}};
 const ago=iso=>{if(!iso)return "not saved yet";const s=(Date.now()-Date.parse(iso))/1e3;if(s<60)return "just now";if(s<3600)return Math.round(s/60)+" min ago";if(s<86400)return Math.round(s/3600)+" hr ago";return new Date(iso).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})};
 
 /* ---- pack the browser copy: gzip + base64, in chunks ---- */
@@ -5269,7 +5425,7 @@ async function newProject(name){S.busy=true;S.msg="";paint();if(S.proj&&S.proj.d
  if(!r.ok){S.busy=false;S.msg=r.j.error||"Couldn't create it.";return paint()}
  ls.del(KEY);ls.del(KA);S.proj={id:r.j.meta.id,rev:0,name:r.j.meta.name,dirty:false};keepProj();location.reload()}
 /* "Start a new facility" from a different landing-page address: keep the current plan in the account, then open a fresh project. */
-window.SDACCT={fresh:async()=>{const LIM="Free accounts hold one facility, and your current plan is using it. Paid plans hold many; email andrewjgallo96@gmail.com, or choose Open to keep working on the current one.";
+window.SDACCT={projId:()=>S.proj&&S.proj.id,list:async()=>{if(!S.user)return [];return await loadList()},open:v=>open(v),fresh:async()=>{const LIM="Free accounts hold one facility, and your current plan is using it. Paid plans hold many; email andrewjgallo96@gmail.com, or choose Open to keep working on the current one.";
  try{if(!S.user)return {error:"Sign in first."};if(!S.list)await loadList();
   if(S.proj){if(S.proj.dirty)await sync()}
   else if(localWork()){if(S.list.length>=S.limit)return {error:LIM};const r=await api("/api/projects/",{action:"create",name:info().name||"My facility"});if(!r.ok)return {error:r.j.error||"Couldn't save your current plan."};S.proj={id:r.j.meta.id,rev:0,name:r.j.meta.name,dirty:true};keepProj();await sync();await loadList()}
@@ -5283,7 +5439,7 @@ async function saveHereAsNew(){S.busy=true;paint();const r=await api("/api/proje
 async function overwrite(id){S.busy=true;paint();const m=(S.list||[]).find(p=>p.id===id);S.proj={id,rev:m?m.rev:0,name:m?m.name:"",dirty:true};keepProj();await sync(true);S.busy=false;S.offerDone=true;await loadList();S.msg="Saved over your project.";open("account")}
 
 /* ---- sign in ---- */
-async function afterSignIn(fresh){await loadList();
+async function afterSignIn(fresh){await loadList();try{window.dispatchEvent(new Event("sdaccount"))}catch(e){}
  if(S.proj){const m=await api("/api/projects/?id="+S.proj.id);
   if(m.status===404||(m.ok&&!(S.list||[]).some(p=>p.id===S.proj.id))){S.proj=null;keepProj()}
   else if(m.ok){const meta=m.j.meta;if(meta.rev>S.proj.rev){if(!S.proj.dirty)return openProject(S.proj.id);S.cmeta=meta;S.offerDone=true;return open("conflict")}S.offerDone=true;if(S.proj.dirty)sync();else setStatus("saved");return}}

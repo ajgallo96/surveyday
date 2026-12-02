@@ -63,7 +63,7 @@ export default async function handler(req, res) {
     for (let i = 0; i < of; i++) { const v = await kv("GET", `pup:${m.id}:${up}:${i}`); if (v == null) return res.status(400).json({ error: "Upload incomplete. Try again." }); size += v.length; await kv("SET", `pdata:${m.id}:${rev}:${i}`, v); await kv("DEL", `pup:${m.id}:${up}:${i}`) }
     const old = m.rev, oldParts = m.parts;
     m.rev = rev; m.parts = of; m.size = size; m.updated = new Date().toISOString();
-    if (b.info && typeof b.info === "object") m.info = { name: clean(b.info.name), addr: clean(b.info.addr), county: clean(b.info.county), pct: Math.max(0, Math.min(100, +b.info.pct || 0)) };
+    if (b.info && typeof b.info === "object") m.info = { name: clean(b.info.name), addr: clean(b.info.addr), county: clean(b.info.county), pct: Math.max(0, Math.min(100, +b.info.pct || 0)), dates: (Array.isArray(b.info.dates) ? b.info.dates : []).slice(0, 8).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.due))).map(x => ({ label: clean(x.label), due: String(x.due), ok: !!x.ok })) };
     if (!m.named && m.info.name) m.name = m.info.name;
     await kv("SET", "proj:" + m.id, JSON.stringify(m));
     for (let i = 0; i < oldParts; i++) await kv("DEL", `pdata:${m.id}:${old}:${i}`);
