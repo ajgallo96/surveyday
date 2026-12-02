@@ -39,7 +39,7 @@
   },
   "crons": [
     {
-      "path": "/api/remind-cron",
+      "path": "/api/remind-cron/",
       "schedule": "17 12 * * *"
     }
   ]
