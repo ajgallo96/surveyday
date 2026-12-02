@@ -605,6 +605,7 @@ details.more{margin-top:40px}details.more summary{font-weight:500;font-size:14.5
 @media(max-width:700px){#upSvg.upstage.vec{height:min(72vh,600px)}#upSvg.upstage.vec>svg{width:100%;height:100%}body.vfull #upSvg.upstage.vec{height:auto}}
 
 .gbar2{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 160px);overflow-x:auto;scrollbar-width:none;display:flex;gap:2px;background:var(--bg);border-radius:11px;box-shadow:0 2px 10px rgba(0,0,0,.12);padding:3px}
+.gsize{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:10px}.gsize.w1{grid-template-columns:1fr auto}.gsize label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}.gsize input{width:100%;box-sizing:border-box}.gsize .mk{height:40px}
 .gbar2 button{all:unset;cursor:pointer;padding:7px 10px;border-radius:8px;font-size:13px;font-weight:500;white-space:nowrap}.gbar2 button:hover{background:var(--fill)}.gbar2 button.on2{background:color-mix(in srgb,var(--g) 14%,transparent);color:var(--g)}.gbar2 button:focus-visible{outline:2px solid var(--g)}
 .gbar2::-webkit-scrollbar{display:none}@media(max-width:700px){.gbar2 button,.gbar button{padding:6px 8px;font-size:12.5px}}
 
@@ -3715,7 +3716,7 @@ GD.side=s=>{const V=s.vec,g=V.g||1,d=D(),chk=VE.check(s),one=VE.sels(s).length==
   body=`<h3 class="gh">Divide it into rooms</h3><p class="hint">Draw each inside wall: click a point on a wall, click any corners, then finish on another wall. The space splits into two rooms. Click inside a room to name it.</p>
   <div class="seg3"><button type="button" class="${VE.tool==="split"?"on":""}" data-vtool="split">Draw a wall</button><button type="button" class="${VE.tool==="select"?"on":""}" data-vtool="select">Select</button><button type="button" class="${VE.tool==="hall"?"on":""}" data-vtool="hall">Hallway</button><button type="button" class="${VE.tool==="tpl"?"on":""}" data-gact="tpls">Add a room</button></div>
   ${VE.split?`<p class="hint gnow">Wall started. Click corners, then click a wall to finish. <button type="button" class="link" data-gact="cancel">Cancel</button></p>`:""}
-  ${isRoom?`<div class="vctx"><div class="vrow"><input id="vName" value="${esc(one.name)}" aria-label="Room name"></div><div class="chipsUp">${["Bedroom","Bathroom","Living room","Dining room","Kitchen","Hallway","Office","Medication room","Laundry","Closet","Porch","Garage"].map(r=>`<button type="button" class="chipU${one.name.replace(/ \d+$/,"")===r?" on":""}" data-vname="${r}">${r}</button>`).join("")}</div></div>`:""}
+  ${isRoom?`<div class="vctx"><div class="vrow"><input id="vName" value="${esc(one.name)}" aria-label="Room name"></div><div class="chipsUp">${["Bedroom","Bathroom","Living room","Dining room","Kitchen","Hallway","Office","Medication room","Laundry","Closet","Porch","Garage"].map(r=>`<button type="button" class="chipU${one.name.replace(/ \d+$/,"")===r?" on":""}" data-vname="${r}">${r}</button>`).join("")}</div>${TP.sizeRow(s,one)}</div>`:""}
   ${VE.tool==="tpl"?`<div class="vtpl" style="margin-top:8px">${VE.TPL.map(([n,w,h])=>`<button type="button" class="${VE.tpl&&VE.tpl.n===n?"on":""}" data-vtpl="${n}|${w}|${h}"><b>${n}</b><small>${w}′ × ${h}′</small></button>`).join("")}</div>`:""}
   <ul class="grooms">${V.rooms.map(r=>`<li><button type="button" class="${VE.sels(s).includes(r)?"on":""}" data-gsel="${r.id}"><span>${esc(r.name)}</span></button></li>`).join("")}</ul>
   <p class="hint">${un.length?`${un.length} space${un.length>1?"s":""} still to name.`:"Every room has a name."}</p><button type="button" class="btn" style="width:100%" data-gstep="3">Next: doors and exits</button>`}
@@ -3977,11 +3978,11 @@ TP.clean=(V,keys)=>{for(const r of V.rooms)r.pts=TP.despike(r.pts);const t=TP.to
 TP.rooms=(V,keys)=>V.rooms.filter(r=>r.pts.some(p=>keys.has(TP.k(p))));
 
 /* the whole straight wall through edge i of room o; an outside wall carries on across rooms */
-TP.span=(V,o,i,E,full)=>{E=E||TP.ecount(V);const t=TP.tol(V),n=o.pts.length,col=(a,b,c)=>{const h=G2.seg(b,a,c);return h.d<=t*.6&&h.t>0&&h.t<1};
+TP.span=(V,o,i,E,full,local)=>{E=E||TP.ecount(V);const t=TP.tol(V),n=o.pts.length,col=(a,b,c)=>{const h=G2.seg(b,a,c);return h.d<=t*.6&&h.t>0&&h.t<1};
  let i0=i,i1=(i+1)%n,g=0;while(g++<n&&col(o.pts[(i0-1+n)%n],o.pts[i0],o.pts[i1])&&(i0-1+n)%n!==i1)i0=(i0-1+n)%n;g=0;while(g++<n&&col(o.pts[i0],o.pts[i1],o.pts[(i1+1)%n])&&(i1+1)%n!==i0)i1=(i1+1)%n;
  let A=[...o.pts[i0]],B=[...o.pts[i1]];const L=Math.hypot(B[0]-A[0],B[1]-A[1]);if(L<1)return null;const u=[(B[0]-A[0])/L,(B[1]-A[1])/L];
  let ext=false,outer=false;for(let k=i0,g2=0;k!==i1&&g2<n;k=(k+1)%n,g2++){const c=E.get(TP.ek(o.pts[k],o.pts[(k+1)%n]))||0;if(c===1)ext=true;if(TP.outer(V,o.pts[k],o.pts[(k+1)%n],E))outer=true}
- if(ext||full){const grow=(P,d)=>{for(let g3=0;g3<60;g3++){let nx=null;for(const r of V.rooms)r.pts.forEach((a,j)=>{const b=r.pts[(j+1)%r.pts.length];for(const [p,q] of [[a,b],[b,a]]){if(!TP.near(p,P,t)||(!full&&(E.get(TP.ek(a,b))||0)!==1))continue;const l=Math.hypot(q[0]-p[0],q[1]-p[1]);if(l<1e-6)continue;if((q[0]-p[0])/l*d[0]+(q[1]-p[1])/l*d[1]>.999)nx=q}});if(!nx)return P;P=[...nx]}return P};B=grow(B,u);A=grow(A,[-u[0],-u[1]])}
+ if(!local&&(ext||full)){const grow=(P,d)=>{for(let g3=0;g3<60;g3++){let nx=null;for(const r of V.rooms)r.pts.forEach((a,j)=>{const b=r.pts[(j+1)%r.pts.length];for(const [p,q] of [[a,b],[b,a]]){if(!TP.near(p,P,t)||(!full&&(E.get(TP.ek(a,b))||0)!==1))continue;const l=Math.hypot(q[0]-p[0],q[1]-p[1]);if(l<1e-6)continue;if((q[0]-p[0])/l*d[0]+(q[1]-p[1])/l*d[1]>.999)nx=q}});if(!nx)return P;P=[...nx]}return P};B=grow(B,u);A=grow(A,[-u[0],-u[1]])}
  return {A,B,u,L:Math.hypot(B[0]-A[0],B[1]-A[1]),outer,ext}};
 /* ---- plan a wall move: the whole straight wall of room o through edge i ---- */
 TP.planWall=(s,o,i,opt={})=>{const V=s.vec,t=TP.tol(V),E=TP.ecount(V),sp0=TP.span(V,o,i,E,opt.full);if(!sp0)return {err:"short"};const {A,B,u}=sp0,nr=[-u[1],u[0]];
@@ -4052,10 +4053,12 @@ TP.pick=(s,p)=>{const V=s.vec,px=VE.px(s)*TP.coarse();let best=null;
   const h=dr?null:TP.pick(s,p),now=Date.now(),L=TP.lastClick;TP.lastClick={t:now,p};
   if(h&&h.k==="e"&&L&&now-L.t<380&&Math.hypot(L.p[0]-p[0],L.p[1]-p[1])<10*VE.px(s)){TP.lastClick=null;VE.dbl(s,p);GD.toast(s,"Corner added. Drag it to bend the wall.");return}
   if(h){TP.weld(V);const h2=TP.pick(s,p)||h;
-   if(h2.k==="v"){const P=TP.planCorner(s,h2.o.pts[h2.i]);if(P.err){GD.toast(s,TP.why[P.err]);VE.req(s);return}UP.snap(s);VE.drag={k:"v4",P,start:p,moved:false,o:h2.o,i:h2.i};VE.sel=h2.o.id;VE.selSet=[];sv.setPointerCapture&&sv.setPointerCapture(e.pointerId);VE.lastDown=null;return}
-   const P=TP.planWall(s,h2.o,h2.i,{full:h2.full});if(P.err){GD.toast(s,TP.why[P.err]);VE.req(s);return}UP.snap(s);VE.drag={k:"e4",P,start:p,moved:false,dist:0};VE.sel=h2.o.id;VE.selSet=[];sv.setPointerCapture&&sv.setPointerCapture(e.pointerId);VE.lastDown=null;return}}
+   const lk=err=>{VE.drag={k:"lk",err,start:p,o:h2.o,i:h2.i,e:h2.k==="e"};sv.setPointerCapture&&sv.setPointerCapture(e.pointerId);VE.lastDown=null};
+   if(h2.k==="v"){const P=TP.planCorner(s,h2.o.pts[h2.i]);if(P.err)return lk(P.err);UP.snap(s);VE.drag={k:"v4",P,start:p,moved:false,o:h2.o,i:h2.i};VE.sel=h2.o.id;VE.selSet=[];sv.setPointerCapture&&sv.setPointerCapture(e.pointerId);VE.lastDown=null;return}
+   const P=TP.planWall(s,h2.o,h2.i,{full:h2.full});if(P.err)return lk(P.err);UP.snap(s);VE.drag={k:"e4",P,start:p,moved:false,dist:0};VE.sel=h2.o.id;VE.selSet=[];sv.setPointerCapture&&sv.setPointerCapture(e.pointerId);VE.lastDown=null;return}}
  return _down(e,s,p,sv)}}
 {const _move=VE.move;VE.move=(e,s,p)=>{const d2=VE.drag,V=s.vec;
+ if(d2&&d2.k==="lk"){if(!d2.told&&Math.hypot(p[0]-d2.start[0],p[1]-d2.start[1])>4*VE.px(s)){d2.told=true;GD.toast(s,TP.why[d2.err]);VE.req(s)}return}
  if(d2&&d2.k==="v4"){const px=VE.px(s);if(!d2.moved&&Math.hypot(p[0]-d2.start[0],p[1]-d2.start[1])<4*px)return;const free=VE.free||e.altKey;
   let q=free?p:VE.snap(s,p,null,{skipPt:d2.P.p,noAngle:true});if(d2.P.rail&&!free){const u=d2.P.rail.u,gs=V.ppf/2;let d=(p[0]-d2.P.p[0])*u[0]+(p[1]-d2.P.p[1])*u[1];d=Math.round(d/gs)*gs;q=[d2.P.p[0]+u[0]*d,d2.P.p[1]+u[1]*d]}
   if(!TP.applyCorner(s,d2.P,q))d2.blocked=true;d2.moved=true;return VE.req(s)}
@@ -4063,14 +4066,15 @@ TP.pick=(s,p)=>{const V=s.vec,px=VE.px(s)*TP.coarse();let best=null;
   VE.guides=[];if(!(VE.free||e.altKey)){let best=null;for(const L of P.lines)if(Math.abs(L-dist)<7*px&&(!best||Math.abs(L-dist)<Math.abs(best-dist)))best=L;if(best!==null){dist=best;const c=[P.A[0]+P.n[0]*dist,P.A[1]+P.n[1]*dist];VE.guides=[[[c[0]-P.u[0]*4000,c[1]-P.u[1]*4000],[c[0]+P.u[0]*4000,c[1]+P.u[1]*4000]]]}else{const gs=V.ppf/2;dist=Math.round(dist/gs)*gs}}
   if(!TP.applyWall(s,P,dist))d2.blocked=true;d2.dist=P.last;d2.moved=true;return VE.req(s)}
  if(d2&&d2.k==="m"){if(d2.stuck)return;const px=VE.px(s);if(!d2.moved&&Math.hypot(p[0]-d2.start[0],p[1]-d2.start[1])<5*px)return;
-  if(d2.stuck===undefined){const O=d2.O.filter(o=>V.rooms.includes(o)||V.halls.includes(o));d2.stuck=O.length>0&&!TP.closedSel(s);if(d2.stuck){GD.toast(s,"This room shares walls with other rooms, so it stays in place. Drag one of its walls or corners to reshape it.");return VE.req(s)}}}
+  if(d2.stuck===undefined){const O=d2.O.filter(o=>V.rooms.includes(o)||V.halls.includes(o));d2.stuck=!!V.g&&O.length>0&&!TP.closedSel(s);if(d2.stuck){GD.toast(s,"This room shares walls with other rooms, so it stays in place. Drag one of its walls or corners to reshape it.");return VE.req(s)}}}
  if(!d2&&VE.tool==="select"&&V&&V.rooms){const r=_move(e,s,p),h=TP.pick(s,p),sv=UP.body&&UP.body.querySelector("#upSvg svg");VE.hoverP=p;VE.hoverH=null;VE.hoverL=null;VE.hoverW=null;VE.hoverV=h&&h.k==="v"?h:null;
   if(sv&&h){let c="move",lockd=false;if(h.k==="e"){const a=h.o.pts[h.i],b=h.o.pts[(h.i+1)%h.o.pts.length];lockd=TP.lock(V)&&!!(h.span&&h.span.outer);c=lockd?"not-allowed":Math.abs(b[0]-a[0])>Math.abs(b[1]-a[1])?"ns-resize":"ew-resize"}else{const a=h.o.pts[h.i];lockd=TP.lock(V)&&TP.arms(V,a).some(x=>x.out)&&!TP.planCorner(s,a).rail;c=lockd?"not-allowed":"move"}VE.hoverLock=lockd;VE.hoverW=null;if(h.k==="e"){if(lockd)VE.hoverL=h;else VE.hoverW=h}sv.style.cursor=c}else{VE.hoverLock=false}
   VE.req(s);return r}
  return _move(e,s,p)}}
 {const _up=VE.up;VE.up=(e,s)=>{const d2=VE.drag;
+ if(d2&&d2.k==="lk"){VE.drag=null;if(!d2.told){VE.sel=d2.o.id;VE.selSet=[];VE.edgeSel=d2.e?{id:d2.o.id,i:d2.i}:null}UP.render(UP.body,s);return}
  if(d2&&(d2.k==="v4"||d2.k==="e4")){VE.drag=null;VE.snapPt=null;VE.guides=[];
-  if(!d2.moved||(d2.k==="e4"&&!d2.P.last)||(d2.k==="v4"&&TP.near(d2.P.last,d2.P.p,.01))){if(d2.k==="e4")TP.applyWall(s,d2.P,0);TP.clean(s.vec,new Set());UP.hist.pop();if(d2.blocked)GD.toast(s,"That would fold a room over itself, so it stopped there.");UP.render(UP.body,s);return}
+  if(!d2.moved||(d2.k==="e4"&&!d2.P.last)||(d2.k==="v4"&&TP.near(d2.P.last,d2.P.p,.01))){if(d2.k==="e4"){TP.applyWall(s,d2.P,0);if(!d2.moved)VE.edgeSel={id:d2.P.o.id,i:d2.P.i}}TP.clean(s.vec,new Set());UP.hist.pop();if(d2.blocked)GD.toast(s,"That would fold a room over itself, so it stopped there.");UP.render(UP.body,s);return}
   TP.clean(s.vec,d2.k==="v4"?new Set([TP.k(d2.P.last)]):new Set(d2.P.spots.map(sp=>TP.k(sp.grp[0]?sp.grp[0].o.pts[sp.grp[0].i]:sp.p))));
   GD.toast(s,d2.k==="e4"?`Wall moved ${FTI(Math.abs(d2.P.last)/s.vec.ppf)}${d2.blocked?" (it stopped where a room would fold over)":""}`:d2.P.rail?"Corner slid along the wall":"Corner moved");UP.after(s);return}
  if(d2&&d2.k==="m"&&d2.stuck){VE.drag=null;UP.hist.pop();UP.render(UP.body,s);return}
@@ -4080,26 +4084,37 @@ TP.pick=(s,p)=>{const V=s.vec,px=VE.px(s)*TP.coarse();let best=null;
  if(VE.tool==="select"&&!VE.drag&&VE.hoverL&&VE.hoverP){const q=VE.hoverP;g+=`<g pointer-events="none"><rect x="${q[0]+12*px}" y="${q[1]-30*px}" width="${132*px}" height="${22*px}" rx="${6*px}" fill="#4b5563"/><text x="${q[0]+78*px}" y="${q[1]-14.5*px}" font-size="${12*px}" text-anchor="middle" fill="#fff">Outside wall · locked</text></g>`}
  if(VE.tool==="select"&&!VE.drag&&(VE.hoverL||VE.hoverW)){const h=VE.hoverL||VE.hoverW,sp=h.span,a=sp?sp.A:h.o.pts[h.i],b=sp?sp.B:h.o.pts[(h.i+1)%h.o.pts.length];if(!VE.hoverL)g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#0a7c59" stroke-width="${6*px}" stroke-linecap="round" opacity=".45"/>`;else g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#8a8f98" stroke-width="${6*px}" stroke-linecap="round" opacity=".5"/>`}
  if(VE.tool==="select"&&!VE.drag&&VE.hoverV){const q=VE.hoverV.o.pts[VE.hoverV.i];g+=`<circle cx="${q[0]}" cy="${q[1]}" r="${6*px}" fill="#fff" stroke="${VE.hoverLock?"#8a8f98":"#0a7c59"}" stroke-width="${2*px}"/>`}
+ if(VE.edgeSel&&!VE.drag&&V.g){const o=V.rooms.find(r=>r.id===VE.edgeSel.id);if(o&&o.pts[VE.edgeSel.i]){const sp=TP.span(V,o,VE.edgeSel.i,null,false,true);if(sp)g+=`<line x1="${sp.A[0]}" y1="${sp.A[1]}" x2="${sp.B[0]}" y2="${sp.B[1]}" stroke="#e8710a" stroke-width="${4*px}" stroke-linecap="round" opacity=".85" pointer-events="none"/>`}}
  const d=VE.drag;if(d&&d.k==="e4"){const P=d.P,a=[P.A[0]+P.n[0]*P.last,P.A[1]+P.n[1]*P.last],b=[P.B[0]+P.n[0]*P.last,P.B[1]+P.n[1]*P.last];g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#0a7c59" stroke-width="${5*px}" stroke-linecap="round" opacity=".5"/><g><rect x="${d.start[0]+14*px}" y="${d.start[1]-34*px}" width="${92*px}" height="${22*px}" rx="${6*px}" fill="#0a7c59"/><text x="${d.start[0]+60*px}" y="${d.start[1]-18.5*px}" font-size="${12.5*px}" text-anchor="middle" fill="#fff">${P.last>=0?"+":"−"}${FTI(Math.abs(P.last)/V.ppf)}</text></g>`}
  if(d&&d.k==="v4"&&d.P.rail){const P=d.P,u=P.rail.u,a=[P.p[0]+u[0]*P.rail.lo,P.p[1]+u[1]*P.rail.lo],b=[P.p[0]+u[0]*P.rail.hi,P.p[1]+u[1]*P.rail.hi];g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#e8710a" stroke-width="${2*px}" stroke-dasharray="${5*px} ${4*px}"/>`}
  if(d&&d.k==="v4"){const q=d.P.last;g+=`<circle cx="${q[0]}" cy="${q[1]}" r="${6*px}" fill="#0a7c59"/>`}
  return g}}
 
 /* ---- typed lengths and sizes move the neighboring walls too ---- */
-VE.setEdge=(s,o,i,ft)=>{const V=s.vec,a0=[...o.pts[i]],b0=[...o.pts[(i+1)%o.pts.length]],L=Math.hypot(b0[0]-a0[0],b0[1]-a0[1]);if(!(ft>0)||L<1)return;
+VE.setEdge=(s,o,i,ft)=>{const V=s.vec;TP.weld(V);i=Math.min(i,o.pts.length-1);const sp=TP.span(V,o,i,null,false,true);if(!sp)return;const a0=[...sp.A],b0=[...sp.B],L=Math.hypot(b0[0]-a0[0],b0[1]-a0[1]);if(!(ft>0)||L<1)return;
  TP.weld(V);const t=TP.tol(V),ib=o.pts.findIndex(p=>TP.near(p,b0,t)),ia=o.pts.findIndex(p=>TP.near(p,a0,t));if(ib<0||ia<0)return;const u=[(b0[0]-a0[0])/L,(b0[1]-a0[1])/L],dl=ft*V.ppf-L;
  const tryEnd=(idx,sign,end)=>{const n=o.pts.length,ei=sign>0?idx:(idx-1+n)%n,P=TP.planWall(s,o,ei,{rail:{[TP.k(end)]:sign>0?u:[-u[0],-u[1]]}});if(P.err)return P.err;
   const v=sign>0?u:[-u[0],-u[1]],dn=v[0]*P.n[0]+v[1]*P.n[1];if(Math.abs(dn)<.25)return "short";if(!TP.applyWall(s,P,dl*dn)||Math.abs(P.last-dl*dn)>.5){TP.applyWall(s,P,0);TP.clean(V,new Set());return "fold"}TP.clean(V,P.keys);return null};
  UP.snap(s);const e1=tryEnd(ib,1,b0);if(!e1){UP.msg="";return UP.after(s)}const e2=tryEnd(ia,-1,a0);if(!e2){UP.msg="";return UP.after(s)}
  UP.hist.pop();UP.msg=e1==="outer"||e2==="outer"||e1==="corner"||e2==="corner"?"Both ends of this wall are held by the outside walls. Unlock the outside walls on the drawing to change it.":e1==="fold"||e2==="fold"?"That length would fold a room over itself.":"This wall can't be set to that length here. Drag its corners instead.";UP.render(UP.body,s)};
 VE.setWH=(s,o,W,H)=>{const V=s.vec;TP.weld(V);const xs=o.pts.map(p=>p[0]),ys=o.pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),t=TP.tol(V);let msg="";UP.snap(s);let any=false;
- const go=(ax,want)=>{if(!(want>0))return;const cur=ax==="x"?x1-x0:y1-y0,dl=want*V.ppf-cur;if(Math.abs(dl)<.5)return;
+ const go=(ax,want)=>{if(!(want>0))return;TP.weld(V);const cur=ax==="x"?x1-x0:y1-y0,dl=want*V.ppf-cur;if(Math.abs(dl)<.5)return;
   const pick=hi=>{let best=-1,bl=0;o.pts.forEach((a,i)=>{const b=o.pts[(i+1)%o.pts.length],c=ax==="x"?[a[0],b[0]]:[a[1],b[1]],ref=ax==="x"?(hi?x1:x0):(hi?y1:y0);if(Math.abs(c[0]-ref)<t&&Math.abs(c[1]-ref)<t){const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L>bl){bl=L;best=i}}});return best};
   for(const hi of [true,false]){const ei=pick(hi);if(ei<0)continue;const P=TP.planWall(s,o,ei);if(P.err){msg=TP.why[P.err];continue}const dir=ax==="x"?[hi?1:-1,0]:[0,hi?1:-1],dn=dir[0]*P.n[0]+dir[1]*P.n[1];if(Math.abs(dn)<.5)continue;
    if(TP.applyWall(s,P,dl*dn)&&Math.abs(P.last-dl*dn)<.5){TP.clean(V,P.keys);any=true;msg="";return}TP.applyWall(s,P,0);TP.clean(V,new Set());msg="That size would fold a room over itself."}};
  go("x",W);go("y",H);if(!any){UP.hist.pop();UP.msg=msg||"That size can't be set here.";return UP.render(UP.body,s)}UP.msg=msg;UP.after(s)};
+/* size boxes for the selected room, and the length of the wall you clicked */
+TP.fmt=ft=>FTI(Math.round(ft*2)/2).replace(/′-?/,"'").replace("″","").replace(/'0$/,"'");
+TP.sizeRow=(s,one)=>{const V=s.vec;if(!one||!one.pts)return "";const xs=one.pts.map(p=>p[0]),ys=one.pts.map(p=>p[1]),W=(Math.max(...xs)-Math.min(...xs))/V.ppf,H=(Math.max(...ys)-Math.min(...ys))/V.ppf;
+ let wall="";const es=VE.edgeSel&&VE.edgeSel.id===one.id?VE.edgeSel.i:null;if(es!==null&&one.pts[es]){const sp=TP.span(V,one,es,null,false,true);if(sp)wall=`<div class="gsize w1"><label>This wall<input id="gWall" value="${TP.fmt(sp.L/V.ppf)}" inputmode="decimal" autocomplete="off"></label><button type="button" class="mk" data-g5="wall">Set</button></div>`}
+ return `${wall}<div class="gsize"><label>Width<input id="gRW" value="${TP.fmt(W)}" inputmode="decimal" autocomplete="off"></label><label>Depth<input id="gRD" value="${TP.fmt(H)}" inputmode="decimal" autocomplete="off"></label><button type="button" class="mk" data-g5="size">Set size</button></div>
+ <p class="hint">Walls it shares move with it, and the rooms next to it adjust. Or drag any wall or corner.</p>`};
+TP.applySize=s=>{const one=VE.sels(s)[0];if(!one||!one.pts)return;const W=VE.parseLen(UP.body.querySelector("#gRW").value),H=VE.parseLen(UP.body.querySelector("#gRD").value);if(!(W>0&&H>0)){UP.msg="Enter the width and depth in feet, like 12 or 12'6.";return UP.render(UP.body,s)}VE.setWH(s,one,W,H);if(!UP.msg){GD.toast(s,`${one.name} set to ${FTI(W)} × ${FTI(H)}`);UP.render(UP.body,s)}};
+TP.applyWallLen=s=>{const one=VE.sels(s)[0];if(!one||!VE.edgeSel)return;const L=VE.parseLen(UP.body.querySelector("#gWall").value);if(!(L>0)){UP.msg="Enter the wall length in feet, like 12 or 12'6.";return UP.render(UP.body,s)}VE.setEdge(s,one,VE.edgeSel.i,L);if(!UP.msg){GD.toast(s,`Wall set to ${FTI(L)}`);UP.render(UP.body,s)}};
+document.addEventListener("click",e=>{const t=e.target.closest("[data-g5]");if(!t||!UP.body||!UP.body.contains(t))return;e.stopPropagation();const s=FV.S();if(!s.vec)return;t.dataset.g5==="size"?TP.applySize(s):TP.applyWallLen(s)},true);
+document.addEventListener("keydown",e=>{const f=e.target;if(!UP.body||!UP.body.contains(f)||e.key!=="Enter")return;if(f.id==="gRW"||f.id==="gRD"){e.preventDefault();e.stopPropagation();TP.applySize(FV.S())}if(f.id==="gWall"){e.preventDefault();e.stopPropagation();TP.applyWallLen(FV.S())}},true);
 /* arrow keys only move rooms that stand on their own */
-{const _n=VE.nudge;VE.nudge=(s,dx,dy)=>{if(!TP.closedSel(s)){GD.toast(s,"This room shares walls with other rooms, so arrow keys don't move it. Drag a wall or corner instead.");return VE.req(s)}return _n(s,dx,dy)}}
+{const _n=VE.nudge;VE.nudge=(s,dx,dy)=>{if(s.vec.g&&!TP.closedSel(s)){GD.toast(s,"This room shares walls with other rooms, so arrow keys don't move it. Drag a wall or corner instead.");return VE.req(s)}return _n(s,dx,dy)}}
 
 /* ---- Add a room (step 2): carve it out of the room you click, against the nearest wall ---- */
 TP.carve=(s,p)=>{const V=s.vec;if(!VE.tpl)return null;const host=[...V.rooms].reverse().find(q=>G2.inside(p,q.pts));if(!host)return null;let w=VE.tpl.w*V.ppf,h=VE.tpl.h*V.ppf;if(VE.tplRot)[w,h]=[h,w];
