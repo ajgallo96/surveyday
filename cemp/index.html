@@ -2233,7 +2233,7 @@ const S2=(v,n)=>String(v??"").slice(0,n);
 const JSZIP_URL="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
 const PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
 const usePDF=async()=>{await loadJS(PDFJS,()=>window.pdfjsLib);if(!window.pdfjsLib.GlobalWorkerOptions.workerSrc)window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";return window.pdfjsLib};
-const cleanT=t=>String(t||"").replace(/[�-\u0000-\u0008\u000B\u000C\u000E-\u001F​]/g,"").replace(/ /g," ");
+const cleanT=t=>String(t||"").replace(/([A-Za-z0-9])\u00B2(?=[A-Za-z])/g,"$1—").replace(/[�-\u0000-\u0008\u000B\u000C\u000E-\u001F​]/g,"").replace(/ /g," ");
 const extOf=n=>(String(n).match(/\.([a-z0-9]+)$/i)||[,""])[1].toLowerCase();
 const MIME={pdf:"application/pdf",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp",heic:"image/heic",txt:"text/plain"};
 const isZip=f=>/\.zip$/i.test(f.name||"")||/zip/i.test(f.type||"");
@@ -2257,17 +2257,19 @@ async function pdfRead(file,maxPages,say){const lib=await usePDF();const doc=awa
   for(const it of tc.items){const s=cleanT(it.str);if(!s.trim())continue;const y=Math.round(it.transform[5]/2.5);if(!rows.has(y))rows.set(y,[]);rows.get(y).push({x:it.transform[4],w:it.width||s.length*4,s})}
   const ys=[...rows.keys()].sort((a,b)=>b-a),lines=[];
   for(const y of ys){const R=rows.get(y).sort((a,b)=>a.x-b.x),cells=[];let cur=null,end=-1e9;for(const r of R){if(!cur||r.x-end>14){cur={t:r.s};cells.push(cur)}else cur.t+=(r.x-end>1.5&&!/\s$/.test(cur.t)?" ":"")+r.s;end=r.x+r.w}
-   lines.push(cells.map(c=>c.t.replace(/\s+/g," ").trim()).filter(Boolean))}
+   const ln=cells.map(c=>c.t.replace(/\s+/g," ").trim()).filter(Boolean);ln.x=Math.round(R[0].x);lines.push(ln)}
   pages.push(lines)}
  const text=pages.map(p=>p.map(l=>l.join("  ")).join("\n")).join("\n\n");
- let img=null;if(text.replace(/\s/g,"").length<80*Math.min(n,2)){try{const pg=await doc.getPage(1),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(2,1100/Math.max(v0.width,v0.height))}),c=document.createElement("canvas");c.width=v.width;c.height=v.height;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;img=c.toDataURL("image/jpeg",.65)}catch(e){}}
- return {pages,text,n:doc.numPages,img}}
+ let img=null;if(text.replace(/\s/g,"").length<80*Math.min(n,2))img=await pageImg(doc);
+ return {pages,text,n:doc.numPages,img,doc}}
+/* the first page as a picture, for scans and for typed forms whose dates are handwritten */
+async function pageImg(doc){try{const pg=await doc.getPage(1),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(2,1100/Math.max(v0.width,v0.height))}),c=document.createElement("canvas");c.width=v.width;c.height=v.height;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;return c.toDataURL("image/jpeg",.65)}catch(e){return null}}
 
 /* ---- the Palm Beach portal's plan copy: item number, question, label, answer ---- */
 const PBC_ITEMS=()=>{const S=new Set(answers().flatMap(x=>x[1].map(i=>i[0])));for(const n of ["1.6.1","1.6.2","1.6.3","1.6.4","1.7.1","1.7.2","1.7.3","1.7.4"])S.add(n);return S};
 const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
 const iso=(y,m,dd)=>`${y}-${String(m).padStart(2,"0")}-${String(dd).padStart(2,"0")}`;
-function datesIn(t){const out=[];String(t||"").replace(/\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?,?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/gi,(m,mo,dd,y)=>{out.push(iso(y,MON[mo.slice(0,4).toLowerCase().replace(/t$/,"")]||MON[mo.slice(0,3).toLowerCase()],dd));return m})
+function datesIn(t){const out=[];String(t||"").replace(/_/g," ").replace(/\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b/g,(m,a,b,y)=>{if(+a<=12&&+b<=31)out.push(iso(y,a,b));return " "}).replace(/\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?,?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/gi,(m,mo,dd,y)=>{out.push(iso(y,MON[mo.slice(0,4).toLowerCase().replace(/t$/,"")]||MON[mo.slice(0,3).toLowerCase()],dd));return m})
  .replace(/\b(\d{1,2})[\/-](\d{1,2})[\/-](\d{4}|\d{2})\b/g,(m,a,b,y)=>{if(y.length===2)y="20"+y;if(+a<=12&&+b<=31)out.push(iso(y,a,b));return m})
  .replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g,(m,y,a,b)=>{out.push(iso(y,a,b));return m});return out.filter(x=>!isNaN(Date.parse(x))&&+x.slice(0,4)>1980&&+x.slice(0,4)<2100)}
 const phoneIn=t=>(String(t).match(/\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/)||[""])[0].replace(/[^\d]/g,"").replace(/^(\d{3})(\d{3})(\d{4})$/,"$1-$2-$3");
@@ -2276,38 +2278,99 @@ const maxIn=t=>{const L=(String(t).replace(/,/g,"").match(/\d+(\.\d+)?/g)||[]).m
 const numIn=t=>{const m=String(t).replace(/,/g,"").match(/\d+(\.\d+)?/);return m?+m[0]:null};
 function pbcParse(R){const K=PBC_ITEMS(),pages=R.pages;
  /* drop running headers/footers: lines repeated on most pages, and page numbers */
- const freq=new Map();pages.forEach(p=>new Set(p.map(l=>l.join(" "))).forEach(k=>freq.set(k,(freq.get(k)||0)+1)));const rep=k=>pages.length>=3&&freq.get(k)>=Math.max(3,pages.length*.5);
- const L=pages.flat().filter(l=>{const k=l.join(" ");return !rep(k)&&!/^page \d+( of \d+)?$/i.test(k)});
+ const kk=l=>(l.x===undefined?"":l.x+"|")+l.join(" "),freq=new Map();pages.forEach(p=>new Set(p.map(kk)).forEach(k=>freq.set(k,(freq.get(k)||0)+1)));const rep=k=>pages.length>=3&&freq.get(k)>=Math.max(3,pages.length*.5);
+ const L=pages.flat().filter(l=>{const k=l.join(" ");return !rep(kk(l))&&!/^page \d+( of \d+)?$/i.test(k)&&!/^document revised on .*printed on/i.test(k)});
+ const NUM=/^(\d+(?:\.\d+){1,3})\.?(?:\s+(.*))?$/;
+ /* the portal prints answers indented past the item numbers and labels: use that when we can see it */
+ const xs=L.filter(l=>l.x!==undefined&&NUM.test(l[0])&&K.has(l[0].match(NUM)[1])).map(l=>l.x);
+ if(xs.length>=8){const cnt=new Map();xs.forEach(x=>cnt.set(x,(cnt.get(x)||0)+1));const hx=Math.max(...[...cnt].filter(([,c])=>c>=3).map(([x])=>x));if(isFinite(hx)&&L.filter(l=>l.x>=hx+8).length>=L.length*.25)return pbcParseX(L,hx+8)}
  const blocks=[];let cur=null;
- for(let i=0;i<L.length;i++){const l=L[i],f=l[0],m=f.match(/^(\d+(?:\.\d+){1,3})\.?(?:\s+(.*))?$/);
-  /* a section heading that isn't an answerable item ends the current answer */
-  const jl=l.join(" ");if((m&&!K.has(m[1])&&m[2]&&!/^(miles?|mi\b|hours?|minutes?|%|ft|feet|gallons?)/i.test(m[2])&&jl.split(" ").length<=9)||/^\d+\.\s+(Introduction|Situation|Concept of Operations|Preparedness|Training|Appendi)/i.test(jl)){cur=null;continue}
+ for(let i=0;i<L.length;i++){const l=L[i],f=l[0],m=f.match(NUM);
+  const jl=l.join(" ");if((m&&!K.has(m[1])&&m[2]&&!/^(miles?|mi\b|hours?|minutes?|%|ft|feet|gallons?)/i.test(m[2])&&jl.split(" ").length<=9)||/^\d+\.\s+(Introduction|Situation|Concept of Operations|Preparedness|Training|Information|Appendi)/i.test(jl)){cur=null;continue}
   if(m&&K.has(m[1])){cur={n:m[1],q:[m[2],...l.slice(1)].filter(Boolean).join(" "),lines:[]};if(!cur.q&&L[i+1]&&!/^\d+\.\d/.test(L[i+1][0])){cur.q=L[i+1].join(" ");i++}blocks.push(cur);continue}
   if(cur)cur.lines.push(l)}
  const out={};for(const b of blocks){let ls=b.lines.map(l=>[...l]);if(!ls.length)continue;
-  /* label then answer: a short first cell is the portal's field label */
   const lab=t=>t&&t.length<=48&&!/[\d@]/.test(t)&&!/\.(pdf|docx?|png|jpe?g)\b/i.test(t)&&t.split(" ").length<=7&&/^[A-Z]/.test(t);
   if(ls[0].length>=2&&lab(ls[0][0]))ls[0]=ls[0].slice(1);else if(ls.length>=2&&ls[0].length===1&&lab(ls[0][0]))ls=ls.slice(1);
-  const cells=b.lines.flat().filter(c=>!/^\(.*\)$/.test(c)),ans=ls.map(l=>l.filter(c=>!/^\(.*\)$/.test(c)).join(" ")).filter(Boolean).join("\n").trim();if((ans||cells.length)&&!out[b.n])out[b.n]={q:b.q,a:ans,cells}}
+  const cells=b.lines.flat().filter(c=>!/^\(.*\)$/.test(c)),ans=ls.map(l=>l.filter(c=>!/^\(.*\)$/.test(c)).join(" ")).filter(Boolean).join("\n").trim();if((ans||cells.length)&&!out[b.n])out[b.n]={q:b.q,a:ans,cells,groups:[]}}
  return out}
+/* positioned layout: item line, question text, a label, then the answer lines indented further */
+function pbcParseX(L,T){const NUM=/^(\d+(?:\.\d+){1,3})\.?(?:\s+(.*))?$/,out={};let cur=null,pend=[];
+ for(const l of L){const j=l.join("  ").trim();
+  if(l.x<T){
+   if(/^\d+\.\s+[A-Z]/.test(j)){cur=null;pend=[];continue}
+   const m=j.match(NUM);if(m){const n=m[1];if(!(cur&&cur.n===n))cur=out[n]||(out[n]={n,q:(m[2]||"").trim(),a:"",groups:[],cells:[]});pend=[];continue}
+   if(!cur||/^\(.*\)\.?$/.test(j))continue;
+   /* "Label    answer" on one line */
+   if(l.length>=2&&l[0].length<=48&&/^[A-Z]/.test(l[0])&&!/[.?]$/.test(l[0])){cur.groups.push({label:l[0].replace(/:\s*$/,""),lines:[l.slice(1).join(" ")]});pend=[];continue}
+   pend.push(j);continue}
+  if(!cur||/^\(.*\)\.?$/.test(j))continue;
+  if(pend.length||!cur.groups.length){let lab="";if(pend.length){const last=pend[pend.length-1];if(cur.groups.length||(last.length<=70&&/^[A-Z#]/.test(last)&&!/[;]$/.test(last))){lab=cur.groups.length?pend.join(" "):pend.pop()}if(!cur.groups.length&&pend.length&&!lab.includes(pend.join(" ")))cur.q+=" "+pend.join(" ")}
+   cur.groups.push({label:lab.replace(/:\s*$/,"").trim(),lines:[]});pend=[]}
+  const g=cur.groups[cur.groups.length-1],isLab=t=>t&&t.length<=48&&!/[\d@]/.test(t)&&!/\.(pdf|docx?|png|jpe?g)\b/i.test(t)&&t.split(" ").length<=7&&/^[A-Z]/.test(t)&&!/[.?]$/.test(t);
+  /* "Label    answer" on one line, or a label stacked over its answer at the same indent */
+  if(l.length>=2&&isLab(l[0])){if(g.label||g.lines.length)cur.groups.push({label:l[0].replace(/:\s*$/,""),lines:[l.slice(1).join(" ")]});else{g.label=l[0].replace(/:\s*$/,"");g.lines.push(l.slice(1).join(" "))}continue}
+  g.lines.push(j)}
+ for(const b of Object.values(out)){for(const g of b.groups)if(!g.label&&g.lines.length>=2&&g.lines[0].split("  ").length===1&&/^[A-Z]/.test(g.lines[0])&&g.lines[0].length<=48&&!/[\d@]/.test(g.lines[0])&&g.lines[0].split(" ").length<=7&&!/[.?]$/.test(g.lines[0])&&!/\.(pdf|docx?)/i.test(g.lines[0]))g.label=g.lines.shift().replace(/:\s*$/,"");b.a=b.groups.map(g=>g.lines.join("\n")).join("\n").trim();b.cells=b.groups.flatMap(g=>[g.label,...g.lines]).filter(Boolean)}
+ return out}
+
+/* ---- people: one person can appear as Debbie Lytle, Deborah Lytle and D. Lytle ---- */
+const NICK={bob:"robert",rob:"robert",bobby:"robert",bill:"william",will:"william",liz:"elizabeth",beth:"elizabeth",peggy:"margaret",maggie:"margaret",jim:"james",jimmy:"james",dick:"richard",rick:"richard",kate:"katherine",kathy:"katherine",cathy:"catherine",sue:"susan",tony:"anthony",chuck:"charles",ted:"edward",ed:"edward",jack:"john",nancy:"ann",patty:"patricia",pat:"patricia"};
+const nameToks=n=>String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").split(/\s+/).filter(w=>w.length>1&&!/^(jr|sr|ii|iii|iv|mr|mrs|ms|dr)$/.test(w));
+function samePerson(a,b){const A=nameToks(a),B=nameToks(b);if(!A.length||!B.length)return false;if(A[A.length-1]!==B[B.length-1])return false;const f=A[0],g=B[0];if(A.length===1||B.length===1)return true;return f===g||(NICK[f]||f)===(NICK[g]||g)||(f.length>=3&&g.length>=3&&f.slice(0,3)===g.slice(0,3))}
+/* companies: "Gordon Food Services" is "Gordon Food Service" is "GORDON FOOD SERVICES, INC." */
+const GENERIC=new Set("the and of inc llc ltc co company corp corporation services service distributors distributor supply supplies food foods pharmacy group enterprises of fl florida usa america llc. inc.".split(" "));
+const orgToks=t=>String(t||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>=3&&!GENERIC.has(w));
+const sameOrg=(a,b)=>{if(!a||!b)return false;if(normN(a)===normN(b))return true;const A=orgToks(a),B=new Set(orgToks(b));return A.length>0&&A.some(w=>B.has(w))&&(A.filter(w=>B.has(w)).length>=Math.min(A.length,B.size,2))};
+const roleOf=t=>{t=String(t||"").toLowerCase();return /third|3rd/.test(t)?ROLES[2]:/logistic/.test(t)?ROLES[3]:/record|medicat/.test(t)?ROLES[4]:/nurs/.test(t)?ROLES[6]:/mainten|generator/.test(t)?ROLES[7]:/diet|food|kitchen|cook/.test(t)?ROLES[8]:/housekeep|laundry/.test(t)?ROLES[9]:/activit|accountab/.test(t)?ROLES[10]:/direct care|caregiver|aide|staff/.test(t)?ROLES[5]:""};
+const isBlankAns=t=>/^\s*(no response provided\.?|n\/?a\.?|none\.?|not applicable\.?|,|-+)?\s*$/i.test(String(t||""));
+
+/* ---- attachments the plan itself names, by item: the most reliable way to sort them ---- */
+const refSlot=(n,lab)=>n==="3.4.7"?"alert":n==="3.1.2"||n==="5.8.1"?"hfrs":n==="5.2.1"||n==="5.2.2"||n==="3.1.1"?"org":n==="5.5.1"?"locmap":n==="5.5.2"||n==="3.5.2.3"?"routes":n==="5.5.3"||n==="3.6.2"?"floor":n==="5.6"?(/approv|letter/i.test(lab)?"fire_letter":"fire_plan"):n==="5.7.1"?"eecp":n==="5.7.2"?"eecp_letter":n==="5.4.1"||n==="3.5.2.1"?"host":n==="5.4.2"||n==="3.5.4.1"?"transport":n==="5.4.3"?"vendor":n==="5.3"||n==="3.1.3"||n==="3.2.1"?"sop":"";
+const fileKey=n=>String(n||"").toLowerCase().replace(/\s*\(\d+\)(?=\.[a-z0-9]+$)/,"").replace(/[^a-z0-9]/g,"");
+function planRefs(P){const out=[];for(const [n,b] of Object.entries(P))for(const g of (b.groups&&b.groups.length?b.groups:[{label:"",lines:[b.a||""]}])){const t=g.lines.join(" ");const found=[];
+  t.replace(/["“]([^"”]+?\.(?:pdf|docx?|xlsx?|jpe?g|png))\.?["”]/gi,(m,f)=>{found.push(f);return m});
+  if(!found.length)t.replace(/(?:^|\s)((?:[^\s"“”][^"“”]*?)\.(?:pdf|docx?|xlsx?|jpe?g|png))(?=\s|$|[.,;])/gi,(m,f)=>{found.push(f.replace(/^(please\s+)?see:?\s*/i,"").trim());return m});
+  for(const f of found)out.push({file:f.trim(),key:fileKey(f),n,label:g.label,slot:refSlot(n,g.label)})}
+ return out}
+
 /* map portal items onto this builder's fields */
-function pbcFields(P){const F={},T={ic:{role:ROLES[0]},alt:{role:ROLES[1]}},A=n=>P[n]&&P[n].a,first=t=>String(t||"").split("\n")[0].trim();let liaison="",dev="";
+function pbcFields(P){const F={},A=n=>P[n]&&P[n].a,notes=[];
+ const first=t=>{const l=String(t||"").split("\n").map(s=>s.trim()).find(s=>!isBlankAns(s));return l||""};
+ const G=(n,re)=>{const b=P[n];if(!b||!b.groups)return null;const g=b.groups.find(g=>re.test(g.label));return g?g.lines:null};
  /* the value after a sub-label inside an item, e.g. "City, State Zip:" → "West Palm Beach, FL 33406" */
- const after=(n,re)=>{const C=(P[n]&&P[n].cells)||[];for(let i=0;i<C.length;i++){const c=C[i];if(re.test(c)){const m=c.match(/:\s*(.+)$/);if(m&&m[1].trim())return m[1].trim();const nx=C[i+1];if(nx&&!/:$/.test(nx))return nx.trim();return ""}}return ""};
- const set=(k,v)=>{if(v!==undefined&&v!==null&&String(v).trim()!=="")F[k]=v};const pick=(t,o)=>{for(const [re,v] of o)if(re.test(t))return v;return ""};
+ const after=(n,re)=>{const g=G(n,re);if(g&&g.length)return isBlankAns(g[0])?"":g[0].trim();const C=(P[n]&&P[n].cells)||[];for(let i=0;i<C.length;i++){const c=C[i];if(re.test(c)){const m=c.match(/:\s*(.+)$/);if(m&&m[1].trim())return m[1].trim();const nx=C[i+1];if(nx&&!/:$/.test(nx))return nx.trim();return ""}}return ""};
+ const set=(k,v)=>{if(v!==undefined&&v!==null&&String(v).trim()!==""&&!(typeof v==="string"&&isBlankAns(v)&&!(FLD[k]&&FLD[k].o&&FLD[k].o.includes(v))))F[k]=v};const pick=(t,o)=>{for(const [re,v] of o)if(re.test(t))return v;return ""};
+ const addr=lines=>{lines=(lines||[]).map(s=>s.trim()).filter(s=>s&&!isBlankAns(s));if(!lines.length)return null;const j=lines.join(", ").replace(/\s+/g," ");const z=(j.match(/\b(\d{5})(?:-\d{4})?\b(?!.*\b\d{5}\b)/)||[])[1]||"";const parts=j.split(/\s*,\s*/).filter(Boolean);const si=parts.findIndex(p=>/^\d+[A-Za-z]?\s+\S/.test(p)),s0=si>=0?si:0;
+  const city=parts.slice(s0+1).join(" ").replace(/\b(FL|Fla|Florida)\b\.?/gi," ").replace(/\b\d{5}(-\d{4})?\b/g," ").replace(/\bUSA?\b/g," ").replace(/\s+/g," ").trim();return {street:parts[s0],city,zip:z}};
  if(A("1.2.1")){const dt=datesIn(A("1.2.1"))[0];set("appr",dt)}
  set("name",first(A("1.3.1")));
- if(A("1.3.2")){const j=A("1.3.2").replace(/\n/g,", "),m=j.match(/^(.*?),\s*([A-Za-z .'-]+?),?\s*(?:FL|Florida)\.?,?\s*(\d{5})/i);if(m){set("addr",m[1].trim());set("city",m[2].trim());set("zip",m[3])}else set("addr",first(A("1.3.2")));
-  const st=after("1.3.2",/^street address:?/i),csz=after("1.3.2",/^city,?\s*state,?\s*zip/i),co=after("1.3.2",/^county:?$/i);if(st)set("addr",st);if(csz){const m2=csz.match(/^(.+?),?\s*(?:FL|Florida)\.?,?\s*(\d{5})/i);if(m2){set("city",m2[1].trim());set("zip",m2[2])}}
-  if(co){const cn=COUNTIES.find(x=>x.n.toLowerCase()===co.toLowerCase().replace(/\s*county$/,"").replace(/^st\b\.?/,"st."));if(cn)set("county",cn.n)}
-  const c=j.match(/([A-Za-z.\- ]+?)\s+County/i);if(c&&!F.county){const cn=COUNTIES.find(x=>x.n.toLowerCase()===c[1].trim().toLowerCase().replace(/^st\b/,"st."));if(cn)set("county",cn.n)}}
+ if(A("1.3.2")){const st=after("1.3.2",/^street address:?/i),csz=after("1.3.2",/^city,?\s*state,?\s*zip/i),co=after("1.3.2",/^county:?$/i);
+  if(csz){if(st)set("addr",st);const m2=csz.match(/^(.+?),?\s*(?:FL|Florida)\.?,?\s*(\d{5})/i)||csz.match(/^(?:FL|Florida),?\s*(.+?)\s+(\d{5})/i);if(m2){set("city",m2[1].trim());set("zip",m2[2])}}
+  else{const g=(G("1.3.2",/address/i)||String(A("1.3.2")).split("\n")).filter(l=>!/\bcounty\b/i.test(l)),a=addr(g);if(a){set("addr",a.street);set("city",a.city);set("zip",a.zip)}}
+  const coT=co||(String(A("1.3.2")).match(/([A-Za-z.\- ]+?)\s+County/i)||[])[1]||"";if(coT){const cn=COUNTIES.find(x=>x.n.toLowerCase()===coT.trim().toLowerCase().replace(/\s*county$/,"").replace(/^st\b\.?/,"st."));if(cn)set("county",cn.n)}}
  set("ph",phoneIn(A("1.3.3")||""));set("ph24",phoneIn(A("1.3.4")||""));
- if(A("1.3.5"))set("lic",first(A("1.3.5")).replace(/^(?:license\s*(?:#|no\.?|number)?:?\s*)/i,""));
+ if(A("1.3.5")&&!/^pending/i.test(first(A("1.3.5"))))set("lic",first(A("1.3.5")).replace(/^(?:license\s*(?:#|no\.?|number)?:?\s*)/i,""));
  if(A("1.3.6"))set("spec",pick(A("1.3.6"),[[/extended congregate|\bECC\b/i,"Extended Congregate Care"],[/limited nursing|\bLNS\b/i,"Limited Nursing Services"],[/limited mental|\bLMH\b/i,"Limited Mental Health"],[/none|^\s*n\/?a\s*$|^no\b|standard/i,"None"]]));
  set("licensee",first(A("1.4.1")));set("licEmail",emailIn(A("1.4.5")||""));
- T.ic.name=first(A("1.6.1"));T.ic.phone=phoneIn(A("1.6.3")||A("1.6.2")||"");T.ic.email=emailIn(A("1.6.4")||"");
- T.alt.name=first(A("1.7.1"));T.alt.phone=phoneIn(A("1.7.3")||A("1.7.2")||"");T.alt.email=emailIn(A("1.7.4")||"");
- liaison=first(A("1.8.1"));dev=(after("1.9.1",/^name:?$/i)||first(A("1.9.1"))).replace(/[,;].*$/,"");
+ /* people, merged across the admin pages, the chain of command and the roster */
+ const team=[];const person=(name,o={})=>{name=String(name||"").replace(/\s+-\s+.*$/,"").replace(/[,;(].*$/,"").trim();if(!name||isBlankAns(name)||!/[a-z]/i.test(name)||name.split(" ").length>5)return null;let p=team.find(q=>samePerson(q.name,name));if(!p){p={name,role:"",phone:"",email:"",home:""};team.push(p)}for(const [k,v] of Object.entries(o))if(v&&!p[k])p[k]=v;return p};
+ const cn=t=>String(t||"").replace(/\s+-\s+.*$/,"").replace(/[,;(].*$/,"").trim(),icN=cn(first(A("3.1.1.1"))||first(A("1.6.1"))),altN=cn(first(A("3.1.1.2"))||first(A("1.7.1")));
+ person(first(A("1.6.1")),{phone:phoneIn(A("1.6.3")||A("1.6.2")||""),email:emailIn(A("1.6.4")||"")});
+ person(first(A("1.7.1")),{phone:phoneIn(A("1.7.3")||A("1.7.2")||""),email:emailIn(A("1.7.4")||"")});
+ const li=person(first(A("1.8.1")),{phone:phoneIn(A("1.8.2")||""),email:emailIn(A("1.8.3")||"")});
+ const dv=person(after("1.9.1",/^name:?$/i)||first(A("1.9.1")),{phone:phoneIn(A("1.9.3")||A("1.9.2")||""),email:emailIn(A("1.9.4")||"")});
+ const ic=person(icN),alt=person(altN);if(ic)ic.role=ROLES[0];if(alt&&alt!==ic)alt.role=ROLES[1];
+ /* roster (5.2.2): "Name (First and Last): …", "Position (During Disaster): …", … */
+ const kv=lines=>{const recs=[];let r=null,lastK="";for(const l of lines||[]){const m=l.match(/^([A-Za-z ()\/&]+?):\s*(.*)$/);if(m){const k=m[1].toLowerCase().trim();if(/^name|^role/.test(k)||!r){r={};recs.push(r)}lastK=k;if(!(k in r))r[k]=m[2].trim();else if(/phone|email/.test(k)&&!r[k]&&m[2].trim())r[k]=m[2].trim();else r[k+"#"+Object.keys(r).length]=m[2].trim()}else if(r&&lastK)r[lastK]=(r[lastK]+", "+l.trim()).replace(/^, /,"")}return recs};
+ const roster=kv(P["5.2.2"]&&P["5.2.2"].a.split("\n"));
+ for(const r of roster){const nm=r["name (first and last)"]||r.name,pos=r["position (during disaster)"]||r.position||"";const p=person(nm,{phone:phoneIn(r.phone||""),email:emailIn(r["email address"]||r.email||""),home:(r["business address"]||"").replace(/\s+/g," ").trim()});if(!p)continue;
+  if(/incident commander/i.test(pos)&&!p.role){const isAlt=/alternate|alt\b|deputy|backup/i.test(pos);notes.push(`Your roster (5.2.2) lists ${nm} as ${isAlt?"alternate ":""}incident commander, but item 3.1.1.${isAlt?2:1} names ${isAlt?(altN||"someone else"):(icN||"someone else")}. Make them match before you submit.`)}
+  if(!p.role)p.role=roleOf(pos.replace(/.*incident commander\s*\/?/i,""))||(/administrator|owner/i.test(pos)?ROLES[2]:"")}
+ for(const p of team)if(!p.role)p.role=p===li?ROLES[4]:p===dv?ROLES[2]:ROLES[5];
+ if(team.filter(p=>p.role===ROLES[2]).length>1)for(const p of team.filter(p=>p.role===ROLES[2]).slice(1))p.role=ROLES[5];
+ if(li)set("liaison",li.name);if(dv)set("dev",dv.name);
+ /* building */
  if(A("2.2.1")){const yb=after("2.2.1",/year (facility )?built/i),y=((yb||A("2.2.1")).match(/\b(18|19|20)\d{2}\b/)||[])[0];set("built",y?+y:"");set("constr",pick(after("2.2.1",/type of construction/i)||A("2.2.1"),[[/cbs|concrete block|masonry|block/i,"CBS (concrete block)"],[/reinforced concrete|poured/i,"Reinforced concrete"],[/steel/i,"Steel frame"],[/wood|frame/i,"Wood frame"]]))}
  set("elev",first(A("2.2.2")));
  if(A("2.2.3")){const t=A("2.2.3"),m=t.match(/zone\s*([A-FL])\b/i)||t.trim().match(/^([A-FL])$/i);set("zone",m?m[1].toUpperCase():/none|not\b|n\/a/i.test(t)?"None":"")}
@@ -2322,21 +2385,39 @@ function pbcFields(P){const F={},T={ic:{role:ROLES[0]},alt:{role:ROLES[1]}},A=n=
  if(A("3.3.2")){const t=A("3.3.2"),W={one:1,two:2,three:3,four:4,five:5,six:6,seven:7},dm=t.match(/\b(\d+|one|two|three|four|five|six|seven)[- ]day/i),wm=t.match(/(\d+(?:\.\d+)?)\s*gallons?[^.\n]{0,30}per (person|resident)/i);if(dm)set("days",+(W[dm[1].toLowerCase()]||dm[1]));if(wm)set("water",+wm[1])}
  /* receiving facilities named in 3.5.2.1 / 3.5.2.2 */
  for(const n of ["3.5.2.1","3.5.2.2"]){const t=(A(n)||"").replace(/\n+/g," ");for(const [i,re] of [[1,/primary (?:evacuation site|receiving facility|host)[^.]*?\bis\s+([^,]+?),\s*(?:located\s*)?(?:at\s*)?([^,]+),\s*([^,]+),\s*(?:FL|Florida)\s*(\d{5})(?:[^.]*?phone[:\s]*([\d() .-]{10,14}))?/i],[2,/(?:alternate|secondary) (?:evacuation site|receiving facility|host)[^.]*?\bis\s+([^,]+?),\s*(?:located\s*)?(?:at\s*)?([^,]+),\s*([^,]+),\s*(?:FL|Florida)\s*(\d{5})(?:[^.]*?phone[:\s]*([\d() .-]{10,14}))?/i]]){if(F["host"+i])continue;const m=t.match(re);if(m){set("host"+i,m[1].trim());set("host"+i+"Street",m[2].trim());set("host"+i+"City",m[3].trim());set("host"+i+"Zip",m[4]);if(m[5])set("host"+i+"Ph",phoneIn(m[5]))}}}
- const team=[T.ic,T.alt].filter(p=>p.name);
- for(const [k,nm,role] of [["liaison",liaison,"Records and medication coordinator"],["dev",dev,""]])if(nm){set(k,nm);if(!team.some(p=>p.name.toLowerCase()===nm.toLowerCase()))team.push({name:nm,role:role||ROLES[ROLES.length-1]})}
- return {F,team}}
+ /* contacts (5.2.3): vendors, transport drivers, receiving facilities */
+ const vend=[],drivers=[];
+ for(const r of kv(P["5.2.3"]&&P["5.2.3"].a.split("\n"))){const role=r["role (during emergency)"]||r.role||"",org=(r["organization name"]||"").replace(/[.,]+$/,""),c1=r["first contact name"]||"",ph=phoneIn(r.phone||""),all=role+" "+org;
+  if(/transport/i.test(role)){if(!org&&c1)drivers.push(c1);else if(org)vend.push({role:"Transportation",org,contact:c1,phone:ph});continue}
+  if(/supporting|receiving|evacuat|host|sister/i.test(role)){const i=[1,2].find(i=>F["host"+i]&&normN(F["host"+i])===normN(org));if((/primary/i.test(role)&&i===2||/secondary|alternate/i.test(role)&&i===1)&&!notes.some(x=>/supporting facility/.test(x)))notes.push(`Item 3.5.2.1 names ${F.host1} as the primary evacuation site, but the contact list (5.2.3) calls ${org} the ${/primary/i.test(role)?"primary":"secondary"} supporting facility. Use the same order everywhere.`);continue}
+  if(!org||/\bahca\b|sherr?iff|police|fire|paramedic|\bems\b|911|emergency management|health department/i.test(all))continue;
+  const vr=vendRole(all);vend.push({role:/electric|power|fpl/i.test(all)?"Electric utility":/water|sewer/i.test(role)&&!/food/i.test(role)?"Water and sewer":/phone|internet|telecom/i.test(all)?"Phone and internet":vr,org,contact:c1,phone:ph})}
+ if(A("3.5.4.1")){const t=A("3.5.4.1");set("trans",pick(t,[[/staff[- ]owned|personal vehicle|employee vehicle/i,"Staff-owned vehicles under signed agreements"],[/facility[- ]owned (bus|van)/i,"Facility-owned bus or vans"],[/facility[- ]owned/i,"Facility-owned vehicle"],[/wheelchair/i,"Contracted buses and wheelchair vans"],[/contract/i,"Contracted transport company"]]))}
+ if(drivers.length)set("transName",drivers.map(n=>{const p=team.find(q=>samePerson(q.name,n));return p?p.name:n}).join(", "));
+ if(/document not found/i.test(["5.4.1","5.4.2","5.4.3"].map(A).join(" ")))notes.push("The portal's agreement lists (5.4) say “Document Not Found” for the agreements on file. When you submit, attach each signed agreement to its entry.");
+ return {F,team:team.filter(p=>p.name),vend,drivers,refs:planRefs(P),notes}}
 
 /* ---- sorting the other files into Documents ---- */
-const SLOTS=[["license","AHCA license"],["fire_plan","Fire safety plan"],["fire_letter","Fire plan approval letter"],["eecp","EECP"],["eecp_letter","EECP approval letter"],["hfrs","HFRS registration proof"],["alert","Emergency alert registration"],["county_letter","County CEMP approval letter"],["host","Receiving facility (mutual aid) agreement"],["transport","Transportation agreement"],["vendor","Vendor agreement"],["org","Organization chart"],["locmap","Location map"],["routes","Evacuation routes"],["floor","Floor plan"],["log","Emergency log"],["food","Disaster food plan"],["other","Other attachment"],["skip","Leave it out"]];
+const SLOTS=[["license","AHCA license"],["fire_plan","Fire safety plan"],["fire_letter","Fire plan approval letter"],["eecp","EECP"],["eecp_letter","EECP approval letter"],["hfrs","HFRS registration proof"],["alert","Emergency alert registration"],["county_letter","County CEMP approval letter"],["host","Receiving facility (mutual aid) agreement"],["transport","Transportation agreement"],["vendor","Vendor agreement"],["org","Organization chart"],["locmap","Location map"],["routes","Evacuation routes"],["floor","Floor plan"],["log","Emergency log"],["food","Disaster food plan"],["sop","Standard operating procedures"],["other","Other attachment"],["skip","Leave it out"]];
 const SLOTN=Object.fromEntries(SLOTS);
 function slotByName(n){const t=n.toLowerCase();
- const R=[[/hfrs|health facility reporting/,"hfrs"],[/alert\s*pbc|alertpbc|pbc\s*alerts?|alert.*regist|regist.*alert|emergency alert|notification regist/,"alert"],[/eecp|environmental control/,/approv|letter/.test(t)?"eecp_letter":"eecp"],[/fire/,/approv|letter/.test(t)?"fire_letter":"fire_plan"],[/(cemp|plan).*approv|approv.*(cemp|plan)|approval letter/,"county_letter"],[/mutual|host|receiving|sister facility|evacuation agreement/,"host"],[/transport|bus|van\b/,"transport"],[/vendor|generator|fuel|propane|gas co|pharmac|food (service|vendor|supplier)|water|sysco|oxygen/,"vendor"],[/org(ani[sz]ation(al)?)?[\s_-]*chart|roster|key personnel/,"org"],[/licen[cs]e(?!e)|ahca.*cert/,"license"],[/route|directions/,"routes"],[/location|site map|aerial/,"locmap"],[/floor/,"floor"],[/\blog\b|tracking/,"log"],[/food plan|menu|disaster food/,"food"]];
+ const R=[[/hfrs|health facility reporting/,"hfrs"],[/alert\s*pbc|alertpbc|pbc\s*alerts?|alert.*regist|regist.*alert|emergency alert|notification regist/,"alert"],[/eecp|environmental control/,/approv|letter/.test(t)?"eecp_letter":"eecp"],[/fire/,/approv|letter/.test(t)?"fire_letter":"fire_plan"],[/(cemp|plan).*approv|approv.*(cemp|plan)|approval letter/,"county_letter"],[/mutual|host|receiving|sister facility|evacuation agreement/,"host"],[/transport|bus|van\b/,"transport"],[/vendor|generator|fuel|propane|gas co|pharmac|food (service|vendor|supplier)|water|sysco|oxygen/,"vendor"],[/org(ani[sz]ation(al)?)?[\s_-]*chart|roster|key personnel/,"org"],[/licen[cs]e(?!e)|ahca.*cert/,"license"],[/route|directions/,"routes"],[/location|site map|aerial/,"locmap"],[/floor/,"floor"],[/\blog\b|tracking/,"log"],[/food plan|menu|disaster food/,"food"],[/\bsops?\b|standard operating|procedures|staff roles|key staff/,"sop"]];
  for(const [re,s] of R)if(re.test(t))return s;return ""}
 const vendRole=t=>/generator|kohler|generac|cummins/i.test(t)?"Generator service":/fuel|propane|diesel|\bgas\b|lp\b/i.test(t)?"Fuel supplier":/pharmac|drug|rx/i.test(t)?"Pharmacy":/food|water|sysco|grocer/i.test(t)?"Food and water":/oxygen|medical equip|dme/i.test(t)?"Oxygen / medical equipment":/transport/i.test(t)?"Transportation":"Other";
 const normN=t=>(" "+String(t||"").toLowerCase().replace(/[^a-z0-9]+/g," ")+" ").replace(/ (assisted living|facility|alf|inc|llc|the) /g," ").replace(/ (assisted living|facility|alf|inc|llc|the) /g," ").replace(/\s+/g," ").trim();
-function attProblems(a,fac){const P=[],now=Date.now(),sub=subDate();
- if(["host","transport","vendor"].includes(a.slot)){if(a.date&&Date.parse(a.date)+365*864e5<sub+60*864e5)P.push(Date.parse(a.date)+365*864e5<now?`Expired: dated ${fdate(a.date)}; agreements last one year`:`Runs out ${fdate(new Date(Date.parse(a.date)+365*864e5).toISOString().slice(0,10))}, within 60 days of submitting`);if(a.names===false)P.push(`Doesn't name ${fac||"this facility"}`);if(!a.date)P.push("No date found; check it's signed and dated")}
- if(["fire_letter","eecp_letter"].includes(a.slot)){if(!a.date)P.push("No letter date found");else if(Date.parse(a.date)+365*864e5<sub+60*864e5)P.push(`Dated ${fdate(a.date)}; approvals last one year, so get a new one before you submit`)}
+const namesFac=(T,fac)=>{const N=normN(fac).split(" ").filter(Boolean);if(N.join(" ").length<=3)return null;const W=normN(T).split(" "),need=new Set(N),win=N.length+3;for(let i=0;i<W.length;i++){if(!need.has(W[i]))continue;const s2=new Set(W.slice(i,i+win));if(N.every(w=>s2.has(w)))return true}return false};
+function slotByText(T){const t=T.replace(/\s+/g," ").toLowerCase().slice(0,3000);
+ if(/mutual aid agreement|supporting facility|receiving facility|sheltering facility/.test(t)&&/assisted living|nursing|\balf\b|facility agrees to provide emergency shelter/.test(t)&&!/propane|food service|pharmacy/.test(t))return "host";
+ if(/transportation agreement|personal vehicle to transport|agrees to (provide|use) .{0,40}vehicle/.test(t))return "transport";
+ if(/emergency environmental control plan/.test(t)&&/approv/.test(t)&&/dear|sincerely|regards|re:/.test(t))return "eecp_letter";
+ if(/fire/.test(t)&&/approv|certify/.test(t)&&/dear|sincerely|respectfully|re:/.test(t))return "fire_letter";
+ if(/propane|fuel supply|diesel|natural gas supply|food service|pharmacy|generator (service|maintenance)|maintenance agreement|preventive maintenance/.test(t))return "vendor";
+ if(/health facility reporting|\bhfrs\b|emergencystatus/.test(t))return "hfrs";
+ if(/floor plan/.test(t))return "floor";
+ return ""}
+function attProblems(a,fac){const P=[...(a.warn||[])],now=Date.now(),sub=subDate();
+ if(["host","transport","vendor"].includes(a.slot)){if(a.date&&Date.parse(a.date)+365*864e5<sub+60*864e5)P.push(Date.parse(a.date)+365*864e5<now?`Expired: dated ${fdate(a.date)}; agreements last one year`:`Runs out ${fdate(new Date(Date.parse(a.date)+365*864e5).toISOString().slice(0,10))}, within 60 days of submitting`);if(a.names===false)P.push(`Doesn't clearly name ${fac||"this facility"}; the county checks that each agreement names the facility`);if(!a.date)P.push("No date found; check it's signed and dated")}
+ if(["fire_letter","eecp_letter"].includes(a.slot)){if(!a.date)P.push("No letter date found");else if(a.slot==="fire_letter"&&Date.parse(a.date)+365*864e5<sub+60*864e5)P.push(`Dated ${fdate(a.date)}; the fire plan approval lasts one year, so get a new one before you submit`)}
  if(a.unread)P.push(a.unread);return P}
 
 async function runImport(input){const list=Array.isArray(input)?input:input&&input.length!==undefined?[...input]:[input];if(!list.length)return;
@@ -2363,24 +2444,38 @@ async function runImport(input){const list=Array.isArray(input)?input:input&&inp
   /* merge: portal answers first, AI fills the gaps */
   const fields=[],have=new Set();for(const [k,v] of Object.entries(PF.F)){const f=FLD[k];if(!f&&k!=="county")continue;have.add(k);const cur=d[k];fields.push({k,label:(f&&GL[f.g]?GL[f.g]+": ":"")+(f?f.l:"County"),v,cur,on:!has(cur)||String(cur)===String(v),src:"portal"})}
   for(const x of ai.fields)if(!have.has(x.k)){fields.push({...x,src:"ai"});have.add(x.k)}
-  const team=PF.team.map(v=>{const dup=arr("team").some(q=>q.name&&q.name.toLowerCase()===v.name.toLowerCase());return {v,on:!dup,dup,src:"portal"}});for(const x of ai.team)if(!team.some(t=>t.v.name.toLowerCase()===x.v.name.toLowerCase()))team.push(x);
-  /* sort the other files */
-  const others=files.filter(f=>f!==main),att=[];const facN=PF.F.name||val("name");
-  for(const [i,f] of others.entries()){say(`Sorting attachments: ${i+1} of ${others.length}, ${f.name}`);const a={name:f.name,file:f,slot:slotByName(f.name),date:"",party:"",names:null,on:true,dates:[]};
+  const team=PF.team.map(v=>{const dup=arr("team").some(q=>q.name&&samePerson(q.name,v.name));return {v,on:!dup,dup,src:"portal"}});for(const x of ai.team)if(!team.some(t=>samePerson(t.v.name,x.v.name)))team.push(x);
+  const vend=(PF.vend||[]).map(v=>{const dup=arr("vend").some(q=>q.org&&sameOrg(q.org,v.org));return {v:{...v,date:"",ok:""},on:!dup,dup,src:"portal"}});for(const x of ai.vend)if(!vend.some(t=>sameOrg(t.v.org,x.v.org)))vend.push(x);
+  const notes=[...(PF.notes||[]),...ai.notes];
+  /* sort the other files: where the plan lists them first, then the file name, then what's inside */
+  const others=files.filter(f=>f!==main),att=[];const facN=PF.F.name||val("name"),fuel=PF.F.fuel||val("fuel"),refs=PF.refs||[];
+  const hostN=[PF.F.host1||val("host1"),PF.F.host2||val("host2")].filter(Boolean),vendL=[...vend.map(x=>x.v),...arr("vend").filter(q=>q.org)],people=[...(PF.drivers||[]),...team.map(t=>t.v.name),...arr("team").map(q=>q.name)].filter(Boolean);
+  for(const [i,f] of others.entries()){say(`Sorting attachments: ${i+1} of ${others.length}, ${f.name}`);const k=fileKey(f.name),ref=refs.find(r=>r.key===k)||refs.find(r=>r.key.length>8&&(k.includes(r.key)||r.key.includes(k)));
+   const a={name:f.name,file:f,slot:(ref&&ref.slot)||slotByName(f.name),where:ref?`plan item ${ref.n}${ref.label?" ("+ref.label.replace(/\s*\(.*$/,"")+")":""}`:"",fromPlan:!!(ref&&ref.slot),date:"",party:"",names:null,on:true,dates:[],warn:[]};
    try{if(extOf(f.name)==="pdf"){const r=await rd(f,2,`Reading ${f.name}`);a.text=r.text.slice(0,2500);a.img=r.img}else if(extOf(f.name)==="docx"){const r=await readDoc(f);a.text=String(r.text||"").slice(0,2500)}else if(/^image\//.test(f.type)){const r=await readDoc(f);a.img=r.images&&r.images[0]}
-    a.dates=datesIn(a.text||"");if(a.text&&facN){const T=normN(a.text),N=normN(facN);a.names=N.length>3?T.includes(N):null}}
+    const T=a.text||"";if(T.replace(/\s/g,"").length>40){if(!a.fromPlan&&(!a.slot||a.slot==="other")){const s2=slotByText(T);if(s2)a.slot=s2}a.names=facN?namesFac(T,facN):null}
+    a.dates=datesIn(T);if(!a.dates.length)a.dates=datesIn(f.name);
+    /* a typed agreement with a handwritten date: let AI look at the page itself */
+    if(!a.img&&AI_ON&&extOf(f.name)==="pdf"&&!datesIn(T).length&&/^(host|transport|vendor|fire_letter|eecp_letter|county_letter|license)$/.test(a.slot||"vendor")){const r=reads.get(f);if(r&&r.r.doc)a.img=await pageImg(r.r.doc)}
+    const NT=" "+normN(f.name+" "+T.slice(0,2000))+" ";
+    if(a.slot==="host"){const m=T.match(/(?:SUPPORTING|RECEIVING|HOST(?:ING)?|SHELTERING)\s+FACILITY:?[ \t]*\n+[ \t]*([^\n]+)/i);if(m&&/[a-z]/i.test(m[1])&&!/agrees|will/i.test(m[1]))a.party=m[1].split(/\s{2,}/)[0].trim();else{const h=hostN.filter(h=>NT.includes(" "+normN(h)+" ")).sort((x,y)=>y.length-x.length)[0];if(h)a.party=h}}
+    if(a.slot==="vendor"){const FN=" "+normN(f.name)+" ",sc=v=>orgToks(v.org).filter(w=>w.length>=4).reduce((n,w)=>n+(FN.includes(" "+w+" ")?3:NT.includes(" "+w+" ")?1:0),0),v=vendL.map(v=>[v,sc(v)]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1])[0];if(v){a.party=v[0].org;a.role=v[0].role}
+     if(fuel&&/natural gas/i.test(fuel)&&/propane/i.test(f.name+" "+T)&&!/natural gas/i.test(T))a.warn.push("Your plan says the generator runs on piped natural gas, but this is a propane agreement. Check which fuel the generator uses.");
+     else if(fuel&&/propane/i.test(fuel)&&/diesel/i.test(T)&&!/propane/i.test(T))a.warn.push("Your plan says the generator runs on propane, but this agreement is for diesel.")}
+    if(a.slot==="transport"){const m=T.replace(/\s+/g," ").match(/evacuation,?\s+([A-Z][a-z]+(?:\s+[A-Z]\.?)?\s+[A-Z][a-z]+),?\s+agrees/);if(m)a.party=m[1];else{const fn=nameToks(f.name),p=people.find(n=>fn.includes(nameToks(n)[0]));if(p)a.party=p}if(a.party){const p=people.find(n=>samePerson(n,a.party));if(p)a.party=p}}}
    catch(e){a.unread="Couldn't be read here; it may be password-protected or damaged. It can still go into your one PDF if it opens on your computer."}
    att.push(a)}
   /* AI sorts what the file names didn't, and finds parties and dates */
   if(att.length&&AI_ON){say("Sorting attachments with AI…");try{
-    for(let s0=0;s0<att.length;s0+=12){const B=att.slice(s0,s0+12),imgs=[];const files2=B.map((a,j)=>{const o={i:s0+j,name:a.name,hint:a.slot?SLOTN[a.slot]:"",text:a.text||""};if(!a.text&&a.img&&imgs.length<8){o.img=imgs.length;imgs.push(a.img)}return o});
+    for(let s0=0;s0<att.length;s0+=12){const B=att.slice(s0,s0+12),imgs=[];const files2=B.map((a,j)=>{const o={i:s0+j,name:a.name,hint:a.slot?SLOTN[a.slot]:"",text:a.text||""};if(a.img&&imgs.length<8&&((!a.fromPlan&&(!a.slot||a.slot==="other"))||/^(host|transport|vendor|fire_letter|eecp_letter|county_letter)$/.test(a.slot))){o.img=imgs.length;imgs.push(a.img)}return o});
      const r=await aiTask("sort",{facility:facN||"",files:files2,images:imgs,slots:SLOTS.filter(s=>s[0]!=="skip").map(s=>s[0]+": "+s[1]).join("\n")});
-     for(const x of (r.json&&r.json.files)||[]){const a=att[x.i];if(!a)continue;if(x.slot&&SLOTN[x.slot]&&(!a.slot||a.slot==="other"))a.slot=x.slot;if(x.party)a.party=String(x.party).slice(0,100);if(x.date&&/^\d{4}-\d{2}-\d{2}$/.test(x.date))a.date=x.date;if(a.names===null&&typeof x.names_facility==="boolean")a.names=x.names_facility;if(x.role)a.role=String(x.role)}}}
+     for(const x of (r.json&&r.json.files)||[]){const a=att[x.i];if(!a)continue;if(x.slot&&SLOTN[x.slot]&&!a.fromPlan&&(!a.slot||a.slot==="other"))a.slot=x.slot;if(x.party&&!a.party)a.party=String(x.party).slice(0,100);if(x.date&&/^\d{4}-\d{2}-\d{2}$/.test(x.date))a.date=x.date;if(a.names===null&&typeof x.names_facility==="boolean")a.names=x.names_facility;if(x.role)a.role=String(x.role)}}}
    catch(err){aiNote=aiNote||(err.code==="offline"?"":`AI couldn't sort the attachments (${aiErr(err)}); they're sorted by file name. Check each one.`)}}
   for(const a of att){if(!a.slot)a.slot="other";if(!a.date)a.date=(["fire_letter","eecp_letter","county_letter"].includes(a.slot)?a.dates[0]:a.dates.slice().sort().pop())||"";if(a.slot==="vendor"&&!a.role)a.role=vendRole(a.name+" "+(a.text||"").slice(0,400));a.problems=attProblems(a,facN);delete a.text;delete a.img}
+  att.sort((x,y)=>SLOTS.findIndex(s=>s[0]===x.slot)-SLOTS.findIndex(s=>s[0]===y.slot));
   /* a county approval letter dates the last approval when the plan didn't */
   const cl=att.find(a=>a.slot==="county_letter"&&a.date);if(cl&&!have.has("appr"))fields.push({k:"appr",label:FLD.appr.l,v:cl.date,cur:d.appr,on:!has(d.appr),src:"letter"});
-  IMP={name:nm,res:{fields,team,vend:ai.vend,ex:ai.ex,ll:ai.ll,notes:ai.notes,att,bad:[...bad,...(mainErr?[{name:main.name,msg:mainErr}]:[])],main:main&&main.name,portal:nPortal,aiNote}}}
+  IMP={name:nm,res:{fields,team,vend,ex:ai.ex,ll:ai.ll,notes,att,bad:[...bad,...(mainErr?[{name:main.name,msg:mainErr}]:[])],main:main&&main.name,portal:nPortal,aiNote}}}
  catch(err){console.error(err);IMP={name:nm,err:err.code?aiErr(err):`${err.message||"Something went wrong reading those files."} Try again, or upload the plan PDF on its own.`}}
  renderHome();const b=$("#impBox");b&&b.scrollIntoView({block:"start",behavior:"smooth"})}
 
@@ -2389,9 +2484,9 @@ function impHTML(){if(!IMP)return "";if(IMP.busy)return `<section class="sec ais
  if(IMP.err)return `<section class="sec aisec" id="impBox"><div class="list pad"><p class="bad" style="margin:0 0 8px">${esc(IMP.err)}</p><button type="button" class="btn ghost sm" data-imp="close">Close</button></div></section>`;
  const I=IMP.res,groups=[["fields","Answers"],["team","People"],["vend","Vendors"],["ex","Exercises"],["ll","Past events"]],tot=I.fields.length+I.team.length+I.vend.length+I.ex.length+I.ll.length;
  const src=x=>x.src==="portal"?" · from the portal plan":x.src==="letter"?" · from the county's approval letter":"";
- const row=(g,i,x)=>{const t=g==="fields"?`<b>${esc(x.label)}</b><small>${esc(String(x.v))}${has(x.cur)&&String(x.cur)!==String(x.v)?` · replaces “${esc(String(x.cur))}”`:has(x.cur)?" · same as now":""}${src(x)}</small>`:g==="team"?`<b>${esc(x.v.name)}</b><small>${esc([x.v.role,x.v.phone,x.v.email].filter(Boolean).join(" · "))}${x.dup?" · already on your team":""}</small>`:g==="vend"?`<b>${esc(x.v.org)}</b><small>${esc([x.v.role,x.v.contact,x.v.phone,x.v.date].filter(Boolean).join(" · "))}${x.dup?" · already listed":""}</small>`:g==="ex"?`<b>${esc(x.v.month)}</b><small>${esc(x.v.type)}</small>`:`<b>${esc(x.v.event||"Event")}${x.v.date?" · "+esc(x.v.date):""}</b><small>${esc(x.v.lesson)}</small>`;
+ const row=(g,i,x)=>{const t=g==="fields"?`<b>${esc(x.label)}</b><small>${esc(/^\d{4}-\d{2}-\d{2}$/.test(String(x.v))?fdate(x.v):String(x.v))}${has(x.cur)&&String(x.cur)!==String(x.v)?` · replaces “${esc(String(x.cur))}”`:has(x.cur)?" · same as now":""}${src(x)}</small>`:g==="team"?`<b>${esc(x.v.name)}</b><small>${esc([x.v.role,x.v.phone,x.v.email].filter(Boolean).join(" · "))}${x.dup?" · already on your team":""}</small>`:g==="vend"?`<b>${esc(x.v.org)}</b><small>${esc([x.v.role,x.v.contact,x.v.phone,x.v.date].filter(Boolean).join(" · "))}${x.dup?" · already listed":""}</small>`:g==="ex"?`<b>${esc(x.v.month)}</b><small>${esc(x.v.type)}</small>`:`<b>${esc(x.v.event||"Event")}${x.v.date?" · "+esc(x.v.date):""}</b><small>${esc(x.v.lesson)}</small>`;
   return `<label class="irow"><input type="checkbox" data-impk="${g}:${i}" ${x.on?"checked":""}><span class="rt">${t}</span></label>`};
- const A=I.att||[],arow=(a,i)=>`<div class="irow iatt${a.problems.length?" iwarn":""}"><input type="checkbox" data-impk="att:${i}" ${a.on&&a.slot!=="skip"?"checked":""} aria-label="Include ${esc(a.name)}"><span class="rt"><b>${esc(a.name)}</b><small>${[a.party&&esc(a.party),a.date&&"dated "+fdate(a.date),a.slot==="vendor"&&a.role&&esc(a.role),a.names===true?"names this facility":""].filter(Boolean).join(" · ")||"&nbsp;"}</small>${a.problems.map(p=>`<small class="iprob">⚠ ${esc(p)}</small>`).join("")}</span><select data-impslot="${i}" aria-label="Where ${esc(a.name)} goes">${SLOTS.map(([k,l])=>`<option value="${k}"${k===a.slot?" selected":""}>${esc(l)}</option>`).join("")}</select></div>`;
+ const A=I.att||[],arow=(a,i)=>`<div class="irow iatt${a.problems.length?" iwarn":""}"><input type="checkbox" data-impk="att:${i}" ${a.on&&a.slot!=="skip"?"checked":""} aria-label="Include ${esc(a.name)}"><span class="rt"><b>${esc(a.name)}</b><small>${[a.party&&esc(a.party),a.date&&"dated "+fdate(a.date),a.slot==="vendor"&&a.role&&esc(a.role),a.names===true?"names this facility":"",a.where&&esc(a.where)].filter(Boolean).join(" · ")||"&nbsp;"}</small>${a.problems.map(p=>`<small class="iprob">⚠ ${esc(p)}</small>`).join("")}</span><select data-impslot="${i}" aria-label="Where ${esc(a.name)} goes">${SLOTS.map(([k,l])=>`<option value="${k}"${k===a.slot?" selected":""}>${esc(l)}</option>`).join("")}</select></div>`;
  const nProb=A.filter(a=>a.problems.length).length;
  return `<section class="sec aisec" id="impBox"><div class="sechead"><h2>${SPARK} Found in ${esc(IMP.name)}</h2><span class="muted">${tot} answer${tot===1?"":"s"}${A.length?` · ${A.length} attachment${A.length===1?"":"s"}`:""}</span></div>
   ${I.main?`<p class="muted" style="margin:-4px 4px 10px;font-size:14px">The plan: <b>${esc(I.main)}</b>${I.portal?` · ${I.portal} portal answers read directly`:""}.${I.aiNote?" "+esc(I.aiNote):""}</p>`:I.aiNote?`<p class="muted" style="margin:-4px 4px 10px;font-size:14px">${esc(I.aiNote)}</p>`:""}
@@ -2414,7 +2509,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-imp]
   for(const i of [1,2]){const st=val("host"+i+"Street"),ct=val("host"+i+"City"),zp=val("host"+i+"Zip");if(st&&I.fields.some(x=>x.on&&/^host[12](Street|City|Zip)$/.test(x.k)))d["host"+i+"Addr"]=`${st}, ${ct}${ct?", ":""}FL${zp?" "+zp:""}`.replace(", , ",", ")}
   for(const g of ["team","vend","ex","ll"])for(const x of I[g])if(x.on){const L=arr(g),blank=g==="team"?L.find(q=>!q.name&&q.role===x.v.role)||L.find(q=>!q.name&&!q.phone&&!ROLES.slice(0,2).includes(q.role)):g==="vend"?L.find(q=>!q.org&&q.role===x.v.role):g==="ex"?L.find(q=>!q.month&&!q.type):L.find(q=>!q.event&&!q.lesson&&!q.action&&!q.date);if(blank)Object.assign(blank,x.v);else L.push(x.v);n2++}
   /* attachments: files to the Submit page and the one PDF; dates and parties to the plan */
-  const FS=window.ATT&&window.ATT.FILES,put=async(id,f)=>{if(FS)try{await FS.put(id,f)}catch(e){}},hosts=[];let fileN=0;
+  const FS=window.ATT&&window.ATT.FILES,put=async(id,f)=>{if(FS)try{await FS.put(id,f)}catch(e){}},hosts=[];let fileN=0,tDate="";
   for(const a of (I.att||[]))if(a.on&&a.slot!=="skip"){n2++;const s0=a.slot;
    if(s0==="license"){await put("x_lic",a.file);fileN++}
    else if(s0==="fire_plan"||s0==="fire_letter"){await put("x_fire",a.file);fileN++;if(s0==="fire_letter"&&a.date)d.fireDate=a.date}
@@ -2424,8 +2519,8 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-imp]
    else{await put("x_prev",a.file);fileN++;
     if(s0==="county_letter"&&a.date&&!has(d.appr))d.appr=a.date;
     if(s0==="host")hosts.push(a);
-    if(s0==="transport"){if(a.party&&!val("transName"))d.transName=a.party;if(a.date)d.transDate=a.date}
-    if(s0==="vendor"&&a.party){const L=arr("vend"),role=VROLES.includes(a.role)?a.role:"Other",ex2=L.find(q=>q.org&&normN(q.org)===normN(a.party))||L.find(q=>!q.org&&q.role===role);const v={role,org:a.party,date:a.date||"",ok:a.names===true?"Yes":a.names===false?"No":""};if(ex2)Object.assign(ex2,{...v,role:ex2.role||role,ok:v.ok||ex2.ok});else L.push(v)}}}
+    if(s0==="transport"){if(a.party){const L2=val("transName")?val("transName").split(/\s*,\s*/):[];if(!L2.some(n=>samePerson(n,a.party)))L2.push(a.party);d.transName=L2.join(", ")}if(a.date&&(!tDate||a.date<tDate)){tDate=a.date;d.transDate=a.date}}
+    if(s0==="vendor"&&a.party){const L=arr("vend"),role=VROLES.includes(a.role)?a.role:"Other",ex2=L.find(q=>q.org&&sameOrg(q.org,a.party))||L.find(q=>!q.org&&q.role===role);const v={role,org:a.party,date:a.date||"",ok:a.names===true?"Yes":a.names===false?"No":""};if(ex2)Object.assign(ex2,{...v,org:ex2.org||v.org,role:ex2.role||role,date:v.date||ex2.date||"",ok:v.ok||ex2.ok});else L.push(v)}}}
   hosts.sort((x,y)=>(y.date||"").localeCompare(x.date||""));
   for(const a of hosts){if(!a.party||a.names===false)continue;const i=!val("host1")||normN(val("host1"))===normN(a.party)?1:!val("host2")||normN(val("host2"))===normN(a.party)?2:0;if(!i)continue;d["host"+i]=a.party;if(a.date)d["host"+i+"Date"]=a.date;if(a.names!==null)d["host"+i+"Ok"]=a.names?"Yes":"No"}
   d.importedFrom={name:IMP.name,at:TODAY(),n:n2};IMP=null;save();refresh();renderHome();const s2=$("#status");if(s2)s2.textContent=`Added ${n2} items${fileN?`, including ${fileN} attachment${fileN===1?"":"s"} now on the Submit page`:""}. Check them on Facility details.`;
@@ -2612,7 +2707,7 @@ let AI=null;
 /* answers the person typed or picked themselves (public-record fill-ins don't count) */
 function userAnswers(){const auto=new Set(d._auto||[]);let n=0;STEPS.forEach(st=>st.f.forEach(f=>{if(f.type==="rows"||f.ro&&d.mode==="new")return;if(has(d[f.id])&&!auto.has(f.id))n++}));
  n+=arr("team").filter(p=>p.name).length+arr("vend").filter(x=>x.org).length+arr("ex").filter(x=>x.month&&x.type).length;return n}
-window.APP={get d(){return d},userAnswers,planHTML,myUploads,checks,readiness,CN,CEM,CALERT,CTY,coAddr,AHCA,isPBC,esc,has,arr,ROLES,sops,save,answers,refresh,go};
+window.APP={get d(){return d},pdfRead,pbcParse:(...a)=>pbcParse(...a),pbcFields:(...a)=>pbcFields(...a),userAnswers,planHTML,myUploads,checks,readiness,CN,CEM,CALERT,CTY,coAddr,AHCA,isPBC,esc,has,arr,ROLES,sops,save,answers,refresh,go};
 render();
 (async()=>{
   const use=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);

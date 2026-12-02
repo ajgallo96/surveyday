@@ -92,11 +92,11 @@ Reply with JSON only:
   if (task === "sort") {
     const files = (Array.isArray(b.files) ? b.files : []).slice(0, 12);
     return { json: true, imgs: images(b.images), text: `These files came with a Florida assisted living facility's emergency plan (CEMP) from the county portal. The facility is: ${S(b.facility, 120) || "(name unknown)"}.
-Sort each file into one slot, using its name and its first page${(b.images || []).length ? " (scanned files are shown as images, in the order listed)" : ""}:
+Sort each file into one slot, using its name and its first page${(b.images || []).length ? " (some first pages are also shown as images, in the order listed; when a file has an image, trust the image over its text, which can be garbled where handwriting overlaps the form)" : ""}:
 ${S(b.slots, 1500)}
 Files:
 ${files.map(f => `#${Number(f.i)} name: ${S(f.name, 160)}${f.hint ? ` (name suggests: ${S(f.hint, 60)})` : ""}${f.img !== undefined ? ` [image ${Number(f.img) + 1}]` : ""}\n${S(f.text, 2000) || "(no text)"}`).join("\n---\n")}
-For each file also give: party = the other organization (receiving facility, transport company or vendor) for agreements, else ""; date = the date it was signed, issued or approved (YYYY-MM-DD) or ""; role = for vendor agreements one of Generator service, Fuel supplier, Food and water, Pharmacy, Oxygen / medical equipment, Other; names_facility = true if the document names the facility above, false if it names a different facility, null if you can't tell.
+For each file also give: party = the other organization (receiving facility, transport company or vendor) for agreements, else ""; date = the date it was signed, issued or approved (YYYY-MM-DD), including handwritten dates next to a signature, or ""; role = for vendor agreements one of Generator service, Fuel supplier, Food and water, Pharmacy, Oxygen / medical equipment, Other; names_facility = true if the document names the facility above, false if it names a different facility, null if you can't tell.
 Reply with JSON only: {"files":[{"i":0,"slot":"host","party":"","date":"","role":"","names_facility":null}]}` };
   }
   if (task === "ask") return { text: `Facility facts (use them when relevant):
