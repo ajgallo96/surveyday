@@ -557,6 +557,10 @@ details.more{margin-top:40px}details.more summary{font-weight:500;font-size:14.5
 .dz-over{outline:2px dashed var(--g);outline-offset:3px;border-radius:12px;background:color-mix(in srgb,var(--g) 8%,transparent)!important}
 .droptip{position:fixed;z-index:9999;max-width:280px;padding:9px 13px;border-radius:10px;background:#1d2430;color:#fff;font-size:14px;line-height:1.35;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
 .droptip.on{opacity:1;transform:none}
+.frow.fixed{border-left-color:var(--ok,#15803d)}.frow.fixed .flev{color:var(--ok,#15803d);background:color-mix(in srgb,var(--ok,#15803d) 10%,transparent)}.frow.fixed s{color:var(--mut,#64748b);font-weight:500}
+.fixtoast{position:fixed;left:50%;bottom:24px;z-index:9998;transform:translate(-50%,12px);max-width:min(560px,calc(100vw - 32px));padding:12px 16px;border-radius:12px;background:#0f5132;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.22);font-size:14.5px;line-height:1.4;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
+.fixtoast.on{opacity:1;transform:translate(-50%,0)}.fixtoast b{display:block;font-size:15px}.fixtoast s{opacity:.8}
+@media (prefers-reduced-motion:reduce){.fixtoast{transition:none}}
 @media (prefers-reduced-motion:reduce){.droptip{transition:none}}
 .dropz.over,.impdrop.over{border-color:var(--g);background:color-mix(in srgb,var(--g) 8%,var(--bg))}.impdrop{border:2px dashed transparent;border-radius:16px}
 .irow.iatt{display:grid;grid-template-columns:18px minmax(0,1fr) minmax(160px,230px);gap:12px;align-items:start;padding:11px 18px;border-top:1px solid var(--line)}.irow.iatt>input{margin-top:3px}.irow.iatt .rt b{display:block;font-weight:600;color:var(--ink)}.irow.iatt .rt small{display:block;color:var(--mut);font-size:13px;margin-top:2px}.iatt select{font:14px var(--ft);padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.iatt .iprob{color:var(--coral)!important}.irow.iatt.iwarn{background:color-mix(in srgb,var(--coral) 5%,transparent)}
@@ -1052,7 +1056,12 @@ const BIG=()=>(+d.beds||0)>16,FUELH=()=>BIG()?72:48;
 /* The one calculation behind every cooled-area number: plan for 80% of licensed beds,
    rounded up (6 beds → 5 residents), at 20 sq ft each (Rule 59A-36.025, F.A.C.). */
 const planRes=b=>{b=Math.max(0,Math.floor(+b||0));return Math.ceil(b*4/5)},coolNeed=b=>planRes(b)*20;
-window.SDCALC={planRes,coolNeed};
+/* Cooled area can be a number of square feet or "Entire facility": then it's the building size
+   (or the floor plan's area), and it always meets the requirement. */
+const coolAll=()=>/entire|whole|all of|full (facility|building|house)|everywhere/i.test(String(d.cooled||""));
+const coolSq=()=>{const t=String(d.cooled??"").replace(/,/g,""),m=t.match(/\d+(\.\d+)?/);if(m)return +m[0];if(coolAll()){const fp=window.SDFP&&window.SDFP();return Number(d.livArea)||(fp&&fp.area)||0}return 0};
+const coolOK=need=>coolAll()||coolSq()>=need;
+window.SDCALC={planRes,coolNeed,coolSq,coolAll};
 
 const ROLES=["Incident commander (administrator)","Alternate incident commander","Third in command","Logistics coordinator","Records and medication coordinator","Direct care staff","Nursing / medication lead","Maintenance and generator lead","Dietary lead","Housekeeping and laundry lead","Activities / resident accountability lead"];
 const VROLES=["Generator service","Fuel supplier","Food and water","Pharmacy","Transportation","Oxygen / medical equipment","Electric utility","Water and sewer","Phone and internet","Other"];
@@ -1093,7 +1102,7 @@ const STEPS=[
   {id:"fuel",l:"Fuel (use the same answer everywhere, including the EECP)",type:"select",o:["Piped natural gas","Propane","Diesel","Gasoline"]},{id:"fuelHrs",l:"Hours of fuel stored on site",type:"number",h:"Not needed for piped natural gas."},
   {id:"fuelDist",l:"Fuel distributor",h:"The company that delivers your fuel: your gas utility, propane or diesel supplier."},
   {id:"gasBackup",l:"If natural gas service is interrupted",type:"select",o:["","Evacuate under the CEMP","Switch to a backup propane or diesel tank","Run a portable generator with stored fuel"]},
-  {id:"cooled",l:"Cooled area (sq ft)",type:"number"},{id:"eecp",l:"EECP approval letter date",type:"date",h:"The EECP is a separate plan. Attach it and its approval letter as Appendix G."},
+  {id:"cooled",l:"Cooled area (sq ft, or “Entire facility”)",ph:"e.g., 1,200 or Entire facility",list:["Entire facility"],h:"Type the square feet kept at 81°F or cooler, or type Entire facility if the generator cools the whole building."},{id:"eecp",l:"EECP approval letter date",type:"date",h:"The EECP is a separate plan. Attach it and its approval letter as Appendix G."},
   {id:"days",l:"Days of food and supplies kept",type:"number"},{id:"storage",l:"Where emergency supplies are stored",h:"e.g., locked hall closet; administrator and alternate have keys"},{id:"water",l:"Gallons of water per person per day",type:"number",h:"County training uses 2 gallons per resident per day."}]},
  {t:"Evacuation",nh:"Ask two other assisted living facilities, ideally outside your evacuation zone, to be your hosts. The tool writes both agreements for you to sign.",lead:"Section 3.5 and 3.6.",f:[
   {id:"host1",g:"h1",l:"Facility name",w:1,h:"Another assisted living facility (the county requires the same license type)."},{id:"host1Street",g:"h1",l:"Street address",w:1},{id:"host1City",g:"h1",l:"City"},{id:"host1Zip",g:"h1",l:"ZIP"},{id:"host1Ph",g:"h1",l:"Phone"},
@@ -1127,7 +1136,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const has=v=>v!==undefined&&v!==null&&String(v).trim()!=="";
 const val=k=>has(d[k])?String(d[k]).trim():"";
-const num=k=>Number(d[k])||0;
+const num=k=>k==="cooled"?coolSq():Number(d[k])||0;
 const need=l=>`[needs: ${l}]`;
 const v=(k,l)=>val(k)||need(l);
 const ageDays=s=>has(s)?(Date.now()-Date.parse(s))/864e5:Infinity;
@@ -1295,7 +1304,7 @@ async function lookup(addr,mk){
     if(roadsOK)for(const f of R.roads.value.features||[]){const st=String(f.attributes.STREET||f.attributes.NAME||"").trim().replace(/^(N|S|E|W) /,"");if(st)for(const [dir,m,l] of rayHits(f.geometry.paths||[],st))consider(dir,m,l)}
     if(hwyOK)for(const w of R.hwy.value.elements||[]){const t=w.tags||{},isTpk=/turnpike|tpk|toll 91\b/i.test(`${t.name||""} ${t.ref||""}`),im=String(t.ref||"").match(/\bI ?(\d+)\b/);if(!isTpk&&!im)continue;const label=isTpk?"Florida's Turnpike":"I-"+im[1],paths=w._paths||[(w.geometry||[]).map(q=>[q.lon,q.lat])];
       const sd=segDist({paths});if(!spec[label]||spec[label].m>sd.m)spec[label]=sd;for(const [dir,m,l] of rayHits(paths,label))consider(dir,m,l)}
-    for(const k of ["N","S","E","W"])d["road"+k]=best[k]?`${best[k].label}, ${best[k].m.toFixed(2)}`:"";
+    for(const k of ["N","S","E","W"])d["road"+k]=best[k]?`${best[k].label}, ${best[k].m.toFixed(2)}`:roadsOK?"None within 6 miles":"";
     const sk=Object.keys(spec).sort((a,b)=>spec[a].m-spec[b].m).slice(0,3);
     d.hwy=sk.map(k=>`${k==="Florida's Turnpike"?"Turnpike":k} ${spec[k].m.toFixed(2)} mi ${dn[spec[k].dir]}`).join("; ");
     put(true,"First major road in each direction",["N","S","E","W"].map(k=>best[k]?`${dn[k]}: ${best[k].label} ${best[k].m.toFixed(2)} mi`:`${dn[k]}: none within 6 mi`).join(" · "),pbc?"Palm Beach County major roads, straight-line":"FDOT road inventory, straight-line");
@@ -1332,7 +1341,7 @@ function ctl(f,value,attrs){
     const o2=opts.includes("")?opts:["",...opts];
     return `<select id="${id}" ${attrs.data}>${o2.map(o=>`<option${String(o)===String(value??"")?" selected":""} value="${esc(o)}">${esc(o||"Choose…")}</option>`).join("")}</select>`}
   if(f.type==="area")return `<textarea id="${id}" ${attrs.data}>${esc(value)}</textarea>`;
-  return `<input id="${id}" ${attrs.data} type="${f.type==="number"?"number":f.type==="date"?"date":"text"}" ${f.type==="number"?'inputmode="decimal" min="0"':""} value="${esc(value)}">`;
+  return `<input id="${id}" ${attrs.data} type="${f.type==="number"?"number":f.type==="date"?"date":"text"}" ${f.type==="number"?'inputmode="decimal" min="0"':""}${f.ph?` placeholder="${esc(f.ph)}"`:""}${f.list?` list="dl-${id}"`:""} value="${esc(value)}">${f.list?`<datalist id="dl-${id}">${f.list.map(o=>`<option value="${esc(o)}">`).join("")}</datalist>`:""}`;
 }
 function renderForm(){
   const s=STEPS[step],isNew=d.mode==="new";
@@ -1373,7 +1382,7 @@ function checks(){
   add(num("minStaff")>0,"fix","State the minimum staff needed to keep operating (2.3.2).","minStaff");
   add([val("roadN"),val("roadS"),val("roadE"),val("roadW")].every(Boolean)&&(has(d.railFEC)||has(d.railTri)||has(d.railOther)||!isPBC()),"fix","Give the first major road in all four directions, plus interstates and railroads (2.2.5); the county lists this as a common mistake.","roadN");
   add(has(d.gen)&&d.gen!=="None yet","stop","Rule 59A-36.025 requires an alternate power source.","gen",!has(d.gen));
-  add(beds>0&&num("cooled")>=needSq,"stop",!beds?"Enter licensed beds to calculate the cooled area.":!has(d.cooled)?`Enter the cooled area. You need at least ${needSq} sq ft (20 sq ft for each of ${plan} planned residents, 80% of ${beds} beds).`:`Cooled area must be at least ${needSq} sq ft for ${plan} planned residents (80% of ${beds} beds, rounded up); you have ${num("cooled")}.`,"cooled");
+  add(beds>0&&coolOK(needSq),"stop",!beds?"Enter licensed beds to calculate the cooled area.":!has(d.cooled)?`Enter the cooled area. You need at least ${needSq} sq ft (20 sq ft for each of ${plan} planned residents, 80% of ${beds} beds).`:`Cooled area must be at least ${needSq} sq ft for ${plan} planned residents (80% of ${beds} beds, rounded up); you have ${num("cooled")}.`,"cooled");
   const gas=val("fuel").startsWith("Piped");
   add(gas||num("fuelHrs")>=FUELH(),"stop",`Store at least ${FUELH()} hours of fuel on site (${BIG()?"17 or more beds":"16 beds or fewer"}, Rule 59A-36.025), or use piped natural gas.`,"fuelHrs");
   const fuelV=vend.filter(x=>x.role==="Fuel supplier");
@@ -1548,7 +1557,7 @@ ${logi&&logi.name?`Logistics Coordinator (${logi.name}): checks and restocks foo
 Duties by hazard, before, during and after an emergency, are in the SOPs (Appendix C).`,"rn"],
    ["3.2.2","Activating 24-hour emergency staffing",`When the plan is activated, the Administrator or Alternate Administrator calls every staff member using the roster in Appendix B, with a text message follow-up, and confirms who will report and when. Staff on duty remain until relieved. The schedule changes to 12-hour shifts with at least ${staffMin} trained staff on site around the clock, plus extra staff before, during and after the storm. If staff cannot report, the Administrator fills the gap with off-duty staff and staff from affiliated facilities. Staffing continues 24 hours a day until the emergency has ended and normal schedules resume.`,"n"],
    ["3.2.3","Reporting to work during an emergency",`Reporting to work during an emergency is a condition of employment and is in every job description, which staff sign when hired. Staff are told their assigned shift when the plan is activated. Staff who must stay on site are given meals, water and a place to rest, and may shelter their immediate family at the facility as described in Section 3.6.3. Staff who cannot report must call the Administrator as early as possible.`,"n"],
-   ["3.3.1","Emergency power and fuel source (EECP)",`The facility has a ${val("gen").toLowerCase()||need("generator type")} generator${val("genMake")?` (${val("genMake")})`:""} that powers the ${(val("genCover")||need("what it powers")).toLowerCase()}, fueled by ${val("fuel").toLowerCase()||need("fuel")}${val("fuelDist")?` supplied by ${val("fuelDist")}`:""}. ${gas?`Piped natural gas meets the on-site fuel requirement. If gas service is interrupted, the facility will ${(val("gasBackup")||"evacuate residents under this plan").replace(/^./,c=>c.toLowerCase())}.`:`At least ${num("fuelHrs")||FUELH()} hours of fuel are kept on site, and the fuel supplier in Appendix D delivers more so the generator can run at least 96 hours.`} The generator keeps the cooled area of ${num("cooled")||need("square feet")} sq ft${fp&&fp.cool.length&&fp.cool.length<fp.all?` (${rlist(fp.cool)})`:fp&&fp.cool.length?" (the entire building)":""} at or below 81°F for at least 96 hours after loss of power, which is more than the ${needSq||need("required")} sq ft required for ${plan80||"—"} residents (20 sq ft each at 80% of licensed capacity). The generator is serviced under agreement and tested regularly. Full details are in the Emergency Environmental Control Plan (Appendix G).`,"n"],
+   ["3.3.1","Emergency power and fuel source (EECP)",`The facility has a ${val("gen").toLowerCase()||need("generator type")} generator${val("genMake")?` (${val("genMake")})`:""} that powers the ${(val("genCover")||need("what it powers")).toLowerCase()}, fueled by ${val("fuel").toLowerCase()||need("fuel")}${val("fuelDist")?` supplied by ${val("fuelDist")}`:""}. ${gas?`Piped natural gas meets the on-site fuel requirement. If gas service is interrupted, the facility will ${(val("gasBackup")||"evacuate residents under this plan").replace(/^./,c=>c.toLowerCase())}.`:`At least ${num("fuelHrs")||FUELH()} hours of fuel are kept on site, and the fuel supplier in Appendix D delivers more so the generator can run at least 96 hours.`} ${coolAll()?`The generator keeps the entire facility${coolSq()?` (${coolSq().toLocaleString()} sq ft)`:""}`:`The generator keeps the cooled area of ${num("cooled")||need("square feet")} sq ft${fp&&fp.cool.length&&fp.cool.length<fp.all?` (${rlist(fp.cool)})`:fp&&fp.cool.length?" (the entire building)":""}`} at or below 81°F for at least 96 hours after loss of power, which is more than the ${needSq||need("required")} sq ft required for ${plan80||"—"} residents (20 sq ft each at 80% of licensed capacity). The generator is serviced under agreement and tested regularly. Full details are in the Emergency Environmental Control Plan (Appendix G).`,"n"],
    ["3.3.2","3-day supplies and sleeping arrangements",`The facility keeps at least a ${num("days")?Math.max(3,num("days")):need("days of supplies")}-day supply of everything residents and staff need, stored in the ${(val("storage")||need("storage location")).replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())}:
 • Food: non-perishable food and drinks that meet residents' therapeutic diets and textures, with a manual can opener and paper goods.
 • Water: ${water||need("gallons per person per day")} gallon(s) of drinking water per person per day, ${gal||need("total")} gallons for ${beds||"—"} residents and ${staffMin} staff for 3 days, dated and rotated.
@@ -1610,7 +1619,7 @@ Transportation agreements: ${val("trans")||need("transportation")}${val("transNa
    ["5.2.2","Roster of key disaster roles",team.map(p=>`${p.name||need("name")} – ${p.role}\nPhone: ${p.phone||need("phone")}  Email: ${p.email||need("email")}${p.home?"\nAddress: "+p.home:""}`).join("\n\n"),"r"],
    ["5.2.3","Emergency service contacts",`${vRows.join("\n")||need("vendors")}\n${CEM()}${CTY().ph?": "+CTY().ph:""}\nAHCA area office, ${AHCA().city}${AHCA().ph?": "+AHCA().ph:""}${val("police")?`\nLaw enforcement: ${val("police")} (non-emergency line on file at the facility)`:""}${val("fireStn")?`\nNearest fire station: ${val("fireStn")}`:""}${val("hospital")?`\nNearest hospital emergency department: ${val("hospital")}`:""}\nPolice, fire and EMS: 911`,"r"]]]];
   {const ad=CXADDS();if(ad.length)S.push([`${CN()} requirements`,ad])}
-  if(!raw&&d.custom)S.forEach(sc=>sc[1].forEach(it=>{const c=d.custom[it[0]];if(c&&c.text)it[2]=c.text}));
+  if(!raw&&d.custom)S.forEach(sc=>sc[1].forEach(it=>{const c=d.custom[it[0]];if(c&&c.text)it[2]=freshen(c.text,it[2])}));
   return S;
 }
 
@@ -1769,7 +1778,17 @@ function renderCards(){
   <div class="card"><h3>Fees and dates</h3><div class="big">${isPBC()?"$93.75":"Review fee"}</div><p>${isPBC()?"CEMP review (3 hours), effective April 1, 2026. EECP review: $62.50.":esc((CXP()&&CXP().fee)||CTY().fee||"Each county sets its own review fee under Chapter 27P-20, F.A.C. Ask when you submit.")}</p><p>${has(d.planExp)?`Plan expires <b>${fdate(d.planExp)}</b>. Submit by <b>${new Date(Date.parse(d.planExp)-75*864e5).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</b>: first reviews take up to 60 days, revisions up to 15.`:due?`Next renewal: <b>${due.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</b>`:"New facility: EECP must be approved before the CEMP."}</p><p>The EECP must be fully rewritten for each review.</p></div>
   <div class="card"><h3>Where it goes</h3>${whereCard()}</div>`;
 }
-function refresh(fromRoutes){if(fromRoutes===true&&VIEW==="plan"&&STEPS[step].t==="Evacuation"&&!$("#form").contains(document.activeElement))setTimeout(renderForm,0);renderPanel();renderItems();renderCards();save();window.ATT&&window.ATT.list();renderSteps();renderChrome();if(["home","roadmap","submit"].includes(VIEW)&&!(document.activeElement&&document.activeElement.id==="homeAddr"))renderView(VIEW)}
+/* When an edit clears a reviewer check, say so: the person sees the fix landed and meets the rule. */
+let FAILS=null,GAPN=null,LASTEDIT=0,FIXT=0;const ckKey=c=>c.k?c.lvl+"|"+c.k:c.lvl+"|"+String(c.t).replace(/\d[\d,.]*/g,"#");
+document.addEventListener("input",()=>{LASTEDIT=Date.now()},true);document.addEventListener("change",()=>{LASTEDIT=Date.now()},true);
+function fixedNotice(){let C,S;try{C=checks();S=answers()}catch(e){return}const now=new Map(C.filter(c=>!c.ok&&!c.na&&c.lvl!=="tip").map(c=>[ckKey(c),c]));
+ const gaps=new Map();for(const [,its] of S)for(const [n,q,a] of its){const m=(String(a).match(/\[needs: [^\]]+\]/g)||[]).length;if(m)gaps.set(n,{n,q,m})}
+ if(FAILS&&Date.now()-LASTEDIT<4000){const okNow=new Set(C.filter(c=>c.ok&&!c.na).map(ckKey)),gone=[...FAILS].filter(([k])=>!now.has(k)&&okNow.has(k)).map(([,c])=>c);
+  for(const [n,g] of GAPN||[])if(!gaps.has(n))gone.push({t:`${n} ${g.q}: ${g.m} to fill in`});
+  if(gone.length){let el=document.querySelector(".fixtoast");if(!el){el=document.createElement("div");el.className="fixtoast";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el)}
+   el.innerHTML=`<b>✓ Fixed: this now meets the requirement</b>${gone.slice(0,2).map(c=>`<s>${esc(c.t)}</s>`).join("<br>")}${gone.length>2?`<br>and ${gone.length-2} more`:""}`;el.classList.add("on");clearTimeout(FIXT);FIXT=setTimeout(()=>el.classList.remove("on"),5000)}}
+ FAILS=now;GAPN=gaps}
+function refresh(fromRoutes){clearTimeout(window.__fxT);window.__fxT=setTimeout(fixedNotice,300);if(fromRoutes===true&&VIEW==="plan"&&STEPS[step].t==="Evacuation"&&!$("#form").contains(document.activeElement))setTimeout(renderForm,0);renderPanel();renderItems();renderCards();save();window.ATT&&window.ATT.list();renderSteps();renderChrome();if(["home","roadmap","submit"].includes(VIEW)&&!(document.activeElement&&document.activeElement.id==="homeAddr"))renderView(VIEW)}
 function render(){renderForm();refresh()}
 const touch=()=>{if(isSample){isSample=false;$("#sampleNote").hidden=true}};
 
@@ -1828,6 +1847,20 @@ document.addEventListener("keydown",e=>{const t=e.target;if(!AC.box||AC.box.hidd
  else if(e.key==="Escape"){AC.close()}},true);
 document.addEventListener("focusout",e=>{if(e.target===AC.inp)setTimeout(()=>AC.close(),120)});
 addEventListener("resize",()=>AC.box&&!AC.box.hidden&&AC.place());
+/* Public records for whatever is still blank (after bringing in last year's plan): never
+   replaces an answer that's already there. Resolves to the list of answers it filled. */
+const LKEDIT=new Set();document.addEventListener("input",e=>{const k=e.target&&e.target.dataset&&e.target.dataset.k;if(k&&LOOKING)LKEDIT.add(k)},true);
+async function lookupBlanks(){const a=[val("addr"),val("city"),"FL "+val("zip")].filter(x=>x&&x!=="FL ").join(", ");if(!val("addr")||!(val("city")||val("zip"))||LOOKING)return [];
+ const snap=JSON.parse(JSON.stringify(d)),keep=d;LOOKING=true;LKEDIT.clear();let ok=true;
+ try{await lookup(a)}catch(e){ok=false}finally{LOOKING=false}
+ if(d!==keep)return [];/* the person started another facility meanwhile */
+ const filled=[];
+ for(const k of Object.keys(d)){if(k.startsWith("_")||LKEDIT.has(k))continue;const was=snap[k];
+  if(has(was)&&JSON.stringify(was)!==JSON.stringify(d[k]))d[k]=was;/* never replace an answer that was there */
+  else if(!has(was)&&has(d[k])&&typeof d[k]!=="object"&&FLD[k])filled.push(k)}
+ if(filled.length){d._auto=[...new Set([...(d._auto||[]),...filled])];d.lookAddr=d.lookAddr||a}
+ save();return filled}
+window.SDLOOK=lookupBlanks;
 function runLookup(a,mk){
   a=String(a||"").trim().replace(/,\s*USA$/i,"").replace(/,\s*(FL|Florida),\s*(\d{5})/i,", FL $2");if(!a||LOOKING)return;d.lookAddr=a;
   const KEYS=["addr","city","zip","county","zone","flood","epz","built","constr","livArea","elev","roadN","roadS","roadE","roadW","hwy","railFEC","railTri","railOther","parcel","fireAHJ","fireStn","police","hospital"];
@@ -2051,7 +2084,9 @@ function renderChrome(){const R=readiness();$("#tbPct").textContent=R.pct+"%";co
 let CHOOSE=false;
 const hasWork=()=>!!(val("name")||val("addr")||d.lat||arr("team").some(p=>p.name)||arr("vend").some(x=>x.org)||d.importedFrom||(d.att&&Object.keys(d.att).some(k=>Object.keys(d.att[k]||{}).length)));
 const chooseLink=(t)=>`<button type="button" class="link chl" data-choose="1">${t||"Change"}</button>`;
-function renderHome(){
+let IMPDONE=null;/* the "added from last year's plan" note stays on Overview until dismissed */
+const keepImpDone=()=>{if(IMPDONE&&!IMPDONE.isConnected){const h=$("#v-home .vhead");h&&h.after(IMPDONE)}};
+function renderHome(){setTimeout(keepImpDone,0);
   const el=$("#v-home");
   if(!d.started||CHOOSE){const cur=d.started?d.mode:"",keep=d.started&&hasWork();el.innerHTML=(d.started?`<div class="chback"><button type="button" class="btn ghost sm" data-chback="1">← Back to my plan</button></div>`:"")+`<div class="vhead hero2"><p class="eyebrow">Florida · Assisted living · All 67 counties</p><h1>Your CEMP, made simple.</h1><p class="lead">${d.started?`You're on the <b>${cur==="new"?"new facility":"renewal"}</b> path. Pick either one below.${keep?" Switching keeps everything you've entered.":""}`:"Type your address and we pull your zones, roads and building outline from public records. Then we write every plan answer and every attachment for you, written for your county."}</p>${PEND?`<p class="pendaddr">${ICON("pin")}<span><b>${esc(PEND.a)}</b><br>Choose new facility or renewal below and we'll look it up.</span></p>`:""}</div>
    <div class="paths"><button type="button" class="path${cur==="new"?" cur":""}" data-start="new">${cur==="new"?'<span class="curtag">Your path now</span>':""}<span class="ic">${ICON("build",28)}</span><h2>I'm opening a new facility</h2><p>A guided path from picking the house to submitting your first plan.</p><ul><li>A short intro and an opening checklist</li><li>Upload your floor plan; we draw the escape routes and all four maps</li><li>Every agreement, map and log written for you</li></ul><span class="go">${!d.started?"Start the guided setup →":cur==="new"?"Keep this path →":keep?"Switch to this path, keep my answers →":"Start the guided setup →"}</span></button>
@@ -2226,6 +2261,15 @@ function impClean(j){const out={fields:[],team:[],vend:[],ex:[],ll:[],notes:(j.n
  for(const x of j.ll||[]){if(x&&(x.lesson||x.event))out.ll.push({v:{date:S2(x.date,40),event:S2(x.event,120),lesson:S2(x.lesson,600),action:S2(x.action,600)},on:d.mode!=="new"})}
  return out}
 const S2=(v,n)=>String(v??"").slice(0,n);
+/* A customized answer written while something was still blank keeps its [needs: …] marker.
+   Once the detail is entered, take that line from the standard answer, which now has it. */
+const NEEDRE=/\[needs: [^\]]+\]/;
+function freshen(cust,base){if(!NEEDRE.test(cust))return cust;const B=String(base||"").split("\n");let bi=0;
+ const out=cust.split("\n").map(l=>{if(!NEEDRE.test(l))return l;const pre=l.slice(0,l.search(NEEDRE)).trim();if(pre.length<4)return l;
+  let j=B.findIndex((b,k)=>k>=bi&&b.trim().startsWith(pre));if(j<0)j=B.findIndex(b=>b.trim().startsWith(pre));if(j<0)return l;bi=j+1;return NEEDRE.test(B[j])?l:B[j]});
+ const t=out.join("\n");
+ /* still marked, but the standard answer has no such gap: the custom text is out of date */
+ const left=(t.match(/\[needs: [^\]]+\]/g)||[]).filter(m=>!String(base).includes(m));return left.length?String(base):t}
 /* ================= Bringing in last year's plan =================
    Accepts the county portal's "Download Plan Copy" ZIP, several PDFs at once, or one file.
    1. Unzip in the browser (JSZip, loaded only when a ZIP arrives).
@@ -2391,16 +2435,16 @@ function pbcFields(P){const F={},A=n=>P[n]&&P[n].a,notes=[];
  /* receiving facilities named in 3.5.2.1 / 3.5.2.2 */
  for(const n of ["3.5.2.1","3.5.2.2"]){const t=(A(n)||"").replace(/\n+/g," ");for(const [i,re] of [[1,/primary (?:evacuation site|receiving facility|host)[^.]*?\bis\s+([^,]+?),\s*(?:located\s*)?(?:at\s*)?([^,]+),\s*([^,]+),\s*(?:FL|Florida)\s*(\d{5})(?:[^.]*?phone[:\s]*([\d() .-]{10,14}))?/i],[2,/(?:alternate|secondary) (?:evacuation site|receiving facility|host)[^.]*?\bis\s+([^,]+?),\s*(?:located\s*)?(?:at\s*)?([^,]+),\s*([^,]+),\s*(?:FL|Florida)\s*(\d{5})(?:[^.]*?phone[:\s]*([\d() .-]{10,14}))?/i]]){if(F["host"+i])continue;const m=t.match(re);if(m){set("host"+i,m[1].trim());set("host"+i+"Street",m[2].trim());set("host"+i+"City",m[3].trim());set("host"+i+"Zip",m[4]);if(m[5])set("host"+i+"Ph",phoneIn(m[5]))}}}
  /* contacts (5.2.3): vendors, transport drivers, receiving facilities */
- const vend=[],drivers=[];
+ const vend=[],drivers=[],hostAdm={};
  for(const r of kv(P["5.2.3"]&&P["5.2.3"].a.split("\n"))){const role=r["role (during emergency)"]||r.role||"",org=(r["organization name"]||"").replace(/[.,]+$/,""),c1=r["first contact name"]||"",ph=phoneIn(r.phone||""),all=role+" "+org;
   if(/transport/i.test(role)){if(!org&&c1)drivers.push(c1);else if(org)vend.push({role:"Transportation",org,contact:c1,phone:ph});continue}
-  if(/supporting|receiving|evacuat|host|sister/i.test(role)){const i=[1,2].find(i=>F["host"+i]&&normN(F["host"+i])===normN(org));if((/primary/i.test(role)&&i===2||/secondary|alternate/i.test(role)&&i===1)&&!notes.some(x=>/supporting facility/.test(x)))notes.push(`Item 3.5.2.1 names ${F.host1} as the primary evacuation site, but the contact list (5.2.3) calls ${org} the ${/primary/i.test(role)?"primary":"secondary"} supporting facility. Use the same order everywhere.`);continue}
+  if(/supporting|receiving|evacuat|host|sister/i.test(role)){const i=[1,2].find(i=>F["host"+i]&&normN(F["host"+i])===normN(org));if(i&&c1)hostAdm[i]=c1;if((/primary/i.test(role)&&i===2||/secondary|alternate/i.test(role)&&i===1)&&!notes.some(x=>/supporting facility/.test(x)))notes.push(`Item 3.5.2.1 names ${F.host1} as the primary evacuation site, but the contact list (5.2.3) calls ${org} the ${/primary/i.test(role)?"primary":"secondary"} supporting facility. Use the same order everywhere.`);continue}
   if(!org||/\bahca\b|sherr?iff|police|fire|paramedic|\bems\b|911|emergency management|health department/i.test(all))continue;
   const vr=vendRole(all);vend.push({role:/electric|power|fpl/i.test(all)?"Electric utility":/water|sewer/i.test(role)&&!/food/i.test(role)?"Water and sewer":/phone|internet|telecom/i.test(all)?"Phone and internet":vr,org,contact:c1,phone:ph})}
  if(A("3.5.4.1")){const t=A("3.5.4.1");set("trans",pick(t,[[/staff[- ]owned|personal vehicle|employee vehicle/i,"Staff-owned vehicles under signed agreements"],[/facility[- ]owned (bus|van)/i,"Facility-owned bus or vans"],[/facility[- ]owned/i,"Facility-owned vehicle"],[/wheelchair/i,"Contracted buses and wheelchair vans"],[/contract/i,"Contracted transport company"]]))}
  if(drivers.length)set("transName",drivers.map(n=>{const p=team.find(q=>samePerson(q.name,n));return p?p.name:n}).join(", "));
  if(/document not found/i.test(["5.4.1","5.4.2","5.4.3"].map(A).join(" ")))notes.push("The portal's agreement lists (5.4) say “Document Not Found” for the agreements on file. When you submit, attach each signed agreement to its entry.");
- return {F,team:team.filter(p=>p.name),vend,drivers,refs:planRefs(P),notes}}
+ return {F,team:team.filter(p=>p.name),vend,drivers,hostAdm,refs:planRefs(P),notes}}
 
 /* ---- sorting the other files into Documents ---- */
 const SLOTS=[["license","AHCA license"],["fire_plan","Fire safety plan"],["fire_letter","Fire plan approval letter"],["eecp","EECP"],["eecp_letter","EECP approval letter"],["hfrs","HFRS registration proof"],["alert","Emergency alert registration"],["county_letter","County CEMP approval letter"],["host","Receiving facility (mutual aid) agreement"],["transport","Transportation agreement"],["vendor","Vendor agreement"],["org","Organization chart"],["locmap","Location map"],["routes","Evacuation routes"],["floor","Floor plan"],["log","Emergency log"],["food","Disaster food plan"],["sop","Standard operating procedures"],["other","Other attachment"],["skip","Leave it out"]];
@@ -2410,6 +2454,19 @@ function slotByName(n){const t=n.toLowerCase();
  for(const [re,s] of R)if(re.test(t))return s;return ""}
 const vendRole=t=>/generator|kohler|generac|cummins/i.test(t)?"Generator service":/fuel|propane|diesel|\bgas\b|lp\b/i.test(t)?"Fuel supplier":/pharmac|drug|rx/i.test(t)?"Pharmacy":/food|water|sysco|grocer/i.test(t)?"Food and water":/oxygen|medical equip|dme/i.test(t)?"Oxygen / medical equipment":/transport/i.test(t)?"Transportation":"Other";
 const normN=t=>(" "+String(t||"").toLowerCase().replace(/[^a-z0-9]+/g," ")+" ").replace(/ (assisted living|facility|alf|inc|llc|the) /g," ").replace(/ (assisted living|facility|alf|inc|llc|the) /g," ").replace(/\s+/g," ").trim();
+/* the AHCA EECP worksheet: generator make, model and size, fuel, distributor, cooled area */
+function eecpFields(T){const F={},t=String(T||"").replace(/[ \t]+/g," "),ck=re=>new RegExp("☒\\s*"+re,"i").test(t),blank=v=>!v||/click|tap here|enter text/i.test(v);
+ const m=[...t.matchAll(/Make:\s*(.*?)\s+Model:\s*(.*?)\s+Size:\s*([^\n]*)/gi)].find(x=>!blank(x[1]));
+ if(m){const kw=(m[3].match(/(\d+(?:\.\d+)?)\s*k\s*w/i)||[])[1],model=blank(m[2])?"":m[2].trim();F.genMake=[m[1].trim(),model].filter(Boolean).join(" ")+(kw?`, ${kw} kW`:blank(m[3])?"":`, ${m[3].trim()}`)}
+ if(ck("Fixed generator")||ck("Permanent"))F.gen="Permanent standby";else if(ck("Portable generator"))F.gen="Portable";
+ if(/powering the following equipment:?\s*☒\s*Entire Facility/i.test(t))F.genCover="Entire facility";
+ const fu=t.match(/Type of Fuel:([^\n]*)/i);if(fu){const x=fu[1];F.fuel=/☒\s*Piped/i.test(x)?"Piped natural gas":/☒\s*Propane/i.test(x)?"Propane":/☒\s*Diesel/i.test(x)?"Diesel":/☒\s*Gasoline/i.test(x)?"Gasoline":undefined}
+ const fd=t.match(/Fuel Distributor:\s*([^\n]+)/i);if(fd&&!blank(fd[1]))F.fuelDist=fd[1].trim();
+ const hr=t.match(/runtime with onsite fuel:\s*([\d,.]+)/i);if(hr&&F.fuel!=="Piped natural gas")F.fuelHrs=+hr[1].replace(/,/g,"");
+ const sq=t.match(/square footage of the area to be cooled\?\s*([\d,]+)/i),all=/plan to keep at or below 81 degrees\?\s*☒\s*Entire Facility/i.test(t);
+ if(sq)F.cooled=+sq[1].replace(/,/g,"");else if(all)F.cooled="Entire facility";
+ const co=t.match(/carbon monoxide alarm\(s\) located in the facility\?\s*([^\n]+)/i);if(co&&!blank(co[1]))F.coLoc=co[1].trim();
+ for(const k of Object.keys(F))if(F[k]===undefined||!FLD[k])delete F[k];return F}
 const namesFac=(T,fac)=>{const N=normN(fac).split(" ").filter(Boolean);if(N.join(" ").length<=3)return null;const W=normN(T).split(" "),need=new Set(N),win=N.length+3;for(let i=0;i<W.length;i++){if(!need.has(W[i]))continue;const s2=new Set(W.slice(i,i+win));if(N.every(w=>s2.has(w)))return true}return false};
 function slotByText(T){const t=T.replace(/\s+/g," ").toLowerCase().slice(0,3000);
  if(/mutual aid agreement|supporting facility|receiving facility|sheltering facility/.test(t)&&/assisted living|nursing|\balf\b|facility agrees to provide emergency shelter/.test(t)&&!/propane|food service|pharmacy/.test(t))return "host";
@@ -2467,7 +2524,11 @@ async function runImport(input){const list=Array.isArray(input)?input:input&&inp
     if(a.slot==="vendor"){const FN=" "+normN(f.name)+" ",sc=v=>orgToks(v.org).filter(w=>w.length>=4).reduce((n,w)=>n+(FN.includes(" "+w+" ")?3:NT.includes(" "+w+" ")?1:0),0),v=vendL.map(v=>[v,sc(v)]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1])[0];if(v){a.party=v[0].org;a.role=v[0].role}
      if(fuel&&/natural gas/i.test(fuel)&&/propane/i.test(f.name+" "+T)&&!/natural gas/i.test(T))a.warn.push("Your plan says the generator runs on piped natural gas, but this is a propane agreement. Check which fuel the generator uses.");
      else if(fuel&&/propane/i.test(fuel)&&/diesel/i.test(T)&&!/propane/i.test(T))a.warn.push("Your plan says the generator runs on propane, but this agreement is for diesel.")}
-    if(a.slot==="transport"){const m=T.replace(/\s+/g," ").match(/evacuation,?\s+([A-Z][a-z]+(?:\s+[A-Z]\.?)?\s+[A-Z][a-z]+),?\s+agrees/);if(m)a.party=m[1];else{const fn=nameToks(f.name),p=people.find(n=>fn.includes(nameToks(n)[0]));if(p)a.party=p}if(a.party){const p=people.find(n=>samePerson(n,a.party));if(p)a.party=p}}}
+    if(a.slot==="transport"){const m=T.replace(/\s+/g," ").match(/evacuation,?\s+([A-Z][a-z]+(?:\s+[A-Z]\.?)?\s+[A-Z][a-z]+),?\s+agrees/);if(m)a.party=m[1];else{const fn=nameToks(f.name),p=people.find(n=>fn.includes(nameToks(n)[0]));if(p)a.party=p}if(a.party){const p=people.find(n=>samePerson(n,a.party));if(p)a.party=p}
+     /* the vehicle on the agreement: make, type, seats, storage, owner's address and phone */
+     const TT=T.replace(/[{}]/g,m=>m==="{"?"(":")"),L2=TT.split("\n").map(x=>x.trim()),g=re=>{const m=TT.match(re);return m&&!/^(make|number|type|\()/i.test(m[1].trim())?m[1].trim():""},before=re=>{const i=L2.findIndex(l=>re.test(l));return i>0?L2[i-1]:""};
+     const vm=[g(/Make of Vehicle[ \t]+([^\n]+)/i),g(/Type of Vehicle[ \t]+([^\n]+)/i)].filter(Boolean).join(" "),seats=+g(/Able to Transport[ \t]+(\d+)/i)||"",store=g(/Type of Storage[ \t]+([^\n]+)/i),oaddr=before(/^Vehicle Owner Address/i),oph=phoneIn(before(/^Vehicle Owner Tele/i));
+     if(a.party)a.vehicle={owner:a.party,vm,seats,store:store||"",oaddr:/\d/.test(oaddr)?oaddr:"",oph}}}
    catch(e){a.unread="Couldn't be read here; it may be password-protected or damaged. It can still go into your one PDF if it opens on your computer."}
    att.push(a)}
   /* AI sorts what the file names didn't, and finds parties and dates */
@@ -2478,9 +2539,12 @@ async function runImport(input){const list=Array.isArray(input)?input:input&&inp
    catch(err){aiNote=aiNote||(err.code==="offline"?"":`AI couldn't sort the attachments (${aiErr(err)}); they're sorted by file name. Check each one.`)}}
   for(const a of att){if(!a.slot)a.slot="other";if(!a.date)a.date=(["fire_letter","eecp_letter","county_letter"].includes(a.slot)?a.dates[0]:a.dates.slice().sort().pop())||"";if(a.slot==="vendor"&&!a.role)a.role=vendRole(a.name+" "+(a.text||"").slice(0,400));a.problems=attProblems(a,facN);delete a.text;delete a.img}
   att.sort((x,y)=>SLOTS.findIndex(s=>s[0]===x.slot)-SLOTS.findIndex(s=>s[0]===y.slot));
+  /* the EECP worksheet carries the generator's make, model and size and the cooled area */
+  for(const a of att.filter(a=>a.slot==="eecp"&&extOf(a.name)==="pdf")){try{say(`Reading the EECP: ${a.name}…`);const r=await rd(a.file,8,`Reading ${a.name}`);const EF=eecpFields(r.text);
+   for(const [k,v] of Object.entries(EF)){const ex=fields.find(x=>x.k===k);if(ex&&ex.src==="portal"&&k!=="genMake")continue;const cur=d[k],lc=String(cur??"").toLowerCase(),row={k,label:(GL[FLD[k].g]?GL[FLD[k].g]+": ":"")+FLD[k].l,v,cur,on:!has(cur)||String(cur)===String(v)||(lc.length>2&&String(v).toLowerCase().includes(lc)),src:"eecp"};if(ex)Object.assign(ex,row);else fields.push(row);have.add(k)}}catch(e){}}
   /* a county approval letter dates the last approval when the plan didn't */
   const cl=att.find(a=>a.slot==="county_letter"&&a.date);if(cl&&!have.has("appr"))fields.push({k:"appr",label:FLD.appr.l,v:cl.date,cur:d.appr,on:!has(d.appr),src:"letter"});
-  IMP={name:nm,res:{fields,team,vend,ex:ai.ex,ll:ai.ll,notes,att,bad:[...bad,...(mainErr?[{name:main.name,msg:mainErr}]:[])],main:main&&main.name,portal:nPortal,aiNote}}}
+  IMP={name:nm,res:{fields,team,vend,hostAdm:PF.hostAdm||{},ex:ai.ex,ll:ai.ll,notes,att,bad:[...bad,...(mainErr?[{name:main.name,msg:mainErr}]:[])],main:main&&main.name,portal:nPortal,aiNote}}}
  catch(err){console.error(err);IMP={name:nm,err:err.code?aiErr(err):`${err.message||"Something went wrong reading those files."} Try again, or upload the plan PDF on its own.`}}
  renderHome();const b=$("#impBox");b&&b.scrollIntoView({block:"start",behavior:"smooth"})}
 
@@ -2488,7 +2552,7 @@ function impCount(I){return I.fields.filter(x=>x.on).length+I.team.filter(x=>x.o
 function impHTML(){if(!IMP)return "";if(IMP.busy)return `<section class="sec aisec" id="impBox"><div class="list pad"><p class="aistat">${SPARK} ${esc(IMP.busy)}</p><p class="muted" style="margin:6px 0 0;font-size:13.5px">Big county downloads take a minute or two. Keep this page open.</p></div></section>`;
  if(IMP.err)return `<section class="sec aisec" id="impBox"><div class="list pad"><p class="bad" style="margin:0 0 8px">${esc(IMP.err)}</p><button type="button" class="btn ghost sm" data-imp="close">Close</button></div></section>`;
  const I=IMP.res,groups=[["fields","Answers"],["team","People"],["vend","Vendors"],["ex","Exercises"],["ll","Past events"]],tot=I.fields.length+I.team.length+I.vend.length+I.ex.length+I.ll.length;
- const src=x=>x.src==="portal"?" · from the portal plan":x.src==="letter"?" · from the county's approval letter":"";
+ const src=x=>x.src==="portal"?" · from the portal plan":x.src==="letter"?" · from the county's approval letter":x.src==="eecp"?" · from your EECP":"";
  const row=(g,i,x)=>{const t=g==="fields"?`<b>${esc(x.label)}</b><small>${esc(/^\d{4}-\d{2}-\d{2}$/.test(String(x.v))?fdate(x.v):String(x.v))}${has(x.cur)&&String(x.cur)!==String(x.v)?` · replaces “${esc(String(x.cur))}”`:has(x.cur)?" · same as now":""}${src(x)}</small>`:g==="team"?`<b>${esc(x.v.name)}</b><small>${esc([x.v.role,x.v.phone,x.v.email].filter(Boolean).join(" · "))}${x.dup?" · already on your team":""}</small>`:g==="vend"?`<b>${esc(x.v.org)}</b><small>${esc([x.v.role,x.v.contact,x.v.phone,x.v.date].filter(Boolean).join(" · "))}${x.dup?" · already listed":""}</small>`:g==="ex"?`<b>${esc(x.v.month)}</b><small>${esc(x.v.type)}</small>`:`<b>${esc(x.v.event||"Event")}${x.v.date?" · "+esc(x.v.date):""}</b><small>${esc(x.v.lesson)}</small>`;
   return `<label class="irow"><input type="checkbox" data-impk="${g}:${i}" ${x.on?"checked":""}><span class="rt">${t}</span></label>`};
  const A=I.att||[],arow=(a,i)=>`<div class="irow iatt${a.problems.length?" iwarn":""}"><input type="checkbox" data-impk="att:${i}" ${a.on&&a.slot!=="skip"?"checked":""} aria-label="Include ${esc(a.name)}"><span class="rt"><b>${esc(a.name)}</b><small>${[a.party&&esc(a.party),a.date&&"dated "+fdate(a.date),a.slot==="vendor"&&a.role&&esc(a.role),a.names===true?"names this facility":"",a.where&&esc(a.where)].filter(Boolean).join(" · ")||"&nbsp;"}</small>${a.problems.map(p=>`<small class="iprob">⚠ ${esc(p)}</small>`).join("")}</span><select data-impslot="${i}" aria-label="Where ${esc(a.name)} goes">${SLOTS.map(([k,l])=>`<option value="${k}"${k===a.slot?" selected":""}>${esc(l)}</option>`).join("")}</select></div>`;
@@ -2529,6 +2593,7 @@ document.addEventListener("change",e=>{if(e.target.id==="impFile"&&e.target.file
   if(bad||ok.length<fs.length)say(bad?`Added ${ok.length}; skipped ${fs.length-ok.length} that ${fs.length-ok.length===1?"isn't a":"aren't a"} ${kinds(Z.i)}.`:`This box takes one file, so ${ok[0].name} was added.`,e.clientX,e.clientY)});
  document.addEventListener("dragend",()=>{mark(null);document.body.classList.remove("dragfiles")});
 })();
+document.addEventListener("click",e=>{if(e.target.closest("[data-impdone]")){IMPDONE&&IMPDONE.remove();IMPDONE=null}});
 document.addEventListener("click",async e=>{const t=e.target.closest("[data-imp]");if(!t)return;
  if(t.dataset.imp==="close"){IMP=null;renderHome();return}
  if(t.dataset.imp==="apply"&&IMP&&IMP.res){const I=IMP.res;let n2=0;d.hadPlan=true;t.disabled=true;
@@ -2550,8 +2615,21 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-imp]
     if(s0==="vendor"&&a.party){const L=arr("vend"),role=VROLES.includes(a.role)?a.role:"Other",ex2=L.find(q=>q.org&&sameOrg(q.org,a.party))||L.find(q=>!q.org&&q.role===role);const v={role,org:a.party,date:a.date||"",ok:a.names===true?"Yes":a.names===false?"No":""};if(ex2)Object.assign(ex2,{...v,org:ex2.org||v.org,role:ex2.role||role,date:v.date||ex2.date||"",ok:v.ok||ex2.ok});else L.push(v)}}}
   hosts.sort((x,y)=>(y.date||"").localeCompare(x.date||""));
   for(const a of hosts){if(!a.party||a.names===false)continue;const i=!val("host1")||normN(val("host1"))===normN(a.party)?1:!val("host2")||normN(val("host2"))===normN(a.party)?2:0;if(!i)continue;d["host"+i]=a.party;if(a.date)d["host"+i+"Date"]=a.date;if(a.names!==null)d["host"+i+"Ok"]=a.names?"Yes":"No"}
+  for(const i of [1,2])if(I.hostAdm&&I.hostAdm[i]&&!val("host"+i+"Adm"))d["host"+i+"Adm"]=I.hostAdm[i];
+  const veh=(I.att||[]).filter(a=>a.on&&a.slot==="transport"&&a.vehicle).map(a=>a.vehicle);if(veh.length&&window.ATT&&window.ATT.setRows)window.ATT.setRows("transport",veh.map(v=>({wc:"No",store:"Rear cargo area",...Object.fromEntries(Object.entries(v).filter(([,x])=>has(x)))})));
+  const floorF=(I.att||[]).filter(a=>a.on&&a.slot==="floor"&&/pdf|image/i.test(a.file.type+" "+extOf(a.name))).sort((x,y)=>(/floor/i.test(y.name)?1:0)-(/floor/i.test(x.name)?1:0))[0];
   d.importedFrom={name:IMP.name,at:TODAY(),n:n2};IMP=null;save();refresh();renderHome();const s2=$("#status");if(s2)s2.textContent=`Added ${n2} items${fileN?`, including ${fileN} attachment${fileN===1?"":"s"} now on the Submit page`:""}. Check them on Facility details.`;
-  const box=document.createElement("p");box.className="nh";box.innerHTML=`<b>Added ${n2} items from last year's plan.</b> ${fileN?`${fileN} attachment${fileN===1?" is":"s are"} on the Submit page and in your one PDF. `:""}Your reviewer checks are updated; check the answers on <button type="button" class="link" data-nav="plan">Facility details</button>.`;const h=$("#v-home .vhead");h&&h.after(box)}});
+  const box=document.createElement("p");box.className="nh";IMPDONE=box;box.innerHTML=`<button type="button" class="link" style="float:right" data-impdone="x" aria-label="Dismiss">Dismiss</button><b>Added ${n2} items from last year's plan.</b> ${fileN?`${fileN} attachment${fileN===1?" is":"s are"} on the Submit page and in your one PDF. `:""}Your reviewer checks are updated; check the answers on <button type="button" class="link" data-nav="plan">Facility details</button>.<span class="aftimp" role="status"></span>`;const h=$("#v-home .vhead");h&&h.after(box);
+  /* then finish what the plan didn't give: public records for the blanks, and the floor plan drawing */
+  const st=box.querySelector(".aftimp"),line=[],show=x=>{if(st)st.innerHTML=" "+[...line,x].filter(Boolean).join(" ")};
+  (async()=>{
+   show(`${SPARK} Looking up public records for anything still blank…`);
+   try{const got=await lookupBlanks();if(got.length){line.push(`<b>Filled ${got.length} more from public records</b> (${esc([...new Set(got.map(k=>/^road/.test(k)?"major roads":/^rail|hwy/.test(k)?"rail and highways":(FLD[k].l||k).replace(/\s*\(.*$/,"").toLowerCase()))].slice(0,6).join(", "))}).`);refresh()}}catch(e){}
+   if(window.ATT&&window.ATT.autoRoutes&&(val("host1Addr")||val("host2Addr"))&&!(val("route1")&&val("route2"))){show(`${SPARK} Building evacuation routes to your receiving facilities…`);try{await window.ATT.autoRoutes();if(val("route1"))line.push("<b>Evacuation routes built</b> to your receiving facilities.")}catch(e){}}
+   if(floorF&&window.SDFLOOR&&!window.SDFLOOR.has()){show(`${SPARK} Drawing your floor plan from ${esc(floorF.name)}…`);
+    try{const r=await window.SDFLOOR.load(floorF.file,x=>show(`${SPARK} Floor plan: ${esc(x)}`));line.push(r.rooms?`<b>A first draft of your floor plan is drawn</b> from ${esc(floorF.name)}: ${r.rooms} rooms${r.named?` (${r.named} named from your plan)`:""} and ${r.exits} exits. <button type="button" class="link" data-nav="floor">Check it and improve it</button>: fix any wall the scan got wrong, rename rooms, and mark the four maps.`:`<b>Your floor plan is loaded</b> from ${esc(floorF.name)}. <button type="button" class="link" data-nav="floor">Open Floor plan</button> to redraw it as rooms or trace over it.`);refresh()}
+    catch(e){line.push(`The floor plan file couldn't be drawn automatically; add it on <button type="button" class="link" data-nav="floor">Floor plan</button>.`)}}
+   show("")})()}});
 
 
 /* 2. Read a signed agreement */
@@ -2580,19 +2658,23 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-agr]");if(
 
 /* 3. Reviewer check */
 let REV=null;
-function revHTML(){const R=d.aiReview,busy=REV&&REV.busy;
- const head=`<div class="aicard"><div><b>${SPARK} ${R?"Checked like a county reviewer":"Check it like a county reviewer"}</b><span>${busy?esc(REV.busy):R?`Last checked ${fdate(R.at)}${R.skipped?`; ${R.skipped} unchanged section${R.skipped>1?"s":""} not re-read`:""}. ${R.findings.filter(f=>!f.done).length} open item${R.findings.filter(f=>!f.done).length===1?"":"s"}.`:"AI reads your whole plan the way a county reviewer does and flags what would get it sent back, with a suggested fix."}</span></div><button type="button" class="btn ${R?"ghost ":""}sm" data-rev="run" ${busy?"disabled":""}>${busy?"Checking…":R?"Check again":"Check my plan"}</button></div>`;
- const F=R?R.findings.filter(f=>!f.done):[],ord={stop:0,fix:1,tip:2},lab={stop:"Would be sent back",fix:"Fix",tip:"Tip"};
+const ansNow=()=>Object.fromEntries(answers().flatMap(([,its])=>its.map(x=>[x[0],x[2]])));
+const revChanged=(f,cur)=>!!f.ah&&hashOf(cur[f.n]||"")!==f.ah;
+function revHTML(){const R=d.aiReview,busy=REV&&REV.busy,CUR=R?ansNow():{};
+ if(R){const S=answers();for(const f of R.findings)f.changed=f.ah?revChanged(f,CUR):!!(R.secs&&S[f.sec]&&R.secs[S[f.sec][0]]&&R.secs[S[f.sec][0]]!==hashOf(S[f.sec][1]))}
+ const head=`<div class="aicard"><div><b>${SPARK} ${R?"Checked like a county reviewer":"Check it like a county reviewer"}</b><span>${busy?esc(REV.busy):R?`Last checked ${fdate(R.at)}${R.skipped?`; ${R.skipped} unchanged section${R.skipped>1?"s":""} not re-read`:""}. ${R.findings.filter(f=>!f.done&&!f.changed).length} open item${R.findings.filter(f=>!f.done&&!f.changed).length===1?"":"s"}.${R.findings.some(f=>!f.done&&f.changed)?` ${R.findings.filter(f=>!f.done&&f.changed).length} you've changed since; check again to confirm.`:""}`:"AI reads your whole plan the way a county reviewer does and flags what would get it sent back, with a suggested fix."}</span></div><button type="button" class="btn ${R?"ghost ":""}sm" data-rev="run" ${busy?"disabled":""}>${busy?"Checking…":R?"Check again":"Check my plan"}</button></div>`;
+ const F=R?R.findings.filter(f=>!f.done&&!f.changed):[],CH=R?R.findings.filter(f=>!f.done&&f.changed):[],ord={stop:0,fix:1,tip:2},lab={stop:"Would be sent back",fix:"Fix",tip:"Tip"};
  return `<section class="sec" id="revSec"><div class="sechead"><h2>Reviewer check</h2>${R?`<span class="muted">${F.filter(f=>f.level==="stop").length} would be sent back · ${F.filter(f=>f.level==="fix").length} to fix · ${F.filter(f=>f.level==="tip").length} tips</span>`:""}</div><div class="list">${head}
   ${F.sort((a,b)=>ord[a.level]-ord[b.level]).map(f=>{const i=R.findings.indexOf(f);return `<div class="frow ${f.level}"><span class="flev">${lab[f.level]||"Fix"}</span><div class="rt"><b>${esc(f.n)} · ${esc(f.issue)}</b>${f.fix?`<details><summary>Suggested answer</summary><p>${esc(f.fix)}</p></details>`:""}</div><div class="facts2">${f.fix?`<button type="button" class="btn sm" data-rev="use:${i}">Use it</button>`:""}<button type="button" class="btn ghost sm" data-rev="open:${i}">Open</button><button type="button" class="link" data-rev="done:${i}">Dismiss</button></div></div>`}).join("")}
-  ${R&&!F.length?`<p class="pad good" style="margin:0">No open items. Nice work.</p>`:""}</div></section>`}
+  ${CH.length?`<div class="ugh">Changed since the check</div>${CH.map(f=>{const i=R.findings.indexOf(f);return `<div class="frow fixed"><span class="flev">✓ Updated</span><div class="rt"><b>${esc(f.n)} · <s>${esc(f.issue)}</s></b><small>You changed this answer after the check. Check again to confirm it now meets the requirement.</small></div><div class="facts2"><button type="button" class="link" data-rev="done:${i}">Dismiss</button></div></div>`}).join("")}<div class="pad"><button type="button" class="btn sm" data-rev="run">Check again</button></div>`:""}
+  ${R&&!F.length?`<p class="pad good" style="margin:0">${CH.length?"Nothing else open.":"No open items. Nice work."}</p>`:""}</div></section>`}
 const hashOf=x=>{let h=5381;const t=JSON.stringify(x);for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)};
 async function runReview(){const S=answers(),prev=d.aiReview||{findings:[],secs:{}};REV={busy:"Starting…"};renderSubmit();const out=[],secs={};let fails=0,skipped=0;
  for(let i=0;i<S.length;i++){const [h,its]=S[i],hs=hashOf(its);secs[h]=hs;
   // a section that hasn't changed since the last check keeps its findings, so it isn't paid for twice
   if(prev.secs&&prev.secs[h]===hs){for(const f of prev.findings)if(f.sec===i)out.push(f);skipped++;continue}
   REV.busy=`Reading section ${i+1} of ${S.length}: ${h}…`;const b=$("#revSec .aicard span");if(b)b.textContent=REV.busy;
-  try{const r=await aiTask("review",{section:h,items:its.map(([n,q,a])=>({n,q,a}))});const ns=new Set(its.map(x=>x[0]));for(const f of (r.json&&r.json.findings)||[])if(f&&f.n&&f.issue&&ns.has(String(f.n))&&!out.some(o=>o.n===String(f.n)&&o.issue===f.issue))out.push({n:S2(f.n,20),level:["stop","fix","tip"].includes(f.level)?f.level:"fix",issue:S2(f.issue,300),fix:S2(f.fix,3000),sec:i})}
+  try{const r=await aiTask("review",{section:h,items:its.map(([n,q,a])=>({n,q,a}))});const ns=new Set(its.map(x=>x[0]));for(const f of (r.json&&r.json.findings)||[])if(f&&f.n&&f.issue&&ns.has(String(f.n))&&!out.some(o=>o.n===String(f.n)&&o.issue===f.issue))out.push({n:S2(f.n,20),level:["stop","fix","tip"].includes(f.level)?f.level:"fix",issue:S2(f.issue,300),fix:S2(f.fix,3000),sec:i,ah:hashOf((its.find(x=>x[0]===String(f.n))||[])[2]||"")})}
   catch(err){fails++;delete secs[h];if(err.code==="offline"||err.code==="rate_limited"){REV=null;const b2=$("#revSec .aicard span");d.aiReview=null;renderSubmit();const s3=$("#revSec .aicard span");if(s3)s3.textContent=aiErr(err);return}}}
  d.aiReview={at:TODAY(),findings:out,fails,secs,skipped};REV=null;save();renderSubmit()}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-rev]");if(!t)return;const [a,i]=t.dataset.rev.split(":");
@@ -2734,8 +2816,12 @@ let AI=null;
 /* answers the person typed or picked themselves (public-record fill-ins don't count) */
 function userAnswers(){const auto=new Set(d._auto||[]);let n=0;STEPS.forEach(st=>st.f.forEach(f=>{if(f.type==="rows"||f.ro&&d.mode==="new")return;if(has(d[f.id])&&!auto.has(f.id))n++}));
  n+=arr("team").filter(p=>p.name).length+arr("vend").filter(x=>x.org).length+arr("ex").filter(x=>x.month&&x.type).length;return n}
-window.APP={get d(){return d},pdfRead,pbcParse:(...a)=>pbcParse(...a),pbcFields:(...a)=>pbcFields(...a),userAnswers,planHTML,myUploads,checks,readiness,CN,CEM,CALERT,CTY,coAddr,AHCA,isPBC,esc,has,arr,ROLES,sops,save,answers,refresh,go};
+window.APP={get d(){return d},samePerson,pdfRead,pbcParse:(...a)=>pbcParse(...a),pbcFields:(...a)=>pbcFields(...a),userAnswers,planHTML,myUploads,checks,readiness,CN,CEM,CALERT,CTY,coAddr,AHCA,isPBC,esc,has,arr,ROLES,sops,save,answers,refresh,go};
 render();
+/* A plan with an address but blanks that public records could fill (roads, rail, flood zone…)
+   gets them once in the background, without touching anything already answered. */
+setTimeout(async()=>{try{if(isSample||!AI_ON||!val("addr")||!(val("city")||val("zip")))return;const K=["roadN","roadS","roadE","roadW","hwy","railFEC","railTri","zone","flood","epz","built","constr","livArea","fireAHJ","fireStn","police","hospital","parcel"];
+ if(!K.some(k=>!has(d[k]))||d._lkBlank===TODAY())return;d._lkBlank=TODAY();save();const got=await lookupBlanks();if(got.length){refresh();renderForm();const el=document.createElement("div");el.className="fixtoast on";el.setAttribute("role","status");el.innerHTML=`<b>✓ Filled ${got.length} more answer${got.length>1?"s":""} from public records</b>${esc([...new Set(got.map(k=>/^road/.test(k)?"major roads":/^rail|hwy/.test(k)?"rail and highways":(FLD[k].l||k).replace(/\s*\(.*$/,"")))].join(", "))}. They're marked in green on Details.`;document.body.appendChild(el);setTimeout(()=>el.remove(),7000)}}catch(e){}},2500);
 (async()=>{
   const use=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
   const s=await use("sample");if(s){AI=s;renderItems()}
@@ -2755,7 +2841,7 @@ const CN=()=>A.CN(),CEM=()=>A.CEM(),CALERT=()=>A.CALERT(),CTY=()=>A.CTY(),coAddr
 const D=()=>A.d;
 const esc=A.esc,has=A.has;
 const v=k=>has(D()[k])?String(D()[k]).trim():"";
-const n=k=>Number(D()[k])||0;
+const n=k=>k==="cooled"&&window.SDCALC?window.SDCALC.coolSq():Number(D()[k])||0;
 const $=s=>document.querySelector(s);
 const today=()=>new Date().toISOString().slice(0,10);
 const fd=s=>{if(!s)return "";const t=Date.parse(s);return isNaN(t)?String(s):new Date(t+43200000).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})};
@@ -2824,7 +2910,7 @@ G.sop={app:"Appendix C",title:"Standard operating procedures",why:"Each hazard i
 
 /* Mutual aid */
 const mutual=(i)=>({app:"Appendix D",title:`Mutual aid agreement ${i}`,why:"The county requires two current agreements with facilities of the same license type, naming this facility correctly.",
- spec:()=>[{k:"host",l:"Receiving facility name",def:()=>v(i===1?"host1":"host2")},{k:"haddr",l:"Receiving facility address",def:()=>v(i===1?"host1Addr":"host2Addr")},{k:"hlic",l:"Receiving facility AHCA license #"},{k:"hph",l:"Receiving facility 24-hour phone",def:()=>v(i===1?"host1Ph":"host2Ph")},{k:"hadm",l:"Receiving facility administrator"},
+ spec:()=>[{k:"host",l:"Receiving facility name",def:()=>v(i===1?"host1":"host2")},{k:"haddr",l:"Receiving facility address",def:()=>v(i===1?"host1Addr":"host2Addr")},{k:"hlic",l:"Receiving facility AHCA license #"},{k:"hph",l:"Receiving facility 24-hour phone",def:()=>v(i===1?"host1Ph":"host2Ph")},{k:"hadm",l:"Receiving facility administrator",def:()=>v(i===1?"host1Adm":"host2Adm")},
   {k:"cap",l:"Residents it can receive",type:"number",def:()=>n("beds")||6},{k:"staff",l:"Staff who travel with residents",type:"number",def:2},{k:"notice",l:"Advance notice before tropical-storm winds (hours)",type:"number",def:72},
   {k:"cost",l:"Costs",type:"select",o:["No charge to either facility","Sending facility reimburses reasonable costs"]},{k:"recip",l:"Reciprocal?",type:"select",o:["Yes","No"]},
   {k:"eff",l:"Effective date",type:"date",def:today}],
@@ -2852,7 +2938,7 @@ G.mutual1=mutual(1);G.mutual2=mutual(2);
 /* Transportation */
 G.transport={app:"Appendix D",title:"Transportation agreements",why:"Agreements must be renewed yearly and show each vehicle's capacity and storage.",multi:true,
  spec:()=>[{k:"eff",l:"Effective date",type:"date",def:today},{k:"resp",l:"Driver arrives within (hours of the call)",type:"number",def:2}],
- ready:()=>(ST("transport").list||[]).some(x=>x.owner),
+ ready:()=>(ST("transport").list||G.transport.rowsDef()).some(x=>x.owner),
  rowsSpec:[{k:"owner",l:"Vehicle owner / driver"},{k:"oaddr",l:"Owner home address"},{k:"oph",l:"Owner cell"},{k:"vy",l:"Year"},{k:"vm",l:"Make and model"},{k:"plate",l:"Tag #"},{k:"seats",l:"Residents it carries (besides driver)",type:"number"},{k:"wc",l:"Carries wheelchairs/walkers",type:"select",o:["Yes","No"]},{k:"store",l:"Storage",def:"Rear cargo area"},{k:"ins",l:"Auto insurer and policy expiration"}],
  rowsDef:()=>String(v("transName")||"").split(/,| and /).map(x=>x.trim()).filter(Boolean).map(nm=>{const p=team().find(t=>t.name===nm)||{};return {owner:nm,oaddr:p.home||"",oph:p.phone||"",vy:"",vm:"",plate:"",seats:"",wc:"No",store:"Rear cargo area",ins:""}}),
  render:s=>{const f=fac(),exp=plusYear(s.eff),L=(s.list||[]).filter(x=>x.owner);if(!L.length)return page(`${head("Appendix D","Transportation Agreement")}<p>Add at least one vehicle on the left.</p>`);
@@ -3165,7 +3251,7 @@ function fpNotes(s){
  const placed=P.rooms.reduce((a,r)=>a+(+r.res||0),0),beds_=n("beds");if(beds_&&placed!==beds_)add("fix",`Bedrooms hold ${placed} residents, but you're licensed for ${beds_}. Set residents on each bedroom (Layout tab).`);
  const ld=sumArea(P.rooms.filter(r=>["living","dining","family"].includes(r.t))),ldNeed=35*(beds_||6);if(ld<ldNeed)add("fix",`Living and dining space is ${ld} sq ft; Florida's ALF standard is 35 sq ft per resident (${ldNeed} sq ft for ${beds_||6}).`);
  const cool=sumArea(P.rooms.filter(r=>(s.maps.cool||[]).includes(r.id))),cn=reqCool();if(cn&&cool<cn)add("stop",`Protected (cooled) space is ${cool} sq ft; you need ${cn} sq ft (20 sq ft × ${window.SDCALC.planRes(n("beds"))} planned residents). Highlight more rooms on the Protected space map.`);
- if(n("cooled")!==cool&&cool)add("tip",`Your plan says ${n("cooled")||0} sq ft of cooled space; this floor plan measures ${cool} sq ft. Use the button on the Protected space map to update the plan.`);
+ if(n("cooled")!==cool&&cool&&!window.SDCALC.coolAll())add("tip",`Your plan says ${n("cooled")||0} sq ft of cooled space; this floor plan measures ${cool} sq ft. Use the button on the Protected space map to update the plan.`);
  if(D().receive==="Yes"&&!(s.maps.add||[]).length)add("fix","You receive evacuees, but no area is highlighted on the Additional Residents map.");
  if(!(s.maps.fam||[]).length)add("fix","Highlight where families of key staff shelter on the Family Sheltering map.");
  for(let i=0;i<P.rooms.length;i++)for(let j=i+1;j<P.rooms.length;j++){const a=P.rooms[i],b=P.rooms[j];const ox=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),oy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);if(ox>.6&&oy>.6)add("fix",`${a.name} and ${b.name} overlap. Drag one of them so the walls line up.`)}
@@ -3340,8 +3426,8 @@ function upPages(s){return Object.entries(FP).map(([k,f])=>`<div class="pg">${he
 /* uploading */
 const loadPDFJS=()=>new Promise((ok,no)=>{if(window.pdfjsLib)return ok(window.pdfjsLib);const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";sc.onload=()=>{if(!window.pdfjsLib)return no(new Error("pdf"));window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";ok(window.pdfjsLib)};sc.onerror=()=>no(new Error("The PDF reader couldn't load. Upload a picture (PNG or JPG) of the floor plan instead."));document.head.appendChild(sc)});
 const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error("That file isn't a picture or PDF we can read."));i.src=src});
-async function upLoadFile(f,s){let src;
- if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){const lib=await loadPDFJS(),doc=await lib.getDocument({data:await f.arrayBuffer()}).promise,pg=await doc.getPage(1),vp0=pg.getViewport({scale:1}),sc=Math.min(3,1800/Math.max(vp0.width,vp0.height)),vp=pg.getViewport({scale:sc}),c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;src=c.toDataURL("image/jpeg",.9)}
+async function upLoadFile(f,s,pageNo){let src;
+ if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){const lib=await loadPDFJS(),doc=await lib.getDocument({data:await f.arrayBuffer()}).promise,pg=await doc.getPage(Math.min(doc.numPages,pageNo||1)),vp0=pg.getViewport({scale:1}),sc=Math.min(3,1800/Math.max(vp0.width,vp0.height)),vp=pg.getViewport({scale:sc}),c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;src=c.toDataURL("image/jpeg",.9)}
  else src=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(new Error("Couldn't read that file."));r.readAsDataURL(f)});
  const im=await loadImg(src),sc=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
  s.img=c.toDataURL("image/jpeg",.88);s.iw=c.width;s.ih=c.height;s.up={pins:[],hall:[],areas:{cool:[],add:[],fam:[]}};s.vec=null;s.base="img";s.q=quality(x,c.width,c.height);UP.hist=[];UP.hallCur=null;UP.tab="plan";UP.tool="exit"}
@@ -3550,6 +3636,31 @@ UP.paint=(s,draft)=>{if(UP.tab==="plan"&&s.base==="vec"&&s.vec)return VE.paint(s
 UP.pt=(e,s)=>{const sv=UP.body.querySelector("#upSvg svg"),r=sv.getBoundingClientRect();return [clamp((e.clientX-r.left)/r.width*s.iw,0,s.iw),clamp((e.clientY-r.top)/r.height*s.ih,0,s.ih)]};
 UP.hit=(s,p)=>{const U=UP.S(s),u=Math.max(s.iw,s.ih)/100;let best=null;U.pins.forEach((q,i)=>{const d2=Math.hypot(q.x-p[0],q.y-p[1]);if(d2<u*4&&(!best||d2<best.d))best={d:d2,i}});return best};
 UP.after=s=>{const d2=D(),V=UP.vec(s);if(UP.ready(s))d2.maps="Yes";if(V){const sq=areaSqft(s,"cool");if(sq&&(!has(d2.cooled)||d2._coolAuto)){d2.cooled=sq;d2._coolAuto=true}}A.save();UP.render(UP.body,s)};
+/* Bring a floor plan file in from last year's plan: load it, then redraw it as rooms and walls
+   (the same Polish step as the button). The person can then fix anything on Floor plan. */
+window.SDFLOOR={has:()=>{const s=ST("floor");return !!(s.img||s.plan||(s.vec&&s.vec.rooms&&s.vec.rooms.length))},
+ load:async(f,say,o)=>{say=say||(()=>{});o=o||{};const s=ST("floor");s.mode="upload";say("Reading the floor plan…");
+  /* several pages (route maps with pen marks, highlighted areas): use the one with the least colored ink */
+  let page=o.page||1;if(!o.page&&/pdf/i.test(f.type+f.name)){try{const lib=await loadPDFJS(),doc=await lib.getDocument({data:await f.arrayBuffer()}).promise;if(doc.numPages>1){let best=1e9;for(let i=1;i<=Math.min(doc.numPages,6);i++){const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:300/Math.max(v0.width,v0.height)}),c=document.createElement("canvas");c.width=v.width;c.height=v.height;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;const px=x.getImageData(0,0,c.width,c.height).data;let ink=0,dark=0;for(let j=0;j<px.length;j+=4){const mx=Math.max(px[j],px[j+1],px[j+2]),mn=Math.min(px[j],px[j+1],px[j+2]);if(mx-mn>60)ink++;else if(mx<140)dark++}const sc=dark<200?1e9:ink/(dark+1);if(sc<best){best=sc;page=i}}}}catch(e){}}
+  await upLoadFile(f,s,page);s.srcPage=page;if(o.clean===true){try{const r=await cleanScan(s,{ink:true});if(r&&r.src){s.orig=s.img;s.img=r.src}}catch(e){}}A.save();let rooms=0,doors=0,exits=0;
+  try{const V=await Promise.race([polishPlan(s,say),new Promise((_,no)=>setTimeout(()=>no(new Error("slow")),60000))]);
+   if(V&&V.rooms&&V.rooms.length){const f2=V.found||{};delete V.pinsUsed;delete V.found;s.vec=V;s.base="vec";V.under=false;const U=UP.S(s);U.pins=U.pins.filter(p=>!(p.t==="room"&&V.rooms.some(q=>G2.inside([p.x,p.y],q.pts))));U.hall=[];rooms=V.rooms.length;doors=f2.doors||0;exits=(V.doors||[]).filter(q=>q.ext).length}}catch(e){}
+  /* room names: the plan's own printed labels when the PDF has them, else AI reads the picture */
+  let named=0;if(s.vec){try{if(/pdf/i.test(f.type+f.name))named=await pdfRoomNames(f,page,s,s.vec)}catch(e){}
+   if(s.vec.rooms.some(q=>/^Room \d+$/.test(q.name))){say("Reading room names…");try{named+=await Promise.race([aiNames(s,s.vec),new Promise(r=>setTimeout(()=>r(0),25000))])}catch(e){}}}
+  const sq=s.vec?areaSqft(s,"cool"):0;const d2=D();if(sq&&(!has(d2.cooled)||d2._coolAuto)){d2.cooled=sq;d2._coolAuto=true}
+  A.save();return {rooms,doors,exits,named}}};
+const ROOMW=/^(bed ?room|bdrm|bath(room)?|kitchen|living|dining|laundry|garage|closet|family|master|office|storage|utility|porch|lanai|foyer|entry|hall(way)?|den|great|room|pantry|mech(anical)?|activity|activities|med(ication)?|nurse|staff|lounge|sun|florida|patio|shower|toilet|wc|powder|common|day|tv|game|break|#?\d{1,2}|#)$/i;
+async function pdfRoomNames(f,page,s,V){const lib=await loadPDFJS(),doc=await lib.getDocument({data:await f.arrayBuffer()}).promise,pg=await doc.getPage(Math.min(doc.numPages,page||1)),v1=pg.getViewport({scale:1}),k=s.iw/v1.width,tc=await pg.getTextContent();
+ const words=[];for(const it of tc.items){const t=String(it.str||"").trim();if(!t)continue;const [x,y]=v1.convertToViewportPoint(it.transform[4]+(it.width||0)/2,it.transform[5]);for(const w of t.split(/\s+/))words.push({w,x:x*k,y:y*k})}
+ let n=0;for(const q of V.rooms){if(!/^Room \d+$/.test(q.name))continue;const ins=words.filter(o=>G2.inside([o.x,o.y],q.pts));if(!ins.length)continue;
+  /* keep only short room words: notes printed on the plan ("Fire alarm audibility…") are dropped */
+  const lines=[];for(const o of ins.sort((a,b)=>a.y-b.y||a.x-b.x)){let L=lines.find(l=>Math.abs(l.y-o.y)<V.ppf*1.2);if(!L){L={y:o.y,w:[]};lines.push(L)}L.w.push(o)}
+  const good=lines.map(l=>l.w.sort((a,b)=>a.x-b.x).map(o=>o.w)).filter(ws=>ws.length<=3&&ws.every(w=>ROOMW.test(w))).map(ws=>ws.join(" "));
+  const names=[];for(const g of good){const last=names[names.length-1];if(/^#?\d+$/.test(g)&&names.length)names[names.length-1]+=" "+g;else if(last&&/^(master|family|laundry|living|dining|guest|staff|great|sun|florida|common|activity|powder|med(ication)?|utility|storage|game|tv|break)$/i.test(last)&&/^(bath(room)?|bed ?room|room|closet|area|lounge|office)$/i.test(g))names[names.length-1]+=" "+g;else if(!/^#?\d+$/.test(g)&&!names.includes(g))names.push(g)}
+  const nm=names.map(x=>x.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()).replace(/ #?(\d+)/," $1").replace(/^Bed ?Room/,"Bedroom")).filter(x=>!/^(Room|#)$/.test(x));
+  if(nm.length){q.name=nm.slice(0,3).join(" / ").slice(0,40);n++}}
+ return n}
 function bindUpload(el){
  el.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t||!UP.body||!el.contains(UP.body))return;const s=FV.S();
   const toPlan=()=>{if(innerWidth<961){const sv=UP.body.querySelector("#upSvg");sv&&sv.scrollIntoView({block:"center",behavior:"smooth"})}};
@@ -4930,6 +5041,13 @@ const ORDER=[["Cover letter",["cover"]],["Appendix B · People",["org"]],["Appen
 const fname=id=>{const s=fac().short;const m={cover:"Cover Letter",org:"B - Org Chart",sop:"C - SOPs",mutual1:"D - Mutual Aid 1",mutual2:"D - Mutual Aid 2",transport:"D - Transport Agreements",vendor:"D - Vendor Agreement",locmap:"E - Location Map",route1:"E - Routes to Host 1",route2:"E - Routes to Host 2",floor:"E F G - Floor Plan Maps",eecp:"G - EECP",log:"H - Emergency Log",train:"H - Training and Exercise Records",proof:"H - Proof of Registration"};return `${s} - ${m[id]} - ${year}`};
 let FILT="all";
 const allIds=()=>ORDER.flatMap(o=>o[1]);
+/* A document is ready only when its own rule passes AND every detail it prints is filled in:
+   a blank line on the page means the person still has something to enter. */
+const docVal=(id,f)=>{const s=ST(id);return s[f.k]!==undefined?s[f.k]:(typeof f.def==="function"?f.def():(f.def??""))};
+const gapsOf=id=>{const x=G[id];if(!x||!x.spec)return [];try{const out=x.spec().filter(f=>!f.opt&&f.type!=="select"&&f.type!=="check"&&!/optional|^For '/i.test(f.l)&&!has(docVal(id,f))).map(f=>f.l);
+ if(x.rowsSpec){const rows=ST(id).list||x.rowsDef();for(const r of rows)for(const c of x.rowsSpec)if(c.type!=="select"&&!c.def&&!/optional/i.test(c.l)&&!has(r[c.k]))out.push(`${c.l}${rows.length>1&&r.owner?` (${r.owner})`:""}`)}
+ return out}catch(e){return []}};
+for(const id of Object.keys(G)){const x=G[id];if(x.__w)continue;const base=x.ready;x.ruleOK=()=>{try{return !!base()}catch(e){return false}};x.gaps=()=>gapsOf(id);x.ready=()=>x.ruleOK()&&!x.gaps().length;x.__w=1}
 function stats(){const done=D().attDone||{},ids=allIds();return {total:ids.length,ready:ids.filter(id=>G[id].ready()).length,up:ids.filter(id=>done[id]).length}}
 function items(){const done=D().attDone||{};return allIds().map(id=>({id,file:fname(id),ready:G[id].ready(),up:!!done[id]}))}
 const DKIND={cover:"letter",org:"chart",sop:"text",mutual1:"agree",mutual2:"agree",transport:"agree",vendor:"agree",locmap:"map",route1:"route",route2:"route",floor:"plan",log:"table",train:"table",proof:"shot"};
@@ -4957,7 +5075,7 @@ function list(){const box=$("#att");if(!box)return;const done=D().attDone||{},st
    <span class="dpage">${pageArt(DKIND[id])}<span class="dapp">${esc(appOf(id).replace("Appendix ",""))==="Cover letter"?"":esc(appOf(id).replace("Appendix ",""))}</span>${u||r?`<span class="dok" aria-hidden="true">${u?"Uploaded":"Ready"}</span>`:""}</span>
    <span class="dt">${esc(x.title)}</span><span class="dm">${esc(appOf(id))}</span></button>`};
  const N=need.filter(keep),R=rdy.filter(keep);
- box.innerHTML=(N.length?`<section class="dsec"><h2>Needs your input</h2><div class="dlist">${N.map(id=>{const x=G[id];return `<button type="button" class="drow" data-open="${id}"><span class="dmini">${pageArt(DKIND[id])}</span><span class="rt"><b>${esc(x.title)}</b><small>${esc(appOf(id))} · ${esc(x.why)}</small></span><span class="dgo">Fill in</span></button>`}).join("")}</div></section>`:"")
+ box.innerHTML=(N.length?`<section class="dsec"><h2>Needs your input</h2><div class="dlist">${N.map(id=>{const x=G[id],gp=x.ruleOK()?x.gaps():[];return `<button type="button" class="drow" data-open="${id}"><span class="dmini">${pageArt(DKIND[id])}</span><span class="rt"><b>${esc(x.title)}</b><small>${gp.length?`<span class="need">Still blank: ${esc(gp.slice(0,4).join(", ")+(gp.length>4?` and ${gp.length-4} more`:""))}</span>`:`${esc(appOf(id))} · ${esc(x.why)}`}</small></span><span class="dgo">${gp.length?`${gp.length} to fill in`:"Fill in"}</span></button>`}).join("")}</div></section>`:"")
   +(R.length?`<section class="dsec"><h2>${FILT==="up"?"Uploaded":"Ready"}</h2><div class="dgrid">${R.map(card).join("")}</div></section>`:"")
   +(FILT==="all"?`<section class="dsec"><h2>Plans you attach</h2><div class="dlist">
    <button type="button" class="drow" data-nav="plan" data-step="6"><span class="dmini dash" aria-hidden="true">+</span><span class="rt"><b>Fire safety plan</b><small>Appendix F · A separate plan approved by your fire authority. Attach it with its approval letter.</small></span><span class="dgo">Details</span></button>
@@ -5072,7 +5190,7 @@ async function bundle(win,mine){const msg=t=>{try{const el=win.document.getEleme
  win.document.open();win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(nm)}</title><style>${css}</style></head><body><div class="bar"><span>Choose “Save as PDF” as the printer to get one file.</span><button onclick="print()">Print or save as PDF</button></div><div class="wrap">${cover}${parts.join("")}</div><script>Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>setTimeout(()=>print(),500))<\/script></body></html>`);win.document.close();
  return {parts:toc.length,missing}}
 
-window.ATT={list,WS,stats,items,pdf,isMap,floorReady:()=>G.floor.ready(),floorView,autoRoutes,bundle,FILES,title:id=>G[id]&&G[id].title,app:id=>G[id]&&G[id].app};setTimeout(()=>autoRoutes(),1500);list();
+window.ATT={setRows:(id,rows)=>{const s=ST(id),x=G[id];const L=s.list||(x&&x.rowsDef?x.rowsDef():[]);for(const r of rows){const ex=L.find(q=>q.owner&&r.owner&&A.samePerson(q.owner,r.owner));if(ex){for(const [k,v2] of Object.entries(r))if(has(v2)&&!has(ex[k]))ex[k]=v2}else L.push(r)}s.list=L;A.save()},gaps:()=>Object.fromEntries(allIds().map(id=>[id,[G[id].ruleOK(),G[id].gaps()]])),list,WS,stats,items,pdf,isMap,floorReady:()=>G.floor.ready(),floorView,autoRoutes,bundle,FILES,title:id=>G[id]&&G[id].title,app:id=>G[id]&&G[id].app};setTimeout(()=>autoRoutes(),1500);list();
 A.go((location.hash||"").slice(1)||"home",true);
 }
 
