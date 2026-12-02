@@ -43,8 +43,22 @@ async function stopByToken(tok) {
   r.on = false; r.stoppedAt = new Date().toISOString(); await kv("SET", ukey(email), JSON.stringify(r)); return r;
 }
 /* Resend signs webhooks with Svix: HMAC-SHA256 of "id.timestamp.body" with the base64 secret after "whsec_" */
-function svixOK(req, raw) {
-  const secret = env("RESEND_WEBHOOK_SECRET"); if (!secret) return false;
+/* The webhook is registered with Resend from this server using the existing API key, so its
+   signing secret never has to be copied by hand: it's kept in storage (or RESEND_WEBHOOK_SECRET). */
+const HOOK_URL = () => `${SITE}/api/remind/?hook=resend`;
+async function hookSecret() { return env("RESEND_WEBHOOK_SECRET") || (await kv("GET", "r2:whsec")) || "" }
+async function hookSetup() {
+  const H = { authorization: `Bearer ${env("RESEND_API_KEY")}`, "content-type": "application/json" };
+  const list = await fetch("https://api.resend.com/webhooks", { headers: H }); const lj = await list.json().catch(() => ({}));
+  if (!list.ok) return { ok: false, step: "list", status: list.status, error: (lj && (lj.message || lj.name)) || "" };
+  let w = (lj.data || []).find(x => x.endpoint === HOOK_URL());
+  if (w && !w.signing_secret) { const g = await fetch("https://api.resend.com/webhooks/" + w.id, { headers: H }); const gj = await g.json().catch(() => ({})); if (g.ok) w = { ...w, ...gj } }
+  if (!w) { const c = await fetch("https://api.resend.com/webhooks", { method: "POST", headers: H, body: JSON.stringify({ endpoint: HOOK_URL(), events: ["email.bounced", "email.complained"] }) }); const cj = await c.json().catch(() => ({})); if (!c.ok) return { ok: false, step: "create", status: c.status, error: (cj && (cj.message || cj.name)) || "" }; w = cj }
+  if (!w.signing_secret) return { ok: false, step: "secret" };
+  await kv("SET", "r2:whsec", w.signing_secret); return { ok: true, id: w.id, endpoint: HOOK_URL(), events: w.events || ["email.bounced", "email.complained"] };
+}
+function svixOK(req, raw, secret) {
+  if (!secret) return false;
   const id = req.headers["svix-id"], ts = req.headers["svix-timestamp"], sig = String(req.headers["svix-signature"] || "");
   if (!id || !ts || Math.abs(Date.now() / 1000 - Number(ts)) > 600) return false;
   const key = Buffer.from(secret.replace(/^whsec_/, ""), "base64"), mac = crypto.createHmac("sha256", key).update(`${id}.${ts}.${raw}`).digest("base64");
@@ -87,7 +101,7 @@ export default async function handler(req, res) {
   /* ---------- Resend webhook ---------- */
   if (q.hook === "resend") {
     if (req.method !== "POST") return res.status(405).end();
-    const raw = await readRaw(req); if (!svixOK(req, raw)) return res.status(401).json({ error: "bad signature" });
+    const raw = await readRaw(req); if (!svixOK(req, raw, await hookSecret())) return res.status(401).json({ error: "bad signature" });
     let ev = {}; try { ev = JSON.parse(raw) } catch (e) {}
     const t = String(ev.type || ""), to = [].concat((ev.data && ev.data.to) || []).map(normEmail);
     const hard = t === "email.bounced" && !/soft|transient|temporary/i.test(JSON.stringify((ev.data && ev.data.bounce) || ""));
@@ -107,6 +121,11 @@ export default async function handler(req, res) {
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0] || "x";
   if (limited("r:" + ip, 120, 3600e3)) return res.status(429).json({ error: "Too many requests. Try again later." });
 
+  if (a === "hooksetup") { /* idempotent: finds or creates this site's own bounce/complaint webhook */
+    const n = await kv("INCR", "r2:hookn"); if (n === 1) await kv("EXPIRE", "r2:hookn", 3600); if (n > 5) return res.status(429).json({ error: "Try again later." });
+    try { return res.status(200).json(await hookSetup()) } catch (e) { return res.status(502).json({ ok: false, error: String(e.message || e).slice(0, 160) }) }
+  }
+  if (a === "status") return res.status(200).json({ webhook: !!(await hookSecret()), postal: !!POSTAL(), testMode: TEST_MODE(), replyTo: REPLY_TO(), beta: BETA() });
   if (a === "test") { /* only ever to the owner's test address */
     const n = await kv("INCR", "r2:testn"); if (n === 1) await kv("EXPIRE", "r2:testn", 3600);
     if (n > 3) return res.status(429).json({ error: "Test emails were already sent this hour." });
