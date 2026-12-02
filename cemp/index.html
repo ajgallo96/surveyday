@@ -601,6 +601,9 @@ details.more{margin-top:40px}details.more summary{font-weight:500;font-size:14.5
 .asksug{display:grid;gap:6px}.asksug button{all:unset;cursor:pointer;background:var(--page);border-radius:12px;padding:9px 12px;font-size:14px}.asksug button:hover{background:var(--fill)}
 #askForm{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid var(--line)}#askForm textarea{flex:1;min-height:40px;resize:none;font-size:15px;padding:9px 11px}
 .askp[hidden]{display:none!important}
+/* number boxes: no spinner arrows, and the mouse wheel scrolls the page instead of changing the value */
+input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+
 /* accounts */
 .acbtn{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:999px;max-width:240px}.acbtn:hover{background:var(--fill)}.acbtn:focus-visible{outline:2px solid var(--g)}
 .acav{width:28px;height:28px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:600;font-size:13px;flex:none}
@@ -4269,5 +4272,10 @@ window.SDA={state:S,sync,open};
 })();
 </script>
 
+<script>
+/* A focused number box changes its value when the mouse wheel moves over it. Let go of the box instead so the page scrolls and the value stays put. */
+document.addEventListener("wheel",e=>{const t=e.target;if(t&&t.tagName==="INPUT"&&t.type==="number"&&document.activeElement===t)t.blur()},{passive:true,capture:true});
+document.addEventListener("keydown",e=>{const t=e.target;if(t&&t.tagName==="INPUT"&&t.type==="number"&&(e.key==="ArrowUp"||e.key==="ArrowDown")&&!t.dataset.arrows)e.preventDefault()},true);
+</script>
 </body>
 </html>
