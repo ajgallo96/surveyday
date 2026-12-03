@@ -18,6 +18,7 @@ export async function runReminders({ only, today } = {}) {
     const types = new Set(r.types || []), su = remStopUrl(r.tok);
     for (const f of Object.values(r.facilities || {})) for (const it of f.items || []) {
       if (!types.has(it.type) || !TYPES[it.type]) continue;
+      if (it.type !== "drills" && !it.doc) continue; /* no attached document, no expiration email */
       const left = daysBetween(it.due, today); if (left < 0) continue;
       const sn = (r.snooze || {})[f.key + "|" + it.id]; if (sn && sn >= today) continue;
       /* the latest stage that's due by today; earlier missed stages aren't sent on top of it */

@@ -31,8 +31,9 @@ export { stopUrl as remStopUrl };
 function cleanFacility(f) {
   if (!f || typeof f !== "object") return null;
   const key = clean(f.key, 40).replace(/[^\w-]/g, ""); if (!key) return null;
-  const items = (Array.isArray(f.items) ? f.items : []).slice(0, 60).map(x => ({ id: clean(x && x.id, 40).replace(/[^\w:.-]/g, ""), type: String(x && x.type), label: clean(x && x.label, 120), due: String(x && x.due) }))
-    .filter(x => x.id && TYPES[x.type] && x.type !== "summary" && x.label && okDate(x.due));
+  const items = (Array.isArray(f.items) ? f.items : []).slice(0, 60).map(x => ({ id: clean(x && x.id, 40).replace(/[^\w:.-]/g, ""), type: String(x && x.type), label: clean(x && x.label, 120), due: String(x && x.due), doc: !!(x && x.doc) }))
+    /* documents that expire are only reminded when the document itself is attached in the plan */
+    .filter(x => x.id && TYPES[x.type] && x.type !== "summary" && x.label && okDate(x.due) && (x.type === "drills" || x.doc));
   return { key, name: clean(f.name, 120) || "Your facility", county: clean(f.county, 40), items, updated: new Date().toISOString() };
 }
 const pub = r => r ? { on: !!r.on, email: r.email, pending: r.pending ? r.pending.email : "", types: r.types || [], consent: r.consent || null, facilities: Object.values(r.facilities || {}).map(f => ({ key: f.key, name: f.name, items: f.items })), snooze: r.snooze || {}, bounced: r.bounced || null, stoppedAt: r.stoppedAt || null } : { on: false, types: [], facilities: [], snooze: {} };
@@ -186,7 +187,7 @@ async function tokenFor(email) { const owner = (await kv("GET", "r2:addr:" + nor
 function sample() {
   const t = new Date(), iso = n => new Date(t.getTime() + n * 864e5).toISOString().slice(0, 10);
   return { fac: "Amazing Grace Assisted Living Home I", county: "Palm Beach", items: [
-    { id: "vend:beeline", type: "agreements", label: "Beeline Distributors fuel agreement", due: iso(90) },
+    { id: "vend:beeline", type: "agreements", label: "Beeline Distributors fuel agreement", due: iso(90), doc: true },
     { id: "fire", type: "fire", label: "Fire safety plan approval letter", due: iso(60) },
     { id: "eecp", type: "eecp", label: "EECP approval check", due: iso(30) },
     { id: "license", type: "license", label: "AHCA license", due: iso(60) },

@@ -558,7 +558,7 @@ details.more{margin-top:40px}details.more summary{font-weight:500;font-size:14.5
 .droptip{position:fixed;z-index:9999;max-width:280px;padding:9px 13px;border-radius:10px;background:#1d2430;color:#fff;font-size:14px;line-height:1.35;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
 .droptip.on{opacity:1;transform:none}
 .rrow,.rnw{display:grid;grid-template-columns:minmax(0,1.6fr) auto minmax(150px,1fr) auto;gap:10px 16px;align-items:center;padding:14px 18px;border-top:1px solid var(--line)}
-.rrow:first-child,.rnw:first-of-type{border-top:0}.rnw{grid-template-columns:1fr}
+.rrow:first-child,.rnw:first-of-type{border-top:0}.rdoc{grid-column:1/-1;font-size:13px;margin-top:-4px}.rdoc .link{cursor:pointer}.rnw{grid-template-columns:1fr}
 .rmain b{display:block;font-weight:600}.rmain small{display:block;color:var(--mut,#64748b);font-size:13px;margin-top:2px}
 .rdate{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mut,#64748b)}.rdate input,.rdate select{font:inherit;font-size:14.5px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:inherit}
 .rdue{display:flex;flex-direction:column;gap:1px;font-size:14px}.rdue small{color:var(--mut,#64748b);font-size:12.5px}
@@ -2033,6 +2033,12 @@ function radarItems(){const out=[],src=d._src||{},ok=d.radarOK||{};
  add({id:"hfrs",type:"info",label:"HFRS registration",what:"HFRS registration",dl:"Registered",date:val("hfrsDate"),due:"",rule:"For your records",src:src.hfrsDate,set:v=>{d.hfrsDate=v}});
  add({id:"alertreg",type:"info",label:`${CALERT()} registration`,what:`${CALERT()} registration`,dl:"Registered",date:val("alertDate"),due:"",rule:"For your records",src:src.alertDate,set:v=>{d.alertDate=v}});
  return out}
+/* Expiration reminders only for dates backed by an attached document (an agreement, letter or license
+   that was imported or added). A date typed in without its document gets no reminder. Drills and
+   training are schedules, not documents, so they don't need one. */
+const DOCTYPES=new Set(["agreements","fire","eecp","license","cemp"]);
+const hasDoc=x=>!!(x&&x.src&&x.src.doc);
+const remindable=x=>x.ok&&x.due&&x.type!=="info"&&(!DOCTYPES.has(x.type)||hasDoc(x));
 const startBy=it=>it.due&&RSTAGES[it.type]?addDs(it.due,-Math.max(...RSTAGES[it.type])):"";
 const statusOf=it=>{if(!it.due)return "none";const t=todayISO(),left=dayDiff(it.due,t);if(left<0)return "late";const sb=startBy(it);return sb&&t>=sb?"now":"ok"};
 /* the next review: the planned submit date, else the CEMP anniversary */
@@ -2044,6 +2050,7 @@ function datesHTML(){const L=radarItems(),t=todayISO(),need=L.filter(x=>!x.ok&&x
  const row=x=>{const st=statusOf(x);return `<div class="rrow${x.ok?" rok":""}" data-rid="${esc(x.id)}"><div class="rmain"><b>${esc(x.what)}</b><small>${esc(x.date?srcText(x.src):"Not entered yet")}${x.rule?` · ${esc(x.rule)}`:""}</small></div>
   <label class="rdate"><span>${esc(x.dl)}</span>${x.month?`<select data-rset="${esc(x.id)}" disabled><option>${esc(x.date)}</option></select>`:`<input type="date" data-rset="${esc(x.id)}" value="${esc(x.date||"")}">`}</label>
   <div class="rdue">${x.due?`<span class="rst ${st}">${st==="late"?"Expired":st==="now"?"Start now":"Due"}</span><b>${esc(fdate(x.due))}</b>${startBy(x)&&st!=="late"?`<small>Start by ${esc(fdate(startBy(x)))}</small>`:""}`:x.type==="info"?"":`<small class="need">Enter the date</small>`}</div>
+  ${DOCTYPES.has(x.type)?`<div class="rdoc">${hasDoc(x)?`<span class="good">Document attached</span>`:`<span class="muted">No document attached, so no email reminder</span> <label class="link">Attach it<input type="file" accept=".pdf,image/*" data-rattach="${esc(x.id)}" hidden></label>`}</div>`:""}
   <div class="ract">${x.type==="info"?(x.date?`<span class="good">Saved</span>`:""):x.ok?`<span class="good">✓ Confirmed</span><button type="button" class="link" data-runok="${esc(x.id)}">Change</button>`:`<button type="button" class="btn sm" data-rok="${esc(x.id)}" ${x.date?"":"disabled"}>Confirm</button>`}</div></div>`};
  const nr=nextReview(),renew=L.filter(x=>x.type==="agreements"&&x.due&&x.due<=addDs(nr,60));
  return `<div class="vhead"><p class="eyebrow">Year-round</p><h1>Your dates</h1><p class="lead">Every expiration we found in your plan and documents, with where it came from. Confirm each one; only confirmed dates go on the timeline, in the calendar file and in reminders. Surveyday never contacts anyone for you.</p></div>
@@ -2083,14 +2090,14 @@ function openDraft(x){const c=(d.renewDec||{})[x.id]||{},docId=x.agr,A2=window.A
 /* ---- Part C: opt-in reminders (off by default; signed-in only) ---- */
 const facKey=()=>{const p=window.SDACCT&&window.SDACCT.projId&&window.SDACCT.projId();if(p)return "p"+p;if(!d._fk){d._fk="l"+Math.random().toString(36).slice(2,12);save()}return d._fk};
 function remCardHTML(done){const acc=window.SDACC,R=RD.rem,meta=RD.meta||{};
- const types=["agreements","fire","eecp","license","cemp","drills","summary"],cnt=k=>done.filter(x=>x.type===k).length;
+ const types=["agreements","fire","eecp","license","cemp","drills","summary"],cnt=k=>done.filter(x=>x.type===k&&remindable(x)).length;
  const beta=`<p class="muted" style="font-size:13.5px;margin:10px 0 0">Free during beta. Later, reminders will be part of paid plans. We'll tell you before anything changes, and nothing will be charged without your agreement.</p>`;
  let body;
  if(!done.length)body=`<p class="muted" style="margin:0">Confirm at least one date above, then you can choose to get email reminders before it.</p>`;
  else if(!acc)body=`<p style="margin:0 0 10px">Email reminders are for signed-in accounts. They're off unless you turn them on.</p><button type="button" class="btn sm" data-acct="signin">Sign in to set up reminders</button>`;
  else if(!R)body=`<p class="muted" style="margin:0">${RD.busy?"Loading your reminder settings…":esc(RD.remMsg||"Loading…")}</p>`;
  else if(!R.on)body=`${R.stoppedAt&&!R.bounced?`<p class="muted" style="margin:0 0 10px">Reminders were stopped on ${esc(fdate(new Date(R.stoppedAt).toLocaleDateString("en-CA")))}. Nothing is being emailed. You can turn them back on below.</p>`:""}${R.bounced?`<p class="bad" style="margin:0 0 10px">Reminders stopped: emails to ${esc(R.bounced.email||R.email)} ${esc(R.bounced.reason)}. Check the address below before turning them back on.</p>`:""}
-  <p style="margin:0 0 6px">We'll email <b>${esc(R.email||acc.email)}</b> before the dates you confirmed. Usually one to three emails per date, weeks ahead (90 days before agreements end, 60 and 30 before the fire approval, 75, 30 and 14 before the CEMP renewal, the first of a drill's month). Check what you want:</p>
+  <p style="margin:0 0 6px">We'll email <b>${esc(R.email||acc.email)}</b> before the dates you confirmed. Agreements, letters, the license and the CEMP renewal are only reminded when their document is attached; drills and training don't need one. Usually one to three emails per date, weeks ahead (90 days before agreements end, 60 and 30 before the fire approval, 75, 30 and 14 before the CEMP renewal, the first of a drill's month). Check what you want:</p>
   <div class="rtypes">${types.map(k=>`<label class="remck"><input type="checkbox" data-rtype="${k}"> ${esc((meta.types||{})[k]||k)}${k!=="summary"?` <span class="muted">(${cnt(k)} confirmed)</span>`:""}</label>`).join("")}</div>
   <p class="small" style="margin:10px 0 0">Reminders are a convenience. You're responsible for your deadlines. They never sign you up for news; that's a separate setting in your account.</p>
   <div class="uprow" style="margin-top:12px"><button type="button" class="btn sm" id="rdOn" disabled>Turn on reminders</button></div>${beta}`;
@@ -2103,7 +2110,7 @@ function remCardHTML(done){const acc=window.SDACC,R=RD.rem,meta=RD.meta||{};
 function dashHTML(){const L=(RD.list||[]).map(p=>({p,next:((p.info&&p.info.dates)||[]).slice().sort((a,b)=>a.due.localeCompare(b.due))})).sort((a,b)=>((a.next[0]||{}).due||"9").localeCompare((b.next[0]||{}).due||"9"));
  return `<section class="sec"><div class="sechead"><h2>All your facilities</h2><span class="muted">sorted by what expires next</span></div><div class="list">${L.map(({p,next})=>`<div class="rrow"><div class="rmain"><b>${esc(p.name||"Facility")}</b><small>${esc((p.info&&p.info.addr)||"")}</small></div><div class="rdue">${next[0]?`<span class="rst ${dayDiff(next[0].due,todayISO())<0?"late":dayDiff(next[0].due,todayISO())<90?"now":"ok"}">Next</span><b>${esc(next[0].label)}</b><small>${esc(fdate(next[0].due))}${next.length>1?` · then ${esc(next[1].label)}, ${esc(fdate(next[1].due))}`:""}</small>`:`<small class="muted">No confirmed dates yet</small>`}</div></div>`).join("")}</div></section>`}
 async function remApi(body){const r=await fetch("/api/remind/",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json","x-surveyday":"1"},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,j}}
-const remFacility=()=>({key:facKey(),name:val("name")||"Your facility",county:d.county||"",items:radarItems().filter(x=>x.ok&&x.due&&x.type!=="info"&&x.due>=todayISO()&&((d.renewDec||{})[x.id]||{}).dec!=="drop").map(x=>({id:x.id,type:x.type,label:x.label,due:x.due}))});
+const remFacility=()=>({key:facKey(),name:val("name")||"Your facility",county:d.county||"",items:radarItems().filter(x=>remindable(x)&&x.due>=todayISO()&&((d.renewDec||{})[x.id]||{}).dec!=="drop").map(x=>({id:x.id,type:x.type,label:x.label,due:x.due,doc:hasDoc(x)}))});
 async function remLoad(){if(!window.SDACC){RD.rem=null;return}RD.busy=true;try{const r=await remApi({action:"get"});if(r.ok){RD.rem=r.j.rem;RD.meta=r.j}else RD.remMsg=r.status===503?"Email reminders aren't switched on on this site yet. Use the calendar file for now.":r.j.error||"Couldn't load reminder settings."}catch(e){RD.remMsg="Couldn't reach Surveyday."}RD.busy=false;
  try{if(window.SDACCT&&window.SDACCT.list)RD.list=await window.SDACCT.list()}catch(e){}datesPaint()}
 let RSYNC=0;function remSyncSoon(){if(!RD.rem||!RD.rem.on)return;clearTimeout(RSYNC);RSYNC=setTimeout(async()=>{try{const r=await remApi({action:"sync",facility:remFacility()});if(r.ok)RD.rem=r.j.rem}catch(e){}},4000)}
@@ -2126,6 +2133,10 @@ document.addEventListener("change",async e=>{const t=e.target;if(!t.closest||!t.
   const nx=itemById(/^host[12]$/.test(id)||id==="trans"?id:x&&x.vi!==undefined?"vend:"+normN(arr("vend")[x.vi].org).replace(/\s+/g,"-").slice(0,30):id);if(nx){d.radarOK=d.radarOK||{};d.radarOK[nx.id]=nx.date}
   d._src=d._src||{};d._src[/^host/.test(id)?id+"Date":id==="trans"?"transDate":"x"]={doc:f.name,page:1};if(x&&x.vi!==undefined)arr("vend")[x.vi].src={doc:f.name,page:1};
   delete d.renewDec[id];save();refresh();RD.msg=`Filed ${f.name}. The new dates are confirmed and the reviewer check is updated.`;datesPaint();remSyncSoon();return}
+ if(t.dataset.rattach){const x=itemById(t.dataset.rattach),f=t.files&&t.files[0];if(!x||!f)return;const slot={fire:"x_fire",eecp:"x_eecp",license:"x_lic"}[x.type]||"x_prev";try{await window.ATT.FILES.put(slot,f)}catch(err){RD.msg="This browser couldn't keep that file.";return datesPaint()}
+  const fld={cemp:"appr",fire:"fireDate",eecp:"eecp",license:"licExp",host1:"host1Date",host2:"host2Date",trans:"transDate"}[x.type==="agreements"?x.id:x.type];d._src=d._src||{};
+  if(x.vi!==undefined)arr("vend")[x.vi].src={doc:f.name,page:1};else if(fld)d._src[fld]={doc:f.name,page:1};
+  save();refresh();RD.msg=`Attached ${f.name}. ${x.ok?"This date can now get email reminders.":"Confirm the date and it can get email reminders."}`;datesPaint();remSyncSoon();return}
  if(t.dataset.rtype){const any=[...document.querySelectorAll("[data-rtype]")].some(c=>c.checked);const b=$("#rdOn");if(b)b.disabled=!any;return}
  if(t.dataset.rtset){const types=[...document.querySelectorAll("[data-rtset]")].filter(c=>c.checked).map(c=>c.dataset.rtset);const r=await remApi({action:"types",types});if(r.ok){RD.rem=r.j.rem;RD.remMsg=types.length?"Saved.":"All reminder types are off, so reminders are stopped."}else RD.remMsg=r.j.error||"Couldn't save.";datesPaint();return}});
 document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("#v-dates button, #v-dates [data-acct]");if(!t)return;
