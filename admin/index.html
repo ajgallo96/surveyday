@@ -15,10 +15,11 @@ button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 14px;
 table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:12.5px;color:var(--mut);font-weight:500;background:#fafafb}tr:last-child td{border-bottom:0}td small{color:var(--mut);display:block}
 .yes{color:var(--g);font-weight:600}.no{color:var(--mut)}.msg{background:#fff;border-radius:14px;padding:24px;color:var(--mut)}
+.cl h2{font-size:17px;margin:22px 0 8px}.cl td input{width:18px;height:18px}.cl .acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.cl .note{color:var(--mut);font-size:13.5px}
 .tog{background:none;color:var(--g);padding:0;text-decoration:underline}
 @media(max-width:760px){td:nth-child(4),th:nth-child(4),td:nth-child(5),th:nth-child(5){display:none}}
 </style></head><body>
-<div class="top"><b>Surveyday contacts</b><a href="/cemp/">Back to the builder</a></div>
+<div class="top"><b>Surveyday admin</b><div class="seg" id="tabs"><button type="button" class="on" data-tab="contacts">Contacts</button><button type="button" data-tab="clean">Clean up test data</button></div><a href="/cemp/">Back to the builder</a></div>
 <main id="app"><p class="msg">Loading…</p></main>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -39,5 +40,23 @@ document.addEventListener("click",async e=>{const t=e.target;if(t.dataset.f){f=t
  if(t.id==="csv"){const c=v=>`"${String(v??"").replace(/"/g,'""')}"`,lines=[["Email","Wants updates","Plan","Joined","Last active","Facilities","Counties"].map(c).join(",")].concat(rows().map(u=>[u.email,u.optIn?"Yes":"No",u.paid?"Paid":"Free",day(u.created),day(u.last),u.projects.map(p=>p.name).join("; "),[...new Set(u.projects.map(p=>p.county).filter(Boolean))].join("; ")].map(c).join(",")));
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));a.download="surveyday-contacts.csv";a.click()}
  if(t.dataset.paid){t.disabled=true;const r=await fetch("/api/admin/",{method:"POST",headers:{"content-type":"application/json","x-surveyday":"1"},body:JSON.stringify({action:"paid",email:t.dataset.paid,paid:t.dataset.v==="1"})});if(r.ok)load();else t.disabled=false}});
+/* QA cleanup: reminder enrollments and saved projects, listed together so test data can go in one step.
+   "Select test data" ticks only rows that look like tests (test, sample, e2e, qa, example.com); nothing is ticked otherwise. */
+let C=null,sel={e:new Set(),p:new Set()},cmsg="";const TESTY=/\b(test|sample|e2e|qa|demo)\b|example\.(com|org)|banyan test|coral palms/i;
+async function loadClean(){$("#app").innerHTML='<p class="msg">Loading…</p>';const r=await fetch("/api/admin/?view=cleanup",{cache:"no-store"}),j=await r.json().catch(()=>({}));
+ if(!r.ok){$("#app").innerHTML=`<p class="msg">${esc(j.error||"Couldn't load.")}</p>`;return}C=j;sel={e:new Set(),p:new Set()};paintClean()}
+function paintClean(){const E=C.enrollments,P=C.projects,pk=p=>p.owner+"|"+p.id;
+ $("#app").innerHTML=`<div class="cl"><div class="acts"><button type="button" class="ghost" data-cl="testy">Select test data</button><button type="button" class="ghost" data-cl="none">Clear selection</button><button type="button" data-cl="rm" ${sel.e.size||sel.p.size?"":"disabled"}>Remove ${sel.e.size} enrollment${sel.e.size===1?"":"s"} and ${sel.p.size} project${sel.p.size===1?"":"s"}</button><span class="note" role="status">${esc(cmsg)}</span></div>
+ <h2>Reminder enrollments (${E.length})</h2><table><thead><tr><th></th><th>Account</th><th>Facilities and dates</th><th>Status</th><th>Updated</th></tr></thead><tbody>${E.map(x=>`<tr><td><input type="checkbox" data-ce="${esc(x.email)}" ${sel.e.has(x.email)?"checked":""} aria-label="Select ${esc(x.email)}"></td><td>${esc(x.email)}${x.to&&x.to!==x.email?`<small>emails go to ${esc(x.to)}</small>`:""}</td><td>${x.facilities.map(f=>`<div>${esc(f.name)}<small>${f.dates} date${f.dates===1?"":"s"}</small></div>`).join("")||'<span class="no">None</span>'}</td><td>${x.gone?'<span class="no">Leftover entry</span>':x.on?'<span class="yes">On</span>':'<span class="no">Off</span>'}</td><td>${day(x.updated)}</td></tr>`).join("")||'<tr><td colspan="5" class="no">No enrollments.</td></tr>'}</tbody></table>
+ <h2>Saved projects (${P.length})</h2><table><thead><tr><th></th><th>Project</th><th>Owner</th><th>Updated</th></tr></thead><tbody>${P.map(p=>`<tr><td><input type="checkbox" data-cp="${esc(pk(p))}" ${sel.p.has(pk(p))?"checked":""} aria-label="Select ${esc(p.name)}"></td><td>${esc(p.name)}<small>${esc(p.addr)}</small></td><td>${esc(p.owner)}</td><td>${day(p.updated)}</td></tr>`).join("")||'<tr><td colspan="4" class="no">No projects.</td></tr>'}</tbody></table>
+ <p class="note" style="margin-top:12px">Removing an enrollment stops its reminders and deletes its dates. Removing a project deletes it from that account for good. Accounts themselves are kept.</p></div>`}
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.ce){t.checked?sel.e.add(t.dataset.ce):sel.e.delete(t.dataset.ce);cmsg="";paintClean()}if(t.dataset.cp){t.checked?sel.p.add(t.dataset.cp):sel.p.delete(t.dataset.cp);cmsg="";paintClean()}});
+document.addEventListener("click",async e=>{const t=e.target;
+ if(t.dataset.tab){document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b===t));return t.dataset.tab==="clean"?loadClean():load()}
+ if(t.dataset.cl==="testy"){for(const x of C.enrollments)if(TESTY.test(x.email+" "+x.facilities.map(f=>f.name).join(" ")))sel.e.add(x.email);for(const p of C.projects)if(TESTY.test(p.owner+" "+p.name+" "+p.addr))sel.p.add(p.owner+"|"+p.id);cmsg="";return paintClean()}
+ if(t.dataset.cl==="none"){sel={e:new Set(),p:new Set()};cmsg="";return paintClean()}
+ if(t.dataset.cl==="rm"){if(!confirm(`Remove ${sel.e.size} reminder enrollment(s) and ${sel.p.size} project(s)? This can't be undone.`))return;t.disabled=true;
+  const r=await fetch("/api/admin/",{method:"POST",headers:{"content-type":"application/json","x-surveyday":"1"},body:JSON.stringify({action:"cleanup",enrollments:[...sel.e],projects:[...sel.p].map(k=>{const [owner,id]=k.split("|");return {owner,id}})})}),j=await r.json().catch(()=>({}));
+  await loadClean();cmsg=r.ok?`Removed ${j.enrollments} enrollment${j.enrollments===1?"":"s"} and ${j.projects} project${j.projects===1?"":"s"}.`:(j.error||"Couldn't remove.");paintClean()}});
 load();
 </script></body></html>

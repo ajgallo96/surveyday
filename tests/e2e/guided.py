@@ -204,6 +204,25 @@ with sync_playwright() as p:
     check("email", r2.value.status == 429 and "minute" in pg.inner_text("#reminders"), "a second test within 60 s gets 429 and a friendly message")
     pg.context.close()
 
+    # ---- admin cleanup of QA data (signed in as an admin; removes the enrollment made above)
+    print("\n== admin cleanup")
+    pg = page(b)
+    pg.evaluate("localStorage.setItem('sd-saveinfo','1')")
+    if not pg.is_visible("#acEmail"):
+        pg.click("#acctBtn"); pg.wait_for_selector("#acEmail")
+    pg.fill("#acEmail", "e2e-manual@example.com"); pg.click('[data-ac="start"]'); pg.wait_for_selector("#acCode")
+    code = [w for w in J("/__mail")["subject"].split() if w.isdigit()][0]
+    pg.fill("#acCode", code); pg.click('[data-ac="code"]'); pg.wait_for_timeout(1500)
+    pg.goto(U + "/admin/"); pg.wait_for_timeout(800)
+    pg.click('[data-tab="clean"]'); pg.wait_for_selector('[data-cl="testy"]')
+    listed = EM in pg.inner_text("#app")
+    pg.click('[data-cl="testy"]'); pg.wait_for_timeout(200)
+    pg.once("dialog", lambda d: d.accept())
+    pg.click('[data-cl="rm"]'); pg.wait_for_function("()=>/Removed/.test(document.querySelector('.cl .note').textContent)", timeout=15000)
+    gone = not J("/__get?k=r2:u:" + EM)
+    check("admin", listed and gone and EM not in pg.inner_text("#app"), "admin lists test enrollments and projects and removes them in bulk", pg.inner_text(".cl .note"))
+    pg.context.close()
+
     # ---- room-split suggestion after an import that came in as one big space
     print("\n== floor")
     pg = page(b)
