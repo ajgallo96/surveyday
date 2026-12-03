@@ -102,10 +102,7 @@ def run(mode, browser):
     check(unconf > 5, f"dates confirmed ({unconf})")
 
     # reminders: turn on, then check the server copy
-    for c in pg.query_selector_all("[data-rtype]"):
-        if not c.is_checked():
-            c.check()
-    pg.click("#rdOn")
+    pg.check("#rdAll")  # the one switch
     pg.wait_for_timeout(2500)
     rec = J("/__get?k=r2:u:" + email)
     items = [i for fac in (rec or {}).get("facilities", {}).values() for i in fac["items"]]
