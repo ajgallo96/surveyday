@@ -11,9 +11,9 @@ const SMALL = process.env.AI_MODEL_SMALL || "claude-haiku-5-5";
 const BIG = process.env.AI_MODEL || "claude-sonnet-5-5";
 const MODEL_FOR = { sort: SMALL, rewrite: SMALL, lesson: SMALL, ask: SMALL, agreement: SMALL, import: BIG, review: BIG, plandoc: SMALL, planread: BIG };
 const KEY = String(process.env.ANTHROPIC_API_KEY || "").trim().replace(/^["'](.*)["']$/, "$1").trim();
-const PER_HOUR = { sort: 20, rewrite: 30, lesson: 20, import: 4, agreement: 10, review: 30, ask: 20, plandoc: 20, planread: 12 };
-const MAX_TOKENS = { sort: 2500, rewrite: 700, lesson: 450, import: 8000, agreement: 1000, review: 2500, ask: 600, plandoc: 1200, planread: 2000 };
-const DAILY_CAP = +process.env.AI_DAILY_CAP || 500;
+const PER_HOUR = { sort: 20, rewrite: 30, lesson: 20, import: 4, agreement: 10, review: 600, ask: 20, plandoc: 20, planread: 12 };
+const MAX_TOKENS = { sort: 2500, rewrite: 700, lesson: 450, import: 8000, agreement: 1000, review: 5000, ask: 600, plandoc: 1200, planread: 2000 };
+const DAILY_CAP = +process.env.AI_DAILY_CAP || 5000;
 const hits = new Map();
 let day = "", dayCount = 0;
 
@@ -102,7 +102,7 @@ ${S(b.text, 24000)}` };
   }
   if (task === "agreement") return { json: true, imgs: images(b.images), text: `Below is an agreement for a Florida assisted living facility's emergency plan${b.images && b.images.length ? ", shown as page images" : ""}. Our facility is: ${S(b.facility, 300)}. The plan will be submitted around ${S(b.submit, 30) || "the next few months"}; county reviewers reject agreements that are unsigned, name a different facility, or expire within 60 days of submission. Host (receiving) facility agreements must be with another assisted living facility.
 Read it and reply with JSON only:
-{"kind":"host|transport|vendor|other","vendorRole":"closest of: ${S(b.vroles, 400)} (vendors only)","otherParty":"name of the other organization","street":"","city":"","zip":"","phone":"","contact":"person who signed for the other party","licenseType":"assisted living facility, nursing home, hospital, transport company, etc.","signedDate":"YYYY-MM-DD or empty","expiresDate":"YYYY-MM-DD or empty","namesOurFacility":true,"ourNameAsWritten":"","signedByBoth":true,"problems":["short plain sentences a reviewer would raise; empty if none"]}
+{"kind":"host|transport|vendor|other","vendorRole":"closest of: ${S(b.vroles, 400)} (vendors only)","otherParty":"name of the other organization","street":"","city":"","zip":"","phone":"","contact":"person who signed for the other party","otherLicense":"the other facility's AHCA license number (e.g. AL12345 or 12345) if the agreement shows it","otherAdministrator":"the other facility's administrator, if named","licenseType":"assisted living facility, nursing home, hospital, transport company, etc.","signedDate":"YYYY-MM-DD or empty","expiresDate":"YYYY-MM-DD or empty","namesOurFacility":true,"ourNameAsWritten":"","signedByBoth":true,"problems":["short plain sentences a reviewer would raise; empty if none"]}
 Use empty strings for anything the agreement doesn't state.
 ${b.text ? "Agreement text:\n" + S(b.text, 30000) : ""}` };
 
@@ -183,30 +183,53 @@ export default async function handler(req, res) {
   if (ckey && storeReady()) { try { const hit = await kv("GET", ckey); if (hit) return res.status(200).json({ ...JSON.parse(hit), cached: true }) } catch (e) { } }
   const today = new Date().toISOString().slice(0, 10);
   if (today !== day) { day = today; dayCount = 0 }
-  if (++dayCount > DAILY_CAP) return res.status(429).json({ error: "AI is busy today; try again tomorrow." });
+  if (++dayCount > DAILY_CAP) { res.setHeader("Retry-After", "3600"); return res.status(429).json({ error: "AI is busy today; try again tomorrow." }) }
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0] || "anon", k = ip + "|" + task, now = Date.now();
   const list = (hits.get(k) || []).filter(t => now - t < 3600e3);
-  if (list.length >= PER_HOUR[task]) return res.status(429).json({ error: "Too many requests; try again later." });
+  if (list.length >= PER_HOUR[task]) { res.setHeader("Retry-After", String(Math.max(5, Math.ceil((list[0] + 3600e3 - now) / 1000)))); return res.status(429).json({ error: "Too many requests; try again later." }) }
   hits.set(k, [...list, now]);
 
   try {
     const content = P.imgs && P.imgs.length ? [...P.imgs, { type: "text", text: P.text }] : P.text;
-    const think = model => model === SMALL ? { thinking: { type: "disabled" } } : task === "import" ? { thinking: { type: "between_tools" } } : {};
+    const think = model => model === SMALL || STABLE ? { thinking: { type: "disabled" } } : task === "import" ? { thinking: { type: "between_tools" } } : {};
+    /* the AI service can be busy (429 / 529 / 5xx): wait as it asks (Retry-After) and try again, at most 3 tries and
+       never past ~40 s in all. A model that refuses temperature 0 (some only allow it without extended thinking) is asked
+       again without it; the reviewer's answers stay stable through the cache either way. */
+    const t0 = Date.now();
+    let noTemp = false;
     const call = async (model, noThink) => {
-      const r = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-api-key": KEY, "anthropic-version": "2023-06-01" },
-        body: JSON.stringify({ model, max_tokens: P.max || MAX_TOKENS[task], ...(STABLE ? { temperature: 0 } : {}), ...(noThink ? {} : think(model)), system: SYSTEM, messages: [{ role: "user", content }] })
-      });
-      const j = await r.json();
-      return { ok: r.ok, j, text: (j.content || []).filter(c => c.type === "text").map(c => c.text).join("").trim() };
+      for (let tries = 1; ; tries++) {
+        let r, j = {};
+        try {
+          r = await fetch("https://api.anthropic.com/v1/messages", {
+            method: "POST",
+            headers: { "content-type": "application/json", "x-api-key": KEY, "anthropic-version": "2023-06-01" },
+            body: JSON.stringify({ model, max_tokens: P.max || MAX_TOKENS[task], ...(STABLE && !noTemp ? { temperature: 0 } : {}), ...(noThink ? {} : think(model)), system: SYSTEM, messages: [{ role: "user", content }] })
+          });
+          j = await r.json().catch(() => ({}));
+        } catch (e) { r = { ok: false, status: 599, headers: { get: () => "" } }; j = { error: { type: "network", message: String(e && e.message || e) } } }
+        const msg = String((j.error && (j.error.type + " " + j.error.message)) || "");
+        if (!r.ok && STABLE && !noTemp && r.status === 400 && /temperature/i.test(msg)) { console.log("temperature refused", task, msg.slice(0, 200)); noTemp = true; tries--; continue }
+        const busy = r.status === 429 || r.status === 529 || r.status >= 500 || /overloaded|rate_limit/i.test(msg);
+        if (!r.ok && busy && tries < 3) {
+          const ra = +((r.headers && r.headers.get && r.headers.get("retry-after")) || 0);
+          const wait = Math.min(15000, ra > 0 ? ra * 1000 : 1500 * 2 ** (tries - 1));
+          if (Date.now() - t0 + wait < 40000) { console.log("ai busy, retrying", task, r.status, wait); await new Promise(ok => setTimeout(ok, wait)); continue }
+        }
+        return { ok: r.ok, status: r.status, j, text: (j.content || []).filter(c => c.type === "text").map(c => c.text).join("").trim() };
+      }
     };
     let out = await call(MODEL_FOR[task]), retried = "";
     // a model that doesn't take this thinking setting: ask again without it
     if (!out.ok && /thinking/i.test(String(out.j.error && out.j.error.message))) { console.log("thinking setting refused", task, out.j.error.message); out = await call(MODEL_FOR[task], true) }
     // if the low-cost model comes back empty, try once with the stronger model
     if (out.ok && !out.text && MODEL_FOR[task] !== BIG) { retried = String(out.j.stop_reason || "empty"); console.log("empty", task, retried); out = await call(BIG) }
-    if (!out.ok) { console.log("ai error", task, JSON.stringify(out.j.error || out.j).slice(0, 400)); return res.status(502).json({ error: out.j.error && /overloaded|rate/i.test(out.j.error.type + " " + out.j.error.message) ? "AI is busy right now; try again in a minute." : "AI service error; try again." }) }
+    if (!out.ok) {
+      console.log("ai error", task, out.status, JSON.stringify(out.j.error || out.j).slice(0, 400));
+      const busy = out.status === 429 || out.status === 529 || /overloaded|rate/i.test(String(out.j.error && (out.j.error.type + " " + out.j.error.message)));
+      if (busy) { res.setHeader("Retry-After", "20"); return res.status(503).json({ error: "AI is busy right now; try again in a minute." }) }
+      return res.status(502).json({ error: "AI service error; try again." })
+    }
     // a written answer that ran out of room is cut mid-word ("...th"); never hand that back as the answer
     if (!P.json && out.j.stop_reason === "max_tokens") { console.log("cut off", task, P.max || MAX_TOKENS[task]); P.max = Math.min(6000, (P.max || MAX_TOKENS[task]) * 3); out = await call(MODEL_FOR[task]); if (out.j.stop_reason === "max_tokens") return res.status(502).json({ error: "The AI answer was too long and got cut off. Try again with a shorter note." }) }
     const text = P.json ? out.text : scrub(out.text);

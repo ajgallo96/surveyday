@@ -143,7 +143,7 @@ with sync_playwright() as p:
     pg.evaluate("go('power')"); pg.wait_for_timeout(300); pg.fill("#f-genMake", "Kohler 30RCL, 30 kW"); pg.wait_for_timeout(300)
     pg.evaluate("go('submit')"); pg.wait_for_timeout(500)
     after = pg.evaluate("APP.rev.open().stop"); txt = pg.inner_text("#revSec")
-    check("review", before == 1 and shown and after == 0 and "unspecified" not in txt and "Checking your latest changes" in txt, "after editing the generator, the reviewer never reports it missing (shows 'Checking your latest changes…')", json.dumps([before, shown, after, txt[:200]]))
+    check("review", before == 1 and shown and after == 0 and "unspecified" not in txt and ("Checking your latest changes" in txt or "Couldn't finish checking" in txt) and "found nothing else" not in txt, "after editing the generator, the reviewer never reports it missing (re-checks, or says the check couldn't finish)", json.dumps([before, shown, after, txt[:200]]))
     pg.context.close()
 
     # =================== FLOOR PLAN: uploads ===================
@@ -257,7 +257,7 @@ with sync_playwright() as p:
     pv = []
     for k, col in [("fire", "#dc2626"), ("cool", "#0891b2"), ("add", "#2563eb"), ("fam", "#16a34a")]:
         pg.click(f'[data-pmtab="{k}"]'); pg.wait_for_timeout(250)
-        pv.append(pg.evaluate("""([k,col])=>{const sv=document.querySelector('.pmprev svg[data-map="'+k+'"]');if(!sv)return false;const t=sv.textContent,C=e=>e.getAttribute('fill')==='none'?e.getAttribute('stroke'):e.getAttribute('fill');const hl=k==='fire'?sv.querySelectorAll('.pmroute[opacity="1"]').length>0:[...sv.querySelectorAll('[data-area^="'+k+':"]')].some(e=>C(e)===col);const muted=k==='fire'?[...sv.querySelectorAll('[data-area]')].every(e=>C(e)==='#8b949e'):[...sv.querySelectorAll('[data-area]:not([data-area^="'+k+':"])')].every(e=>C(e)==='#8b949e');const r={hl,muted,nts:/Not to scale/.test(t),leg:/Legend/.test(t),north:!!sv.querySelector('[data-north]'),app:new RegExp({fire:'Appendix F',cool:'Appendix G',add:'Appendix E',fam:'Appendix E'}[k]).test(t)};return Object.values(r).every(Boolean)||JSON.stringify(r)}""", [k, col]))
+        pv.append(pg.evaluate("""([k,col])=>{const sv=document.querySelector('.pmprev svg[data-map="'+k+'"]');if(!sv)return false;const t=sv.textContent,C=e=>e.getAttribute('fill')==='none'?e.getAttribute('stroke'):e.getAttribute('fill');const hl=k==='fire'?sv.querySelectorAll('.pmroute[opacity="1"]').length>0:[...sv.querySelectorAll('[data-area^="'+k+':"]')].some(e=>C(e)===col);const muted=k==='fire'?[...sv.querySelectorAll('[data-area]')].every(e=>C(e)==='#8b949e'):[...sv.querySelectorAll('[data-area]:not([data-area^="'+k+':"])')].every(e=>C(e)==='#8b949e');const r={hl,muted,nts:/Not to scale/.test(t),leg:/Legend/.test(t),north:!!sv.querySelector('[data-north]'),app:new RegExp({fire:'Appendix E-1',cool:'Appendix E-2',add:'Appendix E-3',fam:'Appendix E-4'}[k]).test(t)};return Object.values(r).every(Boolean)||JSON.stringify(r)}""", [k, col]))
         pg.screenshot(path=f"{OUT}/preview-{k}.png")
     check("mark", all(x is True for x in pv), "all four map previews show their own layer highlighted, the rest muted, title block, legend, north arrow, 'Not to scale'", json.dumps(pv))
     # export: four PDFs named for the portal + one with everything
@@ -271,7 +271,7 @@ with sync_playwright() as p:
         path = f"{OUT}/{d.suggested_filename}"; d.save_as(path); files.append(path)
     names = [os.path.basename(f) for f in files]
     okp = []
-    for f, k, ap in zip(files[:4], ["Fire Evacuation Map", "Protected (Cooled) Space Map", "Additional Residents Map", "Family Sheltering Map"], [b"F", b"G", b"E", b"E"]):
+    for f, k, ap in zip(files[:4], ["Fire Evacuation Map", "Protected (Cooled) Space Map", "Additional Residents Map", "Family Sheltering Map"], [b"E-1", b"E-2", b"E-3", b"E-4"]):
         raw = open(f, "rb").read()
         okp.append(raw.startswith(b"%PDF") and k.replace("(","\\(").replace(")","\\)").encode() in raw and b"(Not to scale)" in raw and b"(North arrow)" in raw and b"(Legend: " in raw and b"(Appendix " + ap + b")" in raw and b"/Count 1" in raw and (b" - " + ap + b" - ") in os.path.basename(f).encode())
     allp = open(files[4], "rb").read() if len(files) > 4 else b""

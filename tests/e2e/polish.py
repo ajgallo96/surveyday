@@ -196,12 +196,12 @@ with sync_playwright() as p:
     pg = page(b); load(pg)
     pg.evaluate("""()=>{const S=APP.rev.answers(),i=S.findIndex(([h,its])=>its.some(x=>/generator/i.test(x[2]||''))),its=S[i][1];APP.d.aiReview={at:'2026-12-01',findings:[{n:its[0][0],level:'stop',issue:'Generator make, model and size are unspecified.',fix:'',sec:i,ah:APP.rev.hash(its[0][2])}],secs:Object.fromEntries(S.map(([h,x])=>[h,APP.rev.hash(x)])),fv:APP.rev.fv(),skipped:0,cnt:{stop:1,fix:0}};APP.refresh()}""")
     def counts(pg):
-        return pg.evaluate("""(()=>{const t=document.querySelector('#v-submit').innerText,need=[...t.matchAll(/(\\d+) things? needed before you send|Nothing needed before you send/g)].map(m=>m[0]),rev=(document.querySelector('#revSec')||{}).innerText||'';return {need,checking:/Checking your latest changes/.test(rev),clean:/found nothing else|No open items/.test(rev),finding:/unspecified/.test(rev)}})()""")
+        return pg.evaluate("""(()=>{const t=document.querySelector('#v-submit').innerText,need=[...t.matchAll(/(\\d+) things? needed before you send|Nothing needed before you send|Check not finished/g)].map(m=>m[0]),rev=(document.querySelector('#revSec')||{}).innerText||'';return {need,checking:/Checking your latest changes|Couldn't finish checking/.test(rev),clean:/found nothing else|No open items/.test(rev),finding:/unspecified/.test(rev)}})()""")
     pg.evaluate("go('power')"); pg.wait_for_timeout(300); pg.fill("#f-genMake", "Kohler 30RCL, 30 kW"); pg.wait_for_timeout(200)
     pg.evaluate("go('submit')"); pg.wait_for_timeout(700)
     c1 = counts(pg)
-    check("review", len(c1["need"]) == 1 and c1["need"][0].startswith("1 thing") and c1["checking"] and not c1["clean"] and not c1["finding"],
-          "while updating: only 'Checking your latest changes…' with the last known count, never 'No open items' beside a count", json.dumps(c1))
+    check("review", len(c1["need"]) == 1 and (c1["need"][0].startswith("1 thing") or c1["need"][0] == "Check not finished") and c1["checking"] and not c1["clean"] and not c1["finding"],
+          "while updating (or when the AI can't answer): no stale finding, never 'Nothing needed' or 'found nothing else'", json.dumps(c1))
     pg._ai["review"] = {"json": {"findings": []}}
     pg.click('[data-rev="run"]'); pg.wait_for_function("()=>!/Checking your latest changes/.test((document.querySelector('#revSec')||{}).innerText||'')", timeout=20000); pg.wait_for_timeout(400)
     c2 = counts(pg)

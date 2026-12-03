@@ -33,7 +33,12 @@ def page(b, w=1300, h=900, route=None):
     pg = ctx.new_page()
     pg._errs = []
     pg.on("pageerror", lambda e: pg._errs.append(str(e)))
-    pg.route("**/*", route or (lambda r: r.continue_() if r.request.url.startswith(U) else r.abort()))
+    def dflt(r):
+        u = r.request.url
+        if "/api/ai" in u:  # the reviewer check: a clean plan comes back with no findings
+            return r.fulfill(status=200, content_type="application/json", body=json.dumps({"json": {"findings": []}}))
+        return r.continue_() if u.startswith(U) else r.abort()
+    pg.route("**/*", route or dflt)
     pg.goto(U + "/cemp/")
     pg.evaluate("(async()=>{try{const m=await import('/pdfjs/pdf.mjs');m.GlobalWorkerOptions.workerSrc='/pdfjs/pdf.worker.mjs';window.pdfjsLib=m}catch(e){}})()")
     pg.wait_for_timeout(500)
@@ -44,6 +49,7 @@ def load(pg, mode):
     pg.evaluate("Object.defineProperty(window.SDACCT,'admin',{get:()=>true})")
     pg.evaluate("m=>window.SDTEST.load(m)", "manual" if mode == "mixed" else mode)
     pg.wait_for_timeout(600)
+    pg.evaluate("APP.rev.run()"); pg.wait_for_function("()=>APP.rev.state()!=='running'", timeout=30000)
     if mode == "mixed":  # typed answers, plus the EECP and the license uploaded
         pg.evaluate("""async()=>{const S=window.SDTEST,FS=window.ATT.FILES;const f=new File([S.pdf('Emergency Environmental Control Plan',[APP.d.name,APP.d.addr+', '+APP.d.city,'Make: Generac  Model: RG022  Size: 22 kW','[X] Fixed generator','Type of Fuel: [X] Propane','Fuel Distributor: Sunshine Propane'])],'Mixed EECP.pdf',{type:'application/pdf'});
           await FS.put('x_eecp',f);await S.read(f,'eecp');const l=new File([S.pdf('License',[APP.d.name,'Expiration Date: 1/6/2028'])],'Mixed license.pdf',{type:'application/pdf'});await FS.put('x_lic',l);await S.date(l,'x_lic');APP.refresh()}""")
