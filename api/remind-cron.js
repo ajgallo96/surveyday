@@ -3,17 +3,18 @@
 // each send is recorded under r2:sent:<user>|<facility>|<item>|<due>|<stage> before the email goes out.
 // Mondays also bring one weekly summary per account that asked for it.
 import { kv, kvJSON } from "./_lib/core.js";
-import { TYPES, todayET, daysBetween, addDays, reminderMail, summaryMail, deliver, allowed } from "./_lib/reminders.js";
+import { TYPES, todayIn, daysBetween, reminderMail, summaryMail, deliver, allowed, pause } from "./_lib/reminders.js";
 import { remStopUrl } from "./remind.js";
 
 export const config = { maxDuration: 60 };
 export async function runReminders({ only, today } = {}) {
-  today = today || todayET();
+
+  const fixed = today;
   const users = only ? [only] : ((await kv("SMEMBERS", "r2:users")) || []);
   let sent = 0, failed = 0, skipped = 0;
-  const monday = new Date(today + "T12:00:00Z").getUTCDay() === 1, week = today;
   for (const email of users) {
     const r = await kvJSON("r2:u:" + email); if (!r || !r.on || r.bounced || !r.tok) { skipped++; continue }
+    today = fixed || todayIn(r.tz); const monday = new Date(today + "T12:00:00Z").getUTCDay() === 1, week = today;
     const user = await kvJSON("user:" + email); if (!allowed(user)) { skipped++; continue }
     const types = new Set(r.types || []), su = remStopUrl(r.tok);
     for (const f of Object.values(r.facilities || {})) for (const it of f.items || []) {
@@ -26,18 +27,18 @@ export async function runReminders({ only, today } = {}) {
       if (stage === undefined) continue;
       const key = `r2:sent:${email}|${f.key}|${it.id}|${it.due}|${stage}`;
       const fresh = await kv("SET", key, today, "NX", "EX", 400 * 86400); if (!fresh) continue;
-      try { await deliver(r.email, reminderMail(it, f.name, f.county, su, r.consent && r.consent.at), { stopUrl: su, tag: it.type + "-" + stage, user: email }); sent++ }
+      try { await deliver(r.email, reminderMail(it, f.name, f.county, su, r.consent && r.consent.at, r.tz), { stopUrl: su, tag: it.type + "-" + stage, user: email }); sent++; await pause(550) }
       catch (e) { failed++; await kv("DEL", key); console.error("remind send", e.message) }
     }
     if (monday && types.has("summary")) {
       const key = `r2:sent:${email}|summary|${week}`;
       if (await kv("SET", key, today, "NX", "EX", 30 * 86400)) {
         const list = Object.values(r.facilities || {}).flatMap(f => (f.items || []).map(x => ({ ...x, fac: f.name }))).filter(x => { const n = daysBetween(x.due, today); return n >= 0 && n <= 90 }).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 25);
-        try { await deliver(r.email, summaryMail(list, su, r.consent && r.consent.at), { stopUrl: su, tag: "summary", user: email }); sent++ } catch (e) { failed++; await kv("DEL", key) }
+        try { await deliver(r.email, summaryMail(list, su, r.consent && r.consent.at, r.tz), { stopUrl: su, tag: "summary", user: email }); sent++; await pause(550) } catch (e) { failed++; await kv("DEL", key) }
       }
     }
   }
-  return { today, users: users.length, sent, failed, skipped };
+  return { today: fixed || todayIn("America/New_York"), users: users.length, sent, failed, skipped };
 }
 export default async function handler(req, res) {
   const secret = String(process.env.CRON_SECRET || "").trim();

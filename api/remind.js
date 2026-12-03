@@ -15,7 +15,7 @@
 // No resident data and no document contents are ever sent here.
 import crypto from "node:crypto";
 import { env, kv, kvJSON, rand, sha, body, sessionEmail, sameSite, normEmail, okEmail, esc, SITE, storeReady, mailReady } from "./_lib/core.js";
-import { TYPES, TYPE_KEYS, CONSENT_VER, CONSENT_TEXT, allowed, BETA, okDate, fmt, reminderMail, summaryMail, confirmMail, onMail, deliver, TEST_TO, TEST_MODE, REPLY_TO, POSTAL } from "./_lib/reminders.js";
+import { TYPES, TYPE_KEYS, CONSENT_VER, CONSENT_TEXT, allowed, BETA, okDate, fmt, reminderMail, summaryMail, confirmMail, onMail, testMail, deliver, pause, okTZ, TEST_TO, TEST_MODE, REPLY_TO, POSTAL } from "./_lib/reminders.js";
 
 export const config = { api: { bodyParser: false } };
 /* the raw body (the webhook signature covers the exact bytes); falls back to a parsed body where one is given */
@@ -34,7 +34,7 @@ function cleanFacility(f) {
   const items = (Array.isArray(f.items) ? f.items : []).slice(0, 60).map(x => ({ id: clean(x && x.id, 40).replace(/[^\w:.-]/g, ""), type: String(x && x.type), label: clean(x && x.label, 120), due: String(x && x.due), doc: !!(x && x.doc) }))
     /* documents that expire are only reminded when the document itself is attached in the plan */
     .filter(x => x.id && TYPES[x.type] && x.type !== "summary" && x.label && okDate(x.due) && (x.type === "drills" || x.doc));
-  return { key, name: clean(f.name, 120) || "Your facility", county: clean(f.county, 40), items, updated: new Date().toISOString() };
+  return { key, name: clean(f.name, 120) || "your facility", county: clean(f.county, 40), items, updated: new Date().toISOString() };
 }
 const pub = r => r ? { on: !!r.on, email: r.email, pending: r.pending ? r.pending.email : "", types: r.types || [], consent: r.consent || null, facilities: Object.values(r.facilities || {}).map(f => ({ key: f.key, name: f.name, items: f.items })), snooze: r.snooze || {}, bounced: r.bounced || null, stoppedAt: r.stoppedAt || null } : { on: false, types: [], facilities: [], snooze: {} };
 async function stopByToken(tok) {
@@ -67,6 +67,9 @@ function svixOK(req, raw, secret) {
 }
 
 export default async function handler(req, res) {
+  try { return await main(req, res) } catch (e) { console.error("remind", e && e.stack || e); if (!res.headersSent) return res.status(500).json({ ok: false, error: "Something went wrong. Try again in a minute." }) }
+}
+async function main(req, res) {
   res.setHeader("cache-control", "no-store");
   const q = req.query || {};
   const ready = storeReady() && mailReady();
@@ -155,20 +158,23 @@ export default async function handler(req, res) {
     if (!r.tok) { r.tok = rand(20); await kv("SET", "r2:tok:" + r.tok, email) }
     r.on = true; r.types = types; r.stoppedAt = null; r.bounced = null; r.email = r.email || email;
     r.consent = { at: new Date().toISOString(), ver: CONSENT_VER, text: CONSENT_TEXT, types, ip: sha(ip).slice(0, 16) };
-    if (f) r.facilities[f.key] = f;
+    if (f) r.facilities[f.key] = f; if (okTZ(b.tz)) r.tz = okTZ(b.tz);
     await save();
-    try { await deliver(r.email, onMail(types, Object.values(r.facilities).map(x => x.name), stopUrl(r.tok), r.consent.at), { stopUrl: stopUrl(r.tok), tag: "on", user: email }) } catch (e) { console.error("remind on", e.message) }
+    try { await deliver(r.email, onMail(types, Object.values(r.facilities).map(x => x.name), stopUrl(r.tok), r.consent.at, r.tz), { stopUrl: stopUrl(r.tok), tag: "on", user: email }) } catch (e) { console.error("remind on", e.message) }
     return res.status(200).json({ ...meta, rem: pub(r) });
   }
   if (!r) return res.status(200).json({ ...meta, rem: pub(null) });
   if (a === "mytest") {
-    if (limited("mt:" + email, 3, 3600e3)) return res.status(429).json({ error: "You can send test reminders 3 times an hour." });
-    if (!r.tok) { r.tok = rand(20); await kv("SET", "r2:tok:" + r.tok, email); await save() }
-    const to = r.email, su = stopUrl(r.tok); let n = 0;
-    for (const f of Object.values(r.facilities || {})) for (const it of f.items) { if (n >= 12) break; const m = reminderMail(it, f.name, f.county, su, r.consent && r.consent.at); m.subject = "[Test] " + m.subject; await deliver(to, m, { stopUrl: su, tag: "mytest-" + it.type, user: email }); n++ }
-    return res.status(200).json({ ok: true, sent: n, to: TEST_MODE() ? TEST_TO() : to });
+    if (!(await kv("SET", "r2:mytest:" + email, "1", "NX", "EX", 60))) return res.status(429).json({ error: "A test was just sent. Wait a minute before sending another." });
+    try {
+      if (!r.tok) { r.tok = rand(20); await kv("SET", "r2:tok:" + r.tok, email) }
+      const f = cleanFacility(b.facility); if (f) { r.facilities = r.facilities || {}; r.facilities[f.key] = f } if (okTZ(b.tz)) r.tz = okTZ(b.tz); await save();
+      const fac = f || Object.values(r.facilities || {})[0]; if (!fac) return res.status(400).json({ error: "Confirm a date first." });
+      const su = stopUrl(r.tok); await deliver(r.email, testMail(fac, su, r.consent && r.consent.at, r.tz), { stopUrl: su, tag: "mytest", user: email });
+      return res.status(200).json({ ok: true, sent: 1, items: fac.items.length, facility: fac.name, to: TEST_MODE() ? TEST_TO() : r.email });
+    } catch (e) { console.error("mytest", e.message); await kv("DEL", "r2:mytest:" + email); return res.status(502).json({ ok: false, error: "The test email couldn't be sent. Try again in a minute.", detail: String(e.message || e).slice(0, 120) }) }
   }
-  if (a === "sync") { const f = cleanFacility(b.facility); if (!f) return res.status(400).json({ error: "Nothing to save." }); r.facilities = r.facilities || {}; if (Object.keys(r.facilities).length >= 60 && !r.facilities[f.key]) return res.status(400).json({ error: "Too many facilities." }); r.facilities[f.key] = f; await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }
+  if (a === "sync") { const f = cleanFacility(b.facility); if (!f) return res.status(400).json({ error: "Nothing to save." }); r.facilities = r.facilities || {}; if (Object.keys(r.facilities).length >= 60 && !r.facilities[f.key]) return res.status(400).json({ error: "Too many facilities." }); r.facilities[f.key] = f; if (okTZ(b.tz)) r.tz = okTZ(b.tz); await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }
   if (a === "forget") { delete (r.facilities || {})[clean(b.fac, 40)]; await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }
   if (a === "types") { const types = (Array.isArray(b.types) ? b.types : []).filter(t => TYPES[t]); r.types = types; if (!types.length) { r.on = false; r.stoppedAt = new Date().toISOString() } r.consent = { ...(r.consent || {}), types, typesAt: new Date().toISOString() }; await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }
   if (a === "stop") { r.on = false; r.stoppedAt = new Date().toISOString(); await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }

@@ -40,7 +40,7 @@ Item ${S(b.item, 20)}: ${S(b.question, 600)}
 Facility facts:
 ${facts}
 Current answer, built from the facts:
-${S(b.base, 5000)}
+${S(b.base, 14000)}
 The administrator's note for this item: "${S(b.note, 1500)}"
 Write the final answer for item ${S(b.item, 20)}. Work the note in specifically and keep it complete enough that a reviewer would not send it back. Length: 60 to 180 words, or longer only if the current answer is longer. ${RULES}` };
 
@@ -83,7 +83,7 @@ Facility facts:
 ${facts}
 Section: ${S(b.section, 120)}
 Answers in this section (item number, question, answer):
-${(Array.isArray(b.items) ? b.items : []).slice(0, 40).map(x => `### ${S(x.n, 20)}: ${S(x.q, 400)}\n${S(x.a, 2500)}`).join("\n\n")}
+${(Array.isArray(b.items) ? b.items : []).slice(0, 40).map(x => `### ${S(x.n, 20)}: ${S(x.q, 400)}\n${S(x.a, 6000)}`).join("\n\n")}
 For each answer that a reviewer would send back or question, report it. Judge like a real reviewer: missing required specifics, contradictions with the facts or other answers, vague language ("as needed", "appropriate"), wrong agency names, missing timeframes, phone numbers or quantities the criteria ask for. Text in [needs: ...] means the administrator hasn't filled it in yet; report it only as "fix" with what to enter. Don't report answers that are fine.
 For each finding give a replacement answer only if you can write a complete one from the facts and the current answer without inventing anything; otherwise leave "fix" empty.
 Reply with JSON only:
@@ -145,6 +145,8 @@ export default async function handler(req, res) {
   const b = req.body || {}, task = String(b.task || "");
   const P = build(task, b);
   if (!P) return res.status(400).json({ error: "Unknown task" });
+  // long sections (2.1 runs ~800 tokens) need room to come back whole
+  if (task === "rewrite") P.max = Math.min(6000, Math.max(MAX_TOKENS.rewrite, Math.ceil(String(b.base || "").length / 2.5) + 400));
 
   const today = new Date().toISOString().slice(0, 10);
   if (today !== day) { day = today; dayCount = 0 }
@@ -161,7 +163,7 @@ export default async function handler(req, res) {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: { "content-type": "application/json", "x-api-key": KEY, "anthropic-version": "2023-06-01" },
-        body: JSON.stringify({ model, max_tokens: MAX_TOKENS[task], ...(noThink ? {} : think(model)), system: SYSTEM, messages: [{ role: "user", content }] })
+        body: JSON.stringify({ model, max_tokens: P.max || MAX_TOKENS[task], ...(noThink ? {} : think(model)), system: SYSTEM, messages: [{ role: "user", content }] })
       });
       const j = await r.json();
       return { ok: r.ok, j, text: (j.content || []).filter(c => c.type === "text").map(c => c.text).join("").trim() };
@@ -172,6 +174,8 @@ export default async function handler(req, res) {
     // if the low-cost model comes back empty, try once with the stronger model
     if (out.ok && !out.text && MODEL_FOR[task] !== BIG) { retried = String(out.j.stop_reason || "empty"); console.log("empty", task, retried); out = await call(BIG) }
     if (!out.ok) { console.log("ai error", task, JSON.stringify(out.j.error || out.j).slice(0, 400)); return res.status(502).json({ error: out.j.error && /overloaded|rate/i.test(out.j.error.type + " " + out.j.error.message) ? "AI is busy right now; try again in a minute." : "AI service error; try again." }) }
+    // a written answer that ran out of room is cut mid-word ("...th"); never hand that back as the answer
+    if (!P.json && out.j.stop_reason === "max_tokens") { console.log("cut off", task, P.max || MAX_TOKENS[task]); P.max = Math.min(6000, (P.max || MAX_TOKENS[task]) * 3); out = await call(MODEL_FOR[task]); if (out.j.stop_reason === "max_tokens") return res.status(502).json({ error: "The AI answer was too long and got cut off. Try again with a shorter note." }) }
     const text = P.json ? out.text : scrub(out.text);
     if (!P.json) return res.status(200).json(retried ? { text, retried } : { text });
     const parsed = readJSON(text);
