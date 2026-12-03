@@ -1,3 +1,7 @@
+# Overnight build: CEMP Builder quality and flow overhaul
+
+Each entry: what changed, why, and how it was verified.
+
 ## Integrity pass (Dec 3, 2026)
 - Switching or creating a project waits for pending saves, cancels reviewer and lookup jobs, freezes writes, and starts from an empty plan.
 - Opening a plan no longer recomputes routes, re-runs the public-records lookup, migrates answers or recomputes floor-plan zones. Routes are found with "Find routes" or when their inputs change.
@@ -10,10 +14,6 @@
 - Renewal import: vehicle cards, HFRS, "Last year's CEMP", no empty vendor rows, plain-sentence notes.
 - Small fixes, plus /api/remind/status and /list now return 404 instead of 308.
 - Tests: tests/e2e/integrity.py (18 checks).
-
-# Overnight build: CEMP Builder quality and flow overhaul
-
-Each entry: what changed, why, and how it was verified.
 
 ## Phase 1: bugs
 
