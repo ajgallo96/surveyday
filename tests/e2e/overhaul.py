@@ -120,7 +120,7 @@ with sync_playwright() as p:
     for g in gos[:6]:
         pg.evaluate("go('facility')"); pg.wait_for_timeout(300)
         pg.click(f'#gaps [data-go="{g}"]'); pg.wait_for_timeout(500)
-        okg.append(pg.evaluate("""k=>{const el=document.getElementById('f-'+k)||document.getElementById('r-'+k);const bx=el&&(el.closest('.f,.fgroup,.prow')||el),r=bx&&bx.getBoundingClientRect();return !!r&&r.top>=0&&r.bottom<=innerHeight&&bx.classList.contains('hlf')}""", g))
+        okg.append(pg.evaluate("""k=>{const el=document.getElementById(k==='cooled'&&!document.getElementById('f-cooled')?'pmCool':'f-'+k)||document.getElementById('r-'+k);const bx=el&&(el.closest('.f,.fgroup,.prow,label')||el),r=bx&&bx.getBoundingClientRect();return !!r&&r.top>=0&&r.bottom<=innerHeight&&bx.classList.contains('hlf')}""", g))
     check("links", gos and all(okg), f"every side-panel 'Go there →' lands on its field, in view and highlighted ({len(okg)})", json.dumps(list(zip(gos, okg))))
     # live progress: same number everywhere right after an edit
     pg.evaluate("go('facility')"); pg.wait_for_timeout(300); pg.fill("#f-ph", "561-555-0100"); pg.wait_for_timeout(400)
@@ -143,13 +143,13 @@ with sync_playwright() as p:
     pg.evaluate("go('power')"); pg.wait_for_timeout(300); pg.fill("#f-genMake", "Kohler 30RCL, 30 kW"); pg.wait_for_timeout(300)
     pg.evaluate("go('submit')"); pg.wait_for_timeout(500)
     after = pg.evaluate("APP.rev.open().stop"); txt = pg.inner_text("#revSec")
-    check("review", before == 1 and shown and after == 0 and "unspecified" not in txt and "Updating" in txt, "after editing the generator, the reviewer never reports it missing (shows 'Updating…')", json.dumps([before, shown, after, txt[:200]]))
+    check("review", before == 1 and shown and after == 0 and "unspecified" not in txt and "Checking your latest changes" in txt, "after editing the generator, the reviewer never reports it missing (shows 'Checking your latest changes…')", json.dumps([before, shown, after, txt[:200]]))
     pg.context.close()
 
     # =================== FLOOR PLAN: uploads ===================
     print("\n== floor plan: uploads")
     pg = page(b); fresh(pg); pg.evaluate("go('floor')"); pg.wait_for_timeout(500)
-    gate = pg.evaluate("(()=>{const c=document.querySelector('#gbar .gright [data-gmove=\"1\"]:not(.gskip)');return {dis:c.disabled,skip:!!document.querySelector('#gbar .gskip')}})()")
+    gate = pg.evaluate("(()=>{const c=document.querySelector('#gbar .gright [data-gmove=\"1\"]:not(.gskip)');return {dis:c.getAttribute('aria-disabled')==='true',skip:!!document.querySelector('#gbar .gskip')}})()")
     check("floor", gate["dis"] and gate["skip"], "3a: Continue waits for a plan, with a quiet 'Skip for now'", json.dumps(gate))
     want = {"plan-photo.jpg": -6, "hand-sketch.jpg": 4}
     for fn in ["plan-photo.jpg", "hand-sketch.jpg"]:
@@ -165,7 +165,7 @@ with sync_playwright() as p:
         pg.evaluate(f"(()=>{{const u=ATT.PM.S().floors[{i}].img;const a=document.createElement('a');a.href=u;a.download='clean{i}.jpg';window.__u{i}=u}})()")
     import base64
     for i, u in enumerate(pg.evaluate("ATT.PM.S().floors.map(f=>f.img)")): open(f"{OUT}/cleaned-{i}.jpg", "wb").write(base64.b64decode(u.split(",")[1]))
-    gate2 = pg.evaluate("!document.querySelector('#gbar .gright .btn[data-gmove=\"1\"]').disabled")
+    gate2 = pg.evaluate("document.querySelector('#gbar .gright .btn[data-gmove=\"1\"]').getAttribute('aria-disabled')!=='true'")
     check("floor", gate2, "3a: Continue is available once a plan is uploaded")
     pg.context.close()
 
@@ -241,8 +241,10 @@ with sync_playwright() as p:
     pg.click('[data-pmlayer="fam"]'); pg.click('[data-pmshape="rect"]'); drag((0.30, 0.45), (0.45, 0.9))
     A_ = pg.evaluate("Object.fromEntries(Object.entries(ATT.PM.S().floors[0].areas).map(([k,v])=>[k,v.length]))")
     check("mark", A_ == {"cool": 1, "add": 1, "fam": 1}, "3 areas painted (rectangle and brush)", json.dumps(A_))
-    rec = pg.inner_text(".pmside") if pg.click('[data-pmlayer="cool"]') is None else ""
-    check("mark", "Cooled area on record" in rec, "the cooled area on record shows next to the cooled area (no measuring from the picture)")
+    pg.click('[data-pmlayer="cool"]'); pg.fill("#pmCool", "1,200"); pg.press("#pmCool", "Tab"); pg.wait_for_timeout(200)
+    cv = pg.evaluate("APP.d.cooled")
+    pg.evaluate("go('power')"); pg.wait_for_timeout(300); onPower = pg.is_visible("#f-cooled"); pg.evaluate("go('markup')"); pg.wait_for_timeout(500)
+    check("mark", cv == "1,200" and not onPower, "the cooled area is asked once, on Mark up while painting protected space (not again in step 4; nothing measured from the picture)", json.dumps([cv, onPower]))
     # meeting point + suggested equipment
     pg.click('[data-pmtool="equip"]'); pg.click('[data-pmeq="meet"]'); tap(0.02, 0.98)
     pg.click('[data-pmk="suggest"]'); pg.wait_for_timeout(200); pg.click('[data-pmk="sugok"]'); pg.wait_for_timeout(200)

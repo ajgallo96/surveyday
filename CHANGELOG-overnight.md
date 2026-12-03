@@ -62,3 +62,18 @@ Each entry: what changed, why, and how it was verified.
 | Drawing editor | Removed from the UI; old data still read for migration. | `floor` |
 | Migration | Old drawn plans render to a base picture; exits, areas, equipment kept; routes dropped with a one-time note. | `migrate` |
 | Also | Transport vehicles (incl. insurer) on 2b; news box unchecked; projects menu no longer closes when it redraws under a click. | `also` |
+
+## Polish pass (Dec 3): routes per zone, found answers, lookup, labels
+
+| Item | Change | Verified (tests/e2e/polish.py) |
+|---|---|---|
+| Routes per zone | The cleaned plan is read for wall lines, rooms and doorways; rooms are grouped into zones (each hallway with the rooms opening onto it, plus rooms with their own exit door; baths, closets, kitchens and hallways are covered). One-tap "Move a room to another zone". Each zone needs a primary and a secondary to a different exit, or one route when only one exit is reachable. | 8-bed plan: 3 zones, 16 taps |
+| Checklist | "Routes: 2 of 4 zones done" | ✓ |
+| Copy | Starts at the target room's doorway and joins the original path without crossing walls | ✓ |
+| Rendering | Straight segments through the taps, small rounded corners, arrowhead at the exit | no segment crosses a wall line |
+| Faded Continue | Explains itself on hover/click ("Trace routes for 2 more zones, or use Skip for now.") and shows the checklist | ✓ |
+| Found answers | Continue applies unapplied answers with "Added N answers from … · Undo"; a lasting "N answers added from … · Review them"; file type labels; ALL-CAPS names in normal capitalization | ✓ |
+| Address lookup | Document addresses use the same lookup, fill the address box, 20 s limit with "Couldn't finish the lookup · Try again" | 1.0 s with an answer; 20.1 s when the geocoder never answers |
+| Room labels | AI-read (printed) names aren't drawn again; "Show room names on the map" toggle | ✓ |
+| Review & send | While updating: "Checking your latest changes…" with the last known count; one consistent count after | ✓ |
+| Small items | Cooled area asked once on Mark up; fuel hours hidden for piped gas; maps question removed (automatic); location map count on arrival and all markers in view; inside-wall exits flagged on migration; intro wording; news checkbox test | ✓ |
