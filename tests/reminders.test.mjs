@@ -32,3 +32,10 @@ test("reminder mail takes the timezone without crashing", () => {
   const m = reminderMail(fac.items[0], fac.name, fac.county, "https://x/stop", "2026-12-02T23:30:00Z", "America/Chicago");
   assert.ok(m.subject && m.html);
 });
+
+test("enrollments without a facility name are removed and never saved", async () => {
+  const { pruneNameless } = await import("../api/remind.js");
+  const r = { facilities: { a: { name: "Your facility", items: [] }, b: { name: "", items: [] }, c: { name: "Coral Palms Assisted Living", items: [] } } };
+  assert.equal(pruneNameless(r), true);
+  assert.deepEqual(Object.keys(r.facilities), ["c"]);
+});

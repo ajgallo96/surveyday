@@ -28,13 +28,22 @@ const ukey = e => "r2:u:" + normEmail(e);
 const stopUrl = tok => `${SITE}/api/remind/?stop=${tok}`;
 export { stopUrl as remStopUrl };
 
+const NONAME = /^\s*(your|the|my)\s+facility\s*$/i;
+/* drop legacy enrollments that have no facility name; returns true if anything was removed */
+export function pruneNameless(r) {
+  if (!r || !r.facilities) return false; let n = 0;
+  for (const [k, f] of Object.entries(r.facilities)) if (!f || !clean(f.name, 120) || NONAME.test(f.name)) { delete r.facilities[k]; n++ }
+  return n > 0;
+}
 function cleanFacility(f) {
   if (!f || typeof f !== "object") return null;
   const key = clean(f.key, 40).replace(/[^\w-]/g, ""); if (!key) return null;
   const items = (Array.isArray(f.items) ? f.items : []).slice(0, 60).map(x => ({ id: clean(x && x.id, 40).replace(/[^\w:.-]/g, ""), type: String(x && x.type), label: clean(x && x.label, 120), due: String(x && x.due), doc: !!(x && x.doc) }))
     /* documents that expire are only reminded when the document itself is attached in the plan */
     .filter(x => x.id && TYPES[x.type] && x.type !== "summary" && x.label && okDate(x.due) && (x.type === "drills" || x.doc));
-  return { key, name: clean(f.name, 120) || "your facility", county: clean(f.county, 40), items, updated: new Date().toISOString() };
+  /* no enrollment without a real facility name (old builds saved "Your facility" when the name was blank) */
+  const name = clean(f.name, 120); if (!name || NONAME.test(name)) return null;
+  return { key, name, county: clean(f.county, 40), items, updated: new Date().toISOString() };
 }
 const pub = r => r ? { on: !!r.on, email: r.email, pending: r.pending ? r.pending.email : "", types: r.types || [], consent: r.consent || null, facilities: Object.values(r.facilities || {}).map(f => ({ key: f.key, name: f.name, items: f.items })), snooze: r.snooze || {}, bounced: r.bounced || null, stoppedAt: r.stoppedAt || null } : { on: false, types: [], facilities: [], snooze: {} };
 async function stopByToken(tok) {
@@ -144,6 +153,7 @@ async function main(req, res) {
   const user = await kvJSON("user:" + email);
   let r = await kvJSON(ukey(email));
   const save = async () => { r.updated = new Date().toISOString(); await kv("SET", ukey(email), JSON.stringify(r)); await kv("SADD", "r2:users", email); await kv("SET", "r2:addr:" + normEmail(r.email), email) };
+  if (r && pruneNameless(r)) await save();
   const meta = { beta: BETA(), allowed: allowed(user), consentText: CONSENT_TEXT, consentVer: CONSENT_VER, types: Object.fromEntries(TYPE_KEYS.map(k => [k, TYPES[k].label])) };
 
   if (a === "get") return res.status(200).json({ ...meta, rem: pub(r) });
@@ -154,6 +164,7 @@ async function main(req, res) {
     if (!types.length) return res.status(400).json({ error: "Check at least one kind of reminder." });
     if (b.consentVer !== CONSENT_VER) return res.status(400).json({ error: "Reload the page and try again." });
     const f = cleanFacility(b.facility);
+    if (b.facility && !f) return res.status(400).json({ error: "Add your facility's name on Facility details first." });
     r = r || { email, created: new Date().toISOString(), facilities: {}, snooze: {} };
     if (!r.tok) { r.tok = rand(20); await kv("SET", "r2:tok:" + r.tok, email) }
     r.on = true; r.types = types; r.stoppedAt = null; r.bounced = null; r.email = r.email || email;
@@ -174,7 +185,7 @@ async function main(req, res) {
       return res.status(200).json({ ok: true, sent: 1, items: fac.items.length, facility: fac.name, to: TEST_MODE() ? TEST_TO() : r.email });
     } catch (e) { console.error("mytest", e.message); await kv("DEL", "r2:mytest:" + email); return res.status(502).json({ ok: false, error: "The test email couldn't be sent. Try again in a minute.", detail: String(e.message || e).slice(0, 120) }) }
   }
-  if (a === "sync") { const f = cleanFacility(b.facility); if (!f) return res.status(400).json({ error: "Nothing to save." }); r.facilities = r.facilities || {}; if (Object.keys(r.facilities).length >= 60 && !r.facilities[f.key]) return res.status(400).json({ error: "Too many facilities." }); r.facilities[f.key] = f; if (okTZ(b.tz)) r.tz = okTZ(b.tz); await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }
+  if (a === "sync") { const f = cleanFacility(b.facility); if (!f) return res.status(400).json({ error: "Add your facility's name on Facility details first." }); r.facilities = r.facilities || {}; if (Object.keys(r.facilities).length >= 60 && !r.facilities[f.key]) return res.status(400).json({ error: "Too many facilities." }); r.facilities[f.key] = f; if (okTZ(b.tz)) r.tz = okTZ(b.tz); await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }
   if (a === "forget") { delete (r.facilities || {})[clean(b.fac, 40)]; await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }
   if (a === "types") { const types = (Array.isArray(b.types) ? b.types : []).filter(t => TYPES[t]); r.types = types; if (!types.length) { r.on = false; r.stoppedAt = new Date().toISOString() } r.consent = { ...(r.consent || {}), types, typesAt: new Date().toISOString() }; await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }
   if (a === "stop") { r.on = false; r.stoppedAt = new Date().toISOString(); await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }

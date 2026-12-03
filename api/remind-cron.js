@@ -17,7 +17,7 @@ export async function runReminders({ only, today } = {}) {
     today = fixed || todayIn(r.tz); const monday = new Date(today + "T12:00:00Z").getUTCDay() === 1, week = today;
     const user = await kvJSON("user:" + email); if (!allowed(user)) { skipped++; continue }
     const types = new Set(r.types || []), su = remStopUrl(r.tok);
-    for (const f of Object.values(r.facilities || {})) for (const it of f.items || []) {
+    for (const f of Object.values(r.facilities || {}).filter(f => f && f.name && !/^\s*(your|the|my)\s+facility\s*$/i.test(f.name))) for (const it of f.items || []) {
       if (!types.has(it.type) || !TYPES[it.type]) continue;
       if (it.type !== "drills" && !it.doc) continue; /* no attached document, no expiration email */
       const left = daysBetween(it.due, today); if (left < 0) continue;
