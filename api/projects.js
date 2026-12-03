@@ -74,6 +74,7 @@ export default async function handler(req, res) {
   if (a === "delete") {
     for (let i = 0; i < m.parts; i++) await kv("DEL", `pdata:${m.id}:${m.rev}:${i}`);
     await kv("DEL", "proj:" + m.id); await kv("SREM", "uproj:" + email, m.id);
+    try { const rk = "r2:u:" + email, rr = await kvJSON(rk); if (rr && rr.facilities && rr.facilities["p" + m.id]) { delete rr.facilities["p" + m.id]; rr.removed = rr.removed || {}; rr.removed["p" + m.id] = new Date().toISOString(); await kv("SET", rk, JSON.stringify(rr)) } } catch (e) { }
     if (user) { user.projects = Math.max(0, (user.projects || 1) - 1); await kv("SET", "user:" + email, JSON.stringify(user)) }
     return res.status(200).json({ ok: true });
   }

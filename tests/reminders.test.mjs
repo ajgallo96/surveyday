@@ -11,9 +11,14 @@ const fac = { key: "p1", name: "Seagrape Gardens Assisted Living - QA Test", cou
 test("test email: one message listing every item of the one facility", () => {
   const m = testMail(fac, "https://x/stop", "2026-12-02T23:30:00Z", "America/New_York");
   assert.match(m.subject, /^\[Test\] 3 reminders for Seagrape Gardens/);
-  for (const it of fac.items) assert.ok(m.text.includes(action(it, fac.name, fac.county).subj), it.id);
+  for (const it of fac.items) assert.ok(m.text.includes(action(it, fac.name, fac.county).short), it.id);
   assert.equal((m.text.match(/^- /gm) || []).length, 3);
   assert.ok(!/Your facility/.test(m.html));
+  /* the facility name is a heading once, not repeated on every line; every line has a date */
+  assert.equal((m.html.match(/Seagrape Gardens Assisted Living - QA Test/g) || []).length, 1);
+  for (const l of m.text.split("\n").filter(x => x.startsWith("- "))) assert.match(l, /\d{4}|January|February|March|April|May|June|July|August|September|October|November|December/);
+  /* readable: 16px body, unsubscribe at 14px or more */
+  assert.match(m.html, /font:16px/); assert.match(m.html, /font-size:14px[^>]*><a href="https:\/\/x\/stop"/);
 });
 
 test("subjects carry the year when the date isn't this year", () => {
@@ -38,4 +43,10 @@ test("enrollments without a facility name are removed and never saved", async ()
   const r = { facilities: { a: { name: "Your facility", items: [] }, b: { name: "", items: [] }, c: { name: "Coral Palms Assisted Living", items: [] } } };
   assert.equal(pruneNameless(r), true);
   assert.deepEqual(Object.keys(r.facilities), ["c"]);
+});
+
+test("agreements read naturally and the EECP check has a date", () => {
+  assert.match(action({ type: "agreements", label: "Transportation agreements", due: "2027-05-01" }, "F").line, /agreements for F end May 1, 2027/);
+  assert.match(action({ type: "agreements", label: "Mutual aid agreement", due: "2027-05-01" }, "F").line, /agreement for F ends/);
+  assert.match(action({ type: "eecp", label: "EECP", due: "2027-05-01" }, "F").short, /May 1, 2027/);
 });

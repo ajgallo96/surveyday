@@ -45,7 +45,7 @@ function cleanFacility(f) {
   const name = clean(f.name, 120); if (!name || NONAME.test(name)) return null;
   return { key, name, county: clean(f.county, 40), items, updated: new Date().toISOString() };
 }
-const pub = r => r ? { on: !!r.on, email: r.email, pending: r.pending ? r.pending.email : "", types: r.types || [], consent: r.consent || null, facilities: Object.values(r.facilities || {}).map(f => ({ key: f.key, name: f.name, items: f.items })), snooze: r.snooze || {}, bounced: r.bounced || null, stoppedAt: r.stoppedAt || null } : { on: false, types: [], facilities: [], snooze: {} };
+const pub = r => r ? { removed: Object.keys(r.removed || {}), on: !!r.on, email: r.email, pending: r.pending ? r.pending.email : "", types: r.types || [], consent: r.consent || null, facilities: Object.values(r.facilities || {}).map(f => ({ key: f.key, name: f.name, items: f.items })), snooze: r.snooze || {}, bounced: r.bounced || null, stoppedAt: r.stoppedAt || null } : { on: false, types: [], facilities: [], snooze: {} };
 async function stopByToken(tok) {
   if (!/^[a-f0-9]{40}$/.test(tok)) return null;
   const email = await kv("GET", "r2:tok:" + tok); if (!email) return null;
@@ -75,6 +75,16 @@ function svixOK(req, raw, secret) {
   return sig.split(" ").some(p => { const v = p.split(",")[1] || ""; return v.length === mac.length && crypto.timingSafeEqual(Buffer.from(v), Buffer.from(mac)) });
 }
 
+/* a facility enrolled from a saved project ("p" + project id) goes away when that project is deleted */
+export async function pruneOrphans(r, email) {
+  let n = 0;
+  for (const k of Object.keys(r.facilities || {})) {
+    if (!/^p[a-f0-9]{24}$/.test(k)) continue;
+    const m = await kvJSON("proj:" + k.slice(1));
+    if (!m || normEmail(m.owner) !== normEmail(email)) { delete r.facilities[k]; r.removed = r.removed || {}; r.removed[k] = new Date().toISOString(); n++ }
+  }
+  return n > 0;
+}
 export default async function handler(req, res) {
   try { return await main(req, res) } catch (e) { console.error("remind", e && e.stack || e); if (!res.headersSent) return res.status(500).json({ ok: false, error: "Something went wrong. Try again in a minute." }) }
 }
@@ -153,7 +163,7 @@ async function main(req, res) {
   const user = await kvJSON("user:" + email);
   let r = await kvJSON(ukey(email));
   const save = async () => { r.updated = new Date().toISOString(); await kv("SET", ukey(email), JSON.stringify(r)); await kv("SADD", "r2:users", email); await kv("SET", "r2:addr:" + normEmail(r.email), email) };
-  if (r && pruneNameless(r)) await save();
+  if (r && (pruneNameless(r) | await pruneOrphans(r, email))) await save();
   const meta = { beta: BETA(), allowed: allowed(user), consentText: CONSENT_TEXT, consentVer: CONSENT_VER, types: Object.fromEntries(TYPE_KEYS.map(k => [k, TYPES[k].label])) };
 
   if (a === "get") return res.status(200).json({ ...meta, rem: pub(r) });
@@ -169,7 +179,7 @@ async function main(req, res) {
     if (!r.tok) { r.tok = rand(20); await kv("SET", "r2:tok:" + r.tok, email) }
     r.on = true; r.types = types; r.stoppedAt = null; r.bounced = null; r.email = r.email || email;
     r.consent = { at: new Date().toISOString(), ver: CONSENT_VER, text: CONSENT_TEXT, types, ip: sha(ip).slice(0, 16) };
-    if (f) r.facilities[f.key] = f; if (okTZ(b.tz)) r.tz = okTZ(b.tz);
+    if (f) { r.facilities[f.key] = f; if (r.removed) delete r.removed[f.key] } if (okTZ(b.tz)) r.tz = okTZ(b.tz);
     await save();
     try { await deliver(r.email, onMail(types, Object.values(r.facilities).map(x => x.name), stopUrl(r.tok), r.consent.at, r.tz), { stopUrl: stopUrl(r.tok), tag: "on", user: email }) } catch (e) { console.error("remind on", e.message) }
     return res.status(200).json({ ...meta, rem: pub(r) });
@@ -179,14 +189,18 @@ async function main(req, res) {
     if (!(await kv("SET", "r2:mytest:" + email, "1", "NX", "EX", 60))) return res.status(429).json({ error: "A test was just sent. Wait a minute before sending another." });
     try {
       if (!r.tok) { r.tok = rand(20); await kv("SET", "r2:tok:" + r.tok, email) }
-      const f = cleanFacility(b.facility); if (f) { r.facilities = r.facilities || {}; r.facilities[f.key] = f } if (okTZ(b.tz)) r.tz = okTZ(b.tz); await save();
+      /* a test shows this facility's dates but never enrolls it */
+      const f = cleanFacility(b.facility); if (f && r.facilities && r.facilities[f.key]) r.facilities[f.key] = f; if (okTZ(b.tz)) r.tz = okTZ(b.tz); await save();
       const fac = f || Object.values(r.facilities || {})[0]; if (!fac) return res.status(400).json({ error: "Confirm a date first." });
       const su = stopUrl(r.tok); await deliver(r.email, testMail(fac, su, r.consent && r.consent.at, r.tz), { stopUrl: su, tag: "mytest", user: email });
       return res.status(200).json({ ok: true, sent: 1, items: fac.items.length, facility: fac.name, to: TEST_MODE() ? TEST_TO() : r.email });
     } catch (e) { console.error("mytest", e.message); await kv("DEL", "r2:mytest:" + email); return res.status(502).json({ ok: false, error: "The test email couldn't be sent. Try again in a minute.", detail: String(e.message || e).slice(0, 120) }) }
   }
-  if (a === "sync") { const f = cleanFacility(b.facility); if (!f) return res.status(400).json({ error: "Add your facility's name on Facility details first." }); r.facilities = r.facilities || {}; if (Object.keys(r.facilities).length >= 60 && !r.facilities[f.key]) return res.status(400).json({ error: "Too many facilities." }); r.facilities[f.key] = f; if (okTZ(b.tz)) r.tz = okTZ(b.tz); await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }
-  if (a === "forget") { delete (r.facilities || {})[clean(b.fac, 40)]; await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }
+  /* sync only updates a facility the person enrolled; "add" is the person saying Yes for this facility */
+  if (a === "sync" || a === "add") { const f = cleanFacility(b.facility); if (!f) return res.status(400).json({ error: "Add your facility's name on Facility details first." }); r.facilities = r.facilities || {};
+    if (a === "sync" && !r.facilities[f.key]) return res.status(200).json({ ...meta, rem: pub(r), skipped: "not enrolled" });
+    if (Object.keys(r.facilities).length >= 60 && !r.facilities[f.key]) return res.status(400).json({ error: "Too many facilities." }); r.facilities[f.key] = f; if (r.removed) delete r.removed[f.key]; if (okTZ(b.tz)) r.tz = okTZ(b.tz); await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }
+  if (a === "forget") { const k = clean(b.fac, 40); delete (r.facilities || {})[k]; r.removed = r.removed || {}; r.removed[k] = new Date().toISOString(); await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }
   if (a === "types") { const types = (Array.isArray(b.types) ? b.types : []).filter(t => TYPES[t]); r.types = types; if (!types.length) { r.on = false; r.stoppedAt = new Date().toISOString() } r.consent = { ...(r.consent || {}), types, typesAt: new Date().toISOString() }; await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }
   if (a === "stop") { r.on = false; r.stoppedAt = new Date().toISOString(); await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }
   if (a === "snooze" || a === "unsnooze") { const k = clean(b.fac, 40) + "|" + clean(b.item, 40); r.snooze = r.snooze || {}; if (a === "snooze" && okDate(b.until)) r.snooze[k] = b.until; else delete r.snooze[k]; await save(); return res.status(200).json({ ...meta, rem: pub(r) }) }

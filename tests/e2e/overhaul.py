@@ -134,7 +134,7 @@ with sync_playwright() as p:
     pg.evaluate("go('submit')"); pg.wait_for_timeout(500)
     h1 = pg.inner_text("#v-submit h1"); hs = pg.evaluate("[...document.querySelectorAll('#submitBody .sbody>h2')].map(e=>e.textContent)")
     cnts = pg.evaluate("[...document.querySelectorAll('#v-submit *')].filter(e=>e.children.length===0&&/needed before you send/i.test(e.textContent)&&/\\d/.test(e.textContent)).map(e=>e.textContent)")
-    check("review", h1 == "Review & send" and hs == ["Check your plan", "Your files", "Send in the county portal", "Reminders"] and not pg.query_selector("#v-submit .snum"), "Review & send: title and plain section headings, no inner numbered steps", json.dumps([h1, hs]))
+    check("review", h1 == "Review & send" and hs == ["Check your plan", "Print & sign", "Your files", "Send in the county portal", "Reminders"] and not pg.query_selector("#v-submit .snum"), "Review & send: title and plain section headings, no inner numbered steps", json.dumps([h1, hs]))
     check("review", len(cnts) == 1, "Review & send shows ONE 'needed before you send' count", json.dumps(cnts))
     # reviewer freshness: a finding about the generator disappears the moment the generator is entered
     pg.evaluate("""()=>{const S=APP.rev.answers(),i=S.findIndex(([h,its])=>its.some(x=>/generator/i.test(x[2]||''))),its=S[i][1];APP.d.aiReview={at:'2026-12-01',findings:[{n:its[0][0],level:'stop',issue:'Generator make, model and size are unspecified.',fix:'',sec:i,ah:APP.rev.hash(its[0][2])}],secs:Object.fromEntries(S.map(([h,x])=>[h,APP.rev.hash(x)])),fv:APP.rev.fv(),skipped:0};APP.refresh()}""")
@@ -257,7 +257,7 @@ with sync_playwright() as p:
     pv = []
     for k, col in [("fire", "#dc2626"), ("cool", "#0891b2"), ("add", "#2563eb"), ("fam", "#16a34a")]:
         pg.click(f'[data-pmtab="{k}"]'); pg.wait_for_timeout(250)
-        pv.append(pg.evaluate("""([k,col])=>{const sv=document.querySelector('.pmprev svg[data-map="'+k+'"]');if(!sv)return false;const t=sv.textContent,C=e=>e.getAttribute('fill')==='none'?e.getAttribute('stroke'):e.getAttribute('fill');const hl=k==='fire'?sv.querySelectorAll('.pmroute[opacity="1"]').length>0:[...sv.querySelectorAll('[data-area^="'+k+':"]')].some(e=>C(e)===col);const muted=k==='fire'?[...sv.querySelectorAll('[data-area]')].every(e=>C(e)==='#8b949e'):[...sv.querySelectorAll('[data-area]:not([data-area^="'+k+':"])')].every(e=>C(e)==='#8b949e');const r={hl,muted,nts:/Not to scale/.test(t),leg:/Legend/.test(t),north:!!sv.querySelector('[data-north]'),app:/Appendix E/.test(t)};return Object.values(r).every(Boolean)||JSON.stringify(r)}""", [k, col]))
+        pv.append(pg.evaluate("""([k,col])=>{const sv=document.querySelector('.pmprev svg[data-map="'+k+'"]');if(!sv)return false;const t=sv.textContent,C=e=>e.getAttribute('fill')==='none'?e.getAttribute('stroke'):e.getAttribute('fill');const hl=k==='fire'?sv.querySelectorAll('.pmroute[opacity="1"]').length>0:[...sv.querySelectorAll('[data-area^="'+k+':"]')].some(e=>C(e)===col);const muted=k==='fire'?[...sv.querySelectorAll('[data-area]')].every(e=>C(e)==='#8b949e'):[...sv.querySelectorAll('[data-area]:not([data-area^="'+k+':"])')].every(e=>C(e)==='#8b949e');const r={hl,muted,nts:/Not to scale/.test(t),leg:/Legend/.test(t),north:!!sv.querySelector('[data-north]'),app:new RegExp({fire:'Appendix F',cool:'Appendix G',add:'Appendix E',fam:'Appendix E'}[k]).test(t)};return Object.values(r).every(Boolean)||JSON.stringify(r)}""", [k, col]))
         pg.screenshot(path=f"{OUT}/preview-{k}.png")
     check("mark", all(x is True for x in pv), "all four map previews show their own layer highlighted, the rest muted, title block, legend, north arrow, 'Not to scale'", json.dumps(pv))
     # export: four PDFs named for the portal + one with everything
@@ -271,9 +271,9 @@ with sync_playwright() as p:
         path = f"{OUT}/{d.suggested_filename}"; d.save_as(path); files.append(path)
     names = [os.path.basename(f) for f in files]
     okp = []
-    for f, k in zip(files[:4], ["Fire Evacuation Map", "Protected (Cooled) Space Map", "Additional Residents Map", "Family Sheltering Map"]):
+    for f, k, ap in zip(files[:4], ["Fire Evacuation Map", "Protected (Cooled) Space Map", "Additional Residents Map", "Family Sheltering Map"], [b"F", b"G", b"E", b"E"]):
         raw = open(f, "rb").read()
-        okp.append(raw.startswith(b"%PDF") and k.replace("(","\\(").replace(")","\\)").encode() in raw and b"(Not to scale)" in raw and b"(North arrow)" in raw and b"(Legend: " in raw and b"(Appendix E)" in raw and b"/Count 1" in raw)
+        okp.append(raw.startswith(b"%PDF") and k.replace("(","\\(").replace(")","\\)").encode() in raw and b"(Not to scale)" in raw and b"(North arrow)" in raw and b"(Legend: " in raw and b"(Appendix " + ap + b")" in raw and b"/Count 1" in raw and (b" - " + ap + b" - ") in os.path.basename(f).encode())
     allp = open(files[4], "rb").read() if len(files) > 4 else b""
     check("mark", len(files) == 5 and all(okp) and b"/Count 4" in allp, "exported PDFs: four named for the portal plus one with all four; each has the title block, legend, north arrow and 'Not to scale'", json.dumps([names, okp]))
     # the right layer is highlighted in the exported pictures: sample the protected-space page

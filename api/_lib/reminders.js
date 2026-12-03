@@ -42,49 +42,55 @@ const fmtSubj = iso => iso.slice(0, 4) === todayET().slice(0, 4) ? fmtShort(iso)
 export function action(it, fac, county) {
   const d = fmt(it.due), F = fac || "your facility";
   switch (it.type) {
-    case "agreements": return { subj: `${it.label} for ${F} ends ${fmtSubj(it.due)}`, line: `The ${it.label} for ${F} ends ${d}.`, todo: "Start the renewal now. County reviewers send back plans with agreements that expire within 60 days of submission." };
-    case "fire": return { subj: `Fire plan approval for ${F} expires ${fmtSubj(it.due)}`, line: `The fire safety plan approval letter for ${F} expires ${d}. Approvals last one year.`, todo: "Contact your fire authority now to schedule the review and inspection; re-inspection can take several weeks." };
-    case "eecp": return { subj: `Check the EECP for ${F}`, line: `It's been close to a year since the EECP for ${F} was approved (${fmt(addDays(it.due, -365))}).`, todo: "Check whether anything changed: generator, fuel, cooled area or beds. If something changed, the EECP needs a new approval before your CEMP renewal." };
-    case "license": return { subj: `AHCA license for ${F} expires ${fmtSubj(it.due)}`, line: `The AHCA license for ${F} expires ${d}.`, todo: "Start the license renewal with AHCA now, and attach the new license to your CEMP when it arrives." };
-    case "cemp": return { subj: `CEMP renewal for ${F} is due ${fmtSubj(it.due)}`, line: `The annual CEMP review for ${F} is due ${d}.`, todo: `Update the plan and resubmit it to ${county ? county + " County" : "your county"} emergency management. Bring in last year's plan to start from what you already have.` };
-    case "drills": return { subj: `${it.label} for ${F}: ${monthOf(it.due)}`, line: `${it.label} for ${F} is scheduled for ${monthOf(it.due)}.`, todo: "Pick the date, run it, and record who attended. Reviewers ask for the records." };
-    default: return { subj: `${it.label} for ${F}: ${fmtSubj(it.due)}`, line: `${it.label} for ${F}: ${d}.`, todo: "" };
+    case "agreements": { const v = /s$/i.test(String(it.label).trim()) ? "end" : "ends"; return { subj: `${it.label} for ${F} ${v} ${fmtSubj(it.due)}`, line: `The ${it.label} for ${F} ${v} ${d}.`, short: `${it.label} ${v} ${d}`, todo: "Start the renewal now. County reviewers send back plans with agreements that expire within 60 days of submission." } }
+    case "fire": return { short: `Fire safety plan approval expires ${d}`, subj: `Fire plan approval for ${F} expires ${fmtSubj(it.due)}`, line: `The fire safety plan approval letter for ${F} expires ${d}. Approvals last one year.`, todo: "Contact your fire authority now to schedule the review and inspection; re-inspection can take several weeks." };
+    case "eecp": return { short: `EECP check due ${d} (a year since its approval)`, subj: `Check the EECP for ${F} by ${fmtSubj(it.due)}`, line: `It's been close to a year since the EECP for ${F} was approved (${fmt(addDays(it.due, -365))}).`, todo: "Check whether anything changed: generator, fuel, cooled area or beds. If something changed, the EECP needs a new approval before your CEMP renewal." };
+    case "license": return { short: `AHCA license expires ${d}`, subj: `AHCA license for ${F} expires ${fmtSubj(it.due)}`, line: `The AHCA license for ${F} expires ${d}.`, todo: "Start the license renewal with AHCA now, and attach the new license to your CEMP when it arrives." };
+    case "cemp": return { short: `CEMP annual renewal due ${d}`, subj: `CEMP renewal for ${F} is due ${fmtSubj(it.due)}`, line: `The annual CEMP review for ${F} is due ${d}.`, todo: `Update the plan and resubmit it to ${county ? county + " County" : "your county"} emergency management. Bring in last year's plan to start from what you already have.` };
+    case "drills": return { short: `${it.label}: ${monthOf(it.due)}`, subj: `${it.label} for ${F}: ${monthOf(it.due)}`, line: `${it.label} for ${F} is scheduled for ${monthOf(it.due)}.`, todo: "Pick the date, run it, and record who attended. Reviewers ask for the records." };
+    default: return { short: `${it.label}: ${d}`, subj: `${it.label} for ${F}: ${fmtSubj(it.due)}`, line: `${it.label} for ${F}: ${d}.`, todo: "" };
   }
 }
 
 const btn = (href, t) => `<p style="margin:22px 0"><a href="${href}" style="display:inline-block;background:#0a7c59;color:#fff;padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:600">${esc(t)}</a></p>`;
 /* the footer every reminder carries: who we are, why they get it, how to stop, where we are */
+/* readable for everyone: 16px dark body text, footer and unsubscribe at 14px in dark gray (7:1 on the page) */
 export function frame(inner, { stopUrl, why }) {
   const postal = POSTAL();
-  return `<!doctype html><html><body style="margin:0;background:#f5f5f7"><div style="max-width:580px;margin:0 auto;padding:28px 20px;font:15px/1.55 -apple-system,Segoe UI,Arial,sans-serif;color:#1d1d1f">
-<p style="margin:0 0 18px;font-weight:700;font-size:16px;color:#0a7c59">Surveyday</p>
-<div style="background:#fff;border-radius:14px;padding:24px 22px">${inner}</div>
-<p style="color:#6e6e73;font-size:12.5px;margin:20px 4px 0">${esc(why)} Reminders are a convenience. You're responsible for your deadlines.<br>
-<a href="${stopUrl}" style="color:#6e6e73">Stop these reminders</a> · <a href="${SITE}/cemp/#reminders" style="color:#6e6e73">Manage reminder settings</a><br>
-Surveyday${postal ? " · " + esc(postal) : ""}</p></div></body></html>`;
+  return `<!doctype html><html><body style="margin:0;background:#f5f5f7"><div style="max-width:600px;margin:0 auto;padding:28px 20px;font:16px/1.6 -apple-system,Segoe UI,Arial,sans-serif;color:#1d1d1f">
+<p style="margin:0 0 18px;font-weight:700;font-size:18px;color:#075e44">Surveyday</p>
+<div style="background:#fff;border-radius:14px;padding:24px 22px;font-size:16px;color:#1d1d1f">${inner}</div>
+<p style="color:#3a3a40;font-size:14px;line-height:1.6;margin:20px 4px 0">${esc(why)} Reminders are a convenience. You're responsible for your deadlines.</p>
+<p style="font-size:14px;margin:10px 4px 0"><a href="${stopUrl}" style="color:#1d1d1f;text-decoration:underline;font-weight:600">Stop these reminders</a> &nbsp;·&nbsp; <a href="${SITE}/cemp/#reminders" style="color:#1d1d1f;text-decoration:underline">Manage reminder settings</a></p>
+<p style="color:#3a3a40;font-size:14px;margin:10px 4px 0">Surveyday${postal ? " · " + esc(postal) : ""}</p></div></body></html>`;
 }
+/* one heading per facility, then its dates; every line has its date */
+const groupRows = (list, t) => { const by = new Map(); for (const x of list) { const k = x.fac || "Your facility"; if (!by.has(k)) by.set(k, []); by.get(k).push(x) }
+  return [...by.entries()].map(([fac, L]) => `<tr><td colspan="2" style="padding:16px 0 6px;font-size:17px;font-weight:700;color:#1d1d1f;border-bottom:2px solid #0a7c59">${esc(fac)}</td></tr>` + L.map(it => { const a = action(it, fac, it.county), n = daysBetween(it.due, t);
+    return `<tr><td style="padding:10px 0;border-bottom:1px solid #e3e3e8;font-size:16px;color:#1d1d1f">${esc(a.short)}</td><td style="padding:10px 0 10px 12px;border-bottom:1px solid #e3e3e8;text-align:right;white-space:nowrap;font-size:15px;color:#3a3a40">${n > 0 ? n + " day" + (n === 1 ? "" : "s") + " left" : n === 0 ? "today" : "passed"}</td></tr>` }).join("")).join("") };
+const groupText = list => { const by = new Map(); for (const x of list) { const k = x.fac || "Your facility"; if (!by.has(k)) by.set(k, []); by.get(k).push(x) } return [...by.entries()].map(([fac, L]) => `${fac}\n${L.map(it => "- " + action(it, fac, it.county).short).join("\n")}`).join("\n\n") };
 const footText = (why, stopUrl) => `\n\n${why} Reminders are a convenience. You're responsible for your deadlines.\nStop these reminders: ${stopUrl}\nManage reminder settings: ${SITE}/cemp/#reminders\nSurveyday${POSTAL() ? " · " + POSTAL() : ""}`;
 
 export function reminderMail(it, fac, county, stopUrl, consentAt, tz) {
   const a = action(it, fac, county), link = `${SITE}/cemp/#dates`;
   const why = `You're getting this because you turned on Surveyday deadline reminders${consentAt ? " on " + fmt(dayIn(consentAt, tz)) : ""} for ${fac || "your facility"}.`;
   const days = daysBetween(it.due, todayIn(tz));
-  const when = it.type === "drills" ? "" : days > 0 ? `<p style="margin:0 0 6px;color:#6e6e73">${days} day${days === 1 ? "" : "s"} left</p>` : "";
-  const html = frame(`${when}<p style="font-size:18px;margin:0 0 12px"><b>${esc(a.line)}</b></p><p style="margin:0">${esc(a.todo)}</p>${btn(link, "Open it in Surveyday")}<p style="margin:0;color:#6e6e73;font-size:13px">Surveyday doesn't contact anyone or submit anything for you.</p>`, { stopUrl, why });
+  const when = it.type === "drills" ? "" : days > 0 ? `<p style="margin:0 0 6px;color:#3a3a40;font-size:16px">${days} day${days === 1 ? "" : "s"} left</p>` : "";
+  const html = frame(`<p style="margin:0 0 4px;font-size:16px;font-weight:700;color:#075e44">${esc(fac || "Your facility")}</p>${when}<p style="font-size:19px;margin:0 0 12px"><b>${esc(a.line)}</b></p><p style="margin:0;font-size:16px">${esc(a.todo)}</p>${btn(link, "Open it in Surveyday")}<p style="margin:0;color:#3a3a40;font-size:14px">Surveyday doesn't contact anyone or submit anything for you.</p>`, { stopUrl, why });
   return { subject: a.subj, html, text: `${a.line}\n\n${a.todo}\n\nOpen it in Surveyday: ${link}${footText(why, stopUrl)}` };
 }
 export function summaryMail(list, stopUrl, consentAt, tz) {
   const why = `You're getting this weekly summary because you turned it on in Surveyday${consentAt ? " on " + fmt(dayIn(consentAt, tz)) : ""}.`;
-  const rows = list.length ? list.map(x => `<tr><td style="padding:8px 0;border-bottom:1px solid #eee"><b>${esc(x.label)}</b><br><span style="color:#6e6e73">${esc(x.fac)}</span></td><td style="padding:8px 0 8px 12px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap">${esc(fmtShort(x.due))}</td></tr>`).join("") : `<tr><td style="padding:8px 0">Nothing due in the next 90 days.</td></tr>`;
-  const html = frame(`<p style="font-size:18px;margin:0 0 12px"><b>Coming up in the next 90 days</b></p><table style="width:100%;border-collapse:collapse;font-size:14.5px">${rows}</table>${btn(`${SITE}/cemp/#dates`, "Open your dates")}`, { stopUrl, why });
-  return { subject: list.length ? `This week: ${list.length} deadline${list.length === 1 ? "" : "s"} in the next 90 days` : "This week: nothing due in the next 90 days", html, text: `Coming up in the next 90 days:\n${list.map(x => `- ${x.label} (${x.fac}): ${fmt(x.due)}`).join("\n") || "Nothing due."}\n\n${SITE}/cemp/#dates${footText(why, stopUrl)}` };
+  const rows = list.length ? groupRows(list, todayIn(tz)) : `<tr><td style="padding:8px 0;font-size:16px">Nothing due in the next 90 days.</td></tr>`;
+  const html = frame(`<p style="font-size:19px;margin:0 0 8px"><b>Coming up in the next 90 days</b></p><table style="width:100%;border-collapse:collapse">${rows}</table>${btn(`${SITE}/cemp/#dates`, "Open your dates")}`, { stopUrl, why });
+  return { subject: list.length ? `This week: ${list.length} deadline${list.length === 1 ? "" : "s"} in the next 90 days` : "This week: nothing due in the next 90 days", html, text: `Coming up in the next 90 days:\n\n${groupText(list) || "Nothing due."}\n\n${SITE}/cemp/#dates${footText(why, stopUrl)}` };
 }
 export function testMail(f, stopUrl, consentAt, tz) {
   const t = todayIn(tz), list = (f.items || []).slice().sort((a, b) => a.due.localeCompare(b.due));
   const why = `This is a test you asked for in Surveyday. Real reminders come one at a time, weeks before each date.`;
-  const rows = list.map(it => { const a = action(it, f.name, f.county), n = daysBetween(it.due, t); return `<tr><td style="padding:10px 0;border-bottom:1px solid #eee"><b>${esc(a.subj)}</b><br><span style="color:#6e6e73">${esc(a.todo)}</span></td><td style="padding:10px 0 10px 12px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap;color:#6e6e73">${n >= 0 ? n + " days" : "passed"}</td></tr>` }).join("");
-  const html = frame(`<p style="margin:0 0 6px;color:#6e6e73">Test</p><p style="font-size:18px;margin:0 0 12px"><b>Your reminders for ${esc(f.name)}</b></p><p style="margin:0 0 10px">${list.length} date${list.length === 1 ? "" : "s"} will get reminders. Each one is emailed on its own schedule; here they are together:</p><table style="width:100%;border-collapse:collapse;font-size:14.5px">${rows || `<tr><td>No confirmed dates yet.</td></tr>`}</table>${btn(`${SITE}/cemp/#dates`, "Open your dates")}`, { stopUrl, why });
-  return { subject: `[Test] ${list.length} reminder${list.length === 1 ? "" : "s"} for ${f.name}`, html, text: `Test: your reminders for ${f.name}\n\n${list.map(it => "- " + action(it, f.name, f.county).subj).join("\n") || "No confirmed dates yet."}\n\n${SITE}/cemp/#dates${footText(why, stopUrl)}` };
+  const L = list.map(it => ({ ...it, fac: f.name, county: f.county })), rows = groupRows(L, t);
+  const html = frame(`<p style="margin:0 0 6px;color:#3a3a40;font-size:15px">Test</p><p style="font-size:19px;margin:0 0 8px"><b>Your reminders</b></p><p style="margin:0 0 6px;font-size:16px">${list.length} date${list.length === 1 ? "" : "s"} will get reminders. Each one is emailed on its own schedule, weeks ahead; here they are together:</p><table style="width:100%;border-collapse:collapse">${rows || `<tr><td style="font-size:16px">No dates yet.</td></tr>`}</table>${btn(`${SITE}/cemp/#dates`, "Open your dates")}`, { stopUrl, why });
+  return { subject: `[Test] ${list.length} reminder${list.length === 1 ? "" : "s"} for ${f.name}`, html, text: `Test: your reminders\n\n${groupText(L) || "No dates yet."}\n\n${SITE}/cemp/#dates${footText(why, stopUrl)}` };
 }
 export function confirmMail(link, wasEmail) {
   const html = frame(`<p style="font-size:18px;margin:0 0 12px"><b>Confirm this address for Surveyday reminders</b></p><p style="margin:0">Someone signed in as ${esc(wasEmail)} asked to send deadline reminders to this address. Nothing is sent here until you confirm.</p>${btn(link, "Confirm this address")}<p style="margin:0;color:#6e6e73;font-size:13px">Didn't ask for this? Ignore this email.</p>`, { stopUrl: `${SITE}/cemp/#reminders`, why: "You're getting this one-time email because this address was entered for Surveyday reminders." });

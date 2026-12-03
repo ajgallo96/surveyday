@@ -29,7 +29,8 @@ def page(b, ai=None, geo="ok", w=1300, h=900):
             task = json.loads(r.request.post_data or "{}").get("task")
             h_ = pg._ai.get(task)
             if h_ is None: return r.abort()
-            body = h_(r) if callable(h_) else h_
+            try: body = h_(r) if callable(h_) else h_
+            except RuntimeError: return r.fulfill(status=503, content_type="application/json", body='{"error":"not ready"}')
             return r.fulfill(status=200, content_type="application/json", body=json.dumps(body))
         if "pdf.worker" in u and not u.startswith(U) and WORKER:
             return r.fulfill(status=200, content_type="text/javascript", body=open(WORKER).read())
@@ -65,6 +66,7 @@ with sync_playwright() as p:
     print("\n== routes per zone: 8-bed single-story home, 11 named rooms, 3 exits")
     st = {}
     def planread(r):
+        if "crop" not in st: raise RuntimeError("not ready")
         c = st["crop"]
         return {"json": {"rooms": [{"name": x["name"].upper() if x["name"].startswith("Bed") else x["name"], "x": (x["x"] * M["W"] - c["x"]) / st["iw"], "y": (x["y"] * M["H"] - c["y"]) / st["ih"]} for x in M["rooms"]], "exits": []}}
     pg = page(b, ai={"planread": planread}); fresh(pg); pg.evaluate("go('floor')"); pg.wait_for_timeout(400)
@@ -72,7 +74,7 @@ with sync_playwright() as p:
     pg.wait_for_function("()=>ATT.PM.S().floors.length===1&&!document.querySelector('#v-floor .pmbusy')", timeout=60000)
     st.update(pg.evaluate("(()=>{const f=ATT.PM.S().floors[0];return {crop:f.T.crop,iw:f.iw,ih:f.ih}})()"))
     C = lambda fx, fy: [M["ft"]["O"][0] + fx * M["ft"]["P"] - st["crop"]["x"], M["ft"]["O"][1] + fy * M["ft"]["P"] - st["crop"]["y"]]
-    pg.click(".pmrooms summary"); pg.click('[data-pm="read:0"]'); pg.wait_for_function("()=>ATT.PM.S().floors[0].rooms.length===11", timeout=20000)
+    pg.evaluate("document.querySelector('.pmrooms').open=true"); pg.click('[data-pm="read:0"]'); pg.wait_for_function("()=>ATT.PM.S().floors[0].rooms.length===11", timeout=20000)
     names = pg.evaluate("ATT.PM.S().floors[0].rooms.map(r=>r.name)")
     check("routes", "Bedroom 1" in names and "BEDROOM 1" not in names, "room names read from the plan are shown in normal capitalization", json.dumps(names))
     pg.click('#gbar .gright .btn[data-gmove="1"]'); pg.wait_for_timeout(600)

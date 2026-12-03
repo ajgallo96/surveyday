@@ -2,6 +2,7 @@
 // whose reminder stage falls due today (or was missed since) gets one email per stage, never twice:
 // each send is recorded under r2:sent:<user>|<facility>|<item>|<due>|<stage> before the email goes out.
 // Mondays also bring one weekly summary per account that asked for it.
+import { pruneOrphans } from "./remind.js";
 import { kv, kvJSON } from "./_lib/core.js";
 import { TYPES, todayIn, daysBetween, reminderMail, summaryMail, deliver, allowed, pause } from "./_lib/reminders.js";
 import { remStopUrl } from "./remind.js";
@@ -13,7 +14,10 @@ export async function runReminders({ only, today } = {}) {
   const users = only ? [only] : ((await kv("SMEMBERS", "r2:users")) || []);
   let sent = 0, failed = 0, skipped = 0;
   for (const email of users) {
-    const r = await kvJSON("r2:u:" + email); if (!r || !r.on || r.bounced || !r.tok) { skipped++; continue }
+    const r = await kvJSON("r2:u:" + email); if (!r) { skipped++; continue }
+    /* facilities of deleted projects are dropped before anything is sent */
+    if (await pruneOrphans(r, email)) await kv("SET", "r2:u:" + email, JSON.stringify(r));
+    if (!r.on || r.bounced || !r.tok) { skipped++; continue }
     today = fixed || todayIn(r.tz); const monday = new Date(today + "T12:00:00Z").getUTCDay() === 1, week = today;
     const user = await kvJSON("user:" + email); if (!allowed(user)) { skipped++; continue }
     const types = new Set(r.types || []), su = remStopUrl(r.tok);

@@ -3,6 +3,7 @@
 // POST /api/admin {action:"paid", email, paid}  -> marks an account as paid or free
 // GET  /api/admin?view=cleanup             -> {enrollments:[...], projects:[...]} for removing QA data
 // POST /api/admin {action:"cleanup", enrollments:[email], projects:[{owner,id}]} -> removes them (at most 200 each)
+import { pruneOrphans } from "./remind.js";
 import { kv, kvJSON, body, sessionEmail, sameSite, ADMINS, isPaid, normEmail, storeReady } from "./_lib/core.js";
 
 export default async function handler(req, res) {
@@ -41,7 +42,10 @@ export default async function handler(req, res) {
   if (String((req.query || {}).view || new URL(req.url, "http://x").searchParams.get("view") || "") === "cleanup") {
     const enrollments = [], projects = [];
     for (const e of ((await kv("SMEMBERS", "r2:users")) || [])) {
-      const r = await kvJSON("r2:u:" + e); if (!r) { enrollments.push({ email: e, on: false, gone: true, facilities: [] }); continue }
+      const r = await kvJSON("r2:u:" + e);
+      /* facilities of deleted projects are removed as soon as this list is opened */
+      if (r && await pruneOrphans(r, e)) await kv("SET", "r2:u:" + e, JSON.stringify(r));
+      if (!r) { enrollments.push({ email: e, on: false, gone: true, facilities: [] }); continue }
       enrollments.push({ email: e, to: r.email || e, on: !!r.on, updated: r.updated || r.created || "", facilities: Object.values(r.facilities || {}).map(f => ({ name: f.name, dates: (f.items || []).length })) });
     }
     for (const e of ((await kv("SMEMBERS", "users")) || [])) for (const id of ((await kv("SMEMBERS", "uproj:" + e)) || [])) {

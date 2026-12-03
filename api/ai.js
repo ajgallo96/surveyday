@@ -1,6 +1,8 @@
 // Surveyday AI: one endpoint, fixed tasks. The instructions live here on the server, so the
 // page can only ask for Surveyday's own jobs, never arbitrary prompts.
 // POST /api/ai  { task, ...data }
+import crypto from "node:crypto";
+import { kv, storeReady } from "./_lib/core.js";
 // Tasks: rewrite, lesson, import, agreement, review, ask, plandoc, sort, planread
 // Needs ANTHROPIC_API_KEY in the Vercel project settings.
 
@@ -174,6 +176,11 @@ export default async function handler(req, res) {
   // long sections (2.1 runs ~800 tokens) need room to come back whole
   if (task === "rewrite") P.max = Math.min(6000, Math.max(MAX_TOKENS.rewrite, Math.ceil(String(b.base || "").length / 2.5) + 400));
 
+  /* the reviewer gives the same plan the same answer: temperature 0, and results cached by a hash of exactly what was
+     asked (model, instructions and the section's text) for 30 days. Only a change to the answers asks again. */
+  const STABLE = task === "review";
+  const ckey = STABLE ? "ai:rev:" + crypto.createHash("sha256").update(JSON.stringify([MODEL_FOR[task], SYSTEM, P.text])).digest("hex") : "";
+  if (ckey && storeReady()) { try { const hit = await kv("GET", ckey); if (hit) return res.status(200).json({ ...JSON.parse(hit), cached: true }) } catch (e) { } }
   const today = new Date().toISOString().slice(0, 10);
   if (today !== day) { day = today; dayCount = 0 }
   if (++dayCount > DAILY_CAP) return res.status(429).json({ error: "AI is busy today; try again tomorrow." });
@@ -189,7 +196,7 @@ export default async function handler(req, res) {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: { "content-type": "application/json", "x-api-key": KEY, "anthropic-version": "2023-06-01" },
-        body: JSON.stringify({ model, max_tokens: P.max || MAX_TOKENS[task], ...(noThink ? {} : think(model)), system: SYSTEM, messages: [{ role: "user", content }] })
+        body: JSON.stringify({ model, max_tokens: P.max || MAX_TOKENS[task], ...(STABLE ? { temperature: 0 } : {}), ...(noThink ? {} : think(model)), system: SYSTEM, messages: [{ role: "user", content }] })
       });
       const j = await r.json();
       return { ok: r.ok, j, text: (j.content || []).filter(c => c.type === "text").map(c => c.text).join("").trim() };
@@ -205,6 +212,7 @@ export default async function handler(req, res) {
     const text = P.json ? out.text : scrub(out.text);
     if (!P.json) return res.status(200).json(retried ? { text, retried } : { text });
     const parsed = readJSON(text);
+    if (parsed && out.j.stop_reason !== "max_tokens" && ckey && storeReady()) { try { await kv("SET", ckey, JSON.stringify({ json: parsed }), "EX", 30 * 86400) } catch (e) { } }
     if (parsed) return res.status(200).json(out.j.stop_reason === "max_tokens" ? { json: parsed, partial: true } : { json: parsed });
     console.log("unreadable", task, out.j.stop_reason, text.slice(0, 200));
     return res.status(502).json({ error: "AI reply couldn't be read; try again." })
