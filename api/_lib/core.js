@@ -38,7 +38,7 @@ export const isPaid = (email, user) => !!((user && user.paid) || paidByEnv(email
 export const projectLimit = (email, user) => isPaid(email, user) ? 50 : 1;
 /* plan flag: "free" or "paid"; features read it so limits can change later without code changes */
 export const planOf = (email, u) => isPaid(email, u) ? "paid" : "free";
-export const publicUser = (email, u) => ({ email, optIn: !!(u && u.optIn), paid: isPaid(email, u), plan: planOf(email, u), remindBeta: env("REMIND_BETA") !== "0", limit: projectLimit(email, u), admin: ADMINS().includes(email), created: u && u.created });
+export const publicUser = (email, u) => ({ email, optIn: !!(u && u.optIn), paid: isPaid(email, u), plan: planOf(email, u), remindBeta: env("REMIND_BETA") !== "0", limit: projectLimit(email, u), admin: ADMINS().includes(email), created: u && u.created, ack: u && u.ack ? u.ack.v : "" });
 
 /* sessions */
 const COOKIE = "sd_s", DAYS = 60;

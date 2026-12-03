@@ -77,7 +77,9 @@ export default async function handler(req, res) {
   if (!email) return res.status(401).json({ error: "Sign in first." });
   if (action === "prefs") {
     const u = (await kvJSON("user:" + email)) || { email, created: new Date().toISOString() };
-    u.optIn = !!b.optIn; u.optInAt = u.optIn ? new Date().toISOString() : null;
+    /* the terms are accepted once per account; the news opt-in is only changed when it's sent */
+    if (typeof b.optIn === "boolean") { u.optIn = b.optIn; u.optInAt = u.optIn ? new Date().toISOString() : null; }
+    if (typeof b.ack === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.ack)) u.ack = { v: b.ack, at: new Date().toISOString() };
     await kv("SET", "user:" + email, JSON.stringify(u));
     return res.status(200).json({ user: publicUser(email, u) });
   }
