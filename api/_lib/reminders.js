@@ -26,6 +26,7 @@ export const allowed = user => BETA() || !!(user && (user.plan === "paid" || use
 export const fmt = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 export const fmtShort = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
 export const monthOf = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+export const dayET = ts => new Date(ts).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
 export const todayET = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
 export const daysBetween = (a, b) => Math.round((Date.parse(a + "T12:00:00Z") - Date.parse(b + "T12:00:00Z")) / 864e5);
 export const addDays = (iso, n) => new Date(Date.parse(iso + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
@@ -60,14 +61,14 @@ const footText = (why, stopUrl) => `\n\n${why} Reminders are a convenience. You'
 
 export function reminderMail(it, fac, county, stopUrl, consentAt) {
   const a = action(it, fac, county), link = `${SITE}/cemp/#dates`;
-  const why = `You're getting this because you turned on Surveyday deadline reminders${consentAt ? " on " + fmt(consentAt.slice(0, 10)) : ""} for ${fac || "your facility"}.`;
+  const why = `You're getting this because you turned on Surveyday deadline reminders${consentAt ? " on " + fmt(dayET(consentAt)) : ""} for ${fac || "your facility"}.`;
   const days = daysBetween(it.due, todayET());
   const when = it.type === "drills" ? "" : days > 0 ? `<p style="margin:0 0 6px;color:#6e6e73">${days} day${days === 1 ? "" : "s"} left</p>` : "";
   const html = frame(`${when}<p style="font-size:18px;margin:0 0 12px"><b>${esc(a.line)}</b></p><p style="margin:0">${esc(a.todo)}</p>${btn(link, "Open it in Surveyday")}<p style="margin:0;color:#6e6e73;font-size:13px">Surveyday doesn't contact anyone or submit anything for you.</p>`, { stopUrl, why });
   return { subject: a.subj, html, text: `${a.line}\n\n${a.todo}\n\nOpen it in Surveyday: ${link}${footText(why, stopUrl)}` };
 }
 export function summaryMail(list, stopUrl, consentAt) {
-  const why = `You're getting this weekly summary because you turned it on in Surveyday${consentAt ? " on " + fmt(consentAt.slice(0, 10)) : ""}.`;
+  const why = `You're getting this weekly summary because you turned it on in Surveyday${consentAt ? " on " + fmt(dayET(consentAt)) : ""}.`;
   const rows = list.length ? list.map(x => `<tr><td style="padding:8px 0;border-bottom:1px solid #eee"><b>${esc(x.label)}</b><br><span style="color:#6e6e73">${esc(x.fac)}</span></td><td style="padding:8px 0 8px 12px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap">${esc(fmtShort(x.due))}</td></tr>`).join("") : `<tr><td style="padding:8px 0">Nothing due in the next 90 days.</td></tr>`;
   const html = frame(`<p style="font-size:18px;margin:0 0 12px"><b>Coming up in the next 90 days</b></p><table style="width:100%;border-collapse:collapse;font-size:14.5px">${rows}</table>${btn(`${SITE}/cemp/#dates`, "Open your dates")}`, { stopUrl, why });
   return { subject: list.length ? `This week: ${list.length} deadline${list.length === 1 ? "" : "s"} in the next 90 days` : "This week: nothing due in the next 90 days", html, text: `Coming up in the next 90 days:\n${list.map(x => `- ${x.label} (${x.fac}): ${fmt(x.due)}`).join("\n") || "Nothing due."}\n\n${SITE}/cemp/#dates${footText(why, stopUrl)}` };
@@ -77,7 +78,7 @@ export function confirmMail(link, wasEmail) {
   return { subject: "Confirm your address for Surveyday reminders", html, text: `Confirm this address for Surveyday deadline reminders: ${link}\nIf you didn't ask for this, ignore this email.` };
 }
 export function onMail(types, facs, stopUrl, consentAt) {
-  const why = `You're getting this because you turned on Surveyday deadline reminders on ${fmt(consentAt.slice(0, 10))}.`;
+  const why = `You're getting this because you turned on Surveyday deadline reminders on ${fmt(dayET(consentAt))}.`;
   const html = frame(`<p style="font-size:18px;margin:0 0 12px"><b>Reminders are on</b></p><p style="margin:0 0 10px">We'll email you before these deadlines:</p><ul style="margin:0;padding-left:20px">${types.map(t => `<li>${esc(TYPES[t].label)}</li>`).join("")}</ul><p style="margin:14px 0 0">For: ${esc(facs.join(", ") || "your facility")}. Only dates you've confirmed are used.</p>${btn(`${SITE}/cemp/#reminders`, "Reminder settings")}`, { stopUrl, why });
   return { subject: "Surveyday reminders are on", html, text: `Reminders are on for: ${types.map(t => TYPES[t].label).join("; ")}.\nOnly dates you've confirmed are used.\nSettings: ${SITE}/cemp/#reminders${footText(why, stopUrl)}` };
 }
