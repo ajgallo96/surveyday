@@ -44,3 +44,21 @@ Each entry: what changed, why, and how it was verified.
 | tests/e2e/full_flow.py | Updated for the one reminder switch. |
 | Admin › Clean up test data | Lists reminder enrollments and saved projects; "Select test data" ticks only rows that look like tests; removes in bulk after a confirmation. |
 | QA-NOTES.md | Three passes; the last had no new notes. |
+
+## Overhaul (Dec 3): one path, one Continue; floor plan becomes "bring your plan, we mark it up"
+
+| Item | Change | Verified |
+|---|---|---|
+| One screen list | 12 guided screens (1a–5) drive the step bar, bottom bar, "Step X of 5 · screen", checkmarks, progress, Overview and Jump to any section. | overhaul.py `nav` |
+| One Continue | Old in-page Back/Next buttons removed from guided screens; exactly one primary-styled button per screen. | `nav`, `phone` |
+| Order | Continue/Back follow the list; a step click opens its first unfinished screen; browser Back/Forward use one entry per screen; scroll remembered per screen. | `nav` |
+| Deep links | "Go there →" and "Review them" scroll to the field and highlight it; bottom bar offers "← Back to [origin]" at the same scroll position. Reviewer "Open" too. | `links` |
+| Review & send | Renamed; plain headings; one "needed before you send" count (plan checks plus current reviewer findings). | `review` |
+| Reviewer freshness | Findings hide when their section or any fact they mention changes; "Updating…" while re-checking. | `review` |
+| 3a Your floor plan | Upload PDF (page picker, one page per floor), image or phone photo; four finished maps with tags; county sketch (PBC); hand-sketch tips. Automatic straighten, crop and black-on-white, with cleaned/original choice, rotate, crop, reset. Optional AI room names and possible exits. | `floor` |
+| 3b Mark up the maps | Exits by tap; routes by 3–6 taps (primary solid / secondary dashed, different exit required, one-tap copy of both routes); brush/rectangle areas with cooled area on record; 10 equipment pins with suggestions that never overlap; checklist; live previews; undo/redo, zoom/pan, hide plan. | `mark` |
+| Map output | Four titled sheets (title block, legend, rotatable north arrow, "Not to scale", Appendix E); one PDF plus four portal-named PDFs; one set per floor. | `mark` |
+| 3c Location map | Normal guided screen with live status. | `nav`, manual |
+| Drawing editor | Removed from the UI; old data still read for migration. | `floor` |
+| Migration | Old drawn plans render to a base picture; exits, areas, equipment kept; routes dropped with a one-time note. | `migrate` |
+| Also | Transport vehicles (incl. insurer) on 2b; news box unchecked; projects menu no longer closes when it redraws under a click. | `also` |

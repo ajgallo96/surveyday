@@ -231,8 +231,9 @@ with sync_playwright() as p:
     # copy a route for a room on the same hallway: one tap
     rid = pg.evaluate("ATT.PM.S().floors[0].routes[0].id")
     pg.click(f'[data-pmk="copy:{rid}"]'); tap(0.2, 0.2)
-    check("mark", pg.evaluate("ATT.PM.S().floors[0].routes.length") == 7, "'Copy this route' reuses it for another room with one tap")
-    pg.evaluate("(()=>{const f=ATT.PM.S().floors[0];f.routes.pop();ATT.PM.after()})()")
+    cp = pg.evaluate("ATT.PM.S().floors[0].routes.slice(6).map(r=>r.kind).sort()")
+    check("mark", cp == ["primary", "secondary"], "'Copy this route' gives another room on the hallway both routes with one tap", json.dumps(cp))
+    pg.evaluate("(()=>{const f=ATT.PM.S().floors[0];f.routes.splice(6);ATT.PM.after()})()")
     # paint the three areas: brush for one, rectangles for two
     pg.click('[data-pmtool="areas"]')
     pg.click('[data-pmlayer="cool"]'); pg.click('[data-pmshape="rect"]'); drag((0.02, 0.05), (0.98, 0.95))
