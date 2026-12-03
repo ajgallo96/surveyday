@@ -237,6 +237,17 @@ with sync_playwright() as p:
     check("floor", shown and names == ["Bedroom wing", "Common area", "Dining"] and not pg.is_visible(".splitsug"), "one-tap room split is offered after a one-space import", json.dumps(names))
     pg.context.close()
 
+    # ---- the drawing panel on a brand-new project must lay out normally (guide styles once squashed it)
+    pg = page(b)
+    pg.click('[data-start="new"]'); pg.wait_for_timeout(300); pg.click('[data-intro="done"]'); pg.wait_for_timeout(300)
+    if pg.is_visible("#ackChk"): pg.check("#ackChk"); pg.click("#ackGo"); pg.wait_for_timeout(300)
+    pg.evaluate("APP.go('floor')"); pg.wait_for_timeout(800)
+    pg.locator("#v-floor button:has-text('Start drawing')").click(); pg.wait_for_timeout(800)
+    w = pg.evaluate("Math.round(document.querySelector('#v-floor .gside .gh').getBoundingClientRect().width)")
+    pg.click('#v-floor .gsteps [data-gstep="1"]'); pg.wait_for_timeout(400)
+    check("floor", w > 200 and pg.evaluate("location.hash") == "#floor", f"drawing panel lays out normally on a new project (heading {w}px wide) and its step buttons stay on the floor plan")
+    pg.context.close()
+
     # ---- migration
     print("\n== migration")
     pg = page(b)
