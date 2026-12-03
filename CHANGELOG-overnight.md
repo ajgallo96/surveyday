@@ -39,7 +39,7 @@ Each entry: what changed, why, and how it was verified.
 
 | Item | Notes |
 |---|---|
-| tests/e2e/guided.py | 15 suites, 41 checks: three modes, progress parity, lookup refresh, exits, document vs typed values, ask-once, Documents read-only, dates, test email 200/429, admin cleanup, room split, migration, phone, accessibility. |
+| tests/e2e/guided.py | 14 suites, 40 checks: three modes, progress parity, lookup refresh, exits, document vs typed values, ask-once, Documents read-only, dates, test email 200/429, admin cleanup, room split, migration, phone, accessibility. |
 | tests/ai-review.test.mjs | The review prompt treats "Documents on file" facts as verified. |
 | tests/e2e/full_flow.py | Updated for the one reminder switch. |
 | Admin › Clean up test data | Lists reminder enrollments and saved projects; "Select test data" ticks only rows that look like tests; removes in bulk after a confirmation. |
