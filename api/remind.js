@@ -39,8 +39,8 @@ function cleanFacility(f) {
   if (!f || typeof f !== "object") return null;
   const key = clean(f.key, 40).replace(/[^\w-]/g, ""); if (!key) return null;
   const items = (Array.isArray(f.items) ? f.items : []).slice(0, 60).map(x => ({ id: clean(x && x.id, 40).replace(/[^\w:.-]/g, ""), type: String(x && x.type), label: clean(x && x.label, 120), due: String(x && x.due), doc: !!(x && x.doc) }))
-    /* documents that expire are only reminded when the document itself is attached in the plan */
-    .filter(x => x.id && TYPES[x.type] && x.type !== "summary" && x.label && okDate(x.due) && (x.type === "drills" || x.doc));
+    /* any confirmed date can be reminded; an attached copy of the document is optional */
+    .filter(x => x.id && TYPES[x.type] && x.type !== "summary" && x.label && okDate(x.due));
   /* no enrollment without a real facility name (old builds saved "Your facility" when the name was blank) */
   const name = clean(f.name, 120); if (!name || NONAME.test(name)) return null;
   return { key, name, county: clean(f.county, 40), items, updated: new Date().toISOString() };
