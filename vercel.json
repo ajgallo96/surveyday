@@ -45,5 +45,15 @@
       "path": "/api/remind-cron/",
       "schedule": "17 12 * * *"
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/remind/:sub(status|list)",
+      "destination": "/api/remind?sub=:sub"
+    },
+    {
+      "source": "/api/remind/:sub(status|list)/",
+      "destination": "/api/remind?sub=:sub"
+    }
   ]
 }

@@ -65,13 +65,16 @@ ${S(b.fields, 9000)}
 Rules:
 - Use only what the document states. Leave a field out if the document doesn't give it. Never guess.
 - For choice fields, use one of the listed choices exactly, or leave it out.
+- Yes/No and other choice answers only when the document answers that exact question. Never answer "No" because the document doesn't mention something: unknown stays out. For every choice field you fill, put the document's own words that answer it (a short quote) in "evidence" under the same id.
 - Numbers as plain numbers. Dates as YYYY-MM-DD when the document gives a full date.
-- People go in "team" with name, role (closest listed role), phone, email; vendors in "vend" with role, org, contact, phone, date.
+- People go in "team" with name, role (closest listed role), phone, email; vendors in "vend" with role, org, contact, phone, signed (the date the agreement was signed), expires (its expiration or "valid through" date). Keep signed and expires apart: a date labeled Expires, Exp., Valid through, Term ends or Renewal is "expires", never "signed".
+- Transport vehicles go in "veh" with type (van, bus, car), year, make and model, seats (resident seats), wheelchair (Yes/No), owner ("Owned by us" or "Contracted") and company (for contracted).
+- Copy every date exactly as the document writes it: 07/01/2025 is 2025-07-01. Never change a year.
 - Exercises in "ex" with month and type; past events and lessons learned in "ll" with date, event, lesson, action.
 - Never include resident names or health details about a person.${b.known ? `
 - The plan's contact pages were already read: leave "team" and "vend" empty unless someone is missing from the roster and contact list. Keep text answers short and factual (under 60 words each).` : ""}
 Reply with JSON only, in this shape:
-{"fields":{"id":"value"},"team":[...],"vend":[...],"ex":[...],"ll":[...],"notes":["anything important the fields don't cover, max 5 short items"]}
+{"fields":{"id":"value"},"evidence":{"id":"short quote from the document"},"team":[...],"veh":[...],"vend":[...],"ex":[...],"ll":[...],"notes":["anything important the fields don't cover, max 5 short items"]}
 ${b.text ? "Document text:\n" + S(b.text, 60000) : ""}` };
 
   // read the facts the CEMP needs from an already-approved EECP or fire safety plan (or its approval letter)
@@ -109,7 +112,11 @@ ${b.text ? "Agreement text:\n" + S(b.text, 30000) : ""}` };
   if (task === "review") return { json: true, text: `You are an experienced ${county} emergency management plan reviewer checking a Florida assisted living facility's CEMP against AHCA's Minimum Emergency Management Planning Criteria (AHCA Form 3180-5006).
 Facility facts:
 ${facts}
-Section: ${S(b.section, 120)}
+${b.rules ? `Checks this tool already ran against Rule 59A-36.025 and the county's criteria. Treat everything under "Passed" as compliant and don't report it as a problem (for example, 72 hours of fuel on site with a supplier contracted to bring it to 96 hours is compliant for a 17+ bed facility):
+${S(b.rules, 5000)}
+` : ""}${b.context ? `The rest of the plan, for context only (don't report on these items; use them to avoid saying something is missing when it's answered elsewhere):
+${S(b.context, 16000)}
+` : ""}Section: ${S(b.section, 120)}
 Answers in this section (item number, question, answer):
 ${(Array.isArray(b.items) ? b.items : []).slice(0, 40).map(x => `### ${S(x.n, 20)}: ${S(x.q, 400)}\n${S(x.a, 6000)}`).join("\n\n")}
 For each answer that a reviewer would send back or question, report it. Judge like a real reviewer: missing required specifics, contradictions with the facts or other answers, vague language ("as needed", "appropriate"), wrong agency names, missing timeframes, phone numbers or quantities the criteria ask for. Text in [needs: ...] means the administrator hasn't filled it in yet; report it only as "fix" with what to enter. Facts listed under "Documents on file" come from documents the facility uploaded; never call them unverifiable or "not in the facility's records". Don't report answers that are fine.

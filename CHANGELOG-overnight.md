@@ -1,3 +1,16 @@
+## Integrity pass (Dec 3, 2026)
+- Switching or creating a project waits for pending saves, cancels reviewer and lookup jobs, freezes writes, and starts from an empty plan.
+- Opening a plan no longer recomputes routes, re-runs the public-records lookup, migrates answers or recomputes floor-plan zones. Routes are found with "Find routes" or when their inputs change.
+- Public records never replace a typed or imported value. A disagreement is shown with "Use the public record" / "Keep mine".
+- The importer needs the document's own words for any Yes/No answer and never sets "No" against a stated count.
+- Agreements keep the signing date and the expiration separately. Expired agreements are NEEDED, worded in the past tense. A future signing date is rejected. The vendor-list date counts for transportation.
+- Routes: geocoding must land in the host's ZIP or city. The overlap check ignores about 700 m at each end. The alternate is capped at 2× the primary. Barrier-island crossings are flagged. "Go there" opens the route editor. Floor-plan corridors merge into one zone, empty zones are removed, and a secondary route to the primary's exit is rejected.
+- Generated text rewritten: C-1 to C-11, 3.2.1, 3.4.7, 3.5.4.1, 3.7.4, 4.3, 4.6, 2.1 hazard ratings, 2.2.5 profile. The reviewer receives the rule results and the whole plan.
+- Readiness: "This step: N needed" and "Coming up". Step completion counts only NEEDED items. A missing floor-plan map blocks "Nothing needed". An empty vendor list is NEEDED.
+- Renewal import: vehicle cards, HFRS, "Last year's CEMP", no empty vendor rows, plain-sentence notes.
+- Small fixes, plus /api/remind/status and /list now return 404 instead of 308.
+- Tests: tests/e2e/integrity.py (18 checks).
+
 # Overnight build: CEMP Builder quality and flow overhaul
 
 Each entry: what changed, why, and how it was verified.

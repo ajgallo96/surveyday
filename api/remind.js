@@ -137,9 +137,12 @@ async function main(req, res) {
   }
 
   /* ---------- the signed-in person's own settings ---------- */
-  if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
+  /* /api/remind/status/ and /api/remind/list/ (GET): the signed-in person's reminder settings, read-only */
+  const sub = String(q.sub || "").replace(/\/+$/, "");
+  if (sub && !/^(status|list)$/.test(sub)) return res.status(404).json({ error: "Not found" });
+  if (req.method !== "POST" && !(sub && req.method === "GET")) return res.status(405).json({ error: "POST only" });
   if (!ready) return res.status(503).json({ error: "Email reminders aren't switched on yet." });
-  let b = {}; try { b = JSON.parse(await readRaw(req) || "{}") } catch (e) {}
+  let b = {}; if (sub) b = { action: "get" }; else try { b = JSON.parse(await readRaw(req) || "{}") } catch (e) {}
   const a = String(b.action || "");
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0] || "x";
   if (limited("r:" + ip, 120, 3600e3)) return res.status(429).json({ error: "Too many requests. Try again later." });

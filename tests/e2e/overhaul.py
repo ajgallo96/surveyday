@@ -96,7 +96,7 @@ with sync_playwright() as p:
     y = pg.evaluate("scrollY")
     check("nav", abs(y - 420) < 30 or y == pg.evaluate("document.documentElement.scrollHeight-innerHeight"), f"each screen comes back where it was scrolled ({y})")
     # a step opens its first unfinished screen
-    pg.evaluate("APP.d.vend.forEach(v=>v.org='');APP.refresh()"); pg.evaluate("go('start')"); pg.wait_for_timeout(300)
+    pg.evaluate("APP.d.vend=[];APP.refresh()"); pg.evaluate("go('start')"); pg.wait_for_timeout(300)
     pg.click('[data-gostep="1"]'); pg.wait_for_timeout(400)
     check("nav", hash_(pg) == "vendors", "clicking a step opens its first unfinished screen", hash_(pg))
     pg.evaluate("go('residents')"); pg.wait_for_timeout(300); pg.click('#gbar .gright .btn[data-gmove="1"]'); pg.wait_for_timeout(300)

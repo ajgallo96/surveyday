@@ -218,7 +218,7 @@ with sync_playwright() as p:
     listed = EM in pg.inner_text("#app")
     pg.click('[data-cl="testy"]'); pg.wait_for_timeout(200)
     pg.once("dialog", lambda d: d.accept())
-    pg.click('[data-cl="rm"]'); pg.wait_for_function("()=>/Removed/.test(document.querySelector('.cl .note').textContent)", timeout=15000)
+    pg.click('[data-cl="rm"]'); pg.wait_for_function("()=>/Removed/.test((document.querySelector('.cl .note')||{}).textContent||'')", timeout=15000)
     gone = not J("/__get?k=r2:u:" + EM)
     check("admin", listed and gone and EM not in pg.inner_text("#app"), "admin lists test enrollments and projects and removes them in bulk", pg.inner_text(".cl .note"))
     pg.context.close()
