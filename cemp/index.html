@@ -617,7 +617,7 @@ details.more{margin-top:40px}details.more summary{font-weight:500;font-size:14.5
 .srow .uck:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 45%,transparent);outline-offset:2px}
 .srow .rt b{display:block;font-weight:600;font-size:15px}.srow .rt small{display:block;font-size:13px;color:var(--mut);margin-top:2px}.srow .fn{color:var(--ink);overflow-wrap:anywhere}.srow small.need{color:var(--coral)}
 .srow .sact{display:flex;gap:6px;align-items:center}.addf{cursor:pointer}.addf:focus-within{outline:3px solid color-mix(in srgb,var(--g) 45%,transparent)}
-.fl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;font-size:13.5px}.fl li{display:flex;gap:10px;align-items:center}.fl span{overflow-wrap:anywhere}
+.fl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;font-size:13.5px}.dread{margin:8px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.dread .btn{padding:4px 10px}.fl li{display:flex;gap:10px;align-items:center}.fl span{overflow-wrap:anywhere}
 @media(max-width:640px){.sstep{grid-template-columns:32px minmax(0,1fr);gap:12px}.snum{width:32px;height:32px;font-size:15px}.sstep:not(:last-child)::before{left:15px;top:38px}.sbody>h2{font-size:21px;margin-top:3px}.onepdf{grid-template-columns:minmax(0,1fr)}.srow{grid-template-columns:22px minmax(0,1fr);}.srow .sact{grid-column:2}.scheck{flex-direction:column;align-items:flex-start}}
 .sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 @media(max-width:800px){.sgrid{grid-template-columns:minmax(0,1fr)}}
@@ -1103,7 +1103,7 @@ const STEPS=[
   {id:"hwy",l:"Interstates and Turnpike (miles, direction)",h:"e.g., I-95 0.8 east; Turnpike 6.1 west"},
   {id:"railFEC",l:"FEC Railway: miles",type:"number"},{id:"railTri",l:"CSX line (also Tri-Rail / Amtrak / SunRail): miles",type:"number"},{id:"railOther",l:"Other rail lines nearby",h:"e.g., Florida Central Railroad 2.1 mi north"},
   {id:"parcel",l:"Parcel number (PCN)"},{id:"police",l:"Law enforcement agency",h:"Filled from the address lookup; change it if a different agency covers you."},{id:"policePh",l:"Law enforcement non-emergency phone"},{id:"hospital",l:"Nearest hospital emergency department"},{id:"fireStn",l:"Nearest fire station"},{id:"fireAHJ",l:"Fire plan reviewed and inspected by"},
-  {id:"licensee",l:"Licensee name (as on the license application)"},{id:"licEmail",l:"Licensee email"}]},
+  {id:"licensee",l:"Licensee name (as on the license application)"},{id:"licCell",l:"Licensee cell phone",h:"The licensee's own cell, not the administrator's (item 1.4.4)."},{id:"licAddr",l:"Licensee business address (optional)",w:1,h:"Leave blank if it's the facility address."},{id:"licEmail",l:"Licensee email"}]},
  {t:"Team",nh:"Whether you have 6 beds or 160, you need a clear chain of command: the administrator, then an alternate who works at the facility. Still hiring? Enter the roles now and the names later.",lead:"Enter each person once. Every section that names people (1.6 to 1.9, 3.1, 3.5.1, 5.2.2) is filled from this list, so roles never conflict.",f:[
   {id:"team",type:"rows",cols:[{k:"name",l:"Name"},{k:"title",l:"Job title",h:"e.g., Administrator"},{k:"onsite",l:"Works at this facility?",type:"select",o:YN},{k:"role",l:"Role during a disaster",type:"select",o:ROLES},{k:"phone",l:"Cell phone"},{k:"email",l:"Email"},{k:"home",l:"Home address"}],add:"Add person"},
   {id:"liaison",l:"Safety liaison (s. 408.821, F.S.)",type:"pick"},{id:"dev",l:"Plan developer",type:"pick"},{id:"hfrs",l:"Updates AHCA's HFRS system",type:"pick"},
@@ -1510,8 +1510,8 @@ function answers(raw){
    ["1.3.3","Main phone number",v("ph","main phone")],["1.3.4","Emergency 24-hour phone number",v("ph24","24-hour phone"),"r"],
    ["1.3.5","AHCA license number",val("lic")||"Pending"],["1.3.6","Specialty license(s)",val("spec")||need("specialty license")],
    ["1.3.7","AHCA field office",AHCA().label],
-   ["1.4.1","Licensee name",v("licensee","licensee name"),"r"],["1.4.2","Licensee business address",`${v("addr","street")}, ${v("city","city")}, FL ${v("zip","ZIP")}`],
-   ["1.4.3","Licensee work phone",v("ph","phone")],["1.4.4","Licensee cell phone",(ic&&ic.phone)||v("ph24","cell phone")],["1.4.5","Licensee email",v("licEmail","email"),"r"],
+   ["1.4.1","Licensee name",v("licensee","licensee name"),"r"],["1.4.2","Licensee business address",val("licAddr")||`${v("addr","street")}, ${v("city","city")}, FL ${v("zip","ZIP")}`],
+   ["1.4.3","Licensee work phone",v("ph","phone")],["1.4.4","Licensee cell phone",v("licCell","licensee cell phone")],["1.4.5","Licensee email",v("licEmail","email"),"r"],
    ["1.5","Management company","NA"],
    ...grp("1.6","Administrator",ic,"administrator","r"),...grp("1.7","Alternate administrator",alt,"alternate administrator","r"),
    ["1.8.1","Safety liaison: Name",pick("liaison")?.name||need("safety liaison"),"r"],["1.8.2","Safety liaison: 24-hour phone",pick("liaison")?.phone||need("phone"),"r"],["1.8.3","Safety liaison: Email",pick("liaison")?.email||need("email"),"r"],
@@ -2190,7 +2190,7 @@ function renderSubmit(){const R=readiness(),items=window.ATT&&window.ATT.items?w
   const row=(id,title,sub,on,right)=>`<div class="srow${on?" on":""}"><button type="button" class="uck" data-upt="${id}" role="checkbox" aria-checked="${on}" aria-label="Uploaded to the portal: ${esc(title)}"></button><div class="rt"><b>${esc(title)}</b>${sub}</div><div class="sact">${right||""}</div></div>`;
   const made=x=>row(x.id,T(x.id),x.ready?`<small>Upload as <span class="fn">${esc(x.file)}.pdf</span></small>`:`<small class="need">Needs a few details first</small>`,x.up,x.ready?`<button type="button" class="btn ghost sm" data-pdf="${x.id}"><span id="pdfS-${x.id}">PDF</span></button>`:`<button type="button" class="btn ghost sm" data-open="${x.id}">Finish it</button>`);
   const groups=GR.map(([h,ids])=>{const L=ids.filter(id=>byId[id]);L.forEach(id=>shown.add(id));return L.length?`<div class="sgrp">${h?`<h4>${esc(h)}</h4>`:""}${L.map(id=>made(byId[id])).join("")}</div>`:""}).join("")+(()=>{const rest=items.filter(x=>!shown.has(x.id));return rest.length?`<div class="sgrp"><h4>More</h4>${rest.map(made).join("")}</div>`:""})();
-  const yours=mine.map(([id,title,help])=>{const fl=MF[id]||[];return row(id,title,`<small>${esc(help)}</small>${fl.length?`<ul class="fl">${fl.map(f=>`<li><span>📄 ${esc(f.name)}</span><button type="button" class="link" data-myrm="${id}|${f.k}" aria-label="Remove ${esc(f.name)}">Remove</button></li>`).join("")}</ul>`:""}`,!!done[id],`<label class="btn ghost sm addf">${fl.length?"Add another":"Add file"}<input type="file" accept=".pdf,image/*" data-myfile="${id}" multiple hidden></label>`)}).join("");
+  const yours=mine.map(([id,title,help])=>{const fl=MF[id]||[];return row(id,title,`<small>${esc(help)}</small>${fl.length?`<ul class="fl">${fl.map(f=>`<li><span>📄 ${esc(f.name)}</span><button type="button" class="link" data-myrm="${id}|${f.k}" aria-label="Remove ${esc(f.name)}">Remove</button></li>`).join("")}</ul>${DOCFIELD[id]?dReadHTML(id):""}`:""}`,!!done[id],`<label class="btn ghost sm addf">${fl.length?"Add another":"Add file"}<input type="file" accept=".pdf,image/*" data-myfile="${id}" multiple hidden></label>`)}).join("");
   const nIn=items.filter(x=>x.ready).length+mine.filter(m=>(MF[m[0]]||[]).length).length;
   const okPlan=!R.stop;
   $("#submitBody").innerHTML=`<ol class="sflow">
@@ -2207,7 +2207,7 @@ function renderSubmit(){const R=readiness(),items=window.ATT&&window.ATT.items?w
   <p class="muted" style="font-size:13.5px;margin:26px 4px 30px;max-width:68ch">Surveyday is a drafting tool. Before you sign and submit, check every answer, map and attachment against your facility. You're responsible for your plan and for carrying it out. <a href="/terms/" target="_blank" rel="noopener">Terms of use</a></p>`}
 document.addEventListener("change",async e=>{const id=e.target.dataset&&e.target.dataset.myfile;if(!id)return;const fs=[...(e.target.files||[])];if(!fs.length)return;e.target.value="";
   const ok=fs.filter(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)||/^image\//.test(f.type));if(!ok.length){$("#oneS").textContent="Add a PDF or a picture (JPG or PNG).";return}
-  try{for(const f of ok)await window.ATT.FILES.put(id,f);renderSubmit();if(DOCFIELD[id]){fileDate(ok[ok.length-1],id).then(r=>{if(r){const m=$("#oneS");if(m)m.textContent+=` Read ${fdate(r.date)} from it; confirm it on Dates.`}}).catch(()=>{})}$("#oneS").textContent=`Added ${ok.length===1?ok[0].name:ok.length+" files"}. ${ok.length===1?"It'll":"They'll"} go into your one PDF.${ok.length<fs.length?` Skipped ${fs.length-ok.length} that ${fs.length-ok.length===1?"isn't a PDF or picture":"aren't PDFs or pictures"}.`:""}`}catch(err){$("#oneS").textContent="This browser couldn't keep that file. Try another browser, or add it to the PDF yourself."}});
+  try{for(const f of ok)await window.ATT.FILES.put(id,f);renderSubmit();if(DOCFIELD[id])fileDate(ok[ok.length-1],id).catch(()=>{});$("#oneS").textContent=`Added ${ok.length===1?ok[0].name:ok.length+" files"}. ${ok.length===1?"It'll":"They'll"} go into your one PDF.${ok.length<fs.length?` Skipped ${fs.length-ok.length} that ${fs.length-ok.length===1?"isn't a PDF or picture":"aren't PDFs or pictures"}.`:""}`}catch(err){$("#oneS").textContent="This browser couldn't keep that file. Try another browser, or add it to the PDF yourself."}});
 document.addEventListener("click",async e=>{const t=e.target.closest("[data-myrm]");if(!t)return;const [id,k]=t.dataset.myrm.split("|");await window.ATT.FILES.del(id,k);renderSubmit()});
 document.addEventListener("click",async e=>{const t=e.target.closest("[data-upt],[data-pdf],#pdfAll");if(!t)return;
   if(t.dataset.upt){const k=t.dataset.upt;d.attDone=d.attDone||{};d.attDone[k]=!d.attDone[k];save();renderSubmit();refresh&&refresh();return}
@@ -2389,6 +2389,7 @@ elev:"How high the first floor sits. The lookup gives the ground elevation; add 
 roadN:"The closest major road in each direction, with straight-line miles. The lookup fills all four. Reviewers want every direction because a hazardous spill can happen on any of them.",
 fireAHJ:"The fire department that inspects your building and approves your fire safety plan, such as your county fire rescue or your city's fire department. The lookup fills it in for Palm Beach County.",
 licensee:"The person or company that holds the license, as written on your license application. Often an LLC.",
+licCell:"County reviewers check that 1.4.4 is the licensee's own cell. If the licensee is a company, use the cell of the owner or officer who answers for it.",
 team:"List everyone with a job in an emergency, once. The chain of command, org chart, roster and every answer that names people are built from this list, so names always match. Mismatched names are a common reason plans get sent back.",
 "team.role":"Incident commander means the person in charge, usually the administrator. The alternate takes over if they're unavailable. Use each of these two roles only once.",
 "team.onsite":"Only people who actually work at this facility can be in the chain of command.",
@@ -2437,16 +2438,40 @@ const toJpeg=(src,max,q)=>new Promise((ok,no)=>{const im=new Image();im.onload=(
    text dates first (the one labeled "expires" for a license, the approval date for a letter), then AI on the page */
 const DOCFIELD={x_lic:["licExp","license"],x_fire:["fireDate","fire_letter"],x_eecp:["eecp","eecp_letter"]};
 async function docDate(file,slot){const F=DOCFIELD[slot];if(!F)return null;const [fld,kind]=F;let text="",img=null,page=1;
- try{if(/pdf$/i.test(file.type)||/\.pdf$/i.test(file.name)){const r=await pdfRead(file,3);text=r.text||"";img=r.img||null;var pages=(r.pages||[]).map(p=>Array.isArray(p)?p.map(l=>Array.isArray(l)?l.join(" "):String(l)).join("\n"):String(p))}}catch(e){}
+ let pages=null;
+ try{if(/pdf$/i.test(file.type)||/\.pdf$/i.test(file.name)){const r=await pdfRead(file,3);text=r.text||"";img=r.img||(r.doc&&!/expir/i.test(text)?await pageImg(r.doc):null);pages=(r.pages||[]).map(p=>Array.isArray(p)?p.map(l=>Array.isArray(l)?l.join(" "):String(l)).join("\n"):String(p))}
+  /* a photo or screenshot of the license: shrink it and let AI read it */
+  else if(/^image\//.test(file.type)){const bm=await createImageBitmap(file),k=Math.min(1,1400/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);img=c.toDataURL("image/jpeg",.8)}}catch(e){console.warn("docDate read",e)}
  const T=text.replace(/\s+/g," ");let date="";
- if(kind==="license"){const m=T.match(/expir\w*(?:\s+date)?\s*:?\s*(.{0,40})/i);date=(m&&datesIn(m[1])[0])||"";if(!date){const all=datesIn(T).sort();date=all.length>1?all.pop():""}}
+ if(kind==="license"){
+  /* "Expiration Date: 03/31/2027", "Expires 3/31/27", "License expires on March 31, 2027", or the label after the date */
+  const m=T.match(/expir\w*(?:\s+date)?\s*(?:on|:)?\s*(.{0,40})/i),b=T.match(/(.{0,30})\s*\(?\s*expir/i);date=(m&&datesIn(m[1])[0])||(b&&datesIn(b[1]).pop())||"";
+  if(!date){const all=[...new Set(datesIn(T))].sort();date=all.length>1&&all[all.length-1]>todayISO()?all.pop():""}}
  else{const m=T.match(/(?:approv\w*|review\w*)(?:\s+date)?\s*:?\s*(?:on\s+)?(.{0,40})/i);date=(m&&datesIn(m[1])[0])||datesIn(T)[0]||""}
  if(!date&&AI_ON){try{const r=await aiTask("sort",{facility:val("name")||"",files:[{i:0,name:file.name,hint:kind,text:T.slice(0,2500),...(img?{img:0}:{})}],images:img?[img]:[],slots:kind});const x=((r.json&&r.json.files)||[])[0]||{};const v=kind==="license"?x.expires:x.date;if(/^\d{4}-\d{2}-\d{2}$/.test(v||""))date=v}catch(e){}}
  if(date&&pages){const i=pages.findIndex(p=>datesIn(p).includes(date));if(i>=0)page=i+1}
- return date?{fld,date,doc:file.name,page}:null}
+ return date?{fld,date,doc:file.name,page,kind}:null}
 /* apply it: fill a blank date (or one that came from an older document), never overwrite one the person typed */
-async function fileDate(file,slot){const r=await docDate(file,slot);if(!r)return null;d._src=d._src||{};const prev=d._src[r.fld];
- if(!has(d[r.fld])||prev&&prev.doc){d[r.fld]=r.date;d._src[r.fld]={doc:r.doc,page:r.page};if(d.radarOK)delete d.radarOK[{licExp:"license",fireDate:"fire",eecp:"eecp"}[r.fld]];save();refresh();return r}return null}
+const DPEND_ID={licExp:"license",fireDate:"fire",eecp:"eecp"};
+async function fileDate(file,slot){d._dRead=d._dRead||{};d._dRead[slot]={busy:true,doc:file.name};if(VIEW==="submit")renderSubmit();
+ let r=null;try{r=await docDate(file,slot)}catch(e){}
+ if(!r){d._dRead[slot]={none:true,doc:file.name};save();if(VIEW==="submit")renderSubmit();return null}
+ d._src=d._src||{};const prev=d._src[r.fld],typed=has(d[r.fld])&&!(prev&&prev.doc)&&d[r.fld]!==r.date;
+ /* never overwrite a date the person typed: show both and let them pick */
+ if(!typed){d[r.fld]=r.date;d._src[r.fld]={doc:r.doc,page:r.page};if(d.radarOK)delete d.radarOK[DPEND_ID[r.fld]]}
+ d._dRead[slot]={date:r.date,doc:r.doc,fld:r.fld,typed:typed?d[r.fld]:""};save();refresh();if(VIEW==="submit")renderSubmit();return r}
+/* the read date, waiting for the person to confirm it, under the upload on Submit */
+const dReadHTML=slot=>{const x=(d._dRead||{})[slot];if(!x)return "";const id=DPEND_ID[(DOCFIELD[slot]||[])[0]],lab={license:"Expires",fire:"Approved",eecp:"Approved"}[id];
+ if(x.busy)return `<p class="dread small"><span class="spin" aria-hidden="true"></span> Reading the date from ${esc(x.doc)}…</p>`;
+ if(x.none)return `<p class="dread small warn">Couldn't read a date from ${esc(x.doc)}. <button type="button" class="link" data-nav="dates">Enter it on Dates</button>.</p>`;
+ const ok=(d.radarOK||{})[id]===val(x.fld);
+ if(x.typed&&x.typed!==x.date)return `<p class="dread small warn">${lab} ${esc(fdate(x.date))} on ${esc(x.doc)}, but you entered ${esc(fdate(x.typed))}. <button type="button" class="btn ghost sm" data-dread="${slot}|use">Use ${esc(fdate(x.date))}</button> <button type="button" class="link" data-dread="${slot}|keep">Keep mine</button></p>`;
+ return ok?`<p class="dread small good">✓ ${lab} ${esc(fdate(val(x.fld)))} confirmed. It's on Dates.</p>`:`<p class="dread small">Read from ${esc(x.doc)}: <b>${lab} ${esc(fdate(val(x.fld)))}</b>. Is that right? <button type="button" class="btn sm" data-dread="${slot}|ok">Confirm</button> <button type="button" class="link" data-nav="dates">Change it on Dates</button></p>`};
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-dread]");if(!t)return;const [slot,a]=t.dataset.dread.split("|"),x=(d._dRead||{})[slot];if(!x)return;const id=DPEND_ID[x.fld];
+ if(a==="use"){d[x.fld]=x.date;d._src=d._src||{};d._src[x.fld]={doc:x.doc,page:1};x.typed=""}
+ if(a==="keep"){delete d._dRead[slot]}
+ if(a==="ok"||a==="use"){d.radarOK=d.radarOK||{};d.radarOK[id]=val(x.fld)}
+ save();refresh();renderSubmit();try{remSyncSoon()}catch(e){}});
 async function readDoc(file,say){const name=file.name||"document";say=say||(()=>{});
  if(/pdf$/i.test(file.type)||/\.pdf$/i.test(name)){await loadJS("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",()=>window.pdfjsLib);window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   const doc=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,n=Math.min(doc.numPages,80);let text="";
@@ -2615,7 +2640,8 @@ function pbcFields(P){const F={},A=n=>P[n]&&P[n].a,notes=[];
  set("ph",phoneIn(A("1.3.3")||""));set("ph24",phoneIn(A("1.3.4")||""));
  if(A("1.3.5")&&!/^pending/i.test(first(A("1.3.5"))))set("lic",first(A("1.3.5")).replace(/^(?:license\s*(?:#|no\.?|number)?:?\s*)/i,""));
  if(A("1.3.6"))set("spec",pick(A("1.3.6"),[[/extended congregate|\bECC\b/i,"Extended Congregate Care"],[/limited nursing|\bLNS\b/i,"Limited Nursing Services"],[/limited mental|\bLMH\b/i,"Limited Mental Health"],[/none|^\s*n\/?a\s*$|^no\b|standard/i,"None"]]));
- set("licensee",first(A("1.4.1")));set("licEmail",emailIn(A("1.4.5")||""));
+ set("licensee",first(A("1.4.1")));set("licEmail",emailIn(A("1.4.5")||""));if(phoneIn(A("1.4.4")||""))set("licCell",phoneIn(A("1.4.4")));
+ {const la=first(A("1.4.2")||"");if(la&&/\d/.test(la)&&!normA(la).startsWith(normA(val("addr")||"~")))set("licAddr",la)}
  /* people, merged across the admin pages, the chain of command and the roster */
  const team=[];const person=(name,o={})=>{name=String(name||"").replace(/\s+-\s+.*$/,"").replace(/[,;(].*$/,"").trim();if(!name||isBlankAns(name)||!/[a-z]/i.test(name)||name.split(" ").length>5)return null;let p=team.find(q=>samePerson(q.name,name));if(!p){p={name,role:"",phone:"",email:"",home:""};team.push(p)}for(const [k,v] of Object.entries(o))if(v&&!p[k])p[k]=v;return p};
  const cn=t=>String(t||"").replace(/\s+-\s+.*$/,"").replace(/[,;(].*$/,"").trim(),icN=cn(first(A("3.1.1.1"))||first(A("1.6.1"))),altN=cn(first(A("3.1.1.2"))||first(A("1.7.1")));
@@ -3197,13 +3223,17 @@ G.vendor={agreement:true,app:"Appendix D",title:"Vendor emergency agreements",wh
  per:"pick",shared:["each","pick"],
  spec:()=>{const vv=A.arr("vend").filter(x=>x.org),cur=()=>vv.find(z=>`${z.role}: ${z.org}`===ST("vendor").pick)||vv[0]||{};G.vendor.migrate();return [{k:"each",l:"Make agreements for",type:"select",o:["One vendor","Every vendor (one agreement each)"],def:()=>vv.length>1?"Every vendor (one agreement each)":"One vendor"},{k:"pick",l:"Vendor",type:"select",o:vv.length?vv.map(x=>`${x.role}: ${x.org}`):["(add vendors in step 6)"],def:()=>vv[0]?`${vv[0].role}: ${vv[0].org}`:""},{k:"vaddr",l:"Vendor address",def:()=>cur().addr||""},{k:"vph",l:"Vendor 24-hour phone",def:()=>cur().phone||""},{k:"acct",l:"Account number (optional)"},{k:"qty",l:"Quantity / frequency",h:"Fuel: gallons for 48 hours · Food: number of people · Pharmacy: days of early refill · Generator: services per year"},{k:"resp",l:"Response time (hours)",def:4},{k:"fuelType",l:"Fuel type",def:()=>v("fuel")},{k:"custom",l:"For 'Other': what they provide",type:"area"},{k:"eff",l:"Effective date",type:"date",def:today,src:()=>cur().date||""}]},
  /* answers saved before they were kept per vendor belong to the vendor that was picked then */
+ /* one vendor's agreement values: its own saved answers, else what's on file for it */
+ own:z=>{const s0=ST("vendor"),P=(s0.perv||{})[`${z.role}: ${z.org}`]||{},ed=P._e||{};return {...s0,vaddr:P.vaddr??z.addr??"",vph:has(P.vph)?P.vph:z.phone||"",acct:P.acct||"",qty:P.qty||"",resp:has(P.resp)?P.resp:4,fuelType:P.fuelType||v("fuel"),custom:P.custom||"",eff:(ed.eff&&P.eff)||z.date||P.eff||today()}},
+ /* which vendors get an agreement: all of them in "every vendor" mode, else the one picked */
+ targets:()=>{const s0=ST("vendor"),vv=A.arr("vend").filter(x=>x.org),x0=vv.find(z=>`${z.role}: ${z.org}`===s0.pick)||vv[0];return /^Every/.test(s0.each||(vv.length>1?"Every":""))&&vv.length>1?vv:x0?[x0]:[]},
  migrate:()=>{const s=ST("vendor");if(s.perv)return;s.perv={};const K=["vaddr","vph","acct","qty","resp","fuelType","custom","eff"];if(s.pick&&K.some(k=>has(s[k]))){s.perv[s.pick]={};for(const k of K)if(has(s[k]))s.perv[s.pick][k]=s[k]}},
  ready:()=>A.arr("vend").some(x=>x.org),
  render:s0=>{const vv=A.arr("vend").filter(x=>x.org);const x0=vv.find(z=>`${z.role}: ${z.org}`===s0.pick)||vv[0],xp=x0&&s0.newOrg?{...x0,org:s0.newOrg}:x0;if(!xp)return page(`${head("Appendix D","Vendor Agreement")}<p>Add your vendors in step 6 (Vendors).</p>`);
   /* one agreement per vendor: the boxes above fill the picked vendor's; the others use what's on file for them */
   const all=/^Every/.test(s0.each||"")&&vv.length>1;
   /* each vendor's agreement uses that vendor's own answers; blanks fall back to what's on file for that vendor */
-  const own=z=>{const P=(s0.perv||{})[`${z.role}: ${z.org}`]||{},ed=P._e||{};return {...s0,vaddr:P.vaddr??z.addr??"",vph:has(P.vph)?P.vph:z.phone||"",acct:P.acct||"",qty:P.qty||"",resp:has(P.resp)?P.resp:4,fuelType:P.fuelType||v("fuel"),custom:P.custom||"",eff:(ed.eff&&P.eff)||z.date||P.eff||today(),newOrg:z===x0?s0.newOrg:""}};
+  const own=z=>({...G.vendor.own(z),newOrg:z===x0?s0.newOrg:""});
   return (all?vv.map(z=>[z===x0?xp:z,own(z)]):[[xp,own(x0)]]).map(([x,s])=>{
   const T=VT[x.role]||VT.Other,f=fac(),exp=plusYear(s.eff);
   return page(`${head("Appendix D",T.t,`Effective ${esc(fd(s.eff))} through ${esc(fd(exp))}`)}
@@ -3903,7 +3933,7 @@ UP.render=(body,s)=>{UP.body=body;UP.S(s);if(s.prev&&UP.has(s)){delete s.prev;A.
  /* hold the panel's height while it is rebuilt so nothing below or around it reflows */
  body.style.minHeight=h+"px";const r=keepScroll(body,()=>{const r2=raw(body,s);const n=body.querySelector("#upSvg");if(n&&ss){n.scrollTop=ss[0];n.scrollLeft=ss[1]}return r2});requestAnimationFrame(()=>requestAnimationFrame(()=>{body.style.minHeight=""}));return r}}
 UP.start=s=>{const d=D(),c=A.CTY&&A.CTY(),pcn=String(d.parcel||"").replace(/\D/g,""),rec=d.county==="Palm Beach"&&pcn.length===17?`https://pbcpao.gov/Property/Details?parcelId=${pcn}`:c&&c.pa||"";
- const R=BLD.res,res=BLD.busy?`<div class="bres"><p class="hint"><span class="spin" aria-hidden="true"></span> ${esc(BLD.msg)}</p></div>`:R&&R.length?`<div class="bres"><div class="bresh"><h4>Found ${R.length} starting point${R.length>1?"s":""}</h4><button type="button" class="link" data-bld="close">Close</button></div>${R.map((o,i)=>`<div class="bcard">${BLD.mini(o)}<div><b>${esc(o.title)}</b><p class="hint">${esc(o.sub)}</p><small>${esc(o.src)}</small></div><button type="button" class="btn sm" data-bld="${i}">Use this</button></div>`).join("")}<p class="hint">You get the outside walls${R.some(o=>o.k==="sketch")?" (porches and garages shaded)":""}. Next you divide it into rooms. Check every measurement against the building.</p></div>`:BLD.msg?`<div class="bres"><p class="hint">${esc(BLD.msg)}</p></div>`:"";
+ const notesH=!BLD.busy&&(BLD.notes||[]).length?`<ul class="hint bnotes">${[...new Set(BLD.notes)].map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:"",R=BLD.res,res=BLD.busy?`<div class="bres"><p class="hint"><span class="spin" aria-hidden="true"></span> ${esc(BLD.msg)}</p></div>`:R&&R.length?`<div class="bres"><div class="bresh"><h4>Found ${R.length} starting point${R.length>1?"s":""}</h4><button type="button" class="link" data-bld="close">Close</button></div>${R.map((o,i)=>`<div class="bcard">${BLD.mini(o)}<div><b>${esc(o.title)}</b><p class="hint">${esc(o.sub)}</p><small>${esc(o.src)}</small></div><button type="button" class="btn sm" data-bld="${i}">Use this</button></div>`).join("")}<p class="hint">You get the outside walls${R.some(o=>o.k==="sketch")?" (porches and garages shaded)":""}. Next you divide it into rooms. It doesn't need to be to scale.</p>${notesH}</div>`:BLD.msg?`<div class="bres"><p class="hint">${esc(BLD.msg)}</p>${notesH}</div>`:"";
  const back=s.prev?`<div class="bback"><span>Your earlier floor plan is saved.</span><button type="button" class="btn ghost sm" data-upact="back">Go back to it</button></div>`:"";
  return `<div class="updrop card bstart" id="upDrop">${back}<h3>Start your floor plan</h3><p class="hint">Begin from public records, draw it step by step, or upload a plan you already have. Everything stays in this browser.</p>
  <div class="bopts"><div class="bopt main"><h4>Find my building</h4><p>${d.lat?`We check public records for ${esc(d.addr||"your address")}: the county appraiser's building sketch where we can read it, and the building outline from aerial imagery.`:"Look up your facility's address on the Overview first. Then we can find the building in public records."}</p><button type="button" class="btn" data-bld="find" ${d.lat&&!BLD.busy?"":"disabled"}>Find my building</button></div>
@@ -4395,14 +4425,21 @@ BLD.get=async(u,type,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abor
 BLD.title=s=>String(s||"").toLowerCase().replace(/\b\w/g,m=>m.toUpperCase());
 
 /* ---- Palm Beach County Property Appraiser: subarea table + building sketch ---- */
-BLD.pbc=async pcn=>{const id=String(pcn||"").replace(/\D/g,"");if(id.length!==17)return null;
+BLD.notes=[];
+BLD.pbc=async pcn=>{const id=String(pcn||"").replace(/\D/g,"");if(id.length!==17){BLD.notes.push("Appraiser sketch: skipped, the parcel number isn't a 17-digit Palm Beach County number.");return null}
  const html=await BLD.get(`https://pbcpao.gov/Property/Details?parcelId=${id}`,"text"),doc=new DOMParser().parseFromString(html,"text/html"),out=[];
  for(const pane of doc.querySelectorAll('[id^="building_"][role="tabpanel"]')){const n=+pane.id.replace(/\D/g,"");if(!n)continue;const subs=[];
-  for(const tr of pane.querySelectorAll("tr")){const l=tr.querySelector("td.label"),v=tr.querySelector("td.value");if(!l||!v)continue;const t=l.textContent.trim().replace(/\s+/g," "),vt=v.textContent.trim(),m=t.match(/^([A-Z]{3})\s+(.*)$/),sq=+vt.replace(/[^\d.]/g,"");
-   /* only the sub-area rows ("BAS Base Area  1,234"): a coded label and a plain square-foot number. Record fields such as
-      Property Use Code, Zoning or the building model are not rooms, and their numbers used to inflate the scale */
+  /* the "Subarea and Square Footage" table only: residential rows read "BAS Base Area 1,234", commercial rows "OFFICES 77,490".
+     Rows from other tables (Property Use Code, Zoning, the structural element "OFFICE BLDG L/R 1-4S 78192") are not rooms. */
+  const isSub=t=>{const head=[t.querySelector("caption,thead"),t.previousElementSibling,t.parentElement&&t.parentElement.previousElementSibling].map(e=>e?e.textContent:"").join(" ")+" "+(t.rows[0]?t.rows[0].textContent:"");return /sub\s*-?area|code\s+description/i.test(head)||[...t.querySelectorAll("td")].some(c=>/^\s*total square footage\s*$/i.test(c.textContent))};
+  const tbls=[...pane.querySelectorAll("table")].filter(isSub);
+  for(const tb of tbls)for(const tr of tb.querySelectorAll("tr")){const c=[...tr.querySelectorAll("td")];if(c.length<2)continue;const t=c[0].textContent.trim().replace(/\s+/g," "),vt=c[c.length-1].textContent.trim(),sq=+vt.replace(/[^\d.]/g,"");
+   if(!(sq>0)||!/^[\d,]+(\.\d+)?$/.test(vt)||/^(total|area under air)/i.test(t)||/^code/i.test(t))continue;const m=t.match(/^([A-Z]{3})\s+(.*[a-z].*)$/);subs.push(m?{code:m[1],desc:m[2],sqft:sq}:{code:"",desc:t,sqft:sq})}
+  /* older page layout without a recognizable table: coded rows only */
+  if(!tbls.length)for(const tr of pane.querySelectorAll("tr")){const l=tr.querySelector("td.label"),v=tr.querySelector("td.value");if(!l||!v)continue;const t=l.textContent.trim().replace(/\s+/g," "),vt=v.textContent.trim(),m=t.match(/^([A-Z]{3})\s+(.*)$/),sq=+vt.replace(/[^\d.]/g,"");
    if(!m||!(sq>0)||!/^[\d,]+(\.\d+)?$/.test(vt)||/^(total|area under air)/i.test(t)||/use code|zoning|model|year|stor(y|ies)|units?\b|bed|bath|value|tax|acre|grade|condition|roof|wall|heat|frame/i.test(m[2]))continue;subs.push({code:m[1],desc:m[2],sqft:sq})}
-  if(!subs.length)continue;let sk=null;try{sk=await BLD.get(`https://pbcpao.gov/Property/GetBuildingSketch?parcelID=${id}&buildingNumber=${n}`,"blob")}catch(e){}
+  if(!subs.length){BLD.notes.push(`Appraiser sketch, building ${n}: skipped, no sub-area list on the appraiser's page to name the areas.`);continue}
+let sk=null;try{sk=await BLD.get(`https://pbcpao.gov/Property/GetBuildingSketch?parcelID=${id}&buildingNumber=${n}`,"blob")}catch(e){}
   const yb=(pane.textContent.match(/Year Built\s*(\d{4})/)||[])[1];out.push({n,subs,sk,yb})}
  return out.length?{id,bld:out}:null};
 
@@ -4548,11 +4585,12 @@ BLD.under=(s,o)=>{const A=o.aerial,g=o.geo,V=s.vec;if(!A||!g)return null;const c
  x.setTransform(p*c*Sx,p*sn*Sx,-p*sn*Sy,p*c*Sy,O[0]+p*(c*Tx-sn*Ty-g.ox),O[1]+p*(sn*Tx+c*Ty-g.oy));x.drawImage(A.bm,0,0);x.setTransform(1,0,0,1,0,0);return cv.toDataURL("image/jpeg",.85)};
 
 /* ---- run every source we can for this address ---- */
-BLD.find=async s=>{const d=D(),opts=[];BLD.busy=true;BLD.res=null;BLD.msg="Looking up public records…";UP.render(UP.body,s);
+BLD.find=async s=>{const d=D(),opts=[];BLD.busy=true;BLD.res=null;BLD.notes=[];BLD.msg="Looking up public records…";UP.render(UP.body,s);
  const jobs=[];
- if(d.county==="Palm Beach"&&d.parcel)jobs.push(BLD.pbc(d.parcel).then(async r=>{if(!r)return;for(const b of r.bld){if(!b.sk)continue;try{const regs=await BLD.trace(b.sk),sk=BLD.fromSketch(regs,b.subs);if(sk&&sk.rooms.length){const tot=b.subs.reduce((t,x)=>t+x.sqft,0);
+ if(d.county==="Palm Beach"&&d.parcel)jobs.push(BLD.pbc(d.parcel).then(async r=>{if(!r){if(!BLD.notes.length)BLD.notes.push("Appraiser sketch: skipped, the appraiser's page had no building details for this parcel.");return}for(const b of r.bld){if(!b.sk){BLD.notes.push(`Appraiser sketch, building ${b.n}: skipped, the appraiser has no sketch image for it.`);continue}try{const regs=await BLD.trace(b.sk),sk=BLD.fromSketch(regs,b.subs);if(!sk||!sk.rooms.length){BLD.notes.push(`Appraiser sketch, building ${b.n}: skipped, its colored areas couldn't be matched to the sub-area list.`);continue}if(sk&&sk.rooms.length){const tot=b.subs.reduce((t,x)=>t+x.sqft,0);
    opts.push({k:"sketch",n:b.n,rooms:sk.rooms,src:"Palm Beach County Property Appraiser building sketch",title:r.bld.length>1?`Appraiser sketch, building ${b.n}`:"Appraiser sketch",
-    sub:`${sk.rooms.length} area${sk.rooms.length>1?"s":""}${b.yb?` · built ${b.yb}`:""}${sk.upper?" · upper floor not drawn":""}`,fit:sk.fit,rank:0})}}catch(e){}}}).catch(()=>{}));
+    sub:`${sk.rooms.length} area${sk.rooms.length>1?"s":""}${b.yb?` · built ${b.yb}`:""}${sk.upper?" · upper floor not drawn":""}`,fit:sk.fit,rank:0})}}catch(e){BLD.notes.push(`Appraiser sketch, building ${b.n}: skipped, the sketch image couldn't be read.`)}}}).catch(()=>{BLD.notes.push("Appraiser sketch: skipped, the Property Appraiser's site didn't respond. Try again later.")}));
+ else if(d.county==="Palm Beach")BLD.notes.push("Appraiser sketch: skipped, no parcel number yet. Run the address lookup on the Overview first.");
  if(d.lat&&d.lon)jobs.push(BLD.foot(+d.lat,+d.lon,d.parcel).then(async f=>{if(!f||!f.shapes.length)return;const tot=f.shapes.reduce((t,x)=>t+G2.area(x.pts),0);
    const base={rooms:f.shapes.map((x,i)=>({pts:x.pts,name:f.shapes.length>1?`Building ${i+1}`:"Building outline",living:true})),north:f.north,geo:f.geo};
    const rec={...base,k:"foot",src:"FEMA / ORNL USA Structures building footprints, trimmed to the county lot line",title:f.trimmed?"Outline from building records, cut at the lot line":f.shapes.length>1?`Outline of ${f.shapes.length} buildings on the lot`:"Outline from building records",
@@ -4563,7 +4601,11 @@ BLD.find=async s=>{const d=D(),opts=[];BLD.busy=true;BLD.res=null;BLD.msg="Looki
    let t=null;try{t=await BLD.aiTrace(f.geo,f.shapes,A)}catch(e){}
    if(t&&t.ok){opts.push({...base,k:"ai",aerial:A,rooms:[{pts:t.pts,name:"Building outline",living:true}],src:"Traced by AI from the latest aerial photo, checked against the lot line and building records",title:"Traced from the aerial photo with AI",sub:`Outline traced from the aerial photo${t.note?". "+t.note:""}`,rank:1})}
    else if(t)rec.sub+=" · the AI tracing didn't match the records closely enough to offer"}).catch(()=>{}));
- await Promise.all(jobs);opts.sort((a,b)=>a.rank-b.rank||(a.n||0)-(b.n||0));BLD.busy=false;BLD.res=opts;BLD.pick=0;
+ await Promise.all(jobs);
+ /* a multi-story building's sub-area list counts every floor, which makes the sketch too big for its footprint; when the
+    building outline is known, size the sketch to it so doors and hallways come out in proportion */
+ {const ft=opts.find(o=>o.k==="foot"),A=o=>o.rooms.reduce((t,r)=>t+G2.area(r.pts),0);if(ft)for(const o of opts.filter(o=>o.k==="sketch")){const k=Math.sqrt(A(ft)/(A(o)||1));if(k<.75||k>1.33){o.rooms=o.rooms.map(r=>({...r,pts:r.pts.map(p=>[p[0]*k,p[1]*k])}));if(k<.75)o.sub+=" · sized to the building outline (the records count every floor)"}}}
+ opts.sort((a,b)=>a.rank-b.rank||(a.n||0)-(b.n||0));BLD.busy=false;BLD.res=opts;BLD.pick=0;
  BLD.msg=opts.length?"":d.lat?"No outline found in public records for this address. Draw it step by step, or upload a plan.":"Look up your facility's address on the Overview first, then come back.";UP.render(UP.body,s)};
 BLD.mini=o=>{const P=o.rooms.flatMap(r=>r.pts),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0||1,h=Math.max(...ys)-y0||1,m=Math.max(w,h)*.08;
  let bg="";if(o.aerial&&o.geo){try{if(!o.thumb){const W=240,p=W/Math.max(w+m*2,h+m*2);o.thumb=BLD.under({iw:Math.round((w+m*2)*p),ih:Math.round((h+m*2)*p),vec:{ppf:p}},{...o,off:[-(x0-m)*p,-(y0-m)*p]})}bg=`<image href="${o.thumb}" x="${x0-m}" y="${y0-m}" width="${w+m*2}" height="${h+m*2}" preserveAspectRatio="none"/>`}catch(e){}}
@@ -5366,7 +5408,10 @@ const allIds=()=>ORDER.flatMap(o=>o[1]);
 /* A document is ready only when its own rule passes AND every detail it prints is filled in:
    a blank line on the page means the person still has something to enter. */
 const docVal=(id,f)=>{const s=ST(id);return s[f.k]!==undefined?s[f.k]:(typeof f.def==="function"?f.def():(f.def??""))};
-const gapsOf=id=>{const x=G[id];if(!x||!x.spec)return [];try{const out=x.spec().filter(f=>!f.opt&&f.type!=="select"&&f.type!=="check"&&!/optional|^For '/i.test(f.l)&&!has(docVal(id,f))).map(f=>f.l);
+const gapsOf=id=>{const x=G[id];if(!x||!x.spec)return [];try{
+ if(x.per&&x.targets){const sp=x.spec().filter(f=>!x.shared.includes(f.k)&&!f.opt&&f.type!=="select"&&f.type!=="check"&&!/optional|^For '/i.test(f.l)),T=x.targets(),out=[];
+  for(const z of T){const vals=x.own(z),miss=sp.filter(f=>!has(vals[f.k])).map(f=>f.l);if(miss.length)out.push(`${z.org}: ${miss.join(", ")}`)}return out}
+ const out=x.spec().filter(f=>!f.opt&&f.type!=="select"&&f.type!=="check"&&!/optional|^For '/i.test(f.l)&&!has(docVal(id,f))).map(f=>f.l);
  if(x.rowsSpec){const rows=ST(id).list||x.rowsDef();for(const r of rows)for(const c of x.rowsSpec)if(c.type!=="select"&&!c.def&&!/optional/i.test(c.l)&&!has(r[c.k]))out.push(`${c.l}${rows.length>1&&r.owner?` (${r.owner})`:""}`)}
  return out}catch(e){return []}};
 for(const id of Object.keys(G)){const x=G[id];if(x.__w)continue;const base=x.ready;x.ruleOK=()=>{try{return !!base()}catch(e){return false}};x.gaps=()=>gapsOf(id);x.ready=()=>x.ruleOK()&&!x.gaps().length;x.__w=1}
@@ -5397,7 +5442,7 @@ function list(){const box=$("#att");if(!box)return;const done=D().attDone||{},st
    <span class="dpage">${pageArt(DKIND[id])}<span class="dapp">${esc(appOf(id).replace("Appendix ",""))==="Cover letter"?"":esc(appOf(id).replace("Appendix ",""))}</span>${u||r?`<span class="dok" aria-hidden="true">${u?"Uploaded":x.agreement?"Draft ready":"Ready"}</span>`:""}</span>
    <span class="dt">${esc(x.title)}</span><span class="dm">${esc(appOf(id))}${x.agreement?" · draft to review and sign":""}</span></button>`};
  const N=need.filter(keep),R=rdy.filter(keep);
- box.innerHTML=(N.length?`<section class="dsec"><h2>Needs your input</h2><div class="dlist">${N.map(id=>{const x=G[id],gp=x.ruleOK()?x.gaps():[];return `<button type="button" class="drow" data-open="${id}"><span class="dmini">${pageArt(DKIND[id])}</span><span class="rt"><b>${esc(x.title)}</b><small>${gp.length?`<span class="need">Still blank: ${esc(gp.slice(0,4).join(", ")+(gp.length>4?` and ${gp.length-4} more`:""))}</span>`:`${esc(appOf(id))} · ${esc(x.why)}`}</small></span><span class="dgo">${gp.length?`${gp.length} to fill in`:"Fill in"}</span></button>`}).join("")}</div></section>`:"")
+ box.innerHTML=(N.length?`<section class="dsec"><h2>Needs your input</h2><div class="dlist">${N.map(id=>{const x=G[id],gp=x.ruleOK()?x.gaps():[];return `<button type="button" class="drow" data-open="${id}"><span class="dmini">${pageArt(DKIND[id])}</span><span class="rt"><b>${esc(x.title)}</b><small>${gp.length?`<span class="need">Still blank: ${esc(gp.slice(0,4).join(G[id].per?"; ":", ")+(gp.length>4?` and ${gp.length-4} more`:""))}</span>`:`${esc(appOf(id))} · ${esc(x.why)}`}</small></span><span class="dgo">${gp.length?`${gp.length} to fill in`:"Fill in"}</span></button>`}).join("")}</div></section>`:"")
   +(R.length?`<section class="dsec"><h2>${FILT==="up"?"Uploaded":"Ready"}</h2><div class="dgrid">${R.map(card).join("")}</div></section>`:"")
   +(FILT==="all"?`<section class="dsec"><h2>Plans you attach</h2><div class="dlist">
    <button type="button" class="drow" data-nav="plan" data-step="6"><span class="dmini dash" aria-hidden="true">+</span><span class="rt"><b>Fire safety plan</b><small>Appendix F · A separate plan approved by your fire authority. Attach it with its approval letter.</small></span><span class="dgo">Details</span></button>
