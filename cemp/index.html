@@ -814,6 +814,61 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 @media print{.askfab,.askp{display:none!important}}
 .ws-act .done[hidden]{display:none!important}
 .splitsug{background:var(--soft,#f4f6f8);border-radius:10px;padding:10px 12px;margin-top:6px}.splitsug p{margin:0 0 8px;font-size:14px}
+
+/* ---- one guided path: bottom bar, deep-link highlight, jump list, one primary button ---- */
+.gbin .gleft,.gbin .gright{display:flex;align-items:center;gap:10px;flex:none}
+.gbin .gright{justify-content:flex-end}
+.gskip{color:var(--muted,#6e6e73);font-size:14px}
+.gorig{font-size:14px}
+.sflow{display:grid;gap:30px;margin:8px 0 0}
+.sflow>.sstep{display:block}
+.sflow>.sstep::before{display:none}
+.jlist{max-height:70vh;overflow:auto;min-width:280px}
+.jlist hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+.jlist .jc{display:inline-block;min-width:2.2em;color:var(--muted,#6e6e73);font-size:12.5px;font-weight:600}
+.jlist .jok{color:var(--g)}
+@keyframes hlf{0%{box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 55%,transparent);background:color-mix(in srgb,var(--g) 9%,transparent)}100%{box-shadow:0 0 0 3px transparent;background:transparent}}
+.hlf{animation:hlf 3s ease-out;border-radius:10px}
+/* exactly one primary-styled button per guided screen: the bottom bar's Continue (or a screen's one marked .pri) */
+body.guided main .view .btn:not(.ghost):not(.pri){background:var(--bg);border-color:var(--line);color:var(--ink)}
+@media(max-width:700px){.gbin{flex-wrap:wrap}.gbin .gleft{order:1}.gbin .gright{order:2;flex:1}.gbin .gright .btn{flex:1}.gorig{flex:1}}
+
+/* ---- floor plan: upload & mark up ---- */
+.pmchoose{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:6px 0 14px}
+.pmopt{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:18px}.pmopt.main{border-color:color-mix(in srgb,var(--g) 40%,var(--line))}
+.pmopt h2{font-size:19px;margin:0 0 6px}.pmopt p{margin:0 0 14px;color:var(--muted,#6e6e73);font-size:14.5px}
+.pmup{cursor:pointer}.pmnone{margin:8px 0 16px}.pmnone>summary{cursor:pointer;font-weight:600;padding:6px 0}
+.pmnoneb{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:8px}.pmnoneb>div{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:14px}.pmnoneb h3{font-size:15.5px;margin:0 0 4px}
+.pmtips{margin:4px 0 10px;padding-left:18px}
+.pmbusy{display:flex;align-items:center;gap:10px;color:var(--muted,#6e6e73)}.spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--g);border-radius:50%;animation:spin 1s linear infinite;display:inline-block}@keyframes spin{to{transform:rotate(360deg)}}
+.pmmsg{background:var(--fill,#f2f2f5);border-radius:10px;padding:9px 12px;font-size:14px;margin:10px 0}
+.pmfloor .pmfhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.pmfhead input{max-width:220px}
+.pmba{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pmba figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}.pmba figcaption{font-size:12.5px;color:var(--muted,#6e6e73);margin-bottom:6px}.pmba img{width:100%;display:block;max-height:340px;object-fit:contain}
+.pmver{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}.pmver label{display:flex;gap:8px;align-items:center;font-size:14.5px;cursor:pointer}.pmver input{width:18px;height:18px;min-height:0;margin:0;flex:none}
+.pmone{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}.pmone img{width:100%;max-height:420px;object-fit:contain;display:block}
+.pmtools{display:flex;gap:8px;flex-wrap:wrap}
+.pmcrop{position:relative;display:inline-block;max-width:100%;cursor:crosshair;touch-action:none;margin-top:8px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.pmcrop img{display:block;max-width:100%;max-height:520px;user-select:none;-webkit-user-drag:none}.pmcr{position:absolute;border:2px dashed #0969da;background:#0969da14}
+.pmrooms{margin-top:12px}.pmrooms>summary{cursor:pointer;font-weight:600}.pmrlist{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}.pmrlist li{display:flex;gap:10px;align-items:center}.pmrlist input{max-width:240px}
+.pmthumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.pmthumb{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px;cursor:pointer;font:inherit;font-size:12.5px;display:grid;gap:6px;text-align:left}.pmthumb img{width:100%;display:block}
+.pmslots{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:10px 0}.pmslot{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:6px;align-content:start}.pmslot.ok{border-color:color-mix(in srgb,var(--g) 45%,var(--line))}.pmslot img{width:100%;max-height:160px;object-fit:contain}
+.pmnote{background:color-mix(in srgb,#d97706 10%,var(--bg));border:1px solid color-mix(in srgb,#d97706 35%,var(--line));border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14.5px}
+.pmtabs,.pmfloors{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.pmtabs button,.pmfloors button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}.pmtabs button[aria-selected="true"],.pmfloors button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pmgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}.pmmain{min-width:0}
+.pmbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-bottom:8px}
+.pmseg{display:flex;gap:4px;flex-wrap:wrap}.pmseg button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:6px}.pmseg button[aria-pressed="true"]{background:var(--fill);border-color:var(--ink);font-weight:600}.pmseg button:disabled{opacity:.45;cursor:default}.pmseg button i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.pmcanvas{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;height:min(68vh,680px,calc(100vh - 150px));scroll-margin-top:12px}.pmcanvas svg{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}.pmcanvas.pan svg{cursor:grab}
+.pmcanvas .pmsug{cursor:pointer}
+.pmzoom{position:absolute;right:10px;bottom:10px;display:flex;gap:4px}.pmzoom button{min-width:44px;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:10px;font:600 16px var(--ft);cursor:pointer}
+.pmprev{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}.pmprev svg{display:block;width:100%;height:auto}.pmnorth{align-items:center;margin-top:8px}
+.pmside{display:grid;gap:14px;background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:14.5px}.pmside h3{font-size:15px;margin:0 0 6px}.pmhow{margin:0;font-size:14.5px}
+.pmeq{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pmeq button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 8px;font:inherit;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;text-align:left;min-height:44px}.pmeq button[aria-pressed="true"]{border-color:var(--ink);background:var(--fill);font-weight:600}.pmeq i{min-width:24px;height:24px;border-radius:50%;color:#fff;font:700 9.5px Arial;display:grid;place-items:center;font-style:normal;flex:none}
+.pmroutes{list-style:none;padding:0;margin:0;display:grid;gap:4px}.pmroutes li{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;font-size:13.5px;border-radius:8px;padding:2px 4px}.pmroutes li.on{background:var(--fill)}.pmrsel{border:0;background:none;font:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;padding:4px 0}.pmrsel i{width:22px;height:0;border-top:3px solid #dc2626;display:inline-block}.pmrsel i.secondary{border-top-style:dashed}
+.pmlab{display:grid;gap:4px}.pmneed{color:#b45309;margin:0}.pmok{color:var(--g);margin:0}.pmrec{margin:0}
+.pmcheck ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}.pmcheck li{display:flex;gap:8px;align-items:flex-start}.pmcheck li>span{width:18px;flex:none;text-align:center}.pmcheck li.ok>span{color:var(--g);font-weight:700}.pmcheck li.need>span{color:var(--muted,#6e6e73)}.pmcheck small{display:block;color:var(--muted,#6e6e73)}
+.pmlocst{font-weight:600;margin:0 0 10px}.pmloc .mapA{height:min(60vh,560px)}
+.pmpg svg{width:100%;height:auto}
+@media(max-width:960px){.pmgrid{grid-template-columns:1fr}.pmcanvas{height:58vh}}
+@media(max-width:600px){.pmba{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -841,7 +896,9 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
     </aside>
   </div>
 </section>
-<section class="view" id="v-floor" hidden><div id="floorView"></div><div id="locCard"></div><div class="nextbar"><button type="button" class="btn ghost" data-nav="plan">Back: Facility details</button><button type="button" class="btn" data-nav="files">Next: Documents →</button></div></section>
+<section class="view" id="v-floor" hidden><div id="floorView"></div></section>
+<section class="view" id="v-markup" hidden><div id="markupView"></div></section>
+<section class="view" id="v-locmap" hidden><div id="locView"></div></section>
 <section class="view" id="v-files" hidden>
   <div class="vhead"><p class="eyebrow">Your attachments</p><h1>Documents</h1><p class="lead">Every attachment reviewers ask for, written from your answers and named the way they expect.</p></div>
   <div class="attbar"><div class="attmeter" id="attCount"></div><div class="chips" id="attChips" role="group" aria-label="Show"></div></div>
@@ -858,7 +915,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 </section>
 <section class="view" id="v-dates" hidden></section>
 <section class="view" id="v-submit" hidden>
-  <div class="vhead"><p class="eyebrow" id="subEyebrow">Last step</p><h1>Submit to the county</h1><p class="lead">Four steps: check the plan, put your files together, submit in the county portal, and set reminders for next year.</p></div>
+  <div class="vhead"><p class="eyebrow" id="subEyebrow">Last step</p><h1>Review &amp; send</h1><p class="lead">Check your plan, put your files together, send them in the county portal, and set reminders for next year.</p></div>
   <div id="submitBody"></div>
   <h2 class="h2">Numbers and dates</h2>
   <div class="cards" id="cards"></div>
@@ -1412,7 +1469,7 @@ function renderForm(){{const t=(STEPS[step]||{}).t,g=GHEAD[t],h=document.querySe
     if(f.type==="rows"){const rows=arr(f.id);return `${HELP[f.id]?`<p class="rowhelp">${esc(HELP[f.id])}</p>`:""}<div class="rows" id="f-${f.id}">${rows.map((r,i)=>`<div class="prow"><div class="frh"><b>${esc(({team:"Person",vend:"Vendor",ex:"Exercise",ll:"Event"})[f.id]||"Item")} ${i+1}${has(r.name||r.org)?` <span>· ${esc(r.name||r.org)}</span>`:""}</b><button type="button" class="link frx" data-del="${f.id}" data-i="${i}" aria-label="Remove ${esc(({team:"person",vend:"vendor",ex:"exercise",ll:"event"})[f.id]||"item")} ${i+1}">Remove</button></div>${f.cols.map(c=>`<div class="f c-${c.k}${c.type==="area"||c.k==="home"||c.k==="event"||(f.id==="team"&&c.k==="role")?" wide":""}"><div class="lrow"><label for="r-${f.id}-${i}-${c.k}">${esc(c.l)}</label>${qbtn(f.id+"."+c.k,f.id+i+c.k)}</div>${qbox(f.id+"."+c.k,f.id+i+c.k)}${ctl(c,r[c.k]??"",{id:`r-${f.id}-${i}-${c.k}`,data:`data-r="${f.id}" data-i="${i}" data-c="${c.k}"`})}</div>`).join("")}${f.id==="ll"?`<div class="aiwrap"><div class="row2"><button type="button" class="btn ai sm" data-aill="${i}">✨ Write it up for the CEMP</button><span class="status" id="llS-${i}"></span></div><textarea id="llF-${i}" data-llfull="${i}" placeholder="Your notes become a complete lesson-learned entry (what happened, lesson learned, corrective action) for items 2.1 and 4.6." aria-label="Written lesson learned">${esc(r.full||"")}</textarea></div>`:""}</div>`).join("")}<div><button type="button" class="btn ghost sm" data-add="${f.id}">${esc(f.add)}</button></div></div>`}
     const au=(d._auto||[]).includes(f.id);
     return `<div class="f${f.w?" wide":""}${au?" auto":""}"><div class="lrow"><label for="f-${f.id}">${esc(f.l)}${au?' <span class="autotag">· filled automatically</span>':""}</label>${srcBadge(f.id)}${qbtn(f.id,f.id)}</div>${qbox(f.id,f.id)}${ctl(f,d[f.id]??"",{id:"f-"+f.id,data:`data-k="${f.id}"`})}${f.h&&!HELP[f.id]?`<span class="hint">${esc(f.h)}</span>`:""}</div>`})()+post}).join("")}</div>
-  <div class="nav"><button class="btn ghost" type="button" id="prev">${step===0?"Back: Overview":"Back"}</button><button class="btn" type="button" id="next">${step===STEPS.length-1?"Next: Floor plan →":"Next: "+esc(STEPS[step+1].t)+" →"}</button></div></fieldset>`;
+  ${d.started?"":`<div class="nav"><button class="btn ghost" type="button" id="prev">${step===0?"Back: Overview":"Back"}</button><button class="btn" type="button" id="next">${step===STEPS.length-1?"Next: Floor plan →":"Next: "+esc(STEPS[step+1].t)+" →"}</button></div>`}</fieldset>`;
   renderSteps();
 }
 
@@ -1891,7 +1948,7 @@ $("#form").addEventListener("click",e=>{const t=e.target;
   if(t.dataset.del){arr(t.dataset.del).splice(+t.dataset.i,1);touch();renderForm();refresh()}});
 $("#steps").addEventListener("click",e=>{const b=e.target.closest("button");if(b){step=+b.dataset.s;renderForm()}});
 $("#form").addEventListener("keydown",e=>{if(e.target.id==="lookAddr"&&e.key==="Enter"){e.preventDefault();runLookup(e.target.value)}});
-$("#gaps").addEventListener("click",e=>{const k=e.target.dataset.go;if(!k)return;step=FSTEP[k]??0;renderForm();const el=document.getElementById("f-"+k);if(el){el.scrollIntoView({block:"center"});if(el.focus)el.focus()}});
+$("#gaps").addEventListener("click",e=>{const k=e.target.dataset.go;if(!k)return;goField(k)});
 $("#secTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){sec=+b.dataset.sec;renderItems()}});
 const copy=async(txt,msg)=>{try{await navigator.clipboard.writeText(txt);$("#status").textContent=msg}catch(e){$("#status").textContent="Copy was blocked; select the text and copy it instead."}};
 $("#items").addEventListener("click",async e=>{const t=e.target;
@@ -1976,7 +2033,7 @@ const ROAD=[
   ["Review the evacuation and flood zone","A home in a storm-surge zone evacuates for many storms, so it needs strong host agreements and practiced evacuations. The zones fill in on Facility details.",{go:"plan",step:0,l:"See my zones"},()=>!!d.lat]]},
  {t:"Make the house safe and ready",s:"Talk to the fire authority before you spend money.",i:[
   ["Meet your fire authority early","The fire marshal sets alarm, smoke detection, sprinkler and exit requirements based on how quickly your residents can get out. Ask for a walk-through or plan review before you renovate.",{go:"plan",step:0,l:"Who is my fire authority?"}],
-  ["Upload the floor plan","Upload it, mark the exits, rooms and hallway once, and we draw the escape routes and all four required maps. No plan? Sketch one here.",{go:"floor",l:"Open the floor plan"},()=>FLOOR_OK()],
+  ["Upload the floor plan","Upload the plan you already have, mark the exits, routes and areas once, and we make all four required maps.",{go:"floor",l:"Open the floor plan"},()=>FLOOR_OK()],
   ["Install the generator, fuel and CO alarm","Rule 59A-36.025: keep a cooled area at or below 81°F for 96 hours (20 sq ft per resident, figured at 80% of licensed beds) and keep 48 hours of fuel on site (72 hours for 17 or more beds) unless you use piped natural gas. Pull the electrical and gas permits.",{go:"plan",step:3,l:"Enter generator details"}]]},
  {t:"Get the EECP approved (a separate plan)",s:"Your generator and cooling plan. It's its own plan, attached to the CEMP as Appendix G.",i:[
   ["Have your EECP written","The Emergency Environmental Control Plan is separate from the CEMP. Surveyday will offer it as its own service; until then, use your own or your consultant's. Use the same generator, fuel and cooled area you enter here.",{go:"plan",step:3,l:"Enter generator details"}],
@@ -2270,18 +2327,19 @@ function renderSubmit(){{const e=document.getElementById("subEyebrow");if(e)e.te
    if(SK[id]&&!fl.length)return row(id,title,`<small class="muted">Skipped. You'll attach it yourself later. <button type="button" class="link" data-upskip="${id}|0">Undo</button></small>`,!!done[id],"");
    return row(id,title,`<small>${esc(help)}</small>${fl.length?`<ul class="fl">${fl.map(f=>`<li><span>📄 ${esc(f.name)}</span><button type="button" class="link" data-myrm="${id}|${f.k}" aria-label="Remove ${esc(f.name)}">Remove</button></li>`).join("")}</ul>${DOCFIELD[id]?dReadHTML(id):""}`:""}`,!!done[id],`<label class="btn ghost sm addf">${fl.length?"Add another":"Upload"}<input type="file" accept=".pdf,image/*" data-myfile="${id}" multiple hidden></label>${fl.length?"":`<button type="button" class="link skipl" data-upskip="${id}|1">Skip – I'll attach it myself later</button>`}`)}).join("");
   const nIn=items.filter(x=>x.ready).length+mine.filter(m=>(MF[m[0]]||[]).length||(d.upSkip||{})[m[0]]).length;
-  const okPlan=!R.stop;
-  $("#submitBody").innerHTML=`<ol class="sflow">
-  <li class="sstep"><div class="snum">1</div><div class="sbody"><h2>Check your plan</h2><p class="muted">Finish anything still needed, then send.</p>
-   <div class="list scheck ${okPlan?"good":"bad"}"><div><b>${okPlan?"Nothing needed before you send":`${R.stop} thing${R.stop>1?"s":""} needed before you send`}</b><span>${R.fix?`${R.fix} worth fixing`:"Nothing else flagged"}</span></div>${R.stop||R.fix?`<button type="button" class="btn sm${okPlan?" ghost":""}" data-nav="plan">Review them</button>`:""}</div>
-   ${revHTML().replace('<section class="sec" id="revSec">','<section class="sec sub" id="revSec">')}</div></li>
-  <li class="sstep"><div class="snum">2</div><div class="sbody"><h2>Put your files together</h2>
-   <div class="onepdf"><div><b>Everything in one PDF</b><span>Your plan, every attachment below and the files you add, in order, as one file to print or keep. Documents ready: ${docCount().ready} of ${docCount().total}.</span></div><button type="button" class="btn" data-plandoc="print">Save everything as one PDF</button><p class="status" id="oneS" role="status"></p></div>
+  /* ONE "needed before you send" count: the plan's own checks plus the reviewer's open, current findings */
+  const RV=revOpen(),need=R.stop+RV.stop,worth=R.fix+RV.fix,okPlan=!need,first=(checks().filter(c=>!c.ok&&!c.na&&c.lvl==="stop")[0]||checks().filter(c=>!c.ok&&!c.na&&c.lvl==="fix")[0]||{}).k;
+  $("#submitBody").innerHTML=`<div class="sflow">
+  <section class="sstep"><div class="sbody"><h2>Check your plan</h2><p class="muted">Finish anything still needed, then send.</p>
+   <div class="list scheck ${okPlan?"good":"bad"}"><div><b>${okPlan?"Nothing needed before you send":`${need} thing${need>1?"s":""} needed before you send`}</b><span>${worth?`${worth} worth fixing`:"Nothing else flagged"}</span></div>${first?`<button type="button" class="btn ghost sm" data-gofield="${first}">Review them</button>`:""}</div>
+   ${revHTML().replace('<section class="sec" id="revSec">','<section class="sec sub" id="revSec">')}</div></section>
+  <section class="sstep"><div class="sbody"><h2>Your files</h2>
+   <div class="onepdf"><div><b>Everything in one PDF</b><span>Your plan, every attachment below and the files you add, in order, as one file to print or keep. Documents ready: ${docCount().ready} of ${docCount().total}.</span></div><button type="button" class="btn pri" data-plandoc="print">Save everything as one PDF</button><p class="status" id="oneS" role="status"></p></div>
    <p class="muted sp">The county portal takes each attachment on its own. Upload them in this order with the names shown, and tick each one off as you go. To add your own files, drag them onto a row or use Upload. <b>County portal checklist: ${ck} of ${all} uploaded</b> (your own tick list).</p>
    <div class="list slist"><div class="sgrp top"><h4 class="big">Made for you</h4></div>${groups}<div class="sgrp"><h4 class="big">From you</h4><p class="muted ghelp">All optional. Add a file once and it goes into your one PDF too, or skip it and attach it yourself. Files stay in this browser.</p><p class="muted ghelp">When you submit to the county portal, attach copies of your approved fire safety plan and EECP.</p>${yours}</div></div>
-   <p class="muted pdfline"><button type="button" class="link" id="pdfAll">Download each attachment as its own PDF</button> <span class="status" id="pdfAllS"></span></p></div></li>
-  <li class="sstep"><div class="snum">3</div><div class="sbody"><h2>Submit in ${esc(CN())}</h2><div class="list pad">${cxBanner()}<ol class="olist">${subSteps()}</ol></div></div></li>
-  <li class="sstep"><div class="snum">4</div><div class="sbody"><h2>Stay on schedule</h2>${remHTML().replace('<section class="sec rem"><div class="sechead"><h2>Review reminders</h2>','<section class="sec rem sub"><div class="sechead"><h3>Review reminders</h3>')}</div></li></ol>
+   <p class="muted pdfline"><button type="button" class="link" id="pdfAll">Download each attachment as its own PDF</button> <span class="status" id="pdfAllS"></span></p></div></section>
+  <section class="sstep"><div class="sbody"><h2>Send in the county portal</h2><p class="muted">${esc(CN())}</p><div class="list pad">${cxBanner()}<ol class="olist">${subSteps()}</ol></div></div></section>
+  <section class="sstep"><div class="sbody"><h2>Reminders</h2>${remHTML().replace('<section class="sec rem"><div class="sechead"><h2>Review reminders</h2>','<section class="sec rem sub"><div class="sechead"><h3>Review reminders</h3>')}</div></section></div>
   <p class="muted" style="font-size:13.5px;margin:26px 4px 30px;max-width:68ch">Surveyday is a drafting tool. Before you sign and submit, check every answer, map and attachment against your facility. You're responsible for your plan and for carrying it out. <a href="/terms/" target="_blank" rel="noopener">Terms of use</a></p>`}
 document.addEventListener("change",async e=>{const id=e.target.dataset&&e.target.dataset.myfile;if(!id)return;const fs=[...(e.target.files||[])];if(!fs.length)return;e.target.value="";
   const ok=fs.filter(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)||/^image\//.test(f.type));if(!ok.length){$("#oneS").textContent="Add a PDF or a picture (JPG or PNG).";return}
@@ -2295,12 +2353,12 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-upt]
   const one=async id=>{const st=document.getElementById("pdfS-"+id);if(st)st.textContent="…";try{const r=await window.ATT.pdf(id);if(st)st.textContent=r==="print"?"Print":"Saved"}catch(err){if(st)st.textContent="Use Documents"}};
   if(t.dataset.pdf){t.disabled=true;await one(t.dataset.pdf);t.disabled=false;return}
   if(t.id==="pdfAll"){const its=window.ATT.items().filter(x=>x.ready&&!window.ATT.isMap(x.id)),s2=$("#pdfAllS");t.disabled=true;for(const [i,x] of its.entries()){s2.textContent=`Making ${i+1} of ${its.length}…`;await one(x.id)}s2.textContent=`${its.length} PDFs downloaded. Map attachments open to print one at a time.`;t.disabled=false}});
-const VIEWS=[["home","Overview"],["start","Bring what you have"],["plan","Details"],["floor","Floor plan"],["files","Documents"],["answers","Answers"],["submit","Submit"],["dates","Dates"]];
+const VIEWS=[["home","Overview"],["start","Bring what you have"],["plan","Details"],["floor","Your floor plan"],["markup","Mark up the maps"],["locmap","Location map"],["files","Documents"],["answers","Answers"],["submit","Review & send"],["dates","Dates"]];
 const visViews=()=>VIEWS.filter(([k])=>d.started||k==="home").map(([k,l])=>[k,k==="answers"&&!CTY().portalAnswers?"Your plan":l]);
 function renderSteps(){const C=shownChecks(checks().filter(c=>!c.ok&&!c.na&&c.lvl!=="tip"));const cur=SCREENS.find(x=>x.k==="d:"+(STEPS[step]||{}).t),inG=i=>!cur||SCREENS.some(x=>x.gi===cur.gi&&x.k==="d:"+STEPS[i].t);$("#steps").innerHTML=STEPS.map((x,i)=>!inG(i)?"":(()=>{const k=C.filter(c=>FSTEP[c.k]===i).length;return `<button type="button" data-s="${i}" aria-current="${i===step}"><span class="n">${i+1}</span>${esc(x.t)}${k?`<span class="cnt" title="${k} still needed">${k}</span>`:""}</button>`})()).join("")}
-function renderView(k){if(k==="home")renderHome();if(k==="start")renderStart();if(k==="intro")renderIntro();if(k==="plan"){renderForm();renderPanel()}if(k==="floor"&&window.ATT){window.ATT.floorView($("#floorView"));const lc=$("#locCard");if(lc)lc.innerHTML=locCardHTML()}if(k==="files"&&window.ATT)window.ATT.list();if(k==="answers")renderItems();if(k==="submit"){renderSubmit();renderCards()}if(k==="dates")renderDates()}
-function go(k,noFocus){if(k==="reminders"){go("dates",noFocus);setTimeout(()=>{const r=$("#reminders");r&&r.scrollIntoView({block:"start"})},400);return}if(k==="choose"){CHOOSE=!!d.started;k="home"}else if(k!=="home")CHOOSE=false;if(d.started&&!isSample&&!ackOk()&&k!=="intro"&&!(k==="home"&&CHOOSE)){ackShow(k,noFocus);return}
- if(d.started&&!isSample&&d.county&&!CX()&&d.cxSeen!==d.county&&k!=="intro"&&!$("#ackOv"))setTimeout(cxShow,350);if(d.started)askMount();if(k==="roadmap"){go("home",noFocus);const c=$("#checklist");c&&c.scrollIntoView({block:"start"});return}if(!(k==="intro"&&d.started)&&!visViews().some(v=>v[0]===k))k="home";VIEW=k;try{window.dispatchEvent(new CustomEvent("sdview",{detail:k}))}catch(e){}document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+k);renderView(k);renderNav();try{history.replaceState(null,"","#"+k)}catch(e){}window.scrollTo(0,0);
+function renderView(k){if(k==="home")renderHome();if(k==="start")renderStart();if(k==="intro")renderIntro();if(k==="plan"){renderForm();renderPanel()}if(k==="floor"&&window.ATT)window.ATT.pm.floorView($("#floorView"));if(k==="markup"&&window.ATT)window.ATT.pm.markView($("#markupView"));if(k==="locmap"&&window.ATT)window.ATT.pm.locView($("#locView"));if(k==="files"&&window.ATT)window.ATT.list();if(k==="answers")renderItems();if(k==="submit"){renderSubmit();renderCards()}if(k==="dates")renderDates()}
+function go(k,noFocus,noHist){if(d&&d.started&&!noHist){const sk=Object.keys(SLUG).find(x=>SLUG[x]===k);if(sk){const gi=SCREENS.findIndex(x=>x.k===sk);if(gi>=0){guideGo(gi,{noFocus,replace:true});return}}}if(k==="reminders"){go("dates",noFocus);setTimeout(()=>{const r=$("#reminders");r&&r.scrollIntoView({block:"start"})},400);return}if(k==="choose"){CHOOSE=!!d.started;k="home"}else if(k!=="home")CHOOSE=false;if(d.started&&!isSample&&!ackOk()&&k!=="intro"&&!(k==="home"&&CHOOSE)){ackShow(k,noFocus);return}
+ if(d.started&&!isSample&&d.county&&!CX()&&d.cxSeen!==d.county&&k!=="intro"&&!$("#ackOv"))setTimeout(cxShow,350);if(d.started)askMount();if(k==="roadmap"){go("home",noFocus);const c=$("#checklist");c&&c.scrollIntoView({block:"start"});return}if(!(k==="intro"&&d.started)&&!visViews().some(v=>v[0]===k))k="home";VIEW=k;try{window.dispatchEvent(new CustomEvent("sdview",{detail:k}))}catch(e){}document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+k);if(!noHist)ORIGIN=null;renderView(k);renderNav();if(!noHist){try{history.replaceState(null,"","#"+k)}catch(e){}window.scrollTo(0,0)}
   if(!noFocus){const h=document.querySelector("#v-"+k+" h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
 let PEND=null;try{const q=new URLSearchParams(location.search);if(q.get("addr"))PEND={a:q.get("addr"),mk:q.get("mk")||""};if(PEND)history.replaceState(null,"",location.pathname);if(!PEND){const k=sessionStorage.getItem("sd-pend");if(k){sessionStorage.removeItem("sd-pend");PEND=JSON.parse(k)}}}catch(e){}
 /* A different address typed on the landing page: ask, never silently reopen the old facility. */
@@ -2355,47 +2413,82 @@ function navState(){const R=readiness(),S=ATTS(),fl=FLOOR_OK(),rs=roadStats(),A2
  const done={home:!!(d.started&&d.lat),roadmap:rs.dn===rs.t,plan:R.stop===0&&R.fix===0,floor:fl,files:S.ready===S.total,answers:A2.done===A2.total,submit:false,dates:(()=>{const D=dateStats();return D.t>0&&D.dn===D.t})()};
  return {R,S,pct,sub,done}}
 /* ===================== Guided path: five steps, one Plan progress number ===================== */
+/* ONE ordered list of guided screens. The step bar, bottom bar, "Step X of 5" label, checkmarks, progress,
+   Overview and "Jump to any section" all read it. */
 const GUIDE=[
  {t:"Your facility",s:[["start","Bring what you have"],["d:Facility","Facility"],["d:Residents","Residents"]]},
- {t:"People & partners",s:[["d:Team","Your team"],["d:Evacuation","Receiving facilities and transport"],["d:Vendors","Vendors"]]},
- {t:"Building & maps",s:[["floor","Floor plan and maps"]]},
- {t:"Approvals & dates",s:[["d:Power and supplies","Power, supplies and EECP"],["d:Training and drills","Fire plan, registrations and drills"]]},
- {t:"Review & send",s:[["submit","Review and send"]]}];
-const SCREENS=GUIDE.flatMap((g,gi)=>g.s.map(([k,l])=>({k,l,gi})));
+ {t:"People & partners",s:[["d:Team","Team"],["d:Evacuation","Receiving facilities & transport"],["d:Vendors","Vendors"]]},
+ {t:"Building & maps",s:[["floor","Your floor plan"],["markup","Mark up the maps"],["locmap","Location map"]]},
+ {t:"Approvals & dates",s:[["d:Power and supplies","Power & EECP"],["d:Training and drills","Fire plan, registrations & drills"]]},
+ {t:"Review & send",s:[["submit","Review & send"]]}];
+const SCREENS=GUIDE.flatMap((g,gi)=>g.s.map(([k,l],j)=>({k,l,gi,code:gi===4?"5":`${gi+1}${"abc"[j]}`})));
+const SLUG={start:"start","d:Facility":"facility","d:Residents":"residents","d:Team":"team","d:Evacuation":"receiving","d:Vendors":"vendors",floor:"floor",markup:"markup",locmap:"locmap","d:Power and supplies":"power","d:Training and drills":"fire",submit:"submit"};
+const PMX=()=>(window.ATT&&window.ATT.pm)||{planDone:()=>false,markDone:()=>false,mapsMode:()=>false,locDone:()=>false};
+/* a screen is complete when everything it asks for is answered (Details screens: their reviewer checks; step 3: the plan,
+   the markings, the location map). Screens with nothing required count once visited. */
+function screenDone(i){const sc=SCREENS[i];if(!sc)return false;const seen=!!((d._seen||{})[sc.k]);
+ if(sc.k.startsWith("d:")){const si=STEPS.findIndex(x=>"d:"+x.t===sc.k),C=checks().filter(c=>!c.na&&c.lvl!=="tip"&&FSTEP[c.k]===si);return C.length?C.every(c=>c.ok):seen}
+ if(sc.k==="start")return seen||!!d.importSum;
+ if(sc.k==="floor")return PMX().planDone();
+ if(sc.k==="markup")return PMX().markDone();
+ if(sc.k==="locmap")return PMX().locDone();
+ if(sc.k==="submit")return planProgress().pct===100;return false}
+/* with four finished maps uploaded, "Mark up the maps" isn't needed: Continue and Back step over it */
+const skipScr=i=>SCREENS[i]&&SCREENS[i].k==="markup"&&PMX().mapsMode();
+const nextScr=(i,dir)=>{let j=i+dir;while(j>=0&&j<SCREENS.length&&skipScr(j))j+=dir;return j>=0&&j<SCREENS.length?j:-1};
 const scrIdx=()=>{if(VIEW==="plan"){const t=STEPS[step]&&STEPS[step].t;const i=SCREENS.findIndex(x=>x.k==="d:"+t);return i<0?0:i}const i=SCREENS.findIndex(x=>x.k===VIEW);return i};
+const scrKey=()=>{const i=scrIdx();return i>=0?SCREENS[i].k:VIEW};
 /* which guided step a check belongs to: Details questions by their group, everything else by where it's fixed */
-const stepOfKey=k=>{const si=FSTEP[k];if(si!==undefined){const t=STEPS[si].t,i=SCREENS.findIndex(x=>x.k==="d:"+t);return i<0?0:SCREENS[i].gi}return /maps|floor|cool/.test(k||"")?2:/submit|appr|planExp|changes/.test(k||"")?4:0};
+const stepOfKey=k=>{const si=FSTEP[k];if(si!==undefined){const t=STEPS[si].t,i=SCREENS.findIndex(x=>x.k==="d:"+t);return i<0?0:SCREENS[i].gi}return /maps|floor|cool|locmap/.test(k||"")?2:/submit|appr|planExp|changes/.test(k||"")?4:0};
 /* a step counts as reached once it's been visited or any of its answers has a value; checks for unreached steps stay quiet */
 const reached=gi=>{const R=d._reached||{};if(R[gi])return true;return STEPS.some((st,si)=>{const sc=SCREENS.find(x=>x.k==="d:"+st.t);return sc&&sc.gi===gi&&st.f.some(f=>f.type!=="rows"&&!f.ro&&has(d[f.id])&&!(d._auto||[]).includes(f.id))})};
-const markReached=()=>{const i=scrIdx();if(i>=0&&d.started){d._reached=d._reached||{};if(!d._reached[SCREENS[i].gi]){d._reached[SCREENS[i].gi]=true;save()}}};
+const markReached=()=>{const i=scrIdx();if(i>=0&&d.started){d._reached=d._reached||{};d._seen=d._seen||{};const k=SCREENS[i].k;if(!d._reached[SCREENS[i].gi]||!d._seen[k]){d._reached[SCREENS[i].gi]=true;d._seen[k]=true;save()}}};
 const shownChecks=C=>C.filter(c=>reached(stepOfKey(c.k)));
 /* the one progress number: answers (reviewer checks met) 50%, floor plan and maps 20%, documents ready 20%, dates set 10%.
    It reaches 100% only when every part is complete. */
 function planProgress(){let R;try{R=readiness()}catch(e){return {pct:0,parts:{}}}const S=ATTS(),fl=FLOOR_OK(),fs=(d.att&&d.att.floor)||{},D=dateStats();
- const DC=docCount(),parts={answers:R.pct/100,floor:fl?1:(fs.vec&&fs.vec.rooms&&fs.vec.rooms.length)||fs.img||fs.plan?.5:0,docs:DC.total?DC.ready/DC.total:0,dates:D.t?D.dn/D.t:0};
+ const DC=docCount(),parts={answers:R.pct/100,floor:fl?1:PMX().planDone()?.5:0,docs:DC.total?DC.ready/DC.total:0,dates:D.t?D.dn/D.t:0};
  let pct=Math.round(parts.answers*50+parts.floor*20+parts.docs*20+parts.dates*10);const all=R.stop===0&&R.fix===0&&fl&&DC.ready===DC.total&&D.dn===D.t;if(!all)pct=Math.min(pct,99);
  const fresh=!d.lat&&!val("name")&&!arr("team").some(p=>p.name);return {pct,parts,R,S,D,fl,fresh}}
 const progLabel=P=>P.fresh?"Let's start":`Plan progress ${P.pct}%`;
-function guideStepState(gi){const P=planProgress();if(gi===2)return P.fl?"done":P.parts.floor?"part":"";if(gi===4)return P.pct===100?"done":"";
- const scr=SCREENS.filter(x=>x.gi===gi&&x.k.startsWith("d:")).map(x=>STEPS.findIndex(s=>"d:"+s.t===x.k)),C=checks().filter(c=>!c.na&&c.lvl!=="tip"&&scr.includes(FSTEP[c.k]));
- return C.length&&C.every(c=>c.ok)?"done":C.some(c=>c.ok)?"part":""}
-function guideGo(i){const sc=SCREENS[Math.max(0,Math.min(SCREENS.length-1,i))];if(!sc)return;
- if(sc.k.startsWith("d:")){step=STEPS.findIndex(s=>"d:"+s.t===sc.k);go("plan");renderForm()}else go(sc.k);
+/* a step gets its checkmark when all of its screens are complete */
+function guideStepState(gi){const L=SCREENS.map((x,i)=>i).filter(i=>SCREENS[i].gi===gi&&!skipScr(i)),n=L.filter(screenDone).length;return n===L.length?"done":n?"part":""}
+const firstOpen=gi=>{const L=SCREENS.map((x,i)=>i).filter(i=>SCREENS[i].gi===gi&&!skipScr(i));return L.find(i=>!screenDone(i))??L[0]};
+/* where each screen was scrolled to, and the screen a "Go there" jump came from */
+const SCROLL={};let ORIGIN=null;
+/* open a guided screen. One browser history entry per screen; each screen comes back where it was scrolled. */
+function guideGo(i,o){o=o||{};i=Math.max(0,Math.min(SCREENS.length-1,i));const sc=SCREENS[i];if(!sc)return;
+ const ci=scrIdx();if(ci>=0)SCROLL[SCREENS[ci].k]=scrollY;if(!o.keepOrigin)ORIGIN=null;
+ if(sc.k.startsWith("d:")){step=STEPS.findIndex(s=>"d:"+s.t===sc.k);go("plan",o.noFocus,true);renderForm()}else go(sc.k,o.noFocus,true);
+ const url="#"+SLUG[sc.k];try{if(o.pop||o.replace||location.hash===url)history.replaceState({g:i},"",url);else history.pushState({g:i},"",url)}catch(e){}
+ const y=o.y!==undefined?o.y:SCROLL[sc.k]||0;window.scrollTo(0,y);requestAnimationFrame(()=>window.scrollTo(0,y));
  markReached();renderGuide();if(sc.gi>0)reviewSoon(SCREENS[Math.max(0,i-1)].gi)}
+window.addEventListener("popstate",e=>{if(!d.started)return;const h=(location.hash||"").slice(1),k=Object.keys(SLUG).find(x=>SLUG[x]===h);if(k)guideGo(SCREENS.findIndex(x=>x.k===k),{pop:true,noFocus:true});else if(h)go(h,true,true)});
 function renderGuide(){const side=$("#side");if(!side)return;side.hidden=!d.started;if(!d.started)return;const cur=scrIdx(),gi=cur>=0?SCREENS[cur].gi:-1,P=planProgress();
- side.innerHTML=`<div class="gnav"><ol class="gstepper" aria-label="Your CEMP in five steps">${GUIDE.map((g,i)=>{const st=guideStepState(i);return `<li><button type="button" data-gostep="${i}" class="${st}" aria-current="${i===gi?"step":"false"}"><span class="gsn" aria-hidden="true">${st==="done"?"✓":i+1}</span><span class="gst">${esc(g.t)}</span></button></li>`}).join("")}</ol>
-  <div class="gnside"><span class="gprog" title="Answers, floor plan and maps, documents and dates">${esc(progLabel(P))}</span><details class="jump"><summary>Jump to any section</summary><div class="jlist">${[["home","Overview"],...visViews().filter(([k])=>k!=="home"&&k!=="intro")].map(([k,l])=>`<button type="button" data-nav="${k}" aria-current="${VIEW===k?"page":"false"}">${esc(k==="answers"&&CTY().portalAnswers?"Answers for the county portal":l)}</button>`).join("")}</div></details></div></div>`;
+ side.innerHTML=`<div class="gnav"><ol class="gstepper" aria-label="Your CEMP in five steps">${GUIDE.map((g,i)=>{const st=guideStepState(i);return `<li><button type="button" data-gostep="${i}" class="${st}" aria-current="${i===gi?"step":"false"}" aria-label="Step ${i+1}: ${esc(g.t)}${st==="done"?", complete":""}"><span class="gsn" aria-hidden="true">${st==="done"?"✓":i+1}</span><span class="gst">${esc(g.t)}</span></button></li>`}).join("")}</ol>
+  <div class="gnside"><span class="gprog" title="Answers, floor plan and maps, documents and dates">${esc(progLabel(P))}</span><details class="jump"><summary>Jump to any section</summary><div class="jlist"><button type="button" data-nav="home" aria-current="${VIEW==="home"?"page":"false"}">Overview</button>${SCREENS.map((x,i)=>skipScr(i)?"":`<button type="button" data-gscr="${i}" aria-current="${i===cur?"page":"false"}"><span class="jc">${x.code}</span>${esc(x.l)}${screenDone(i)?' <span class="jok" aria-label="complete">✓</span>':""}</button>`).join("")}<hr>${[["files","Documents"],["answers",CTY().portalAnswers?"Answers for the county portal":"Your plan"],["dates","Dates"]].map(([k,l])=>`<button type="button" data-nav="${k}" aria-current="${VIEW===k?"page":"false"}">${esc(l)}</button>`).join("")}</div></details></div></div>`;
  /* Back / Continue under every guided screen */
  let bar=$("#gbar");if(!bar){bar=document.createElement("div");bar.id="gbar";bar.className="guidebar";document.querySelector("main.main").after(bar)}
- bar.hidden=cur<0||VIEW==="intro";if(cur<0)return;const sc=SCREENS[cur],nx=SCREENS[cur+1];
- bar.innerHTML=`<div class="gbin"><button type="button" class="btn ghost" data-gmove="-1" ${cur===0?"disabled":""}>Back</button><span class="gwhere">Step ${sc.gi+1} of 5 · ${esc(GUIDE[sc.gi].t)}${GUIDE[sc.gi].s.length>1?` · ${esc(sc.l)}`:""}</span>${nx?`<button type="button" class="btn" data-gmove="1">Continue${nx.gi!==sc.gi?`: ${esc(GUIDE[nx.gi].t)}`:""}</button>`:`<span></span>`}</div>`}
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-gostep],[data-gmove]");if(!t)return;
- if(t.dataset.gostep){const gi=+t.dataset.gostep;guideGo(SCREENS.findIndex(x=>x.gi===gi));return}
- if(t.dataset.gmove){const cur=scrIdx();guideGo((cur<0?0:cur)+(+t.dataset.gmove));const h=document.querySelector(".view:not([hidden]) h1");if(h)h.focus({preventScroll:true})}});
+ bar.hidden=(cur<0&&!ORIGIN)||VIEW==="intro";document.body.classList.toggle("guided",!bar.hidden&&cur>=0);
+ if(cur<0){if(ORIGIN&&!bar.hidden)bar.innerHTML=`<div class="gbin"><div class="gleft"><button type="button" class="btn ghost gorig" data-gorigin="1">← Back to ${esc(ORIGIN.label)}</button></div><span class="gwhere"></span><div class="gright"></div></div>`;return}const sc=SCREENS[cur],ni=nextScr(cur,1),nx=SCREENS[ni],pi=nextScr(cur,-1);
+ /* Continue waits for a plan on "Your floor plan" and for the required markings on "Mark up the maps"; a quiet
+    "Skip for now" is always there. Exactly one primary-styled button on any screen. */
+ const gate=sc.k==="floor"?!PMX().planDone():sc.k==="markup"?!PMX().markDone():false,ghostCont=gate&&sc.k==="floor";
+ bar.innerHTML=`<div class="gbin"><div class="gleft"><button type="button" class="btn ghost" data-gmove="-1" ${pi<0?"disabled":""}>Back</button>${ORIGIN?`<button type="button" class="btn ghost gorig" data-gorigin="1">← Back to ${esc(ORIGIN.label)}</button>`:""}</div><span class="gwhere">Step ${sc.gi+1} of 5 · ${esc(sc.l)}</span><div class="gright">${nx?`${gate?`<button type="button" class="link gskip" data-gmove="1" data-skip="1">Skip for now</button>`:""}<button type="button" class="btn${ghostCont?" ghost":""}" data-gmove="1" ${gate?'disabled aria-disabled="true"':""}>Continue: ${esc(nx.l)}</button>`:""}</div></div>`}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-gostep],[data-gmove],[data-gscr],[data-gorigin]");if(!t)return;
+ if(t.dataset.gostep){guideGo(firstOpen(+t.dataset.gostep));return}
+ if(t.dataset.gscr){const j=t.closest("details");if(j)j.open=false;guideGo(+t.dataset.gscr);return}
+ if(t.dataset.gorigin){const o=ORIGIN;if(!o)return;ORIGIN=null;if(o.i>=0)guideGo(o.i,{y:o.y});else{go(o.view);requestAnimationFrame(()=>scrollTo(0,o.y))}return}
+ if(t.dataset.gmove){const cur=scrIdx(),j=nextScr(cur<0?0:cur,+t.dataset.gmove);if(j<0)return;guideGo(j);const h=document.querySelector(".view:not([hidden]) h1");if(h)h.focus({preventScroll:true})}});
 /* background AI review when a step is finished: only after a pause, only sections that changed, cancelled by the next edit */
 /* "Go there": open the question in its natural place, from anywhere (Documents, Submit, Overview) */
-function goField(k){try{window.ATT&&window.ATT.WS&&window.ATT.WS.id&&window.ATT.WS.close()}catch(e){}const si=FSTEP[k];if(si===undefined)return;step=si;go("plan");renderForm();markReached();renderGuide();
- setTimeout(()=>{const el=document.getElementById("f-"+k);if(el){el.scrollIntoView({block:"center"});const c=el.matches("input,select,textarea")?el:el.querySelector("input,select,textarea,button");c&&c.focus({preventScroll:true})}},60)}
+function goField(k){try{window.ATT&&window.ATT.WS&&window.ATT.WS.id&&window.ATT.WS.close()}catch(e){}
+ const ci=scrIdx(),from={i:ci,view:VIEW,y:scrollY,label:ci>=0?SCREENS[ci].l:(SHORT[VIEW]||"where you were")};
+ const si=FSTEP[k];let target=-1;if(si!==undefined)target=SCREENS.findIndex(x=>x.k==="d:"+STEPS[si].t);else{const gi=stepOfKey(k);target=/locmap/.test(k)?SCREENS.findIndex(x=>x.k==="locmap"):/maps|floor|cool/.test(k)?SCREENS.findIndex(x=>x.k===(PMX().planDone()?"markup":"floor")):firstOpen(gi)}
+ if(target<0)return;const same=target===ci;guideGo(target,{noFocus:true});if(!same)ORIGIN=from;renderGuide();
+ setTimeout(()=>{const el=document.getElementById("f-"+k)||document.getElementById("r-"+k);if(!el)return;const box=el.closest(".f,.fgroup,.prow")||el;box.scrollIntoView({block:"center"});
+  box.classList.remove("hlf");void box.offsetWidth;box.classList.add("hlf");setTimeout(()=>box.classList.remove("hlf"),3200);
+  const c=el.matches("input,select,textarea")?el:el.querySelector("input,select,textarea,button");c&&c.focus({preventScroll:true})},80)}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-gofield]");if(t){e.preventDefault();goField(t.dataset.gofield)}});
 let REVT=0;function reviewSoon(gi){clearTimeout(REVT);if(!AI_ON||isSample||!d.started)return;REVT=setTimeout(()=>{try{if(typeof runReview==="function"&&!(REV&&REV.busy))runReview({quiet:true})}catch(e){}},8000)}
 document.addEventListener("input",()=>clearTimeout(REVT),true);
@@ -2440,11 +2533,11 @@ function renderHome(){setTimeout(keepImpDone,0);if(VIEW==="start")setTimeout(ren
   el.innerHTML=`<div class="vhead"><p class="eyebrow">${isNew?"New facility":"Annual renewal"} · ${chooseLink("Change")}</p><h1>${val("name")?esc(val("name")):d.lat?"Your facility":"Start with your address."}</h1><p class="lead">${d.lat?esc(`${val("addr")}, ${val("city")}`):"One address fills in about 30 answers from public records."}</p></div>
    <div class="search">${ICON("pin")}<input id="homeAddr" type="text" data-ac="go" autocomplete="off" placeholder="Start typing your address" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="acList" value="${esc(d.lookAddr||(val("addr")?`${val("addr")}, ${val("city")}, FL ${val("zip")}`:""))}" aria-label="Facility address"><button type="button" class="btn" id="homeLook" ${LOOKING?"disabled":""}>${LOOKING?"Looking up…":d.lat?"Look up again":"Look it up"}</button></div>
    ${LOOK_HTML&&!LOOKING&&d._auto?`<details class="foundd"><summary>Filled ${d._auto.length} answers from public records</summary><ul class="found" id="foundHome">${LOOK_HTML}</ul></details>`:`<ul class="found" id="foundHome">${LOOK_HTML}</ul>`}
-  <div class="next"><div><small>Up next</small><b>${esc(nx.t)}</b><span>${esc(nx.s)}</span></div>${nx.k==="home"?`<button type="button" class="btn" id="focusAddr">Type your address</button>`:`<button type="button" class="btn" data-nav="${nx.k}">Continue</button>`}</div>
+  ${(()=>{if(nx.k==="home")return `<div class="next"><div><small>Up next</small><b>${esc(nx.t)}</b><span>${esc(nx.s)}</span></div><button type="button" class="btn" id="focusAddr">Type your address</button></div>`;const fi=SCREENS.findIndex((x,i)=>!skipScr(i)&&!screenDone(i)),sc=SCREENS[fi<0?SCREENS.length-1:fi];return `<div class="next"><div><small>Up next</small><b>${esc(sc.l)}</b><span>Step ${sc.gi+1} of 5 · ${esc(GUIDE[sc.gi].t)}</span></div><button type="button" class="btn" data-gscr="${fi<0?SCREENS.length-1:fi}">Continue</button></div>`})()}
   ${d.county&&!CX()?`<section class="sec">${cxBanner()}</section>`:""}
   ${impHTML()||impCard()}
   <section class="sec"><div class="sechead"><h2>Your plan</h2><span class="muted">${esc(progLabel(planProgress()))}</span></div>
-  <div class="list">${visViews().filter(([k])=>k!=="home").map(([k])=>`<button type="button" class="row${st.done[k]?" done":""}" data-nav="${k}"><span class="rc" aria-hidden="true">${st.done[k]?"✓":""}</span><span class="rt"><b>${esc(title[k])}</b><small>${esc(st.sub[k])}</small></span><span class="rp"><i style="width:${st.pct[k]}%"></i></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div></section>
+  <div class="list">${GUIDE.map((g,gi)=>{const L=SCREENS.map((x,i)=>i).filter(i=>SCREENS[i].gi===gi&&!skipScr(i)),n=L.filter(screenDone).length,ok=n===L.length;return `<button type="button" class="row${ok?" done":""}" data-gostep="${gi}"><span class="rc" aria-hidden="true">${ok?"✓":gi+1}</span><span class="rt"><b>${esc(g.t)}</b><small>${esc(L.map(i=>SCREENS[i].l).join(" · "))} · ${n} of ${L.length} done</small></span><span class="rp"><i style="width:${Math.round(n/L.length*100)}%"></i></span><span class="chev" aria-hidden="true">›</span></button>`}).join("")}</div></section>
   <section class="sec"><div class="sechead"><h2>Separate plans you attach</h2><span class="muted">Their own approvals</span></div>
   <div class="list">${sep.map(([n,ap,stt,ok,stp])=>`<button type="button" class="row${ok?" done":""}" data-nav="plan" data-step="${stp}"><span class="rc" aria-hidden="true">${ok?"✓":""}</span><span class="rt"><b>${n} <span class="muted">· ${ap}</span></b><small>${esc(stt)}</small></span><span class="tag">Separate service · coming soon</span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div></section>
   ${showRoad()?roadHTML():""}
@@ -2693,6 +2786,16 @@ const SDTEST=(()=>{
   const rooms=[R("b1","Bedroom 1",0,0,15,15),R("b2","Bedroom 2",15,0,30,15),R("b3","Bedroom 3",30,0,45,15),R("b4","Bedroom 4",45,0,60,15),R("hl","Hallway",0,15,60,20),R("lv","Living room",0,20,30,40),R("dn","Dining room",30,20,45,40),R("kt","Kitchen",45,20,60,30),R("ba","Bathroom",45,30,60,40)];
   const doors=[D("d1",7.5,15),D("d2",22.5,15),D("d3",37.5,15),D("d4",52.5,15),D("d5",15,20),D("d6",37.5,20),D("d7",52.5,20),D("d8",45,35,1),D("x1",0,30,1,1),D("x2",60,17.5,1,1),D("x3",37.5,40,0,1)];
   return {mode:"upload",base:"vec",iw:700,ih:500,vec:{ppf:P,rooms,halls:[],doors,wins:[]},up:{pins:[],hall:[],areas:{cool:rooms.map(r=>({room:r.id})),add:[{room:"lv"}],fam:[{room:"dn"}]}}}}
+ /* the same building as an uploaded, already-marked plan: a clean picture plus exits, a primary and a secondary route
+    for every room, the three areas and the equipment, so every map requirement is met */
+ function pmPlan(){const P=10,O=50,Rm=[["Bedroom 1",0,0,15,15],["Bedroom 2",15,0,30,15],["Bedroom 3",30,0,45,15],["Bedroom 4",45,0,60,15],["Hallway",0,15,60,20],["Living room",0,20,30,40],["Dining room",30,20,45,40],["Kitchen",45,20,60,30],["Bathroom",45,30,60,40]];
+  const c=document.createElement("canvas");c.width=700;c.height=500;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,700,500);x.strokeStyle="#111";x.lineWidth=4;for(const [,a,b,e,f] of Rm)x.strokeRect(O+a*P,O+b*P,(e-a)*P,(f-b)*P);
+  x.fillStyle="#fff";for(const [dx,dy,v] of [[7.5,15],[22.5,15],[37.5,15],[52.5,15],[15,20],[37.5,20],[52.5,20],[45,35,1],[0,30,1],[60,17.5,1],[37.5,40]])v?x.fillRect(O+dx*P-3,O+dy*P-14,6,28):x.fillRect(O+dx*P-14,O+dy*P-3,28,6);
+  const id=()=>Math.random().toString(36).slice(2,9),pt=(a,b)=>[O+a*P,O+b*P],ex=[{id:"e1",x:50,y:350},{id:"e2",x:650,y:225},{id:"e3",x:425,y:450}],rooms=Rm.map(([name,a,b,e,f])=>({id:id(),name,x:O+(a+e)/2*P,y:O+(b+f)/2*P}));
+  const hall=y=>[O+30*P,O+17.5*P],near=r=>ex.map(e=>[e,Math.hypot(e.x-r.x,e.y-r.y)]).sort((p,q)=>p[1]-q[1]).map(p=>p[0]),routes=[];
+  for(const r of rooms){if(/^Hallway/.test(r.name))continue;const [e1,e2]=near(r);routes.push({id:id(),area:r.name,kind:"primary",pts:[[r.x,r.y],[r.x,O+17.5*P],[e1.x,e1.y]],exit:e1.id},{id:id(),area:r.name,kind:"secondary",pts:[[r.x,r.y],[r.x,O+17.5*P],[e2.x,e2.y]],exit:e2.id})}
+  const pins=[["ext",105,315],["pull",105,390],["ext",600,270],["smoke",125,175],["smoke",275,175],["smoke",425,175],["smoke",575,175],["aid",520,300],["supply",560,420],["panel",600,420],["meet",20,470]].map(([t,a,b])=>({id:id(),t,x:a,y:b}));
+  return {v:1,mode:"plan",maps:{},floors:[{id:"f1",name:"Floor 1",src:"Test facility",img:c.toDataURL("image/jpeg",.9),iw:700,ih:500,useClean:true,rooms,exits:ex,routes,areas:{cool:[{t:"r",x:50,y:50,w:600,h:400}],add:[{t:"r",x:50,y:250,w:300,h:200}],fam:[{t:"r",x:350,y:250,w:150,h:200}]},pins,north:0}]}}
  function docs(d0){const F=`${FAC.name}, ${FAC.addr}, ${FAC.city}, FL ${FAC.zip}`;
   return {x_eecp:[file("Sample EECP.pdf","Emergency Environmental Control Plan",[`Facility: ${F}`,"","Make: Generac  Model: RG022  Size: 22 kW","[X] Fixed generator   [ ] Portable generator","The generator is capable of powering the following equipment: [X] Entire Facility","Type of Fuel: [ ] Piped natural gas  [X] Propane  [ ] Diesel","Fuel Distributor: Sunshine Propane","Estimated runtime with onsite fuel: 96 hours","What areas do you plan to keep at or below 81 degrees? [X] Entire Facility",`Target temperature: ${EECP.eecpTemp}`]),
     file("Sample EECP approval letter.pdf","Palm Beach County Division of Emergency Management",[`Re: Emergency Environmental Control Plan, ${FAC.name}`,"",`Your Emergency Environmental Control Plan was reviewed and approved on ${LONG(EECP.eecp)}.`,"","Sincerely,","Plan Review Program"])],
@@ -2707,16 +2810,16 @@ const SDTEST=(()=>{
   /* the generated documents' own answers, as a person would have typed them */
   const rt=(i,to)=>({auto:true,dest:to,mi1:12.4,min1:24,mi2:14.1,min2:29,steps1:["Head south on Burns Rd","Turn right onto PGA Blvd","Merge onto I-95 S",`Arrive at ${to}`],steps2:["Head west on Burns Rd","Turn left onto Military Trail","Continue south",`Arrive at ${to}`],geo1:[[-80.0896,26.8337],[-80.08,26.8],[-80.07,26.7]],geo2:[[-80.0896,26.8337],[-80.1,26.8],[-80.09,26.7]],a:{lat:26.8337,lon:-80.0896},b:{lat:26.7,lon:-80.07}});
   const pin=(k,dx,dy)=>({k,lat:26.8337+dy*1e-4,lon:-80.0896+dx*1e-4});
-  d.att={floor:floor(),locmap:{pins:[pin("building",0,0),pin("parking",2,-1),pin("entrance",0,-1),pin("exit",1,1),pin("road",0,-3)],note:"Access from Burns Rd."},route1:rt(1,d0.host1Addr),route2:rt(2,d0.host2Addr),
-   vendor:{each:"Every vendor (one agreement each)"}};d._mig=2;d._reached={0:true,1:true,2:true,3:true,4:true};save();
+  d.att={pm:pmPlan(),locmap:{pins:[pin("building",0,0),pin("parking",2,-1),pin("entrance",0,-1),pin("exit",1,1),pin("road",0,-3)],note:"Access from Burns Rd."},route1:rt(1,d0.host1Addr),route2:rt(2,d0.host2Addr),
+   vendor:{each:"Every vendor (one agreement each)"}};d._mig=2;d._reached={0:true,1:true,2:true,3:true,4:true};d._seen=Object.fromEntries(SCREENS.map(x=>[x.k,true]));save();
   if(!manual){const FS=window.ATT.FILES,D=docs(d0);for(const [slot,list] of Object.entries(D))for(const f of list){await FS.put(slot,f);if(planOfSlot(slot))await planExtract(f,planOfSlot(slot));else if(DOCFIELD[slot])await fileDate(f,slot)}
    for(const x of radarItems().filter(x=>x.type==="agreements")){const sl=slotOf(x);if(sl)await FS.put(sl,file(`Signed ${x.label}.pdf`,`Signed: ${x.label}`,[`${FAC.name}, ${FAC.addr}`,`Signed ${LONG(x.date||T(-60))}`]))}
    d._srcOK={};for(const k of Object.keys(d._src||{}))d._srcOK[k]=true}
   /* confirm every date on Dates */
   d.radarOK={};for(const x of radarItems())if(x.date&&x.due)d.radarOK[x.id]=x.date;
   save();refresh();if(window.ATT&&window.ATT.list)window.ATT.list();go("home");return {mode,checks:readiness()}}
- return {load,pdf,file,EECP,FIRE}})();
-window.SDTEST={load:m=>{if(!(window.SDACCT&&SDACCT.admin))throw new Error("admin only");return SDTEST.load(m)},pdf:(t,l)=>SDTEST.pdf(t,l),read:(f,kind)=>planExtract(f,kind),date:(f,slot)=>fileDate(f,slot)};
+ return {load,pdf,file,EECP,FIRE,pmPlan,floor}})();
+window.SDTEST={oldFloor:()=>SDTEST.floor(),load:m=>{if(!(window.SDACCT&&SDACCT.admin))throw new Error("admin only");return SDTEST.load(m)},pdf:(t,l)=>SDTEST.pdf(t,l),read:(f,kind)=>planExtract(f,kind),date:(f,slot)=>fileDate(f,slot)};
 /* read the date off one attached document, the same way whether it was added on Submit or on Dates:
    text dates first (the one labeled "expires" for a license, the approval date for a letter), then AI on the page */
 const DOCFIELD={x_lic:["licExp","license"],x_fire:["fireDate","fire_letter"],x_eecp:["eecp","eecp_letter"]};
@@ -3196,11 +3299,27 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-agr]");if(
 let REV=null;
 const ansNow=()=>Object.fromEntries(answers().flatMap(([,its])=>its.map(x=>[x[0],x[2]])));
 const revChanged=(f,cur)=>!!f.ah&&hashOf(cur[f.n]||"")!==f.ah;
-function revHTML(){const R=d.aiReview,busy=REV&&REV.busy,CUR=R?ansNow():{};
- if(R){const S=answers();for(const f of R.findings)f.changed=f.ah?revChanged(f,CUR):!!(R.secs&&S[f.sec]&&R.secs[S[f.sec][0]]&&R.secs[S[f.sec][0]]!==hashOf(S[f.sec][1]))}
+/* A finding is only shown while the section it came from still reads exactly as it did when it was checked. Any change
+   to a section hides its findings until that section is checked again ("Updating…"), so nothing older than the current
+   answers is ever shown. */
+const fvNow=()=>Object.fromEntries(Object.keys(FLD).map(k=>[k,hashOf(d[k]??"")]));
+const REVSTOP=new Set("about above after again their there these those which while would could should where other plan facility number please section answer still being".split(" "));
+function revStale(){const R=d.aiReview;if(!R||!R.secs)return [];const S=answers(),out=new Set(S.map(([h,its],i)=>R.secs[h]!==undefined&&R.secs[h]!==hashOf(its)?i:-1).filter(i=>i>=0));
+ /* a fact typed since the check (say the generator) makes any finding that talks about it out of date, even when the
+    finding sits in a section whose wording didn't change */
+ if(R.fv){const NOW=fvNow(),words=new Set();for(const k of Object.keys(NOW))if(R.fv[k]!==undefined&&R.fv[k]!==NOW[k])String((FLD[k]||{}).l||"").toLowerCase().split(/[^a-z]+/).filter(w=>w.length>4&&!REVSTOP.has(w)).forEach(w=>words.add(w.replace(/s$/,"")));
+  if(words.size)for(const f of R.findings)if(!f.done&&!out.has(f.sec)){const t=(f.issue+" "+(f.fix||"")).toLowerCase();if([...words].some(w=>t.includes(w))){out.add(f.sec);const h=S[f.sec]&&S[f.sec][0];if(h&&R.secs[h])R.secs[h]="x"}}}
+ return [...out]}
+function revOpen(){const R=d.aiReview;if(!R)return {stop:0,fix:0,F:[]};const st=new Set(revStale()),CUR=ansNow(),F=R.findings.filter(f=>!f.done&&!st.has(f.sec)&&!(f.ah&&revChanged(f,CUR)));return {stop:F.filter(f=>f.level==="stop").length,fix:F.filter(f=>f.level==="fix").length,F}}
+let REVAUTO="";
+function revHTML(){const R=d.aiReview,busy=REV&&REV.busy,CUR=R?ansNow():{},stale=R?revStale():[];
+ if(R){const st=new Set(stale);for(const f of R.findings)f.changed=st.has(f.sec)||(f.ah?revChanged(f,CUR):false)}
+ /* re-check the changed sections quietly, once per set of answers */
+ if(R&&stale.length&&!busy&&AI_ON&&!isSample){const key=stale.map(i=>hashOf(answers()[i][1])).join(".");if(REVAUTO!==key){REVAUTO=key;setTimeout(()=>{try{runReview({quiet:true})}catch(e){}},50)}}
  const head=`<div class="aicard"><div><b>${SPARK} ${R?"Checked like a county reviewer":"Check it like a county reviewer"}</b><span>${busy?esc(REV.busy):R?`Last checked ${fdate(R.at)}${R.skipped?`; ${R.skipped} unchanged section${R.skipped>1?"s":""} not re-read`:""}. ${R.findings.filter(f=>!f.done&&!f.changed).length} open item${R.findings.filter(f=>!f.done&&!f.changed).length===1?"":"s"}.${R.findings.some(f=>!f.done&&f.changed)?` ${R.findings.filter(f=>!f.done&&f.changed).length} you've changed since; check again to confirm.`:""}`:"AI reads your whole plan the way a county reviewer does and flags anything a reviewer would send back, with a suggested fix."}</span></div><button type="button" class="btn ${R?"ghost ":""}sm" data-rev="run" ${busy?"disabled":""}>${busy?"Checking…":R?"Check again":"Check my plan"}</button></div>`;
- const F=R?R.findings.filter(f=>!f.done&&!f.changed):[],CH=R?R.findings.filter(f=>!f.done&&f.changed):[],ord={stop:0,fix:1,tip:2},lab={stop:"Needed before you send",fix:"Worth fixing",tip:"Tip"};
- return `<section class="sec" id="revSec"><div class="sechead"><h2>Reviewer check</h2>${R?`<span class="muted">${F.filter(f=>f.level==="stop").length} needed before you send · ${F.filter(f=>f.level==="fix").length} to fix · ${F.filter(f=>f.level==="tip").length} tips</span>`:""}</div><div class="list">${head}
+ const F=R?R.findings.filter(f=>!f.done&&!f.changed):[],CH=[],ord={stop:0,fix:1,tip:2},lab={stop:"Needed before you send",fix:"Worth fixing",tip:"Tip"};
+ const upd=R&&stale.length?`<p class="pad muted revupd" role="status">Updating… ${stale.length} section${stale.length>1?"s":""} changed since the last check${AI_ON&&!isSample?"; re-checking them now":". Choose Check again to re-check them"}.</p>`:"";
+ return `<section class="sec" id="revSec"><div class="sechead"><h2>Reviewer check</h2></div><div class="list">${head}${upd}
   ${F.sort((a,b)=>ord[a.level]-ord[b.level]).map(f=>{const i=R.findings.indexOf(f);return `<div class="frow ${f.level}"><span class="flev">${lab[f.level]||"Fix"}</span><div class="rt"><b>${esc(f.n)} · ${esc(f.issue)}</b>${f.fix?`<details><summary>Suggested answer</summary><p>${esc(f.fix)}</p></details>`:""}</div><div class="facts2">${f.fix?`<button type="button" class="btn sm" data-rev="use:${i}">Use it</button>`:""}<button type="button" class="btn ghost sm" data-rev="open:${i}">Open</button><button type="button" class="link" data-rev="done:${i}">Dismiss</button></div></div>`}).join("")}
   ${CH.length?`<div class="ugh">Changed since the check</div>${CH.map(f=>{const i=R.findings.indexOf(f);return `<div class="frow fixed"><span class="flev">✓ Updated</span><div class="rt"><b>${esc(f.n)} · <s>${esc(f.issue)}</s></b><small>You changed this answer after the check. Check again to confirm it now meets the requirement.</small></div><div class="facts2"><button type="button" class="link" data-rev="done:${i}">Dismiss</button></div></div>`}).join("")}<div class="pad"><button type="button" class="btn sm" data-rev="run">Check again</button></div>`:""}
   ${R&&!F.length?`<p class="pad good" style="margin:0">${CH.length?"Nothing else open.":"No open items. Nice work."}</p>`:""}</div></section>`}
@@ -3210,18 +3329,18 @@ const hashOf=x=>{let h=5381;const t=JSON.stringify(x);for(let i=0;i<t.length;i++
 async function runReview(opt){opt=opt||{};const S=answers(),prev=d.aiReview||{findings:[],secs:{}};if(REV&&REV.busy)return;REV={busy:"Starting…"};if(VIEW==="submit")renderSubmit();
  const out=[],secs={};let fails=0,skipped=0,done=0,stop=false;const todo=[];
  for(let i=0;i<S.length;i++){const [h,its]=S[i],hs=hashOf(its);secs[h]=hs;if(prev.secs&&prev.secs[h]===hs){for(const f of prev.findings)if(f.sec===i)out.push(f);skipped++}else todo.push(i)}
- const show=()=>{d.aiReview={at:TODAY(),findings:out.slice(),fails,secs:{...secs},skipped,partial:done<todo.length};const b=$("#revSec .aicard span");if(b)b.textContent=REV?REV.busy:"";if(VIEW==="submit"&&!opt.quiet)renderSubmit()};
+ const FV=fvNow(),show=()=>{d.aiReview={at:TODAY(),findings:out.slice(),fails,secs:{...secs},skipped,partial:done<todo.length,fv:FV};const b=$("#revSec .aicard span");if(b)b.textContent=REV?REV.busy:"";if(VIEW==="submit"&&!opt.quiet)renderSubmit()};
  const work=async()=>{while(todo.length&&!stop){const i=todo.shift(),[h,its]=S[i];REV.busy=`Reading ${h}… (${done+1} of ${done+todo.length+1})`;
    try{const r=await aiTask("review",{section:h,items:its.map(([n,q,a])=>({n,q,a}))});const ns=new Set(its.map(x=>x[0]));for(const f of (r.json&&r.json.findings)||[])if(f&&f.n&&f.issue&&ns.has(String(f.n))&&!out.some(o=>o.n===String(f.n)&&o.issue===f.issue))out.push({n:S2(f.n,20),level:["stop","fix","tip"].includes(f.level)?f.level:"fix",issue:S2(f.issue,300),fix:S2(f.fix,3000),sec:i,ah:hashOf((its.find(x=>x[0]===String(f.n))||[])[2]||"")})}
    catch(err){fails++;delete secs[h];if(err.code==="offline"||err.code==="rate_limited"){stop=true;REV=null;if(!opt.quiet){d.aiReview=prev.findings.length?prev:null;if(VIEW==="submit")renderSubmit();const s3=$("#revSec .aicard span");if(s3)s3.textContent=aiErr(err)}return}}
    done++;show()}};
  const n=todo.length;await Promise.all([work(),work(),work(),work()]);if(stop)return;
- d.aiReview={at:TODAY(),findings:out,fails,secs,skipped};REV=null;save();if(VIEW==="submit")renderSubmit()}
+ d.aiReview={at:TODAY(),findings:out,fails,secs,skipped,fv:FV};REV=null;save();if(VIEW==="submit")renderSubmit()}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-rev]");if(!t)return;const [a,i]=t.dataset.rev.split(":");
  if(a==="run"){runReview();return}const R=d.aiReview,f=R&&R.findings[+i];if(!f)return;
  if(a==="use"){d.custom=d.custom||{};d.custom[f.n]={note:"Suggested by the reviewer check",text:f.fix};f.done=true;save();refresh();renderSubmit();return}
  if(a==="done"){f.done=true;save();renderSubmit();return}
- if(a==="open"){d.ansMode="list";sec=f.sec||0;save();go("answers");setTimeout(()=>{const el=[...document.querySelectorAll("#items .num")].find(x=>x.textContent.trim()===f.n);el&&el.closest("article").scrollIntoView({block:"center"})},120)}});
+ if(a==="open"){const ci=scrIdx(),from={i:ci,view:VIEW,y:scrollY,label:ci>=0?SCREENS[ci].l:"where you were"};d.ansMode="list";sec=f.sec||0;save();go("answers");ORIGIN=from;renderGuide();setTimeout(()=>{const el=[...document.querySelectorAll("#items .num")].find(x=>x.textContent.trim()===f.n),art=el&&el.closest("article");if(art){art.scrollIntoView({block:"center"});art.classList.remove("hlf");void art.offsetWidth;art.classList.add("hlf");setTimeout(()=>art.classList.remove("hlf"),3200)}},120)}});
 
 /* 4. Ask Surveyday */
 const ASKH=[];
@@ -3359,7 +3478,7 @@ let AI=null;
 /* answers the person typed or picked themselves (public-record fill-ins don't count) */
 function userAnswers(){const auto=new Set(d._auto||[]);let n=0;STEPS.forEach(st=>st.f.forEach(f=>{if(f.type==="rows"||f.ro&&d.mode==="new")return;if(has(d[f.id])&&!auto.has(f.id))n++}));
  n+=arr("team").filter(p=>p.name).length+arr("vend").filter(x=>x.org).length+arr("ex").filter(x=>x.month&&x.type).length;return n}
-window.APP={get d(){return d},samePerson,pdfRead,pbcParse:(...a)=>pbcParse(...a),pbcFields:(...a)=>pbcFields(...a),userAnswers,planHTML,myUploads,checks,readiness,CN,CEM,CALERT,CTY,coAddr,AHCA,isPBC,esc,has,arr,ROLES,sops,save,answers,refresh,go};
+window.APP={get d(){return d},rev:{open:()=>revOpen(),stale:()=>revStale(),hash:x=>hashOf(x),fv:()=>fvNow(),answers:()=>answers()},aiTask:(t,p)=>aiTask(t,p),aiErr:e=>aiErr(e),renderGuide:()=>{try{renderGuide()}catch(e){}},samePerson,pdfRead,pbcParse:(...a)=>pbcParse(...a),pbcFields:(...a)=>pbcFields(...a),userAnswers,planHTML,myUploads,checks,readiness,CN,CEM,CALERT,CTY,coAddr,AHCA,isPBC,esc,has,arr,ROLES,sops,save,answers,refresh,go};
 render();
 /* A plan with an address but blanks that public records could fill (roads, rail, flood zone…)
    gets them once in the background, without touching anything already answered. */
@@ -5878,7 +5997,390 @@ async function bundle(win,mine){const msg=t=>{try{const el=win.document.getEleme
  win.document.open();win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(nm)}</title><style>${css}</style></head><body><div class="bar"><span>Choose “Save as PDF” as the printer to get one file.</span><button onclick="print()">Print or save as PDF</button></div><div class="wrap">${cover}${parts.join("")}</div><script>Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>setTimeout(()=>print(),500))<\/script></body></html>`);win.document.close();
  return {parts:toc.length,missing}}
 
-window.ATT={prep:(id,fn)=>{fn(ST(id));A.save()},open:id=>WS.open(id),setRows:(id,rows)=>{const s=ST(id),x=G[id];const L=s.list||(x&&x.rowsDef?x.rowsDef():[]);for(const r of rows){const ex=L.find(q=>q.owner&&r.owner&&A.samePerson(q.owner,r.owner));if(ex){for(const [k,v2] of Object.entries(r))if(has(v2)&&!has(ex[k]))ex[k]=v2}else L.push(r)}s.list=L;A.save()},gaps:()=>Object.fromEntries(allIds().map(id=>[id,[G[id].ruleOK(),G[id].gaps()]])),list,WS,stats,items,pdf,isMap,floorReady:()=>G.floor.ready(),floorView,autoRoutes,bundle,FILES,title:id=>G[id]&&G[id].title,app:id=>G[id]&&G[id].app};setTimeout(()=>autoRoutes(),1500);list();
+/* ================= FLOOR PLAN: bring your plan, we mark it up =================
+   The facility already has a floor plan (AHCA licensure plan, last year's CEMP maps, an architect's drawing, a printed
+   plan). They upload it (or a photo of it), mark it once (exits, routes, areas, equipment) and we make the four titled
+   maps the county asks for. No drawing editor: rooms and routes are never generated, only marked by the person.
+   State lives in d.att.pm. The original upload and the alternate version stay on this device (IndexedDB); the version
+   in use travels with the project. */
+const PM={};
+PM.S=()=>{const d=D();d.att=d.att||{};const s=d.att.pm||(d.att.pm={v:1,mode:"plan",floors:[],maps:{}});s.floors=s.floors||[];s.maps=s.maps||{};return s};
+PM.MAPS=[["fire","Fire evacuation"],["cool","Protected space"],["add","Additional residents"],["fam","Family sheltering"]];
+PM.TITLE={fire:"Fire Evacuation Map",cool:"Protected (Cooled) Space Map",add:"Additional Residents Map",fam:"Family Sheltering Map"};
+PM.AREA={cool:["Protected (cooled) space","#0891b2"],add:["Additional residents","#2563eb"],fam:["Family sheltering","#16a34a"]};
+PM.EQ=["ext","smoke","pull","aid","supply","panel","gas","water","gen","meet"];
+PM.SHOW={fire:["ext","smoke","pull","aid","meet"],cool:["gen","supply","aid","panel"],add:["supply","aid","meet"],fam:["supply","aid","meet"]};
+PM.NOROUTE=/^(hall|corridor|porch|garage|closet|laundry|storage|utility|patio|attic|mech|elect|pantry|foyer|entry)/i;
+PM.E={tool:"exits",layer:"cool",shape:"brush",brush:2,equip:"ext",trace:null,copy:null,sel:null,view:null,hide:false,tab:"mark",fi:0,hist:[],redo:[],drag:null,msg:"",place:null,crop:null,pdf:null,busy:""};
+const PMF=()=>{const s=PM.S();PM.E.fi=Math.max(0,Math.min(s.floors.length-1,PM.E.fi));return s.floors[PM.E.fi]||null};
+const pid=()=>Math.random().toString(36).slice(2,9);
+PM.u=f=>Math.max(f.iw,f.ih)/100;
+PM.mapsMode=()=>PM.S().mode==="maps";
+PM.mapsDone=()=>{const s=PM.S();return PM.MAPS.every(([k])=>s.maps[k]&&s.maps[k].img)};
+PM.planDone=()=>PM.mapsMode()?PM.mapsDone():PM.S().floors.some(f=>f.img);
+PM.locDone=()=>!!(G.locmap&&G.locmap.ready());
+/* ---------- what each map needs (the county's map requirements) ---------- */
+PM.areasOf=f=>{const named=(f.rooms||[]).filter(r=>r.name&&!PM.NOROUTE.test(r.name)).map(r=>r.name);const fromRoutes=(f.routes||[]).map(r=>r.area).filter(Boolean);return [...new Set([...named,...fromRoutes])]};
+PM.routeGaps=f=>{const out=[];const A=PM.areasOf(f);if(!A.length&&!(f.routes||[]).length)return ["Trace a route from each room or area to an exit"];
+ for(const a of A){const R=(f.routes||[]).filter(r=>r.area===a),p=R.find(r=>r.kind==="primary"),q=R.find(r=>r.kind==="secondary");
+  if(!p)out.push(`${a}: trace its primary route`);else if(!q)out.push(`${a}: add a secondary route to a different exit`);else if(p.exit&&q.exit&&p.exit===q.exit)out.push(`${a}: the secondary route needs a different exit`)}return out};
+PM.check=()=>{const s=PM.S(),F=s.floors,all=k=>F.some(f=>((f.areas||{})[k]||[]).length),meet=F.some(f=>(f.pins||[]).some(p=>p.t==="meet"&&!p.sug));
+ const exN=F.reduce((n,f)=>n+(f.exits||[]).length,0),noEx=F.filter(f=>!(f.exits||[]).length),rg=F.flatMap(f=>PM.routeGaps(f).map(t=>(F.length>1?f.name+": ":"")+t));
+ return [{k:"exits",t:"Exits",ok:F.length>0&&!noEx.length,req:1,why:noEx.length?`Tap each door that leads outside${F.length>1?` (${noEx.map(f=>f.name).join(", ")})`:""}.`:`${exN} marked`},
+  {k:"routes",t:"Routes for every area",ok:F.length>0&&!rg.length,req:1,why:rg.length?rg.slice(0,4).join(" · ")+(rg.length>4?` · and ${rg.length-4} more`:""):"Primary and secondary routes traced"},
+  {k:"cool",t:"Protected space",ok:all("cool"),req:1,why:all("cool")?"Marked":"Paint the area the generator keeps cool"},
+  {k:"add",t:"Additional residents",ok:all("add"),req:1,why:all("add")?"Marked":"Paint where evacuees from other facilities stay"},
+  {k:"fam",t:"Family sheltering",ok:all("fam"),req:1,why:all("fam")?"Marked":"Paint where families of key staff stay"},
+  {k:"meet",t:"Meeting point",ok:meet,req:1,why:meet?"Marked":"Place the outdoor meeting point"}]};
+PM.markDone=()=>PM.mapsMode()?PM.mapsDone():PM.S().floors.length>0&&PM.check().every(c=>c.ok||!c.req);
+PM.ready=()=>PM.markDone();
+/* ---------- images ---------- */
+PM.canvas=(w,h)=>{const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);return [c,x]};
+PM.toURL=(c,q)=>c.toDataURL("image/jpeg",q||.86);
+PM.fit=async(src,M)=>{const im=await loadImg(src),sc=Math.min(1,(M||1800)/Math.max(im.width,im.height)),[c,x]=PM.canvas(im.width*sc,im.height*sc);x.drawImage(im,0,0,c.width,c.height);return c};
+PM.fileURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(new Error("Couldn't read that file."));r.readAsDataURL(f)});
+PM.isPDF=f=>/pdf$/i.test(f.type||"")||/\.pdf$/i.test(f.name||"");
+PM.pdfDoc=async f=>{const lib=await loadPDFJS();return lib.getDocument({data:await f.arrayBuffer()}).promise};
+PM.pdfPage=async(doc,n,M)=>{const pg=await doc.getPage(n),vp0=pg.getViewport({scale:1}),sc=Math.min(3,(M||1800)/Math.max(vp0.width,vp0.height)),vp=pg.getViewport({scale:sc}),[c,x]=PM.canvas(vp.width,vp.height);await pg.render({canvasContext:x,viewport:vp}).promise;return PM.toURL(c,.9)};
+/* blobs kept on this device only */
+PM.keep=async(key,url)=>{try{const b=await (await fetch(url)).blob();await FILES.req("readwrite",st=>st.put({name:key,type:b.type,blob:b},key))}catch(e){}return key};
+PM.load=async key=>{try{const r=await FILES.get(key);return r&&r.blob?await blobURL(r.blob):null}catch(e){return null}};
+PM.drop=async key=>{try{await FILES.req("readwrite",st=>st.delete(key))}catch(e){}};
+/* gray levels of a canvas, downsampled to at most M px on the long side */
+PM.gray=(c,M)=>{const sc=Math.min(1,M/Math.max(c.width,c.height)),w=Math.max(1,Math.round(c.width*sc)),h=Math.max(1,Math.round(c.height*sc)),[c2,x]=PM.canvas(w,h);x.drawImage(c,0,0,w,h);const px=x.getImageData(0,0,w,h).data,g=new Uint8Array(w*h);for(let i=0;i<w*h;i++)g[i]=(px[i*4]*.299+px[i*4+1]*.587+px[i*4+2]*.114)|0;return {g,w,h,sc}};
+/* dark pixels: darker than the local paper by a margin (copes with shadows on phone photos) */
+PM.dark=G0=>{const {g,w,h}=G0,R=Math.max(4,Math.round(Math.min(w,h)/24)),I=new Float64Array((w+1)*(h+1));for(let y=0;y<h;y++){let row=0;for(let x=0;x<w;x++){row+=g[y*w+x];I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+row}}
+ const m=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const x0=Math.max(0,x-R),x1=Math.min(w,x+R+1),y0=Math.max(0,y-R),y1=Math.min(h,y+R+1),n=(x1-x0)*(y1-y0),mean=(I[y1*(w+1)+x1]-I[y0*(w+1)+x1]-I[y1*(w+1)+x0]+I[y0*(w+1)+x0])/n;m[y*w+x]=g[y*w+x]<mean-28&&g[y*w+x]<200&&mean>165?1:0}return m};
+/* straighten: the small turn (up to 12°) that lines the plan's walls up with the page */
+PM.skew=c=>{const G0=PM.gray(c,520),m=PM.dark(G0),{w,h}=G0,P=[];for(let y=0;y<h;y+=1)for(let x=0;x<w;x+=1)if(m[y*w+x])P.push(x-w/2,y-h/2);if(P.length<60)return 0;
+ const score=a=>{const r=a*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r),D2=Math.hypot(w,h),B=new Float64Array(Math.ceil(D2)*2+4),C=new Float64Array(Math.ceil(D2)*2+4);for(let i=0;i<P.length;i+=2){B[Math.round(-P[i]*sn+P[i+1]*cs+D2)]++;C[Math.round(P[i]*cs+P[i+1]*sn+D2)]++}let t=0;for(let i=0;i<B.length;i++)t+=B[i]*B[i]+C[i]*C[i];return t};
+ let best=0,bs=-1;for(let a=-12;a<=12;a+=.5){const v=score(a);if(v>bs){bs=v;best=a}}for(let a=best-.45;a<=best+.45;a+=.15){const v=score(a);if(v>bs){bs=v;best=a}}return Math.abs(best)<.3?0:Math.round(best*100)/100};
+/* the color around the picture's edge (the desk in a photo, white on a scan): corners opened up by straightening get it */
+PM.edgeCol=c=>{const x=c.getContext("2d"),W=c.width,H=c.height,P=[];const add=(a,b,w,h)=>{const d=x.getImageData(a,b,w,h).data;for(let i=0;i<d.length;i+=16)P.push((d[i]*.299+d[i+1]*.587+d[i+2]*.114)|0)};add(0,0,W,2);add(0,H-2,W,2);add(0,0,2,H);add(W-2,0,2,H);P.sort((a,b)=>a-b);const v=P[P.length>>1]||255;return `rgb(${v},${v},${v})`};
+/* turn a canvas by k quarter turns and then by a degrees, on white */
+PM.turn=(c,k,a)=>{let src=c;if(k%4){const q=((k%4)+4)%4,[c2,x]=PM.canvas(q%2?c.height:c.width,q%2?c.width:c.height);x.translate(c2.width/2,c2.height/2);x.rotate(q*Math.PI/2);x.drawImage(c,-c.width/2,-c.height/2);src=c2}
+ if(!a)return src;const r=a*Math.PI/180,W=src.width,H=src.height,W2=Math.abs(W*Math.cos(r))+Math.abs(H*Math.sin(r)),H2=Math.abs(W*Math.sin(r))+Math.abs(H*Math.cos(r)),[c3,x3]=PM.canvas(W2,H2);x3.fillStyle=PM.edgeCol(src);x3.fillRect(0,0,c3.width,c3.height);x3.translate(c3.width/2,c3.height/2);x3.rotate(-r);x3.drawImage(src,-W/2,-H/2);return c3};
+/* crop to the plan: the box around the drawing's dark lines, ignoring specks and the page edge */
+/* the paper: the big bright region (Otsu split between paper and desk), so a desk or shadow around a photo never counts */
+PM.otsu=g=>{const H=new Float64Array(256);for(const v of g)H[v]++;const N=g.length;let sum=0;for(let i=0;i<256;i++)sum+=i*H[i];let sB=0,wB=0,best=0,th=128;for(let i=0;i<256;i++){wB+=H[i];if(!wB)continue;const wF=N-wB;if(!wF)break;sB+=i*H[i];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)**2;if(v>best){best=v;th=i}}return th};
+PM.paper=G0=>{const {g,w,h}=G0,th=Math.max(120,PM.otsu(g)),R=new Uint32Array(h),C=new Uint32Array(w);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(g[y*w+x]>th){R[y]++;C[x]++}
+ const mr=Math.max(...R),mc=Math.max(...C),ry=[...R].map((v,i)=>v>mr*.5?i:-1).filter(i=>i>=0),cx=[...C].map((v,i)=>v>mc*.5?i:-1).filter(i=>i>=0);if(!ry.length||!cx.length)return {x0:0,y0:0,x1:w,y1:h};
+ const iy=Math.round(h*.012),ix=Math.round(w*.012);return {x0:cx[0]+ix,y0:ry[0]+iy,x1:cx[cx.length-1]-ix,y1:ry[ry.length-1]-iy}};
+PM.bbox=c=>{const G0=PM.gray(c,700),m=PM.dark(G0),{w,h,sc}=G0,pp=PM.paper(G0),rows=new Uint32Array(h),cols=new Uint32Array(w);for(let y=Math.max(2,pp.y0);y<Math.min(h-2,pp.y1);y++)for(let x=Math.max(2,pp.x0);x<Math.min(w-2,pp.x1);x++)if(m[y*w+x]){rows[y]++;cols[x]++}
+ const tr=Math.max(2,w*.006),tc=Math.max(2,h*.006),r=[...rows].map((v,i)=>v>tr?i:-1).filter(i=>i>=0),q=[...cols].map((v,i)=>v>tc?i:-1).filter(i=>i>=0);if(r.length<4||q.length<4)return {x:0,y:0,w:c.width,h:c.height};
+ const pad=Math.round(Math.max(w,h)*.02),x0=Math.max(pp.x0,q[0]-pad),x1=Math.min(pp.x1,q[q.length-1]+pad),y0=Math.max(pp.y0,r[0]-pad),y1=Math.min(pp.y1,r[r.length-1]+pad);
+ if((x1-x0)*(y1-y0)<w*h*.12)return {x:0,y:0,w:c.width,h:c.height};return {x:Math.round(x0/sc),y:Math.round(y0/sc),w:Math.round((x1-x0)/sc),h:Math.round((y1-y0)/sc)}};
+PM.cut=(c,b)=>{const [c2,x]=PM.canvas(b.w,b.h);x.drawImage(c,b.x,b.y,b.w,b.h,0,0,b.w,b.h);return c2};
+/* clean black-on-white: local contrast against the paper, then a gentle curve so faint pencil still shows */
+PM.bw=c=>{const W=c.width,H=c.height,[c2,x]=PM.canvas(W,H);x.drawImage(c,0,0);const id=x.getImageData(0,0,W,H),px=id.data,g=new Uint8Array(W*H);for(let i=0;i<W*H;i++)g[i]=(px[i*4]*.299+px[i*4+1]*.587+px[i*4+2]*.114)|0;
+ const R=Math.max(8,Math.round(Math.min(W,H)/30)),I=new Float64Array((W+1)*(H+1));for(let y=0;y<H;y++){let row=0;for(let xx=0;xx<W;xx++){row+=g[y*W+xx];I[(y+1)*(W+1)+xx+1]=I[y*(W+1)+xx+1]+row}}
+ for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++){const x0=Math.max(0,xx-R),x1=Math.min(W,xx+R+1),y0=Math.max(0,y-R),y1=Math.min(H,y+R+1),n=(x1-x0)*(y1-y0),paper=Math.max(60,(I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0])/n),v=g[y*W+xx],t=Math.max(0,Math.min(1,(paper-v-35)/Math.max(30,paper*.45))),o=Math.round(255*(1-Math.pow(t,.7))),k=(y*W+xx)*4;px[k]=px[k+1]=px[k+2]=o<235?o:255}
+ x.putImageData(id,0,0);return c2};
+/* the whole clean-up: quarter turns (the person's), straighten, crop to the plan, black on white */
+PM.process=async(raw,T)=>{const c0=await PM.fit(raw,1800);T=T||{k:0};const turned=PM.turn(c0,T.k||0,0);if(T.a===undefined)T.a=PM.skew(turned);const st=PM.turn(turned,0,T.a);if(!T.crop)T.crop=PM.bbox(st);
+ const b={x:Math.max(0,Math.min(st.width-10,T.crop.x)),y:Math.max(0,Math.min(st.height-10,T.crop.y))};b.w=Math.max(10,Math.min(st.width-b.x,T.crop.w));b.h=Math.max(10,Math.min(st.height-b.y,T.crop.h));T.crop=b;
+ const geo=PM.cut(st,b),clean=PM.bw(geo);return {T,geo:PM.toURL(geo,.86),clean:PM.toURL(clean,.82),iw:geo.width,ih:geo.height}};
+/* ---------- adding a floor from an upload ---------- */
+PM.newFloor=async(raw,name,src)=>{const s=PM.S();PM.E.busy="Cleaning up your plan…";PM.paint();await new Promise(r=>setTimeout(r,30));
+ const r=await PM.process(raw,{k:0}),id=pid(),f={id,name:name||`Floor ${s.floors.length+1}`,src:src||"",img:r.clean,useClean:true,iw:r.iw,ih:r.ih,T:r.T,rawK:`pm:${FILES.ns()}:${id}:raw`,geoK:`pm:${FILES.ns()}:${id}:geo`,cleanK:`pm:${FILES.ns()}:${id}:clean`,rooms:[],exits:[],routes:[],areas:{cool:[],add:[],fam:[]},pins:[],north:0};
+ await PM.keep(f.rawK,raw);await PM.keep(f.geoK,r.geo);await PM.keep(f.cleanK,r.clean);s.mode="plan";s.floors.push(f);PM.E.fi=s.floors.length-1;PM.E.busy="";PM.E.view=null;PM.after();return f};
+PM.reprocess=async(f,T)=>{const raw=await PM.load(f.rawK);if(!raw){PM.E.msg="The original upload is on another device. Upload the plan again here to change its clean-up.";PM.paint();return false}
+ PM.E.busy="Updating…";PM.paint();const r=await PM.process(raw,T);f.T=r.T;f.iw=r.iw;f.ih=r.ih;await PM.keep(f.geoK,r.geo);await PM.keep(f.cleanK,r.clean);f.img=f.useClean?r.clean:r.geo;PM.E.busy="";PM.E.view=null;return true};
+PM.upload=async(files,opt)=>{opt=opt||{};const L=[...files].filter(f=>PM.isPDF(f)||/^image\//.test(f.type||"")||/\.(jpe?g|png|heic|webp)$/i.test(f.name||""));if(!L.length){PM.E.msg="Add a PDF or a picture (JPG or PNG) of the floor plan.";PM.paint();return}
+ PM.E.msg="";try{for(const file of L){if(PM.isPDF(file)){const doc=await PM.pdfDoc(file);if(doc.numPages>1){PM.E.busy="Reading the pages…";PM.paint();const n=Math.min(doc.numPages,24),thumbs=[];for(let i=1;i<=n;i++)thumbs.push(await PM.pdfPage(doc,i,360));PM.E.pdf={doc,thumbs,name:file.name,n:doc.numPages};PM.E.busy="";PM.paint();continue}
+   await PM.newFloor(await PM.pdfPage(doc,1),opt.name,file.name)}else await PM.newFloor(await PM.fileURL(file),opt.name,file.name)}}
+ catch(e){PM.E.busy="";PM.E.msg=(e&&e.message)||"That file couldn't be read. Try a PDF or a JPG.";PM.paint()}};
+PM.usePage=async(n)=>{const P=PM.E.pdf;if(!P)return;try{const url=await PM.pdfPage(P.doc,n);await PM.newFloor(url,null,`${P.name}, page ${n}`)}catch(e){PM.E.msg="That page couldn't be read.";PM.paint()}};
+/* the county's sketch of the building (Palm Beach County Property Appraiser), as the base picture */
+PM.countySketch=async()=>{const d=D(),pcn=String(d.parcel||"").replace(/\D/g,"");PM.E.msg="";PM.E.busy="Getting the county's sketch…";PM.paint();
+ try{const r=await BLD.pbc(pcn);const b=r&&r.bld&&r.bld.find(x=>x.sk);if(!b){PM.E.busy="";PM.E.msg="The county doesn't have a sketch of this building on file. Upload a plan or a photo of a hand sketch instead.";return PM.paint()}
+  await PM.newFloor(await blobURL(b.sk),null,"Palm Beach County Property Appraiser sketch")}catch(e){PM.E.busy="";PM.E.msg="The county's sketch couldn't be fetched right now. Upload a plan or a photo of a hand sketch instead.";PM.paint()}};
+/* four finished maps: tag each one; the maps requirement is met once all four are tagged */
+PM.guessTag=n=>{n=String(n||"").toLowerCase();return /fire|evac|egress|exit/.test(n)?"fire":/cool|protect|generator|eecp|temp/.test(n)?"cool":/famil/.test(n)?"fam":/addit|resid|receiv|evacuee/.test(n)?"add":""};
+PM.uploadMaps=async files=>{const s=PM.S();s.mode="maps";s.mapsUn=s.mapsUn||[];PM.E.busy="Reading your maps…";PM.paint();
+ try{for(const file of files){if(!(PM.isPDF(file)||/^image\//.test(file.type||"")))continue;const pages=[];if(PM.isPDF(file)){const doc=await PM.pdfDoc(file);for(let i=1;i<=Math.min(doc.numPages,4);i++)pages.push(await PM.pdfPage(doc,i,1600))}else pages.push(PM.toURL(await PM.fit(await PM.fileURL(file),1600),.82));
+   pages.forEach((img,i)=>{const name=pages.length>1?`${file.name}, page ${i+1}`:file.name,t=PM.guessTag(name);if(t&&!s.maps[t])s.maps[t]={img,name};else s.mapsUn.push({id:pid(),img,name})})}}catch(e){PM.E.msg="One of those files couldn't be read. Try a PDF or a JPG."}
+ PM.E.busy="";PM.after()};
+/* ---------- AI: room names and possible exits (optional, never required) ---------- */
+PM.readPlan=async f=>{PM.E.busy="Reading room names…";PM.E.msg="";PM.paint();try{const c=await PM.fit(f.img,1400),r=await A.aiTask("planread",{images:[PM.toURL(c,.8)]}),j=r.json||{},rr=(j.rooms||[]).filter(x=>x&&x.name&&x.x>=0&&x.x<=1&&x.y>=0&&x.y<=1).slice(0,60),ex=(j.exits||[]).filter(x=>x&&x.x>=0&&x.x<=1&&x.y>=0&&x.y<=1).slice(0,20);
+  PM.snap(f);const have=new Set((f.rooms||[]).map(x=>x.name.toLowerCase()));for(const x of rr)if(!have.has(String(x.name).toLowerCase()))f.rooms.push({id:pid(),name:String(x.name).slice(0,40),x:x.x*f.iw,y:x.y*f.ih});
+  f.sugEx=ex.map(x=>({id:pid(),x:x.x*f.iw,y:x.y*f.ih})).filter(q=>!(f.exits||[]).some(e=>Math.hypot(e.x-q.x,e.y-q.y)<PM.u(f)*4));PM.E.msg=rr.length?`Found ${rr.length} room name${rr.length>1?"s":""}. Check them and fix any that are off.`:"No room names found on this plan. You can add them yourself, or skip this.";}
+ catch(e){PM.E.msg=A.aiErr?A.aiErr(e):"Room names couldn't be read right now."}PM.E.busy="";PM.after()};
+/* ---------- markup helpers ---------- */
+PM.snap=f=>{f=f||PMF();if(!f)return;const {img,...rest}=f;PM.E.hist.push(JSON.stringify(rest));if(PM.E.hist.length>80)PM.E.hist.shift();PM.E.redo=[]};
+PM.undo=()=>{const f=PMF(),h=PM.E.hist.pop();if(!f||!h)return;const {img,...rest}=f;PM.E.redo.push(JSON.stringify(rest));Object.assign(f,JSON.parse(h));PM.E.trace=null;PM.after()};
+PM.redoIt=()=>{const f=PMF(),h=PM.E.redo.pop();if(!f||!h)return;const {img,...rest}=f;PM.E.hist.push(JSON.stringify(rest));Object.assign(f,JSON.parse(h));PM.after()};
+PM.labelBox=(f,r)=>{const u=PM.u(f),fs=u*1.7,w=String(r.name).length*fs*.56+u;return {x:r.x-w/2,y:r.y-fs*.8,w,h:fs*1.3}};
+PM.exitBox=(f,e)=>{const u=PM.u(f);return {x:e.x-u*3.2,y:e.y-u*1.4,w:u*6.4,h:u*2.8}};
+PM.boxHit=(b,p,pad)=>p[0]>b.x-pad&&p[0]<b.x+b.w+pad&&p[1]>b.y-pad&&p[1]<b.y+b.h+pad;
+/* a pin never sits on an EXIT tag, a room name or another pin: search outward for the nearest clear spot */
+PM.clear=(f,p,self)=>{const u=PM.u(f),R=u*1.8,ok=q=>q[0]>R&&q[1]>R&&q[0]<f.iw-R&&q[1]<f.ih-R&&!(f.exits||[]).some(e=>PM.boxHit(PM.exitBox(f,e),q,R))&&!(f.rooms||[]).filter(r=>!r.inBase).some(r=>PM.boxHit(PM.labelBox(f,r),q,R))&&!(f.pins||[]).some(o=>o!==self&&Math.hypot(o.x-q[0],o.y-q[1])<R*2.15);
+ if(ok(p))return p;for(let r=R;r<u*30;r+=u*.8)for(let i=0;i<20;i++){const a=i/20*Math.PI*2,q=[p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r];if(ok(q))return q}return p};
+PM.nearExit=(f,p,tol)=>{let b=null;for(const e of f.exits||[]){const dd=Math.hypot(e.x-p[0],e.y-p[1]);if(dd<tol&&(!b||dd<b.d))b={e,d:dd}}return b&&b.e};
+PM.nearRoom=(f,p,tol)=>{let b=null;for(const r of f.rooms||[]){const dd=Math.hypot(r.x-p[0],r.y-p[1]);if(dd<tol&&(!b||dd<b.d))b={r,d:dd}}return b&&b.r};
+PM.nextArea=f=>{const A2=PM.areasOf(f),need=A2.find(a=>!(f.routes||[]).some(r=>r.area===a&&r.kind==="primary"))||A2.find(a=>!(f.routes||[]).some(r=>r.area===a&&r.kind==="secondary"));return need||""};
+PM.kindFor=(f,area)=>(f.routes||[]).some(r=>r.area===area&&r.kind==="primary")?"secondary":"primary";
+PM.finishRoute=(f,ex)=>{const t=PM.E.trace;if(!t||t.pts.length<1)return;PM.snap(f);const pts=[...t.pts,[ex.x,ex.y]];f.routes.push({id:pid(),area:t.area||`Area ${f.routes.length+1}`,kind:t.kind||PM.kindFor(f,t.area),pts,exit:ex.id});
+ PM.E.trace=null;const g=PM.routeGaps(f);PM.E.msg=g.length?`Route saved (${pts.length} taps). Next: ${g[0]}.`:"Route saved. Every area has a primary and a secondary route."};
+/* "Suggest locations": suggested pins the person accepts or dismisses; never on top of anything */
+PM.suggest=f=>{PM.snap(f);f.pins=(f.pins||[]).filter(p=>!p.sug);const u=PM.u(f),C=[f.iw/2,f.ih/2],add=(t,p)=>{if(f.pins.some(q=>q.t===t&&Math.hypot(q.x-p[0],q.y-p[1])<u*6))return;const o={id:pid(),t,x:0,y:0,sug:1},q=PM.clear(f,p,o);o.x=q[0];o.y=q[1];f.pins.push(o)};
+ (f.exits||[]).forEach((e,i)=>{const dx=C[0]-e.x,dy=C[1]-e.y,L=Math.hypot(dx,dy)||1,ix=dx/L,iy=dy/L,sx=-iy,sy=ix;add("ext",[e.x+ix*u*5+sx*u*3,e.y+iy*u*5+sy*u*3]);add("pull",[e.x+ix*u*5-sx*u*3,e.y+iy*u*5-sy*u*3]);
+  if(i===0&&!f.pins.some(q=>q.t==="meet")){const mx=Math.max(u*3,Math.min(f.iw-u*3,e.x-ix*u*10)),my=Math.max(u*3,Math.min(f.ih-u*3,e.y-iy*u*10));add("meet",[mx,my])}});
+ (f.rooms||[]).filter(r=>!/^(closet|porch|garage|patio)/i.test(r.name)).forEach(r=>add("smoke",[r.x,r.y+u*3.2]));
+ add("aid",[C[0]-u*4,C[1]]);add("supply",[C[0]+u*4,C[1]]);
+ const n=f.pins.filter(p=>p.sug).length;PM.E.msg=n?`Suggested ${n} location${n>1?"s":""} (dotted). Accept them, drag any that are off, or dismiss them.`:"Nothing to suggest yet: mark the exits first."};
+/* ---------- drawing ---------- */
+const pmP=P=>P.map(p=>p.map(v=>Math.round(v*10)/10).join(",")).join(" ");
+/* a clean path: straight runs with rounded corners (never loops or overshoots, whatever the taps) */
+PM.smooth=(P,rad)=>{if(P.length<3)return "M"+P.map(p=>p.join(",")).join(" L");let d0=`M${P[0][0]},${P[0][1]}`;for(let i=1;i<P.length-1;i++){const a=P[i-1],b=P[i],c=P[i+1],l1=Math.hypot(b[0]-a[0],b[1]-a[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]),r=Math.min(rad||1e9,l1*.45,l2*.45);
+ const p1=[b[0]+(a[0]-b[0])*r/(l1||1),b[1]+(a[1]-b[1])*r/(l1||1)],p2=[b[0]+(c[0]-b[0])*r/(l2||1),b[1]+(c[1]-b[1])*r/(l2||1)];d0+=` L${p1[0]},${p1[1]} Q${b[0]},${b[1]} ${p2[0]},${p2[1]}`}const L=P[P.length-1];return d0+` L${L[0]},${L[1]}`};
+PM.route=(f,r,col,mute)=>{const u=PM.u(f),P=r.pts;if(P.length<2)return "";const a=P[P.length-2],b=P[P.length-1],an=Math.atan2(b[1]-a[1],b[0]-a[0]),hs=u*2.2,tip=[b[0]-Math.cos(an)*u*1.6,b[1]-Math.sin(an)*u*1.6],Q=[...P.slice(0,-1),tip],w=mute?u*.35:u*.75;
+ const sm=PM.smooth(Q,u*3);return `<g class="pmroute" data-route="${r.id}" opacity="${mute?.35:1}"><path d="${sm}" fill="none" stroke="#fff" stroke-width="${w+u*.6}" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><path d="${sm}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${r.kind==="secondary"?` stroke-dasharray="${u*1.6} ${u*1.1}"`:""}/><polygon points="${pmP([tip,[tip[0]-hs*Math.cos(an-.45),tip[1]-hs*Math.sin(an-.45)],[tip[0]-hs*Math.cos(an+.45),tip[1]-hs*Math.sin(an+.45)]])}" fill="${col}"/><circle cx="${P[0][0]}" cy="${P[0][1]}" r="${u*.7}" fill="${col}"/></g>`};
+PM.areaSVG=(f,k,o)=>((f.areas||{})[k]||[]).map((a,i)=>{const col=o.col,op=o.op,id=`data-area="${k}:${i}"`;if(a.t==="r")return `<rect ${id} x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-opacity="${Math.min(1,op*2)}" stroke-width="${PM.u(f)*.25}"/>`;
+ if(a.t==="p")return `<polygon ${id} points="${pmP(a.pts)}" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-opacity="${Math.min(1,op*2)}" stroke-width="${PM.u(f)*.25}"/>`;
+ return `<polyline ${id} points="${pmP(a.pts)}" fill="none" stroke="${col}" stroke-opacity="${op}" stroke-width="${a.r*2}" stroke-linecap="round" stroke-linejoin="round"/>`}).join("");
+PM.exitSVG=(f,e,sug)=>{const u=PM.u(f),b=PM.exitBox(f,e);return sug?`<g class="pmsug" data-sugex="${e.id}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="${u*.5}" fill="#fff" fill-opacity=".7" stroke="#dc2626" stroke-width="${u*.3}" stroke-dasharray="${u*.7} ${u*.5}"/><text x="${e.x}" y="${e.y+u*.55}" text-anchor="middle" font-family="Arial" font-weight="700" font-size="${u*1.4}" fill="#dc2626">EXIT?</text></g>`
+ :`<g data-exit="${e.id}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="${u*.5}" fill="#dc2626" stroke="#fff" stroke-width="${u*.3}"/><text x="${e.x}" y="${e.y+u*.55}" text-anchor="middle" font-family="Arial" font-weight="700" font-size="${u*1.55}" fill="#fff">EXIT</text></g>`};
+PM.pinSVG=(f,p,mute)=>{const u=PM.u(f),m=UPK[p.t]||UPK.ext,r=u*1.8,fs=m[1].length>2?u*1.05:m[1].length>1?u*1.3:u*1.6;return `<g data-pin="${p.id}" opacity="${mute?.3:1}"${p.sug?' class="pmsug"':""}><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${p.sug?"#fff":m[0]}" stroke="${p.sug?m[0]:"#fff"}" stroke-width="${u*.3}"${p.sug?` stroke-dasharray="${u*.6} ${u*.4}"`:""}/><text x="${p.x}" y="${p.y+fs*.36}" text-anchor="middle" font-family="Arial" font-weight="700" font-size="${fs}" fill="${p.sug?m[0]:"#fff"}">${esc(m[1])}</text></g>`};
+PM.labelSVG=(f,r)=>{if(r.inBase)return "";const u=PM.u(f),fs=u*1.7;return `<text data-room="${r.id}" x="${r.x}" y="${r.y+fs*.35}" text-anchor="middle" font-family="Arial" font-weight="600" font-size="${fs}" fill="#1f2328" stroke="#fff" stroke-width="${fs*.28}" paint-order="stroke" stroke-linejoin="round">${esc(r.name)}</text>`};
+/* the plan with its markings. m = which map is highlighted ("mark" = editing, everything in color) */
+PM.imgSVG=(f,o)=>`<image${o&&o.id?` id="${o.id}"`:""} href="${f.img}" xlink:href="${f.img}" x="0" y="0" width="${f.iw}" height="${f.ih}" opacity="${o&&o.hide?.1:1}" preserveAspectRatio="none"/>`;
+PM.layers=(f,m,o)=>PM.imgSVG(f,o)+PM.marks(f,m);
+PM.marks=(f,m)=>{const hl=k=>m==="mark"||m===k;let g="";
+ for(const k of ["cool","add","fam"])g+=PM.areaSVG(f,k,{col:hl(k)?PM.AREA[k][1]:"#8b949e",op:m==="mark"?(PM.E.layer===k&&PM.E.tool==="areas"?.42:.26):hl(k)?.4:.1});
+ for(const r of f.routes||[])g+=PM.route(f,r,m==="mark"||m==="fire"?(r.kind==="primary"?"#dc2626":"#b91c1c"):"#8b949e",!(m==="mark"||m==="fire"));
+ for(const r of f.rooms||[])g+=PM.labelSVG(f,r);
+ for(const e of f.exits||[])g+=PM.exitSVG(f,e);if(m==="mark")for(const e of f.sugEx||[])g+=PM.exitSVG(f,e,true);
+ for(const p of f.pins||[]){if(p.sug&&m!=="mark")continue;g+=PM.pinSVG(f,p,m!=="mark"&&!(PM.SHOW[m]||[]).includes(p.t))}
+ return g};
+/* ---------- the four maps as printed: plan, highlighted layer, title block, legend, north arrow, "Not to scale" ---------- */
+PM.wrap=(t,n)=>{const w=String(t||"").split(/\s+/),out=[];let l="";for(const x of w){if((l+" "+x).trim().length>n&&l){out.push(l);l=x}else l=(l+" "+x).trim()}if(l)out.push(l);return out};
+PM.legend=(f,m)=>{const L=[["exit","Exit to outside"]];if(m==="fire"){if((f.routes||[]).some(r=>r.kind==="primary"))L.push(["rp","Primary evacuation route"]);if((f.routes||[]).some(r=>r.kind==="secondary"))L.push(["rs","Secondary evacuation route"])}else L.push(["area",PM.AREA[m][0]]);
+ const used=new Set((f.pins||[]).filter(p=>!p.sug).map(p=>p.t));for(const t of PM.SHOW[m])if(used.has(t))L.push(["pin:"+t,UPK[t][2]]);return L};
+PM.sheet=(f,m,o)=>{o=o||{};const s=PM.S(),fc=fac(),W=1100,H=850,mx=28,colX=800,mw=colX-mx-18,mh=H-mx*2,sc=Math.min(mw/f.iw,mh/f.ih),dw=f.iw*sc,dh=f.ih*sc,ox=mx+(mw-dw)/2,oy=mx+(mh-dh)/2,multi=s.floors.length>1;
+ let y=mx+8,t="";const T=(txt,sz,wt,col,gap)=>{t+=`<text x="${colX}" y="${y+sz}" font-family="Arial" font-size="${sz}" font-weight="${wt||400}" fill="${col||"#1f2328"}">${esc(txt)}</text>`;y+=sz*1.3+(gap||0)};
+ PM.wrap(PM.TITLE[m],20).forEach(l=>T(l,22,700,PM.AREA[m]?PM.AREA[m][1]:"#b91c1c"));if(multi)T(f.name,15,700,"#1f2328",2);y+=6;
+ T(fc.name,13.5,700);PM.wrap(fc.addr,34).forEach(l=>T(l,12));T(`AHCA License # ${fc.lic}`,12);T(`Prepared ${fd(today())}`,12);T("Appendix E",12,700,"#1f2328",10);
+ t+=`<line x1="${colX}" y1="${y}" x2="${W-mx}" y2="${y}" stroke="#d0d7de"/>`;y+=14;T("Legend",13,700,"#1f2328",2);
+ for(const [k,l] of PM.legend(f,m)){const cy=y+9;let sw="";if(k==="exit")sw=`<rect x="${colX}" y="${cy-7}" width="30" height="14" rx="2" fill="#dc2626"/><text x="${colX+15}" y="${cy+3.5}" text-anchor="middle" font-family="Arial" font-size="8.5" font-weight="700" fill="#fff">EXIT</text>`;
+  else if(k==="rp"||k==="rs")sw=`<line x1="${colX}" y1="${cy}" x2="${colX+30}" y2="${cy}" stroke="#dc2626" stroke-width="3.5"${k==="rs"?' stroke-dasharray="6 4"':""}/><polygon points="${colX+30},${cy} ${colX+23},${cy-5} ${colX+23},${cy+5}" fill="#dc2626"/>`;
+  else if(k==="area")sw=`<rect x="${colX}" y="${cy-7}" width="30" height="14" fill="${PM.AREA[m][1]}" fill-opacity=".45" stroke="${PM.AREA[m][1]}"/>`;
+  else{const tp=k.slice(4),u2=UPK[tp];sw=`<circle cx="${colX+15}" cy="${cy}" r="8" fill="${u2[0]}"/><text x="${colX+15}" y="${cy+3.3}" text-anchor="middle" font-family="Arial" font-size="${u2[1].length>2?6.5:u2[1].length>1?8:9.5}" font-weight="700" fill="#fff">${esc(u2[1])}</text>`}
+  t+=sw+`<text x="${colX+40}" y="${cy+4}" font-family="Arial" font-size="12" fill="#1f2328">${esc(l)}</text>`;y+=22}
+ const na=f.north||0,nx=colX+40,ny=H-mx-118;t+=`<g data-north="1" transform="translate(${nx} ${ny}) rotate(${na})"><circle r="26" fill="#fff" stroke="#1f2328" stroke-width="1.5"/><polygon points="0,-22 9,8 0,2 -9,8" fill="#1f2328"/><text y="-28" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#1f2328" transform="rotate(${-na} 0 -33)">N</text></g>`;
+ t+=`<text x="${colX}" y="${H-mx-50}" font-family="Arial" font-size="14" font-weight="700" fill="#1f2328">Not to scale</text><text x="${colX}" y="${H-mx-32}" font-family="Arial" font-size="10.5" fill="#57606a">North arrow set by the facility</text><text x="${colX}" y="${H-mx-16}" font-family="Arial" font-size="10.5" fill="#57606a">CEMP map · ${esc(fc.name)}</text>`;
+ const cid="c"+m+f.id;return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${H}" width="${o.w||"100%"}"${o.h?` height="${o.h}"`:""} data-map="${m}" role="img" aria-label="${esc(PM.TITLE[m])}${multi?", "+esc(f.name):""}"><rect width="${W}" height="${H}" fill="#fff"/><rect x="${mx-6}" y="${mx-6}" width="${colX-mx-6}" height="${H-mx*2+12}" fill="none" stroke="#d0d7de"/>
+ <defs><clipPath id="${cid}"><rect x="0" y="0" width="${f.iw}" height="${f.ih}"/></clipPath></defs><g transform="translate(${ox} ${oy}) scale(${sc})" clip-path="url(#${cid})">${PM.layers(f,m)}</g>${t}</svg>`};
+/* ---------- PDFs: one page per map (and per floor), each a picture of the sheet plus its words as real text ---------- */
+PM.png=(svg,W)=>new Promise((ok,no)=>{const vb=svg.match(/viewBox="([^"]+)"/)[1].split(" ").map(Number),H=Math.round(W*vb[3]/vb[2]),im=new Image();im.onload=()=>{const [c,x]=PM.canvas(W,H);x.drawImage(im,0,0,W,H);ok(c)};im.onerror=()=>no(new Error("The map picture couldn't be made in this browser."));
+ im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg.replace(/width="100%"/,`width="${W}" height="${H}"`))});
+PM.pdf=async pages=>{/* pages: [{jpeg: Uint8Array, w, h (px), text:[lines]}] → letter landscape, 792×612 pt */
+ const enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=x=>{const b=typeof x==="string"?enc.encode(x):x;parts.push(b);len+=b.length};const obj=(n,body)=>{offs[n]=len;push(`${n} 0 obj\n`);body.forEach(push);push("\nendobj\n")};
+ const esc2=t=>String(t).replace(/[^\x20-\x7e]/g,"").replace(/([\\()])/g,"\\$1");push("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n");
+ const n=pages.length,kids=pages.map((p,i)=>`${4+i*3} 0 R`).join(" ");obj(1,["<< /Type /Catalog /Pages 2 0 R >>"]);obj(2,[`<< /Type /Pages /Kids [${kids}] /Count ${n} >>`]);obj(3,["<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]);
+ pages.forEach((p,i)=>{const pg=4+i*3,im=pg+1,ct=pg+2,PW=792,PH=612,s2=Math.min(PW/p.w,PH/p.h),w=p.w*s2,h=p.h*s2,x=(PW-w)/2,y=(PH-h)/2;
+  const txt=(p.text||[]).map((l,j)=>`BT 3 Tr /F1 9 Tf ${PW-250} ${PH-40-j*12} Td (${esc2(l)}) Tj ET`).join("\n"),cs=`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im${i} Do Q\n${txt}`;
+  obj(pg,[`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im${i} ${im} 0 R >> /Font << /F1 3 0 R >> >> /Contents ${ct} 0 R >>`]);
+  obj(im,[`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpeg.length} >>\nstream\n`,p.jpeg,"\nendstream"]);
+  obj(ct,[`<< /Length ${enc.encode(cs).length} >>\nstream\n${cs}\nendstream`])});
+ const xo=len,tot=4+n*3;push(`xref\n0 ${tot}\n0000000000 65535 f \n`);for(let i=1;i<tot;i++)push(String(offs[i]).padStart(10,"0")+" 00000 n \n");push(`trailer\n<< /Size ${tot} /Root 1 0 R >>\nstartxref\n${xo}\n%%EOF`);
+ return new Blob(parts,{type:"application/pdf"})};
+PM.jpeg=c=>{const u=c.toDataURL("image/jpeg",.9),b=atob(u.split(",")[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return {jpeg:a,w:c.width,h:c.height}};
+PM.pageFor=async(f,m)=>{const fc=fac(),c=await PM.png(PM.sheet(f,m),2200);return {...PM.jpeg(c),text:[PM.TITLE[m]+(PM.S().floors.length>1?" - "+f.name:""),fc.name,fc.addr,`AHCA License # ${fc.lic}`,`Prepared ${fd(today())}`,"Appendix E","Legend: "+PM.legend(f,m).map(x=>x[1]).join("; "),"North arrow","Not to scale"]}};
+PM.uploadedPage=async(k)=>{const M=PM.S().maps[k],im=await loadImg(M.img),[c,x]=PM.canvas(im.width,im.height);x.drawImage(im,0,0);return {...PM.jpeg(c),text:[PM.TITLE[k],fac().name,"Map provided by the facility"]}};
+PM.pages=async m=>{const s=PM.S();if(PM.mapsMode())return s.maps[m]&&s.maps[m].img?[await PM.uploadedPage(m)]:[];const out=[];for(const f of s.floors)if(f.img)out.push(await PM.pageFor(f,m));return out};
+PM.mapName=m=>`${fac().short} - E - ${PM.TITLE[m]} - ${new Date().getFullYear()}`;
+PM.exportAll=async()=>{let P=[];for(const [m] of PM.MAPS)P=P.concat(await PM.pages(m));if(!P.length)throw new Error("Upload your floor plan first.");return saveFile(`${fac().short} - E F G - Floor Plan Maps - ${new Date().getFullYear()}.pdf`,await PM.pdf(P))};
+PM.exportEach=async()=>{let n=0;for(const [m] of PM.MAPS){const P=await PM.pages(m);if(P.length&&await saveFile(PM.mapName(m)+".pdf",await PM.pdf(P)))n++}return n};
+/* ---------- migration: a plan drawn in the old editor becomes the base picture; exits, areas and equipment carry over ---------- */
+PM.migrate=async()=>{const d=D();if(!d.started||(d.att&&d.att.pm&&d.att.pm.floors&&(d.att.pm.floors.length||d.att.pm.mode==="maps"))||(d.att&&d.att.pm&&d.att.pm.migratedFrom))return false;const o=(d.att||{}).floor;if(!o)return false;
+ const V=o.vec&&o.vec.rooms&&o.vec.rooms.length?o.vec:null;if(!V&&!o.img)return false;let img=o.img,iw=o.iw,ih=o.ih;
+ if(V&&(o.base==="vec"||!o.img)){const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${o.iw} ${o.ih}" width="${o.iw}" height="${o.ih}"><rect width="${o.iw}" height="${o.ih}" fill="#fff"/>${vecBase(Object.assign({},o,{vec:Object.assign({},V,{meas:false})}))}</svg>`;
+  try{const c=await PM.png(svg.replace(`width="${o.iw}" height="${o.ih}"`,'width="100%"'),Math.min(1800,Math.max(900,o.iw)));const k=c.width/o.iw;img=PM.toURL(c,.88);iw=c.width;ih=c.height;var SC=k}catch(e){return false}}
+ const k=SC||1,U=o.up||{pins:[],areas:{}},s=PM.S(),id=pid(),f={id,name:"Floor 1",src:"Your earlier floor plan",img,iw,ih,useClean:true,T:null,rooms:[],exits:[],routes:[],areas:{cool:[],add:[],fam:[]},pins:[],north:0,migrated:1};
+ if(V){for(const dr of V.doors||[])if(dr.ext)f.exits.push({id:pid(),x:dr.x*k,y:dr.y*k});for(const r of V.rooms){if(!r.name)continue;const c=VE.labelPt?VE.labelPt(r.pts):G2.cent(r.pts);f.rooms.push({id:pid(),name:r.name,x:c[0]*k,y:c[1]*k,inBase:1})}}
+ for(const p of U.pins||[]){if(p.t==="exit"){f.exits.push({id:pid(),x:p.x*k,y:p.y*k});continue}if(UPK[p.t])f.pins.push({id:pid(),t:p.t,x:p.x*k,y:p.y*k})}
+ for(const m of ["cool","add","fam"])for(const a of (U.areas||{})[m]||[]){if(a.room&&V){const r=V.rooms.find(q=>q.id===a.room);if(r)f.areas[m].push({t:"p",pts:r.pts.map(p=>[p[0]*k,p[1]*k])})}else if(a.w)f.areas[m].push({t:"r",x:a.x*k,y:a.y*k,w:a.w*k,h:a.h*k})}
+ s.floors.push(f);s.mode="plan";s.migratedFrom=V?"drawing":"upload";s.note=1;A.save();return true};
+/* ================= screens ================= */
+PM.after=()=>{const d=D();if(PM.ready())d.maps="Yes";A.save();try{A.refresh()}catch(e){}PM.paint()};
+PM.el={floor:null,mark:null,loc:null};
+PM.paint=()=>{if(PM.el.floor&&PM.el.floor.isConnected&&!PM.el.floor.closest("[hidden]"))PM.floorRender(PM.el.floor);if(PM.el.mark&&PM.el.mark.isConnected&&!PM.el.mark.closest("[hidden]"))PM.markPaint();try{A.renderGuide&&A.renderGuide()}catch(e){}};
+const pmHead=(code,title,lead)=>`<div class="vhead"><p class="eyebrow">Step 3 of 5 · ${esc(code)}</p><h1>${esc(title)}</h1><p class="lead">${lead}</p></div>`;
+/* ---------- 3a: Your floor plan ---------- */
+PM.floorView=async el=>{PM.el.floor=el;if(!el.dataset.pm){el.dataset.pm=1;PM.bindFloor(el)}if(await PM.migrate().catch(()=>false))A.refresh&&A.refresh();PM.floorRender(el)};
+PM.floorRender=el=>{const s=PM.S(),d=D(),E=PM.E,pbc=d.county==="Palm Beach"&&String(d.parcel||"").replace(/\D/g,"").length===17,has=s.floors.length>0,maps=s.mode==="maps";
+ const busy=E.busy?`<p class="pmbusy" role="status"><span class="spin" aria-hidden="true"></span>${esc(E.busy)}</p>`:"",msg=E.msg?`<p class="pmmsg" role="status">${esc(E.msg)}</p>`:"";
+ const choose=`<div class="pmchoose">
+  <div class="pmopt main"><h2>Upload your floor plan</h2><p>Your AHCA licensure plan, last year's CEMP maps, an architect's drawing, or a phone photo of a printed plan. PDF or picture. We straighten it, crop it and clean it up.</p>
+   <label class="btn ${has||maps?"ghost":"pri"} pmup">Upload your floor plan<input type="file" accept=".pdf,image/*" data-pmfile="plan" hidden></label></div>
+  <div class="pmopt"><h2>I already have my four CEMP maps</h2><p>Upload your fire evacuation, protected space, additional residents and family sheltering maps. Tag each one and the maps are done; you go straight to the location map.</p>
+   <label class="btn ghost pmup">Upload my four maps<input type="file" accept=".pdf,image/*" data-pmfile="maps" multiple hidden></label></div></div>
+  <details class="pmnone"${has||maps?"":" open"}><summary>No floor plan?</summary><div class="pmnoneb">
+   <div><h3>Use the county's sketch of my building</h3><p class="small muted">${pbc?"The Palm Beach County Property Appraiser keeps a sketch of your building's outline. We use it as the base picture.":"Available for Palm Beach County parcels. Look up your address in step 1 first."}</p><button type="button" class="btn ghost sm" data-pm="county" ${pbc?"":"disabled"}>Use the county's sketch</button></div>
+   <div><h3>Take a photo of a hand sketch</h3><ul class="small muted pmtips"><li>Use a dark pen on plain, flat paper.</li><li>Draw every room, hallway and door to the outside.</li><li>Write the room names on the sketch.</li><li>Take the photo from straight above, in good light.</li></ul><label class="btn ghost sm pmup">Take or upload a photo<input type="file" accept="image/*" capture="environment" data-pmfile="plan" hidden></label></div></div></details>`;
+ const pdfPick=E.pdf?`<section class="sec pmpdf"><div class="sechead"><h2>Which page is your floor plan?</h2><button type="button" class="link" data-pm="pdfclose">Done</button></div><p class="muted">${esc(E.pdf.name)} has ${E.pdf.n} pages. Pick the floor plan. For a building with more than one story, pick one page per floor.</p><div class="pmthumbs">${E.pdf.thumbs.map((u,i)=>`<button type="button" class="pmthumb" data-pmpage="${i+1}"><img src="${u}" alt="Page ${i+1}"><span>Page ${i+1} · ${s.floors.length?"Add as another floor":"Use this page"}</span></button>`).join("")}</div></section>`:"";
+ const floors=s.floors.map((f,i)=>`<section class="sec pmfloor" data-fl="${i}"><div class="pmfhead"><label class="small" for="pmfn${i}">Floor name</label><input id="pmfn${i}" type="text" value="${esc(f.name)}" data-pmname="${i}"><button type="button" class="link" data-pm="rmfloor:${i}">Remove</button></div>
+   ${f.migrated||!f.rawK?`<figure class="pmone"><img src="${f.img}" alt="${esc(f.name)}"><figcaption class="small muted">${f.migrated?"From your earlier floor plan.":esc(f.src||"")}</figcaption></figure>`:`<div class="pmba"><figure><figcaption>Before</figcaption><img data-raw="${i}" alt="Your upload" src=""></figure><figure><figcaption>After clean-up</figcaption><img src="${f.useClean?f.img:""}" data-clean="${i}" alt="Cleaned plan"></figure></div>
+   <div class="pmver" role="radiogroup" aria-label="Which version to use"><label><input type="radio" name="pmv${i}" data-pmver="${i}:clean" ${f.useClean?"checked":""}> Use cleaned version</label><label><input type="radio" name="pmv${i}" data-pmver="${i}:orig" ${f.useClean?"":"checked"}> Use original</label></div>
+   <div class="pmtools"><button type="button" class="btn ghost sm" data-pm="rot:${i}">Rotate ↻</button><button type="button" class="btn ghost sm" data-pm="crop:${i}">${E.crop&&E.crop.i===i?"Cancel crop":"Crop"}</button><button type="button" class="btn ghost sm" data-pm="uncrop:${i}">Reset crop</button></div>
+   ${E.crop&&E.crop.i===i?`<p class="small">Drag a box around the floor plan on the picture below.</p><div class="pmcrop" data-cropbox="${i}"><img src="${f.img}" alt="Drag to crop"><i class="pmcr" hidden></i></div>`:""}`}
+   <details class="pmrooms"${(f.rooms||[]).length?" open":""}><summary>Rooms on this plan <span class="muted">(optional)</span></summary><p class="small muted">Room names go in the map legend and help you name routes. AI can read them from the plan for you to check. Never required.</p>
+    <div class="row2"><button type="button" class="btn ghost sm" data-pm="read:${i}">${(f.rooms||[]).length?"Read room names again":"Read room names with AI"}</button><button type="button" class="btn ghost sm" data-pm="addroom:${i}">Add a room name</button></div>
+    ${E.place&&E.place.fi===i?`<p class="small"><b>Tap the plan where “${esc(E.place.name)}” is.</b></p><div class="pmcrop" data-placebox="${i}"><img src="${f.img}" alt="Tap to place the room name"></div>`:""}
+    <ul class="pmrlist">${(f.rooms||[]).map(r=>`<li><input type="text" value="${esc(r.name)}" data-pmroom="${i}:${r.id}" aria-label="Room name"><button type="button" class="link" data-pm="placeroom:${i}:${r.id}">Move</button><button type="button" class="link" data-pm="rmroom:${i}:${r.id}" aria-label="Remove ${esc(r.name)}">Remove</button></li>`).join("")}</ul></details></section>`).join("");
+ const addFloor=has?`<div class="row2"><label class="btn ghost sm pmup">Add another floor<input type="file" accept=".pdf,image/*" data-pmfile="plan" hidden></label></div>`:"";
+ const slots=maps?`<section class="sec"><div class="sechead"><h2>Your four maps</h2><button type="button" class="link" data-pm="mode:plan">Use a floor plan instead</button></div><p class="muted">${PM.mapsDone()?"All four maps are tagged. The maps requirement is met.":"Tag each map. When all four are tagged, the maps requirement is met."}</p>
+   <div class="pmslots">${PM.MAPS.map(([k,l])=>{const M=s.maps[k];return `<div class="pmslot${M?" ok":""}"><b>${esc(PM.TITLE[k])}</b>${M?`<img src="${M.img}" alt="${esc(l)} map"><small>${esc(M.name)}</small><button type="button" class="link" data-pm="unmap:${k}">Remove</button>`:`<small class="muted">Not added yet</small>`}</div>`}).join("")}</div>
+   ${(s.mapsUn||[]).length?`<h3 class="h3">Tag these</h3><div class="pmslots">${s.mapsUn.map(x=>`<div class="pmslot"><img src="${x.img}" alt="${esc(x.name)}"><small>${esc(x.name)}</small><label class="small">This is the <select data-pmtag="${x.id}"><option value="">Pick a map…</option>${PM.MAPS.map(([k])=>`<option value="${k}">${esc(PM.TITLE[k])}</option>`).join("")}</select></label><button type="button" class="link" data-pm="rmun:${x.id}">Remove</button></div>`).join("")}</div>`:""}
+   <label class="btn ${PM.mapsDone()?"ghost":"pri"} sm pmup">Add more maps<input type="file" accept=".pdf,image/*" data-pmfile="maps" multiple hidden></label></section>`:"";
+ el.innerHTML=pmHead("Building & maps","Your floor plan",maps?"Your own four maps are used as they are.":"Start from the floor plan you already have. You'll mark it once on the next screen, and we make the four maps the county asks for.")+busy+msg+(maps?slots:(has?"":choose)+pdfPick+floors+addFloor+(has?`<details class="pmnone"><summary>Other ways to start</summary>${choose}</details>`:""));
+ /* before pictures come from this device */
+ s.floors.forEach(async(f,i)=>{const im=el.querySelector(`[data-raw="${i}"]`);if(im){const u=await PM.load(f.rawK);if(u)im.src=u;else im.closest("figure").innerHTML='<figcaption>Before</figcaption><p class="small muted">The original is on the device it was uploaded from.</p>'}const ic=el.querySelector(`[data-clean="${i}"]`);if(ic&&!ic.getAttribute("src")){const u=await PM.load(f.cleanK);if(u)ic.src=u}})};
+PM.bindFloor=el=>{
+ el.addEventListener("change",async e=>{const t=e.target;
+  if(t.dataset.pmfile){const fs=[...(t.files||[])];t.value="";if(!fs.length)return;if(t.dataset.pmfile==="maps")await PM.uploadMaps(fs);else await PM.upload(fs);return}
+  if(t.dataset.pmver){const [i,v]=t.dataset.pmver.split(":"),f=PM.S().floors[+i];const u=await PM.load(v==="clean"?f.cleanK:f.geoK);if(!u){PM.E.msg="The other version is on the device the plan was uploaded from.";return PM.paint()}f.useClean=v==="clean";f.img=u;return PM.after()}
+  if(t.dataset.pmtag){const s=PM.S(),x=(s.mapsUn||[]).find(q=>q.id===t.dataset.pmtag),k=t.value;if(!x||!k)return;if(s.maps[k])s.mapsUn.push({id:pid(),...s.maps[k]});s.maps[k]={img:x.img,name:x.name};s.mapsUn=s.mapsUn.filter(q=>q!==x);return PM.after()}});
+ el.addEventListener("input",e=>{const t=e.target;if(t.dataset.pmname){PM.S().floors[+t.dataset.pmname].name=t.value.slice(0,40);A.save()}if(t.dataset.pmroom){const [i,id]=t.dataset.pmroom.split(":"),r=PM.S().floors[+i].rooms.find(q=>q.id===id);if(r){r.name=t.value.slice(0,40);A.save()}}});
+ el.addEventListener("click",async e=>{const t=e.target.closest("[data-pm],[data-pmpage]");
+  const box=e.target.closest("[data-placebox]");if(box&&PM.E.place){const r=box.querySelector("img").getBoundingClientRect(),f=PM.S().floors[+box.dataset.placebox],x=(e.clientX-r.left)/r.width*f.iw,y=(e.clientY-r.top)/r.height*f.ih,P=PM.E.place;PM.snap(f);const ex=f.rooms.find(q=>q.id===P.id);if(ex){ex.x=x;ex.y=y}else f.rooms.push({id:pid(),name:P.name,x,y});PM.E.place=null;return PM.after()}
+  if(!t)return;if(t.dataset.pmpage){await PM.usePage(+t.dataset.pmpage);return}const [a,b,c]=t.dataset.pm.split(":"),s=PM.S(),f=s.floors[+b];
+  if(a==="county")return PM.countySketch();if(a==="pdfclose"){PM.E.pdf=null;return PM.paint()}
+  if(a==="mode"){s.mode=b;return PM.after()}if(a==="unmap"){delete s.maps[b];return PM.after()}if(a==="rmun"){s.mapsUn=(s.mapsUn||[]).filter(q=>q.id!==b);return PM.after()}
+  if(a==="rmfloor"){if(!f)return;if(!confirm(`Remove ${f.name} and its markings?`))return;for(const k of [f.rawK,f.geoK,f.cleanK])if(k)PM.drop(k);s.floors.splice(+b,1);PM.E.fi=0;return PM.after()}
+  if(a==="rot"&&f){const T={k:((f.T&&f.T.k)||0)+1};const W=f.iw,H=f.ih;if(await PM.reprocess(f,T)){/* markings turn with the plan */const r=(x,y)=>[(H-y)/H*f.iw,x/W*f.ih];const R=o=>{const q=r(o.x,o.y);o.x=q[0];o.y=q[1]};(f.exits||[]).forEach(R);(f.pins||[]).forEach(R);(f.rooms||[]).forEach(R);(f.sugEx||[]).forEach(R);(f.routes||[]).forEach(q=>q.pts=q.pts.map(p=>r(p[0],p[1])));for(const k of ["cool","add","fam"])f.areas[k]=f.areas[k].map(z=>z.t==="r"?(()=>{const p1=r(z.x,z.y+z.h);return {t:"r",x:p1[0],y:p1[1],w:z.h/H*f.iw,h:z.w/W*f.ih}})():{...z,pts:z.pts.map(p=>r(p[0],p[1]))})}return PM.after()}
+  if(a==="crop"&&f){PM.E.crop=PM.E.crop&&PM.E.crop.i===+b?null:{i:+b};return PM.paint()}
+  if(a==="uncrop"&&f){const T={k:(f.T||{}).k||0,a:(f.T||{}).a||0,crop:{x:0,y:0,w:1e6,h:1e6}},ox=(f.T&&f.T.crop)||{x:0,y:0};if(await PM.reprocess(f,T)){const dx=ox.x-T.crop.x,dy=ox.y-T.crop.y;PM.shift(f,dx,dy)}return PM.after()}
+  if(a==="read"&&f)return PM.readPlan(f);
+  if(a==="addroom"&&f){const nm=(prompt("Room name","Bedroom "+((f.rooms||[]).filter(r=>/^bedroom/i.test(r.name)).length+1))||"").trim();if(!nm)return;PM.E.place={fi:+b,name:nm.slice(0,40)};return PM.paint()}
+  if(a==="placeroom"&&f){const r=f.rooms.find(q=>q.id===c);if(r){PM.E.place={fi:+b,id:r.id,name:r.name};PM.paint()}return}
+  if(a==="rmroom"&&f){PM.snap(f);f.rooms=f.rooms.filter(q=>q.id!==c);return PM.after()}});
+ /* crop: drag a box on the picture */
+ el.addEventListener("pointerdown",e=>{const box=e.target.closest("[data-cropbox]");if(!box)return;e.preventDefault();const im=box.querySelector("img"),r=im.getBoundingClientRect(),f=PM.S().floors[+box.dataset.cropbox],cr=box.querySelector(".pmcr"),P=ev=>[Math.max(0,Math.min(r.width,ev.clientX-r.left)),Math.max(0,Math.min(r.height,ev.clientY-r.top))],a=P(e);let b=a;cr.hidden=false;
+  const mv=ev=>{b=P(ev);Object.assign(cr.style,{left:Math.min(a[0],b[0])+"px",top:Math.min(a[1],b[1])+"px",width:Math.abs(b[0]-a[0])+"px",height:Math.abs(b[1]-a[1])+"px"})};
+  const up=async()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);const k=f.iw/r.width,x=Math.min(a[0],b[0])*k,y=Math.min(a[1],b[1])*k,w=Math.abs(b[0]-a[0])*k,h=Math.abs(b[1]-a[1])*k;if(w<20||h<20){cr.hidden=true;return}
+   const T={k:(f.T||{}).k||0,a:(f.T||{}).a||0,crop:{x:((f.T&&f.T.crop)||{x:0}).x+x,y:((f.T&&f.T.crop)||{y:0}).y+y,w,h}};PM.E.crop=null;if(await PM.reprocess(f,T))PM.shift(f,-x,-y);PM.after()};
+  addEventListener("pointermove",mv);addEventListener("pointerup",up)})};
+PM.shift=(f,dx,dy)=>{const S2=o=>{o.x+=dx;o.y+=dy};(f.exits||[]).forEach(S2);(f.pins||[]).forEach(S2);(f.rooms||[]).forEach(S2);(f.sugEx||[]).forEach(S2);(f.routes||[]).forEach(q=>q.pts=q.pts.map(p=>[p[0]+dx,p[1]+dy]));for(const k of ["cool","add","fam"])f.areas[k]=f.areas[k].map(z=>z.t==="r"?{...z,x:z.x+dx,y:z.y+dy}:{...z,pts:z.pts.map(p=>[p[0]+dx,p[1]+dy])})};
+/* ---------- 3b: Mark up the maps ---------- */
+PM.TOOLS=[["exits","Exits"],["routes","Routes"],["areas","Areas"],["equip","Equipment"]];
+PM.markView=async el=>{PM.el.mark=el;if(!el.dataset.pm){el.dataset.pm=1;PM.bindMark(el)}if(await PM.migrate().catch(()=>false))A.refresh&&A.refresh();PM.markRender(el)};
+PM.vb=f=>PM.E.view||{x:0,y:0,w:f.iw,h:f.ih};
+PM.toolPanel=f=>{const E=PM.E,u=PM.u(f);
+ if(E.tool==="exits")return `<p class="pmhow">Tap each door that leads outside. A red EXIT tag goes where you tap. Tap a tag to select it; drag to move it.</p>${(f.sugEx||[]).length?`<p class="small">AI marked ${(f.sugEx||[]).length} possible exit${(f.sugEx||[]).length>1?"s":""} (dotted). Tap one to accept it.</p><div class="row2"><button type="button" class="btn ghost sm" data-pmk="exok">Accept all</button><button type="button" class="btn ghost sm" data-pmk="exno">Dismiss all</button></div>`:""}${E.sel&&E.sel.k==="exit"?`<button type="button" class="btn ghost sm" data-pmk="del">Remove this exit</button>`:""}<p class="small muted">${(f.exits||[]).length} exit${(f.exits||[]).length===1?"":"s"} marked.</p>`;
+ if(E.tool==="routes"){const t=E.trace,gaps=PM.routeGaps(f);return `<p class="pmhow">${t?`Tracing <b>${esc(t.area||"a route")}</b> (${t.kind}). Tap each turn: doorways, hallway corners. Tap an EXIT tag to finish.`:E.copy?`Tap the starting point of the room that uses the same way out.`:`Tap a starting point (a room or area), then each turn, then the exit. 3 to 6 taps.`}</p>
+   ${t?`<div class="row2"><button type="button" class="btn ghost sm" data-pmk="tundo">Undo last tap</button><button type="button" class="btn ghost sm" data-pmk="tcancel">Cancel</button></div><label class="small pmlab">Route for <input type="text" value="${esc(t.area||"")}" data-pmtarea placeholder="Room or area"></label><div class="pmseg" role="group" aria-label="Route type"><button type="button" data-pmkind="primary" aria-pressed="${t.kind==="primary"}">Primary (solid)</button><button type="button" data-pmkind="secondary" aria-pressed="${t.kind==="secondary"}">Secondary (dashed)</button></div>`:""}
+   ${E.copy?`<button type="button" class="btn ghost sm" data-pmk="ccancel">Cancel copy</button>`:""}
+   ${gaps.length?`<p class="small pmneed">${esc(gaps[0])}${gaps.length>1?` · ${gaps.length-1} more`:""}</p>`:(f.routes||[]).length?`<p class="small pmok">✓ Every area has a primary and a secondary route.</p>`:""}
+   <ul class="pmroutes">${(f.routes||[]).map(r=>`<li class="${E.sel&&E.sel.id===r.id?"on":""}"><button type="button" class="pmrsel" data-pmrsel="${r.id}"><i class="${r.kind}"></i>${esc(r.area)} · ${r.kind==="primary"?"Primary":"Secondary"}</button><span><button type="button" class="link" data-pmk="copy:${r.id}">Copy</button> <button type="button" class="link" data-pmk="flip:${r.id}">${r.kind==="primary"?"Make secondary":"Make primary"}</button> <button type="button" class="link" data-pmk="rdel:${r.id}">Remove</button></span></li>`).join("")}</ul>
+   <p class="small muted">“Copy” reuses a route for a room on the same hallway: tap that room and the copy follows the same way out.</p>`}
+ if(E.tool==="areas"){const cool=v("cooled");return `<div class="pmseg" role="group" aria-label="Area">${Object.entries(PM.AREA).map(([k,[l,c]])=>`<button type="button" data-pmlayer="${k}" aria-pressed="${E.layer===k}"><i style="background:${c}"></i>${esc(l)}</button>`).join("")}</div>
+   <div class="pmseg" role="group" aria-label="How to mark"><button type="button" data-pmshape="brush" aria-pressed="${E.shape==="brush"}">Brush</button><button type="button" data-pmshape="rect" aria-pressed="${E.shape==="rect"}">Rectangle</button><button type="button" data-pmshape="erase" aria-pressed="${E.shape==="erase"}">Erase</button></div>
+   ${E.shape==="brush"?`<div class="pmseg" role="group" aria-label="Brush size">${[[1,"Small"],[2,"Medium"],[4,"Large"]].map(([v,l])=>`<button type="button" data-pmbrush="${v}" aria-pressed="${E.brush===v}">${l}</button>`).join("")}</div>`:""}
+   <p class="pmhow">${E.shape==="erase"?"Tap a painted area to remove it.":E.shape==="rect"?"Drag a rectangle over the area.":"Paint over the area with your finger or mouse."}</p>
+   ${E.layer==="cool"?`<p class="small pmrec">Cooled area on record: <b>${cool?esc(/^\d[\d,.]*$/.test(cool)?Number(String(cool).replace(/,/g,"")).toLocaleString()+" sq ft":cool):"not entered yet"}</b>${cool?"":` · <button type="button" class="link" data-gofield="cooled">Add it</button>`}</p>`:""}`}
+ if(E.tool==="equip")return `<div class="pmeq" role="group" aria-label="Equipment">${PM.EQ.map(k=>`<button type="button" data-pmeq="${k}" aria-pressed="${E.equip===k}"><i style="background:${UPK[k][0]}">${esc(UPK[k][1])}</i>${esc(UPK[k][2])}</button>`).join("")}</div>
+   <p class="pmhow">Tap the plan to place a ${esc(UPK[E.equip][2].toLowerCase())}. Drag pins to move them. Pins never cover an EXIT tag, a room name or another pin.</p>
+   <div class="row2"><button type="button" class="btn ghost sm" data-pmk="suggest">Suggest locations</button>${(f.pins||[]).some(p=>p.sug)?`<button type="button" class="btn ghost sm" data-pmk="sugok">Accept suggestions</button><button type="button" class="btn ghost sm" data-pmk="sugno">Dismiss suggestions</button>`:""}</div>
+   ${E.sel&&E.sel.k==="pin"?`<button type="button" class="btn ghost sm" data-pmk="del">Remove this pin</button>`:""}`;
+ return ""};
+PM.markRender=el=>{const s=PM.S(),E=PM.E;
+ if(s.mode==="maps"){el.innerHTML=pmHead("Building & maps","Mark up the maps",`You uploaded your own four maps, so there's nothing to mark here. ${PM.mapsDone()?"The maps requirement is met.":"Tag all four on the previous screen."}`);return}
+ const f=PMF();if(!f){el.innerHTML=pmHead("Building & maps","Mark up the maps","Upload your floor plan first. You mark it here once and we make all four maps.")+`<p><button type="button" class="btn ghost" data-nav="floor">Go to Your floor plan</button></p>`;return}
+ const C=PM.check(),v=PM.vb(f),prev=E.tab!=="mark";
+ const note=s.note?`<div class="pmnote" role="note"><b>We simplified the map tool.</b> Please trace your routes again; it takes about a minute. Your plan, exits, areas and equipment carried over. <button type="button" class="link" data-pmk="note">Got it</button></div>`:"";
+ const floorTabs=s.floors.length>1?`<div class="pmseg pmfloors" role="tablist" aria-label="Floors">${s.floors.map((x,i)=>`<button type="button" role="tab" data-pmfloor="${i}" aria-selected="${i===E.fi}">${esc(x.name)}</button>`).join("")}</div>`:"";
+ const tabs=`<div class="pmtabs" role="tablist" aria-label="Map preview"><button type="button" role="tab" data-pmtab="mark" aria-selected="${E.tab==="mark"}">Mark up</button>${PM.MAPS.map(([k,l])=>`<button type="button" role="tab" data-pmtab="${k}" aria-selected="${E.tab===k}">${esc(l)}</button>`).join("")}</div>`;
+ const canvas=prev?`<div class="pmprev">${PM.sheet(f,E.tab)}</div><div class="row2 pmnorth"><span class="small">North arrow</span><button type="button" class="btn ghost sm" data-pmk="nl">↺ Turn left</button><button type="button" class="btn ghost sm" data-pmk="nr">Turn right ↻</button><span class="small muted">${f.north||0}°</span></div>`
+  :`<div class="pmcanvas${E.tool==="move"?" pan":""}" id="pmBox"><svg id="pmSvg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${v.x} ${v.y} ${v.w} ${v.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Your floor plan with markings">${PM.imgSVG(f,{id:"pmImg",hide:E.hide})}<g id="pmL">${PM.marks(f,"mark")}${PM.overlay(f)}</g></svg>
+   <div class="pmzoom"><button type="button" data-pmz="in" aria-label="Zoom in">+</button><button type="button" data-pmz="out" aria-label="Zoom out">−</button><button type="button" data-pmz="fit" aria-label="Fit the plan">Fit</button></div></div>`;
+ el.innerHTML=pmHead("Building & maps","Mark up the maps","Mark your plan once. Every marking feeds all four maps.")+note+floorTabs+tabs+`<div class="pmgrid"><div class="pmmain">${E.busy?`<p class="pmbusy" role="status"><span class="spin" aria-hidden="true"></span>${esc(E.busy)}</p>`:""}
+  ${prev?"":`<div class="pmbar">${PM.barHTML()}</div>`}
+  ${canvas}<p class="pmmsg" role="status" id="pmMsg"${E.msg?"":" hidden"}>${esc(E.msg)}</p></div>
+  <aside class="pmside">${PM.sideHTML(f,prev)}</aside></div>`;PM.E._key=`${E.fi}|${E.tab}`};
+PM.barHTML=()=>{const E=PM.E;return `<div class="pmseg pmtoolseg" role="group" aria-label="Tool">${PM.TOOLS.map(([k,l])=>`<button type="button" data-pmtool="${k}" aria-pressed="${E.tool===k}">${l}</button>`).join("")}<button type="button" data-pmtool="move" aria-pressed="${E.tool==="move"}" title="Drag to move around the plan">Move</button></div>
+   <div class="pmseg"><button type="button" data-pmk="undo" ${E.hist.length?"":"disabled"} aria-label="Undo">↶ Undo</button><button type="button" data-pmk="redo" ${E.redo.length?"":"disabled"} aria-label="Redo">↷ Redo</button><button type="button" data-pmk="hide" aria-pressed="${E.hide}">${E.hide?"Show plan details":"Hide plan details"}</button></div>`};
+PM.sideHTML=(f,prev)=>{const C=PM.check();return `${prev?`<p class="small muted">This is how the ${esc(PM.TITLE[PM.E.tab])} prints. Switch back to Mark up to change it.</p>`:PM.toolPanel(f)}
+   <div class="pmcheck" aria-label="Checklist"><h3>Checklist</h3><ul>${C.map(c=>`<li class="${c.ok?"ok":"need"}" data-ck="${c.k}"><span aria-hidden="true">${c.ok?"✓":"○"}</span><div><b>${esc(c.t)}</b><small>${esc(c.why)}</small></div></li>`).join("")}</ul></div>
+   <div class="pmexp"><h3>Your maps</h3><p class="small muted">${PM.markDone()?"Ready to download.":"You can download them any time; anything not marked yet is left off."}</p><div class="row2"><button type="button" class="btn ghost sm" data-pmk="pdfall">Download all four (one PDF)</button><button type="button" class="btn ghost sm" data-pmk="pdfeach">Four separate PDFs</button></div><p class="small status" id="pmExpS" role="status"></p></div>`};
+/* a tap only redraws the markings and the side panel; the plan picture stays put */
+PM.markPaint=()=>{const el=PM.el.mark,E=PM.E,f=PMF();if(!el||!f||PM.S().mode==="maps"||E._key!==`${E.fi}|${E.tab}`||E.tab!=="mark"||!el.querySelector("#pmSvg")||!!E.busy!==!!el.querySelector(".pmbusy")||!!PM.S().note!==!!el.querySelector(".pmnote"))return PM.markRender(el);
+ const bar=el.querySelector(".pmbar");if(bar)bar.innerHTML=PM.barHTML();const side=el.querySelector(".pmside"),ae=document.activeElement,keep=ae&&side&&side.contains(ae)&&ae.matches("input")?ae.dataset:null;if(side)side.innerHTML=PM.sideHTML(f,false);
+ if(keep&&keep.pmtarea!==undefined){const i=side.querySelector("[data-pmtarea]");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+ const m=el.querySelector("#pmMsg");if(m){m.textContent=E.msg;m.hidden=!E.msg}el.querySelector(".pmcanvas").classList.toggle("pan",E.tool==="move");PM.redraw()};
+/* what's being drawn right now: the trace in progress, a rectangle or stroke being dragged */
+PM.overlay=f=>{const E=PM.E,u=PM.u(f);let g="";if(E.trace&&E.trace.pts.length){const P=E.trace.pts;g+=`<polyline points="${pmP(P)}" fill="none" stroke="#dc2626" stroke-width="${u*.6}" stroke-dasharray="${E.trace.kind==="secondary"?`${u*1.4} ${u}`:"none"}" stroke-linecap="round"/>`+P.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${u*(i?0.7:1)}" fill="${i?"#fff":"#dc2626"}" stroke="#dc2626" stroke-width="${u*.3}"/>`).join("")}
+ if(E.drag&&E.drag.k==="rect"){const r=E.drag.r;g+=`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${PM.AREA[E.layer][1]}" fill-opacity=".3" stroke="${PM.AREA[E.layer][1]}" stroke-width="${u*.3}"/>`}
+ if(E.sel){const o=E.sel.k==="exit"?(f.exits||[]).find(q=>q.id===E.sel.id):E.sel.k==="pin"?(f.pins||[]).find(q=>q.id===E.sel.id):null;if(o)g+=`<circle cx="${o.x}" cy="${o.y}" r="${u*3.6}" fill="none" stroke="#0969da" stroke-width="${u*.35}" stroke-dasharray="${u} ${u*.6}"/>`}
+ return `<g class="pmov">${g}</g>`};
+PM.redraw=()=>{const f=PMF(),sv=PM.el.mark&&PM.el.mark.querySelector("#pmSvg");if(!f||!sv)return;const v=PM.vb(f);sv.setAttribute("viewBox",`${v.x} ${v.y} ${v.w} ${v.h}`);const im=sv.querySelector("#pmImg");if(im)im.setAttribute("opacity",PM.E.hide?.1:1);const L=sv.querySelector("#pmL");if(L)L.innerHTML=PM.marks(f,"mark")+PM.overlay(f)};
+PM.pt=(e,sv)=>{const m=sv.getScreenCTM();if(!m)return [0,0];const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return [p.x,p.y]};
+PM.zoom=(f,k,c)=>{const v=PM.vb(f),w=Math.max(f.iw/10,Math.min(f.iw*1.5,v.w/k)),h=w*v.h/v.w;c=c||[v.x+v.w/2,v.y+v.h/2];PM.E.view={x:c[0]-(c[0]-v.x)*w/v.w,y:c[1]-(c[1]-v.y)*h/v.h,w,h};PM.redraw()};
+PM.bindMark=el=>{
+ el.addEventListener("click",async e=>{const t=e.target.closest("[data-pmtool],[data-pmk],[data-pmtab],[data-pmfloor],[data-pmlayer],[data-pmshape],[data-pmbrush],[data-pmeq],[data-pmz],[data-pmkind],[data-pmrsel]");if(!t)return;const f=PMF(),E=PM.E,D2=t.dataset;
+  if(D2.pmtool){E.tool=D2.pmtool;E.trace=null;E.copy=null;E.sel=null;E.msg="";return PM.paint()}
+  if(D2.pmtab){E.tab=D2.pmtab;E.trace=null;return PM.paint()}
+  if(D2.pmfloor){E.fi=+D2.pmfloor;E.view=null;E.trace=null;E.sel=null;return PM.paint()}
+  if(D2.pmlayer){E.layer=D2.pmlayer;return PM.paint()}if(D2.pmshape){E.shape=D2.pmshape;return PM.paint()}if(D2.pmbrush){E.brush=+D2.pmbrush;return PM.paint()}
+  if(D2.pmeq){E.equip=D2.pmeq;E.sel=null;return PM.paint()}
+  if(D2.pmkind&&E.trace){E.trace.kind=D2.pmkind;return PM.paint()}
+  if(D2.pmrsel){E.sel={k:"route",id:D2.pmrsel};return PM.paint()}
+  if(D2.pmz&&f){if(D2.pmz==="fit"){E.view=null;return PM.redraw()}return PM.zoom(f,D2.pmz==="in"?1.4:1/1.4)}
+  const [a,b]=(D2.pmk||"").split(":");if(!f&&a!=="note")return;
+  if(a==="note"){delete PM.S().note;return PM.after()}
+  if(a==="undo")return PM.undo();if(a==="redo")return PM.redoIt();if(a==="hide"){E.hide=!E.hide;return PM.paint()}
+  if(a==="exok"){PM.snap(f);f.exits.push(...(f.sugEx||[]).map(q=>({id:pid(),x:q.x,y:q.y})));f.sugEx=[];return PM.after()}if(a==="exno"){f.sugEx=[];return PM.after()}
+  if(a==="del"&&E.sel){PM.snap(f);if(E.sel.k==="exit")f.exits=f.exits.filter(q=>q.id!==E.sel.id);if(E.sel.k==="pin")f.pins=f.pins.filter(q=>q.id!==E.sel.id);E.sel=null;return PM.after()}
+  if(a==="tundo"&&E.trace){E.trace.pts.pop();if(!E.trace.pts.length)E.trace=null;return PM.paint()}if(a==="tcancel"){E.trace=null;return PM.paint()}if(a==="ccancel"){E.copy=null;return PM.paint()}
+  if(a==="copy"){E.copy=b;E.trace=null;E.msg="";return PM.paint()}
+  if(a==="flip"){const r=f.routes.find(q=>q.id===b);if(r){PM.snap(f);r.kind=r.kind==="primary"?"secondary":"primary"}return PM.after()}
+  if(a==="rdel"){PM.snap(f);f.routes=f.routes.filter(q=>q.id!==b);return PM.after()}
+  if(a==="suggest"){PM.suggest(f);return PM.after()}if(a==="sugok"){PM.snap(f);f.pins.forEach(p=>delete p.sug);E.msg="Suggestions accepted. Drag any that are off.";return PM.after()}if(a==="sugno"){PM.snap(f);f.pins=f.pins.filter(p=>!p.sug);E.msg="";return PM.after()}
+  if(a==="nl"||a==="nr"){f.north=(((f.north||0)+(a==="nr"?15:-15))%360+360)%360;return PM.after()}
+  if(a==="pdfall"||a==="pdfeach"){const st=el.querySelector("#pmExpS");t.disabled=true;if(st)st.textContent="Making your maps…";try{if(a==="pdfall"){await PM.exportAll();if(st)st.textContent="Saved one PDF with all four maps."}else{const n=await PM.exportEach();if(st)st.textContent=`Saved ${n} PDF${n===1?"":"s"}, named for the county portal.`}}catch(err){if(st)st.textContent=(err&&err.message)||"The maps couldn't be saved here."}t.disabled=false;return}});
+ el.addEventListener("input",e=>{if(e.target.dataset.pmtarea!==undefined&&PM.E.trace){PM.E.trace.area=e.target.value.slice(0,40)}});
+ el.addEventListener("wheel",e=>{const sv=e.target.closest("#pmSvg");if(!sv||!(e.ctrlKey||e.metaKey||PM.E.tool==="move"))return;e.preventDefault();const f=PMF();PM.zoom(f,e.deltaY<0?1.15:1/1.15,PM.pt(e,sv))},{passive:false});
+ el.addEventListener("pointerdown",e=>{const sv=e.target.closest("#pmSvg");if(!sv||e.button>0)return;const f=PMF();if(!f)return;e.preventDefault();const E=PM.E,u=PM.u(f),p=PM.pt(e,sv),hitTag=e.target.closest("[data-exit],[data-pin],[data-sugex],[data-area]");
+  if(E.tool==="move"){E.drag={k:"pan",s:[e.clientX,e.clientY],v:{...PM.vb(f)},r:sv.getBoundingClientRect()};return}
+  if(E.tool==="exits"){const sx=e.target.closest("[data-sugex]");if(sx){PM.snap(f);const q=f.sugEx.find(o=>o.id===sx.dataset.sugex);f.sugEx=f.sugEx.filter(o=>o!==q);if(q)f.exits.push({id:pid(),x:q.x,y:q.y});return PM.after()}
+   const ex=e.target.closest("[data-exit]");if(ex){E.sel={k:"exit",id:ex.dataset.exit};E.drag={k:"exit",o:f.exits.find(q=>q.id===ex.dataset.exit),moved:false,snap:JSON.stringify((({img,...r})=>r)(f))};PM.paint();return}
+   PM.snap(f);f.exits.push({id:pid(),x:p[0],y:p[1]});E.sel=null;E.msg="";return PM.after()}
+  if(E.tool==="routes"){const ex=e.target.closest("[data-exit]"),exo=ex?f.exits.find(q=>q.id===ex.dataset.exit):PM.nearExit(f,p,u*3.5);
+   if(E.copy){const r0=f.routes.find(q=>q.id===E.copy);if(!r0){E.copy=null;return PM.paint()}const rm=PM.nearRoom(f,p,u*14),area=(rm&&rm.name)||`Area ${f.routes.length+1}`;PM.snap(f);const kind=f.routes.some(q=>q.area===area&&q.kind===r0.kind)?(r0.kind==="primary"?"secondary":"primary"):r0.kind;f.routes.push({id:pid(),area,kind,pts:[p,...r0.pts.slice(1)],exit:r0.exit});E.copy=null;E.msg=`Copied for ${area}.`;return PM.after()}
+   if(!E.trace){const rm=PM.nearRoom(f,p,u*14),area=(rm&&rm.name)||PM.nextArea(f)||"";E.trace={pts:[p],area,kind:PM.kindFor(f,area)};E.msg="";return PM.paint()}
+   if(exo&&E.trace.pts.length>=1){PM.finishRoute(f,exo);return PM.after()}E.trace.pts.push(p);return PM.paint()}
+  if(E.tool==="areas"){if(E.shape==="erase"){const ar=e.target.closest("[data-area]");if(ar){const [k,i]=ar.dataset.area.split(":");PM.snap(f);f.areas[k].splice(+i,1);return PM.after()}return}
+   PM.snap(f);if(E.shape==="rect"){E.drag={k:"rect",s:p,r:{x:p[0],y:p[1],w:0,h:0}};return}const o={t:"b",r:u*E.brush,pts:[p]};f.areas[E.layer].push(o);E.drag={k:"brush",o};PM.redraw();return}
+  if(E.tool==="equip"){const pn=e.target.closest("[data-pin]");if(pn){const o=f.pins.find(q=>q.id===pn.dataset.pin);E.sel={k:"pin",id:o.id};E.drag={k:"pin",o,moved:false,snap:JSON.stringify((({img,...r})=>r)(f))};if(o.sug){delete o.sug}PM.paint();return}
+   PM.snap(f);const o={id:pid(),t:E.equip,x:0,y:0},q=PM.clear(f,p,o);o.x=q[0];o.y=q[1];f.pins.push(o);E.sel={k:"pin",id:o.id};return PM.after()}});
+ window.addEventListener("pointermove",e=>{const E=PM.E,g=E.drag;if(!g)return;const sv=PM.el.mark&&PM.el.mark.querySelector("#pmSvg");if(!sv)return;const f=PMF();
+  if(g.k==="pan"){const k=g.v.w/g.r.width;E.view={...g.v,x:g.v.x-(e.clientX-g.s[0])*k,y:g.v.y-(e.clientY-g.s[1])*k};return PM.redraw()}
+  const p=PM.pt(e,sv);if(g.k==="rect"){g.r={x:Math.min(g.s[0],p[0]),y:Math.min(g.s[1],p[1]),w:Math.abs(p[0]-g.s[0]),h:Math.abs(p[1]-g.s[1])};return PM.redraw()}
+  if(g.k==="brush"){const L=g.o.pts[g.o.pts.length-1];if(Math.hypot(L[0]-p[0],L[1]-p[1])>PM.u(f)*.6){g.o.pts.push(p);PM.redraw()}return}
+  if(g.k==="exit"||g.k==="pin"){g.o.x=p[0];g.o.y=p[1];g.moved=true;PM.redraw()}});
+ window.addEventListener("pointerup",()=>{const E=PM.E,g=E.drag;if(!g)return;E.drag=null;const f=PMF();if(!f)return;
+  if(g.k==="pan")return;if(g.k==="rect"){if(g.r.w>PM.u(f)&&g.r.h>PM.u(f))f.areas[E.layer].push({t:"r",...g.r});else E.hist.pop();return PM.after()}
+  if(g.k==="brush"){if(g.o.pts.length===1)g.o.pts.push([g.o.pts[0][0]+.1,g.o.pts[0][1]]);return PM.after()}
+  if((g.k==="exit"||g.k==="pin")&&g.moved){E.hist.push(g.snap);if(g.k==="pin"){const q=PM.clear(f,[g.o.x,g.o.y],g.o);g.o.x=q[0];g.o.y=q[1]}return PM.after()}if(g.k==="pin")return PM.after()});
+ document.addEventListener("keydown",e=>{if(!PM.el.mark||PM.el.mark.closest("[hidden]")||/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||""))return;const mod=e.metaKey||e.ctrlKey;
+  if(mod&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?PM.redoIt():PM.undo()}else if((e.key==="Delete"||e.key==="Backspace")&&PM.E.sel){e.preventDefault();const b=PM.el.mark.querySelector('[data-pmk="del"]');b&&b.click()}else if(e.key==="Escape"){PM.E.trace=null;PM.E.copy=null;PM.paint()}})};
+/* ---------- 3c: Location map, as a normal guided screen ---------- */
+PM.locView=async el=>{PM.el.loc=el;const s=ST("locmap"),st=()=>{const k=new Set((s.pins||[]).map(q=>q.k)),need=G.locmap.need,have=need.filter(x=>k.has(x)).length;return `${have===need.length?"✓ Everything the county asks for is marked":`${have} of ${need.length} marked`}`};
+ el.innerHTML=pmHead("Building & maps","Location map","Building, main entrance and access road are placed for you from public records. Check them, drag any that are off, and add parking.")+`<p class="pmlocst" role="status" id="pmLocSt">${esc(st())}</p><div class="pmloc" id="pmLocBox"></div>`;
+ const box=el.querySelector("#pmLocBox");await G.locmap.mount(box,s);const upd=()=>{const x=el.querySelector("#pmLocSt");if(x)x.textContent=st();try{A.refresh&&A.refresh()}catch(e){}};
+ const leg=box.querySelector("#mapLeg");if(leg)new MutationObserver(upd).observe(leg,{childList:true,subtree:true});box.addEventListener("pointerup",()=>setTimeout(upd,200))};
+
+/* the floor plan maps document now comes from the upload & mark-up tool */
+G.floor.why="Four titled maps: fire evacuation, protected (cooled) space, additional residents and family sheltering, made from your own floor plan.";
+G.floor.ready=()=>PM.ready();
+G.floor.needWhat="Upload your floor plan and mark it (exits, routes, areas, meeting point), or upload your own four maps.";
+G.floor.mount=async(box)=>{box.innerHTML=`<div class="card"><p>${PM.mapsMode()?"Your own four maps are used as they are.":"Mark your plan in step 3 (Mark up the maps). The preview here updates from it."}</p><button type="button" class="btn ghost sm" data-nav="${PM.planDone()&&!PM.mapsMode()?"markup":"floor"}">Open step 3</button></div>`};
+G.floor.render=()=>{const s=PM.S();if(PM.mapsMode())return PM.MAPS.map(([k])=>{const M=s.maps[k];return M?`<div class="pg">${head("Appendix E",PM.TITLE[k])}<img src="${M.img}" alt="${esc(PM.TITLE[k])}" style="width:100%;display:block">${foot("Appendix E",PM.TITLE[k])}</div>`:""}).join("");
+ const F=s.floors.filter(f=>f.img);if(!F.length)return `<div class="pg">${head("Appendix E","Floor plan maps")}<p>No floor plan yet. Upload yours in step 3 (Your floor plan).</p>${foot("Appendix E","Floor plan maps")}</div>`;
+ return PM.MAPS.flatMap(([m])=>F.map(f=>`<div class="pg pmpg">${PM.sheet(f,m)}</div>`)).join("")};
+setTimeout(()=>{PM.migrate().then(ok=>{if(ok)try{A.refresh()}catch(e){}}).catch(()=>{})},400);
+window.ATT={pm:{floorView:el=>PM.floorView(el),markView:el=>PM.markView(el),locView:el=>PM.locView(el),planDone:()=>PM.planDone(),markDone:()=>PM.markDone(),mapsMode:()=>PM.mapsMode(),locDone:()=>PM.locDone()},PM,prep:(id,fn)=>{fn(ST(id));A.save()},open:id=>WS.open(id),setRows:(id,rows)=>{const s=ST(id),x=G[id];const L=s.list||(x&&x.rowsDef?x.rowsDef():[]);for(const r of rows){const ex=L.find(q=>q.owner&&r.owner&&A.samePerson(q.owner,r.owner));if(ex){for(const [k,v2] of Object.entries(r))if(has(v2)&&!has(ex[k]))ex[k]=v2}else L.push(r)}s.list=L;A.save()},gaps:()=>Object.fromEntries(allIds().map(id=>[id,[G[id].ruleOK(),G[id].gaps()]])),list,WS,stats,items,pdf:id=>id==="floor"?PM.exportAll().then(ok=>ok?"saved":"print"):pdf(id),isMap,floorReady:()=>G.floor.ready(),floorView,autoRoutes,bundle,FILES,title:id=>G[id]&&G[id].title,app:id=>G[id]&&G[id].app};setTimeout(()=>autoRoutes(),1500);list();
 A.go((location.hash||"").slice(1)||"home",true);
 }
 
@@ -6015,7 +6517,10 @@ function paint(){const el=$("#acBody");if(!el)return;const v=S.view,dis=S.busy?"
  if(v==="conflict"){const m=S.cmeta||{};h=`<h2 id="acH">This project changed on another computer</h2><p class="acl">“${esc(m.name||"Your project")}” was saved ${ago(m.updated)} somewhere else, and this browser has changes too. Which version do you want to keep?</p>${msg}
   <div class="acchoices"><button type="button" class="btn" data-ac="open" data-id="${esc(m.id||"")}" data-discard="1" ${dis}>Use the newer saved version</button><button type="button" class="btn ghost" data-ac="force" ${dis}>Keep this browser's version</button></div><p class="acs">The version you don't keep is replaced.</p>`}
  el.innerHTML=h}
-document.addEventListener("click",async e=>{if(e.target.id==="acctOv"){close();return}const b=e.target.closest("#acctBtn,[data-ac]");if(!b)return;
+/* the menu redraws when the project list arrives or a save finishes; a click that lands during a redraw is delivered to
+   the backdrop. Close on the backdrop only when the press also started there. */
+document.addEventListener("pointerdown",e=>{S.bd=e.target&&e.target.id==="acctOv"},true);
+document.addEventListener("click",async e=>{if(e.target.id==="acctOv"){if(S.bd)close();S.bd=false;return}const b=e.target.closest("#acctBtn,[data-ac]");if(!b)return;
  if(b.id==="acctBtn"){open();return}const a=b.dataset.ac,id=b.dataset.id;
  if(a==="close"||a==="later"){if(a==="later"){S.offerDone=true;put("sd-later","1");setStatus("unsaved")}return close()}
  if(a==="start"||a==="resend"){if(a==="start"){S.email=($("#acEmail").value||"").trim();S.opt=$("#acOpt").checked}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.email)){S.msg="Enter a valid email address.";return paint()}return start()}

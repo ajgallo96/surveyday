@@ -4,7 +4,6 @@ Suites:
   modes      all uploads / manual only / mixed, through the admin "Load test facility" data
   progress   100% only when everything is complete; header, stepper, Overview and panel agree on every screen
   lookup     the address lookup updates Overview without navigating (geocoder mocked)
-  exits      an exit on an inside wall fails the plan check; every route ends at an outside exit
   docs       uploaded document beats a looked-up value; a typed value is kept and flagged
   once       no data field has two inputs anywhere in the guided path
   readonly   Documents has no inputs
@@ -59,9 +58,9 @@ def guided_screens(pg):
     pg.evaluate("guideGo(0)")
     pg.wait_for_timeout(300)
     out = []
-    for _ in range(12):
+    for _ in range(16):
         out.append(pg.evaluate("location.hash"))
-        nx = pg.query_selector('#gbar [data-gmove="1"]')
+        nx = pg.query_selector('#gbar .gright .btn[data-gmove="1"]:not([disabled])')
         if not nx:
             break
         yield pg
@@ -79,7 +78,7 @@ with sync_playwright() as p:
         print(f"\n== mode: {mode}")
         pg = page(b)
         load(pg, mode)
-        st = pg.evaluate("JSON.stringify({p:planProgress().pct,f:SDFLOOR.status(),docs:docCount(),dates:dateStats()})")
+        st = pg.evaluate("JSON.stringify({p:planProgress().pct,f:{ready:ATT.pm.markDone(),issues:ATT.PM.check().filter(c=>!c.ok).map(c=>c.t)},docs:docCount(),dates:dateStats()})")
         s = json.loads(st)
         check("modes", s["p"] == 100, f"{mode}: plan progress 100%", st + " " + json.dumps(pg.evaluate("planProgress()"))[:400] + json.dumps([c["t"] for c in pg.evaluate("APP.checks()") if not c["ok"] and not c.get("na")])[:400])
         check("modes", s["f"]["ready"] and not s["f"]["issues"], f"{mode}: floor plan check passes", st)
@@ -94,9 +93,9 @@ with sync_playwright() as p:
         ov = pg.inner_text("#v-home")
         check("progress", not bad and "Plan progress 100%" in ov, f"{mode}: header, stepper and Overview agree on every screen", json.dumps(bad)[:300])
         if mode == "manual":
-            pg.evaluate("window.__fl=JSON.stringify(APP.d.att.floor);APP.d.att.floor={};APP.refresh()")
+            pg.evaluate("window.__fl=JSON.stringify(APP.d.att.pm);APP.d.att.pm={v:1,mode:\"plan\",floors:[],maps:{}};APP.refresh()")
             p1 = prog(pg)
-            pg.evaluate("APP.d.att.floor=JSON.parse(window.__fl);APP.d.licExp='';APP.refresh()")
+            pg.evaluate("APP.d.att.pm=JSON.parse(window.__fl);APP.d.licExp='';APP.refresh()")
             p2 = prog(pg)
             check("progress", p1 < 100 and p2 < 100, f"progress stays under 100% without a floor plan ({p1}%) or with a date missing ({p2}%)")
         check("modes", not pg._errs, f"{mode}: no page errors", "; ".join(pg._errs[:2]))
@@ -125,12 +124,7 @@ with sync_playwright() as p:
     print("\n== plan, documents, dates")
     pg = page(b)
     load(pg, "manual")
-    s = json.loads(pg.evaluate("JSON.stringify(SDFLOOR.status())"))
-    check("exits", s["routes"] > 0 and s["endsOK"], f"every route ends at an outside exit ({s['routes']} routes)")
-    pg.evaluate("APP.d.att.floor.vec.doors.find(x=>x.id==='d5').ext=true;APP.save()")
-    s = json.loads(pg.evaluate("JSON.stringify(SDFLOOR.status())"))
-    check("exits", any("inside wall" in i for i in s["issues"]) and s["endsOK"], "an exit on an inside wall fails the plan check, and routes still end at real exits", json.dumps(s))
-    pg.evaluate("APP.d.att.floor.vec.doors.find(x=>x.id==='d5').ext=false;APP.save()")
+    # exits, routes and the plan check now live in tests/e2e/overhaul.py (upload & mark up)
     # uploaded document vs looked-up / typed values
     pg.evaluate("APP.d.fireAHJ='West Palm Beach';APP.d._auto=['fireAHJ'];APP.d._src={};APP.refresh()")
     pg.evaluate("""async()=>{const f=new File([window.SDTEST.pdf('Fire plan approval',['Approved by: City of West Palm Beach Fire Rescue','Approval date: '+new Date(APP.d.fireDate+'T12:00').toLocaleDateString('en-US')])],'Letter.pdf',{type:'application/pdf'});await window.ATT.FILES.put('x_fire',f);await window.SDTEST.read(f,'fire')}""")
@@ -223,30 +217,7 @@ with sync_playwright() as p:
     check("admin", listed and gone and EM not in pg.inner_text("#app"), "admin lists test enrollments and projects and removes them in bulk", pg.inner_text(".cl .note"))
     pg.context.close()
 
-    # ---- room-split suggestion after an import that came in as one big space
-    print("\n== floor")
-    pg = page(b)
-    load(pg, "manual")
-    pg.evaluate("""()=>{const V=APP.d.att.floor.vec;const xs=V.rooms.flatMap(r=>r.pts.map(p=>p[0])),ys=V.rooms.flatMap(r=>r.pts.map(p=>p[1]));const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);V.rooms=[{id:'big',name:'Building outline',living:true,pts:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]}];V.halls=[];APP.save()}""")
-    pg.evaluate("APP.go('floor')"); pg.wait_for_timeout(1000)
-    for t in pg.query_selector_all("[data-uptab],[data-fptab]"):
-        if "Mark" in t.inner_text(): t.click(); pg.wait_for_timeout(600); break
-    shown = pg.is_visible(".splitsug")
-    if shown: pg.click('[data-upact="split"]'); pg.wait_for_timeout(600)
-    names = pg.evaluate("APP.d.att.floor.vec.rooms.map(r=>r.name)")
-    check("floor", shown and names == ["Bedroom wing", "Common area", "Dining"] and not pg.is_visible(".splitsug"), "one-tap room split is offered after a one-space import", json.dumps(names))
-    pg.context.close()
-
-    # ---- the drawing panel on a brand-new project must lay out normally (guide styles once squashed it)
-    pg = page(b)
-    pg.click('[data-start="new"]'); pg.wait_for_timeout(300); pg.click('[data-intro="done"]'); pg.wait_for_timeout(300)
-    if pg.is_visible("#ackChk"): pg.check("#ackChk"); pg.click("#ackGo"); pg.wait_for_timeout(300)
-    pg.evaluate("APP.go('floor')"); pg.wait_for_timeout(800)
-    pg.locator("#v-floor button:has-text('Start drawing')").click(); pg.wait_for_timeout(800)
-    w = pg.evaluate("Math.round(document.querySelector('#v-floor .gside .gh').getBoundingClientRect().width)")
-    pg.click('#v-floor .gsteps [data-gstep="1"]'); pg.wait_for_timeout(400)
-    check("floor", w > 200 and pg.evaluate("location.hash") == "#floor", f"drawing panel lays out normally on a new project (heading {w}px wide) and its step buttons stay on the floor plan")
-    pg.context.close()
+    # the drawing editor (room split, drawing panel) was retired; see tests/e2e/overhaul.py
 
     # ---- migration
     print("\n== migration")

@@ -75,9 +75,9 @@ def run(mode, browser):
     pg.evaluate("document.querySelector('#acctOv')&&document.querySelector('#acctOv').remove()")
 
     # floor plan
-    fl = pg.evaluate("JSON.stringify(SDFLOOR.status())")
+    fl = pg.evaluate("JSON.stringify({ready:ATT.pm.markDone(),issues:ATT.PM.check().filter(c=>!c.ok).map(c=>c.t)})")
     f = json.loads(fl)
-    check(f["ready"] and not f["issues"] and not f["stuck"], "floor plan check passes", fl)
+    check(f["ready"] and not f["issues"], "floor plan maps checklist complete", fl)
 
     # review checks and documents
     open_ = [c["t"] for c in pg.evaluate("APP.checks()") if not c["ok"] and not c["na"] and c["lvl"] != "tip"]
