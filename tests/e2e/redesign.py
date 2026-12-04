@@ -1,0 +1,301 @@
+"""Homepage redesign, free snapshot, pricing and the paywall (run with tests/e2e/devserver.mjs up, GATE=1):
+     GATE=1 node tests/e2e/devserver.mjs &  python3 tests/e2e/redesign.py
+
+Suites:
+  home       the new homepage: snapshot address bar, pricing, founder, footer; none of the retired promises
+  snapshot   address -> zones, nearest help, county reviewer, documents, send-back reasons, the price up front
+  funnel     new visitor: snapshot -> Build this plan -> sign in -> license -> test checkout -> account -> builder
+  paywall    the builder, AI, sync and reminders need a paid facility; one license = one plan; exports are stamped
+  multi      the third facility makes every facility 20% off; founding spots count down; cancel keeps the year
+  mobile     the homepage, snapshot and checkout fit a phone with no sideways scrolling
+"""
+import json, os, re, sys, time, urllib.request
+from playwright.sync_api import sync_playwright
+
+U = os.environ.get("E2E_URL", "http://localhost:8787")
+CHROME = os.environ.get("CHROME", "/usr/bin/google-chrome")
+J = lambda p: json.loads(urllib.request.urlopen(U + p).read())
+RES = {}
+T = int(time.time())
+ADDR = "100 Test Palm Way, Lake Worth, FL 33460"
+
+
+def check(suite, ok, what, detail=""):
+    RES.setdefault(suite, [0, 0])[0 if ok else 1] += 1
+    print(("  PASS " if ok else "  FAIL ") + f"[{suite}] {what}" + (f"  [{str(detail)[:500]}]" if detail and not ok else ""))
+
+
+def net(route):
+    """public map services, answered with fixed data so the snapshot is the same every run"""
+    u = route.request.url
+    js = lambda o: route.fulfill(status=200, body=json.dumps(o), content_type="application/json")
+    if u.startswith(U):
+        return route.continue_()
+    if "/api/ai" in u:
+        return route.continue_()
+    if "findAddressCandidates" in u and "category=" in u:
+        if "Fire" in u:
+            return js({"candidates": [{"attributes": {"PlaceName": "Test County Fire Rescue Station 31", "Place_addr": "4115 S Test Trl, Lake Worth, Florida, 33463"}, "location": {"x": -80.112, "y": 26.611}}]})
+        return js({"candidates": [{"attributes": {"PlaceName": "Lake Worth Police", "Place_addr": "120 N Test St, Lake Worth, Florida, 33460", "Phone": "(561) 555-0100"}, "location": {"x": -80.0605, "y": 26.6162}}]})
+    if "findAddressCandidates" in u:
+        if "Nowhere" in u:
+            return js({"candidates": []})
+        return js({"candidates": [{"score": 100, "location": {"x": -80.0684, "y": 26.6168}, "attributes": {"Match_addr": ADDR, "StAddr": "100 Test Palm Way", "City": "Lake Worth", "Subregion": "Palm Beach County", "Region": "Florida", "Postal": "33460"}}]})
+    if "suggest" in u:
+        return js({"suggestions": [{"text": "100 Test Palm Way, Lake Worth, FL, 33460, USA", "magicKey": "mk1", "isCollection": False}]})
+    if "Evacuation_Zones" in u:
+        return js({"features": [{"attributes": {"FCODE": "Zone B"}}]})
+    if "NFHL" in u:
+        return js({"features": [{"attributes": {"FLD_ZONE": "AE", "ZONE_SUBTY": "", "SFHA_TF": "T"}}]})
+    if "Rail_System" in u:
+        return js({"features": [{"attributes": {"RRCO": "FEC"}}]})
+    if "RCI_Layers" in u:
+        return js({"features": []})
+    if "Hospitals_hifld" in u:
+        return js({"features": [{"attributes": {"NAME": "TEST REGIONAL MEDICAL CENTER", "ADDRESS": "2201 TEST ST", "CITY": "LAKE WORTH", "TYPE": "GENERAL ACUTE CARE", "STATUS": "OPEN"}, "geometry": {"x": -80.0739, "y": 26.6370}}]})
+    if "tigerweb" in u:
+        return js({"features": [{"attributes": {"NAME": "Lake Worth city", "FUNCSTAT": "A"}}]})
+    if "osrm" in u:
+        return js({"distances": [[0, 2600, 3900, 1500]], "durations": [[0, 420, 540, 300]]})
+    if "openstreetmap.org" in u:
+        return route.fulfill(status=200, body="<html></html>", content_type="text/html")
+    return route.abort()
+
+
+def ctx(b, w=1300, h=900, mobile=False):
+    c = b.new_context(viewport={"width": w, "height": h}, is_mobile=mobile, has_touch=mobile)
+    c.route("**/*", net)
+    return c
+
+
+def pg_of(c):
+    p = c.new_page(); p._errs = []
+    p.on("pageerror", lambda e: p._errs.append(str(e)))
+    return p
+
+
+def code_for(email):
+    for m in reversed(J("/__mails")):
+        to = m.get("to"); to = to[0] if isinstance(to, list) else to
+        if to == email:
+            x = re.search(r"code: (\d{6})", m.get("text", ""))
+            if x: return x.group(1)
+    return ""
+
+
+def api(p, path, body=None):
+    return p.evaluate("""async([path,body])=>{const r=await fetch(path,{method:body?'POST':'GET',headers:body?{'content-type':'application/json','x-surveyday':'1'}:{},body:body?JSON.stringify(body):undefined});let j={};try{j=await r.json()}catch(e){}return {status:r.status,j,url:r.url,redirected:r.redirected}}""", [path, body])
+
+
+def signin_api(p, email):
+    p.goto(U + "/account/"); api(p, "/api/auth/", {"action": "start", "email": email})
+    r = api(p, "/api/auth/", {"action": "verify", "email": email, "code": code_for(email)})
+    return r["status"] == 200
+
+
+def buy(p, lic):
+    r = api(p, "/api/billing/", {"action": "checkout", "license": lic})
+    if r["status"] != 200: return r
+    tok = r["j"]["url"].split("test=")[1]
+    return api(p, "/api/billing/", {"action": "testpay", "token": tok})
+
+
+# ---------------------------------------------------------------- home
+def home(b):
+    c = ctx(b); p = pg_of(c); p.goto(U + "/"); p.wait_for_timeout(900)
+    txt = p.inner_text("body")
+    gone = [s for s in ["Free during early access", "No account needed", "Stays in your browser", "Join the waitlist"] if s.lower() in txt.lower()]
+    check("home", not gone, "none of the retired promises are on the page", gone)
+    check("home", p.inner_text("label[for=addr]").strip() == "Get your free facility snapshot", "the hero's address bar is labeled 'Get your free facility snapshot'")
+    check("home", not re.search(r"money.back|refund guarantee|guaranteed approval", txt, re.I), "no money-back or approval guarantee anywhere")
+    check("home", "Approval is decided by your county's reviewers" in txt and "helps you meet the published requirements" in txt, "copy says approval is decided by county reviewers; Surveyday helps meet published requirements")
+    check("home", "Independent company, not affiliated with AHCA or any county emergency management office." in txt, "footer carries the independence statement")
+    check("home", p.locator("#pricing a[href='/privacy/']").count() >= 1 and p.locator("#foot a[href='/privacy/']").count() >= 1, "privacy statement linked from pricing and the footer")
+    check("home", "$199" in txt and "$299" in txt and "20% off" in txt, "pricing shows founding $199, standard $299 and 20% off for 3+")
+    p.wait_for_function("()=>!document.getElementById('meter').hidden", timeout=5000)
+    check("home", re.search(r"\d+ of 100 founding spots left", p.inner_text("#meter")), "live founding spots counter", p.inner_text("#meter"))
+    check("home", p.locator("#voices").is_hidden(), "the quotes section stays hidden until quotes are added")
+    check("home", "Built from county-approved Palm Beach plans" in txt and p.locator("#proof .checks li").count() >= 8, "proof section lists what Surveyday checks")
+    founder = p.inner_text("#about")
+    check("home", "Palm Beach County" in founder and not re.search(r"\b(ALF|Manor|Villa|Home|House|Cottage)\b\s+(of|at)\b|https?://", founder) and p.locator("#about a").count() == 0, "founder section names no facility and links nowhere")
+    check("home", p.locator("img[src*='seal'],img[alt*='seal' i]").count() == 0 and p.locator("img").count() == 0, "no photos or seals on the page (illustrations are inline SVG)")
+    check("home", "mailto:andrewjgallo96@gmail.com" in p.content() and p.locator("#ask").count() == 1, "the existing contact method is kept (email and the FormSubmit form)")
+    # the demo loops through three scenes
+    seen = set()
+    for _ in range(12):
+        seen.add(p.evaluate("[...document.querySelectorAll('.scene')].findIndex(s=>s.classList.contains('on'))")); p.wait_for_timeout(1100)
+    check("home", seen >= {0, 1, 2}, "the hero mockup loops address -> snapshot -> documents", sorted(seen))
+    # address -> snapshot
+    p.fill("#addr", "100 Test Palm"); p.wait_for_selector("#acl li[data-i]", timeout=5000); p.click("#acl li[data-i]")
+    p.wait_for_url("**/snapshot/**", timeout=5000)
+    check("home", "/snapshot/?addr=" in p.url and "mk=mk1" in p.url, "picking an address opens the free snapshot", p.url)
+    check("home", not p._errs, "no script errors", p._errs)
+    c.close()
+
+
+# ---------------------------------------------------------------- snapshot
+def snapshot(b):
+    c = ctx(b); p = pg_of(c); p.goto(U + "/snapshot/?addr=" + urllib.request.quote(ADDR) + "&mk=mk1")
+    p.wait_for_function("()=>document.getElementById('status').hidden", timeout=15000)
+    t = lambda s: p.inner_text(s)
+    check("snapshot", "Zone B" in t("#t-zone") and "AE" in t("#t-flood") and "high risk" in t("#t-flood"), "evacuation and flood zones", t("#t-zone") + " | " + t("#t-flood"))
+    check("snapshot", "St. Lucie" in t("#t-nuke") and "miles away" in t("#t-nuke"), "nearest nuclear plant and its zone", t("#t-nuke"))
+    check("snapshot", "Florida East Coast Railway" in t("#t-trans"), "rail within a mile", t("#t-trans"))
+    h = t("#help")
+    check("snapshot", "Test Regional Medical Center" in h and "Fire Rescue Station 31" in h and "Lake Worth Police" in h and "min drive" in h, "nearest hospital, fire station and police with drive times", h[:300])
+    co = t("#county")
+    check("snapshot", "Palm Beach County Office of Emergency Management" in co and "CEMP Portal" in co and "$93.75" in co, "who reviews the plan, how to submit and the county fee", co[:300])
+    check("snapshot", "Fire plan approved" in co, "county-specific requirements", co[:400])
+    d = t("#docs")
+    check("snapshot", all(x in d for x in ["AHCA license", "Fire safety plan", "EECP", "Two receiving-facility agreements", "AlertPBC", "Staff vehicle agreements"]), "documents this plan will need, with the county's", d[:400])
+    bk = t("#back")
+    check("snapshot", "60 days" in bk and "Source: Palm Beach County CEMP Portal user guide" in bk, "common send-back reasons, each with its source", bk[:300])
+    p.wait_for_function("()=>document.querySelector('#buyGo')", timeout=8000)
+    buy_t = t("#buy")
+    check("snapshot", "Build this plan" in buy_t and "$199" in buy_t and re.search(r"\d+ of 100 founding spots left", buy_t) and "20% off" in buy_t, "the price is up front: founding price, spots left, multi-facility discount", buy_t[:400])
+    check("snapshot", "Seagrape Test Manor" in buy_t and "90001" in p.get_attribute("#buyGo", "href"), "the licensed facility at the address is recognized and carried to checkout", p.get_attribute("#buyGo", "href"))
+    check("snapshot", not re.search(r"money.back|guarantee", p.inner_text("body"), re.I), "no guarantee language")
+    # a bad address explains itself
+    p.goto(U + "/snapshot/?addr=1%20Nowhere%20Rd"); p.wait_for_timeout(1200)
+    check("snapshot", "couldn't find that address" in p.inner_text("main"), "an address that can't be found says what to do")
+    check("snapshot", not p._errs, "no script errors", p._errs)
+    c.close()
+
+
+# ---------------------------------------------------------------- funnel
+def funnel(b):
+    em = f"e2e-pay-funnel-{T}@example.com"
+    c = ctx(b); p = pg_of(c)
+    p.goto(U + "/snapshot/?addr=" + urllib.request.quote(ADDR) + "&mk=mk1")
+    p.wait_for_selector("#buyGo", timeout=10000); p.click("#buyGo"); p.wait_for_url("**/checkout/**")
+    check("funnel", "license=90001" in p.url and "addr=" in p.url, "Build this plan opens checkout with the address and license", p.url)
+    p.wait_for_selector("#siEmail"); p.fill("#siEmail", em); p.click(".si button[type=submit]")
+    p.wait_for_selector("#siCode", state="visible"); p.wait_for_timeout(300); p.fill("#siCode", code_for(em)); p.click(".si2 button[type=submit]")
+    p.wait_for_selector("#useFac", timeout=10000)
+    check("funnel", "Seagrape Test Manor" in p.inner_text("#s2") and "Active license 90001" in p.inner_text("#s2"), "the license is matched against the state list", p.inner_text("#s2")[:200])
+    p.click("#useFac"); p.wait_for_selector("#go")
+    check("funnel", p.is_disabled("#go"), "checkout waits for the terms box")
+    s = p.inner_text("#sum")
+    check("funnel", "Founding member" in s and "$199" in s, "order summary: founding plan at $199", s)
+    p.check("#ok"); p.click("#go"); p.wait_for_url("**/checkout/?test=**", timeout=8000)
+    check("funnel", "No card is collected and nothing is charged" in p.inner_text("main"), "test mode: no card, no charge")
+    p.click("#pay"); p.wait_for_url("**/account/**", timeout=8000); p.wait_for_selector(".fc")
+    a = p.inner_text("main")
+    check("funnel", "Seagrape Test Manor is ready" in a and "Active" in a and "$199/yr" in a and "Renews" in a, "account shows the active plan, price and renewal date", a[:400])
+    m = J("/__mails")[-1]
+    check("funnel", "is active" in m.get("subject", "") and "cancel any time" in m.get("text", ""), "a confirmation email with renewal and cancel terms", m.get("subject"))
+    # open the builder for the facility
+    p.click("text=Open the builder"); p.wait_for_url("**/cemp/**", timeout=10000)
+    p.wait_for_function("()=>window.APP&&APP.d&&APP.d._fac", timeout=20000)
+    st = p.evaluate("({lic:APP.d.lic,fac:APP.d._fac,addr:APP.d.addr,stamp:APP.stamp(),ro:(document.querySelector('#f-lic')||{}).readOnly})")
+    check("funnel", st["lic"] == "90001" and st["fac"]["name"] == "Seagrape Test Manor", "the builder opens on the paid facility's own project", json.dumps(st)[:300])
+    check("funnel", st["stamp"] == "Prepared for Seagrape Test Manor · 100 Test Palm Way, Lake Worth, FL 33460 · AHCA license 90001", "exports carry name, address and license", st["stamp"])
+    html = p.evaluate("APP.planHTML()")
+    check("funnel", "Prepared for Seagrape Test Manor" in html and "AHCA license 90001" in html, "the written plan is stamped")
+    meta = J("/__get?k=fac:90001")
+    check("funnel", bool(meta and meta.get("projId")), "the facility is linked to one project", meta)
+    # the license can't be changed in the builder
+    p.evaluate("()=>{APP.d.lic='99999';APP.save()}")
+    check("funnel", p.evaluate("APP.d.lic") == "90001", "the plan's license stays the paid one")
+    c.close()
+
+
+# ---------------------------------------------------------------- paywall
+def paywall(b):
+    c = ctx(b); p = pg_of(c)
+    r = p.goto(U + "/cemp/"); p.wait_for_timeout(300)
+    check("paywall", "/account/" in p.url and "next=" in p.url, "a visitor who isn't signed in is sent to sign in, not shown the builder", p.url)
+    raw = urllib.request.urlopen(urllib.request.Request(U + "/cemp/index.html")).read().decode()
+    check("paywall", "window.APP=" not in raw and "CO_BASE" not in raw, "the builder file isn't served to anyone without a plan")
+    em = f"e2e-pay-none-{T}@example.com"; signin_api(p, em)
+    p.goto(U + "/cemp/"); p.wait_for_timeout(500)
+    check("paywall", "need=plan" in p.url and "The CEMP Builder opens with a facility plan" in p.inner_text("main"), "signed in without a plan: told to add a facility", p.url)
+    r = api(p, "/api/ai/", {"task": "ask", "prompt": "x"})
+    check("paywall", r["status"] == 402, "AI needs a plan", r)
+    r = api(p, "/api/projects/", {"action": "create", "name": "x"})
+    check("paywall", r["status"] == 402 and "one licensed facility" in r["j"].get("error", ""), "saving a project needs a plan", r)
+    r = api(p, "/api/remind/", {"action": "get"})
+    check("paywall", r["status"] == 402, "reminders need a plan", r)
+    r = api(p, "/api/billing/", {"action": "verify", "license": "90005"})
+    check("paywall", r["status"] == 400 and "Closed" in r["j"].get("error", ""), "an inactive license can't be used", r["j"])
+    r = api(p, "/api/billing/", {"action": "verify", "license": "77777"})
+    check("paywall", r["status"] == 400 and "couldn't find" in r["j"].get("error", ""), "an unknown license is refused", r["j"])
+    r = api(p, "/api/billing/", {"action": "testpay", "token": "nope"})
+    check("paywall", r["status"] == 404, "a made-up checkout can't activate a plan", r["j"])
+    # pay for 90002; one project per license
+    r = buy(p, "AL90002")
+    check("paywall", r["status"] == 200 and r["j"]["facility"]["license"] == "90002", "AL-prefixed license numbers work", r)
+    r1 = api(p, "/api/projects/", {"action": "create", "license": "90002"}); r2 = api(p, "/api/projects/", {"action": "create", "license": "90002"})
+    check("paywall", r1["status"] == 200 and r2["j"].get("existing") and r2["j"]["meta"]["id"] == r1["j"]["meta"]["id"], "one license = one project (a second create returns the same one)", [r1["j"], r2["j"]])
+    r = api(p, "/api/projects/", {"action": "create", "license": "90003"})
+    check("paywall", r["status"] == 402, "a second license needs its own plan", r["j"])
+    r = api(p, "/api/billing/", {"action": "verify", "license": "90002"})
+    check("paywall", r["status"] == 409 and "already have an active plan" in r["j"].get("error", ""), "buying the same license twice is stopped", r["j"])
+    em2 = f"e2e-pay-other-{T}@example.com"; c2 = ctx(b); p2 = pg_of(c2); signin_api(p2, em2)
+    r = api(p2, "/api/billing/", {"action": "verify", "license": "90002"})
+    check("paywall", r["status"] == 409 and "another account" in r["j"].get("error", ""), "another account can't buy a license that's already covered", r["j"])
+    c2.close()
+    r = api(p, "/api/ai/", {"task": "ask", "prompt": "x"})
+    check("paywall", r["status"] != 402, "with a plan, AI is allowed through", r["status"])
+    p.goto(U + "/cemp/?fac=90002"); p.wait_for_function("()=>window.APP&&APP.d&&APP.d._fac", timeout=20000)
+    check("paywall", p.evaluate("APP.d._fac.license") == "90002" and p.evaluate("(document.querySelector('#f-lic')||{readOnly:true}).readOnly"), "the paid builder works for the facility")
+    c.close()
+
+
+# ---------------------------------------------------------------- multi
+def multi(b):
+    em = f"e2e-pay-multi-{T}@example.com"; c = ctx(b); p = pg_of(c); signin_api(p, em)
+    q0 = api(p, "/api/billing/?view=quote")["j"]
+    buy(p, "90003"); q1 = api(p, "/api/billing/?view=quote")["j"]
+    check("multi", q1["foundingLeft"] == q0["foundingLeft"] - 1, "the founding counter goes down with each paid facility", [q0["foundingLeft"], q1["foundingLeft"]])
+    check("multi", q1["next"]["price"] == 19900 and not q1["next"]["multi"], "the second facility is full price")
+    buy(p, "90004"); q2 = api(p, "/api/billing/?view=quote")["j"]
+    check("multi", q2["next"]["multi"] and q2["next"]["price"] == 15920, "the third facility is quoted 20% off ($159.20)", q2["next"])
+    me = api(p, "/api/billing/?view=me")["j"]
+    check("multi", all(f["price"] == 19900 and not f["multi"] for f in me["facilities"]), "two facilities: no discount yet", [f["price"] for f in me["facilities"]])
+    buy(p, "90006"); me = api(p, "/api/billing/?view=me")["j"]
+    check("multi", len(me["facilities"]) == 3 and all(f["price"] == 15920 and f["multi"] for f in me["facilities"]), "the third facility makes every facility 20% off", [(f["license"], f["price"]) for f in me["facilities"]])
+    # cancel keeps the paid year, and the account stays entitled
+    lic = me["facilities"][0]["license"]
+    r = api(p, "/api/billing/", {"action": "cancel", "license": lic})
+    check("multi", r["status"] == 200 and r["j"]["facility"]["status"] == "canceling" and "stays active" in r["j"]["note"], "turning off renewal keeps the plan through the paid year", r["j"])
+    me = api(p, "/api/billing/?view=me")["j"]
+    check("multi", me["entitled"] and any(f["status"] == "canceling" and f["active"] for f in me["facilities"]), "a canceling plan still opens the builder")
+    r = api(p, "/api/billing/", {"action": "resume", "license": lic})
+    check("multi", r["status"] == 200 and r["j"]["facility"]["status"] == "active", "renewal can be turned back on")
+    # the reminder before renewal: once, 14 days ahead
+    f = J(f"/__get?k=fac:{lic}"); due = f["renews"]
+    import datetime
+    day = (datetime.date.fromisoformat(due) - datetime.timedelta(days=10)).isoformat()
+    n0 = len(J("/__mails")); s1 = J(f"/__renew?today={day}"); s2 = J(f"/__renew?today={day}")
+    mails = J("/__mails")[n0:]
+    check("multi", lic in s1 and lic not in s2 and any("renews on" in m.get("subject", "") for m in mails), "a renewal reminder is emailed once before the plan renews", [s1, s2])
+    c.close()
+
+
+# ---------------------------------------------------------------- mobile
+def mobile(b):
+    c = ctx(b, 390, 844, True); p = pg_of(c)
+    for path in ["/", "/snapshot/?addr=" + urllib.request.quote(ADDR), "/checkout/", "/account/"]:
+        p.goto(U + path); p.wait_for_timeout(1500)
+        w = p.evaluate("document.documentElement.scrollWidth")
+        check("mobile", w <= 391, f"{path.split('?')[0]} fits a 390px phone (no sideways scroll)", w)
+    p.goto(U + "/"); p.click(".menu"); p.wait_for_timeout(200)
+    check("mobile", p.locator("#drawer").is_visible() and p.locator("#drawer a").count() >= 5, "the menu opens on a phone")
+    c.close()
+
+
+SUITES = {"home": home, "snapshot": snapshot, "funnel": funnel, "paywall": paywall, "multi": multi, "mobile": mobile}
+if __name__ == "__main__":
+    want = sys.argv[1:] or list(SUITES)
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(executable_path=CHROME) if os.path.exists(CHROME) else pw.chromium.launch()
+        for s in want:
+            print(f"== {s}")
+            try:
+                SUITES[s](b)
+            except Exception as e:
+                check(s, False, "suite crashed", repr(e)[:400])
+        b.close()
+    print("\nResults: " + " ".join(f"{k} {v[0]} passed/{v[1]} failed" for k, v in RES.items()))
+    sys.exit(1 if sum(v[1] for v in RES.values()) else 0)

@@ -3,302 +3,413 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Surveyday · Florida CEMPs, made simple</title>
-<meta name="description" content="Type your facility's address and Surveyday writes your Florida assisted living CEMP for your county's reviewers. All 67 counties, any size ALF. Built by an ALF owner and administrator.">
-<meta property="og:title" content="Surveyday · Florida CEMPs, made simple">
-<meta property="og:description" content="Type your address. We fill in what public records know and write the rest for your county.">
+<title>Surveyday · Emergency plans for Florida assisted living</title>
+<meta name="description" content="Enter your facility's address for a free snapshot: evacuation and flood zones, nearest hospital, who reviews your CEMP in your county and what they'll ask for. Then build the full plan in one place.">
+<meta property="og:title" content="Surveyday · Emergency plans for Florida assisted living">
+<meta property="og:description" content="A free facility snapshot from your address, then your full CEMP, written for your county's reviewers.">
 <meta property="og:url" content="https://mysurveyday.com/">
-<meta name="theme-color" content="#ffffff">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230F766E'/%3E%3Cpath d='M16 6l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V9z' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M12.5 15.5l2.5 2.5 4.5-4.5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f6f7f4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b5a43'/%3E%3Cpath d='M16 6.5l7.5 2.8v5.9c0 4.8-3.3 7.9-7.5 8.8-4.2-.9-7.5-4-7.5-8.8V9.3z' fill='none' stroke='white' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12.6 15.4l2.4 2.4 4.4-4.4' fill='none' stroke='%23efb047' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/gelasio.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/fonts/dmsans.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
 <style>
-:root{--ink:#1d1d1f;--mut:#6e6e73;--line:#e5e5ea;--page:#f5f5f7;--g:#0a7c59;--fill:rgba(118,118,128,.12);--ft:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,Inter,sans-serif;--fd:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,Inter,sans-serif}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 var(--ft);-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
-a{color:var(--g)}h1,h2,h3{font-family:var(--fd);font-weight:600;letter-spacing:-.025em;margin:0;text-wrap:balance}
-.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
-:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 45%,transparent);outline-offset:2px}
-.btn{display:inline-flex;align-items:center;justify-content:center;font:500 15px var(--ft);border:0;border-radius:980px;padding:9px 18px;min-height:38px;cursor:pointer;text-decoration:none;background:var(--g);color:#fff}
-.btn:hover{filter:brightness(1.08)}.btn.ghost{background:var(--fill);color:var(--ink)}.btn:disabled{opacity:.5}
-/* nav */
-.nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.72);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid transparent;transition:border-color .2s}
-.nav.s{border-color:var(--line)}.nav .wrap{display:flex;align-items:center;gap:20px;height:52px}
-.mark{display:inline-flex;align-items:center;gap:8px;font:600 17px var(--fd);color:var(--ink);text-decoration:none}.mark svg{width:24px;height:24px}
-.nav nav{display:flex;gap:22px;margin-left:auto}.nav nav a{color:var(--ink);opacity:.75;text-decoration:none;font-size:13.5px}.nav nav a:hover{opacity:1}
-.nav .btn{font-size:13.5px;padding:6px 14px;min-height:30px}
-.tbtn{all:unset;cursor:pointer;color:var(--ink);opacity:.75;font-size:13.5px;display:inline-flex;align-items:center;gap:5px}.tbtn:hover,.tbtn[aria-expanded="true"]{opacity:1}.tbtn svg{transition:transform .2s}.tbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
-.tbtn:focus-visible,.mbtn:focus-visible{outline:2px solid var(--g);outline-offset:4px;border-radius:4px}
-.tools{border-top:1px solid var(--line);background:rgba(255,255,255,.96);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);box-shadow:0 30px 60px rgba(0,0,0,.08);animation:tdrop .22s ease-out}
-@keyframes tdrop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.tools{animation:none}}
-.tgrid{display:grid!important;align-items:start!important;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:40px;height:auto!important;padding:30px 22px 36px}
-.tl{font-size:12.5px;color:var(--mut);margin:0 0 12px}
-.tools a{text-decoration:none;color:var(--ink)}.tools a b{display:block;font-weight:600;font-size:17px;letter-spacing:-.01em}.tools a span{display:block;color:var(--mut);font-size:13.5px;margin-top:2px}
-.tool.live{display:block;padding:18px;border-radius:16px;background:var(--page)}.tool.live:hover{background:var(--fill)}.tool.live b::after{content:"Open";margin-left:8px;font-size:11.5px;font-weight:600;color:#fff;background:var(--g);border-radius:980px;padding:2px 8px;vertical-align:2px}
-.tsoon{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px}.tsoon a{padding:10px 0;border-bottom:1px solid var(--line)}.tsoon a b{font-size:15px;font-weight:500}.tsoon a:hover b{color:var(--g)}
-.tmob{display:none}
-.mbtn{all:unset;display:none;cursor:pointer;width:30px;height:30px;position:relative}.mbtn span{position:absolute;left:7px;right:7px;height:1.5px;background:var(--ink);transition:transform .2s}.mbtn span:first-child{top:11px}.mbtn span:last-child{top:18px}
-.mbtn[aria-expanded="true"] span:first-child{transform:translateY(3.5px) rotate(45deg)}.mbtn[aria-expanded="true"] span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
-@media(max-width:720px){.nav nav{display:none}.nav .btn{margin-left:auto}.mbtn{display:block}.tgrid{grid-template-columns:minmax(0,1fr);gap:22px;max-height:calc(100vh - 52px);overflow:auto}.tsoon{grid-template-columns:minmax(0,1fr)}.tmob{display:grid;gap:0}.tmob a{padding:12px 0;border-bottom:1px solid var(--line);font-size:17px}}
 /* hero */
-.hero{text-align:center;padding:clamp(56px,10vh,110px) 0 40px}
-.eyebrow{font-size:17px;color:var(--mut);margin:0 0 10px}
-.hero h1{font-size:clamp(46px,8vw,88px);line-height:1;letter-spacing:-.04em}
-.lede{font-size:clamp(19px,2.2vw,23px);color:var(--mut);max-width:640px;margin:18px auto 30px;line-height:1.4}
-.find{position:relative;max-width:620px;margin:0 auto}
-#find{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 16px;box-shadow:0 10px 40px rgba(0,0,0,.06)}
-#find:focus-within{border-color:var(--g);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 18%,transparent),0 10px 40px rgba(0,0,0,.06)}
-.pin{flex:none;color:var(--mut)}#addr{flex:1;min-width:0;border:0;outline:0;font:17px var(--ft);padding:10px 4px;background:transparent;color:var(--ink)}
-.ac{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;list-style:none;margin:0;padding:6px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.12);text-align:left}
-.ac li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:15px}.ac li svg{flex:none;color:var(--mut)}
-.ac li[aria-selected=true],.ac li:hover{background:var(--page)}.ac li.foot{font-size:12px;color:var(--mut);cursor:default;padding:6px 12px}.ac li.foot:hover{background:none}
-.resume{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:14px auto 0;padding:10px 16px;border-radius:14px;background:var(--bg,#fff);border:1px solid var(--line,#e5e7eb);font-size:14.5px;width:fit-content;max-width:100%}.resume[hidden]{display:none}.resume a{font-weight:600;color:var(--g,#0a7c59)}
-.sub{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 20px;margin:16px 0 0;font-size:14px;color:var(--mut)}
-/* product card */
-.show{padding:30px 0 90px}
-.fill{max-width:720px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.08);overflow:hidden}
-.fill-top{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line)}.fill-top b{display:block;font-weight:600}.fill-top small{color:var(--mut);font-size:13px}
-.dotpin{width:34px;height:34px;border-radius:10px;background:var(--page);display:grid;place-items:center;color:var(--ink)}
-#fl{list-style:none;margin:0;padding:6px 0}#fl li{display:flex;align-items:center;gap:12px;padding:12px 22px;font-size:15.5px;opacity:.35;transition:opacity .35s}#fl li.on{opacity:1}#fl li+li{border-top:1px solid var(--line)}
-#fl small{margin-left:auto;color:var(--mut);font-size:12.5px;font-variant-numeric:tabular-nums}
-.tick{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--line);transition:background .35s}#fl li.on .tick{background:var(--g)}
-.fill-foot{padding:16px 22px;background:var(--page);font-size:14.5px;color:var(--mut)}.fill-foot b{color:var(--ink);font-weight:600}
-/* AI band */
-.ai{background:#1d1d1f;color:#f5f5f7}.ai .head p{color:#a1a1a6}
-.aig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
-.ail{list-style:none;margin:0;padding:0}.ail li{padding:20px 0;border-top:1px solid #3a3a3c}.ail li:first-child{border-top:0}.ail b{display:block;font:600 20px var(--fd);letter-spacing:-.01em;margin-bottom:4px}.ail span{color:#a1a1a6;font-size:16px}
-.rv{background:#fff;color:var(--ink);border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35)}
-.rv-top{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px}.rv-top b{font-weight:600}.rv-top small{color:var(--mut);font-size:13px}
-.rv-i{padding:16px 22px;border-top:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;font-size:15px}.rv-i:first-of-type{border-top:0}
-.rv-l{font-size:11.5px;font-weight:600;border-radius:980px;padding:3px 9px;white-space:nowrap}.rv-l.s{background:#fdecea;color:#b3261e}.rv-l.x{background:#fdf3e1;color:#8a5a00}
-.rv-i p{margin:6px 0 0;background:var(--page);border-radius:10px;padding:9px 11px;color:var(--mut);font-size:14px}
-.ai-note{color:#a1a1a6;font-size:14px;text-align:center;margin:40px auto 0;max-width:640px}
-@media(max-width:860px){.aig{grid-template-columns:minmax(0,1fr)}}
-/* sections */
-.sec{padding:96px 0}.sec.gray{background:var(--page)}
-.head{text-align:center;max-width:680px;margin:0 auto 44px}.head h2{font-size:clamp(32px,4.6vw,52px);line-height:1.06}.head p{color:var(--mut);font-size:19px;margin:14px 0 0}
-.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.trust div{padding:22px 18px;text-align:center}.trust div+div{border-left:1px solid var(--line)}.trust b{display:block;font-weight:600;font-size:15.5px}.trust span{color:var(--mut);font-size:14px}
-@media(max-width:760px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.trust div:nth-child(3){border-left:0}.trust div:nth-child(n+3){border-top:1px solid var(--line)}}
-.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:s}
-.steps li{background:#fff;border-radius:22px;padding:28px}.steps li::before{counter-increment:s;content:counter(s);display:block;font:600 40px var(--fd);color:var(--g);letter-spacing:-.03em;margin-bottom:14px}
-.steps h3{font-size:21px;margin-bottom:6px}.steps p{margin:0;color:var(--mut);font-size:16px}
-@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
-.feats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.feat{background:var(--page);border-radius:22px;padding:30px}.feat h3{font-size:22px;margin:0 0 8px}.feat p{margin:0;color:var(--mut);font-size:16px}
-.feat .ic{width:40px;height:40px;border-radius:12px;background:#fff;display:grid;place-items:center;color:var(--ink);margin-bottom:18px}
-@media(max-width:760px){.feats{grid-template-columns:minmax(0,1fr)}}
-.sep{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.sep div{background:#fff;border-radius:22px;padding:28px}.sep b{display:block;font:600 21px var(--fd);letter-spacing:-.02em;margin-bottom:6px}.sep p{margin:0;color:var(--mut);font-size:16px}
-.sep .tag{display:inline-block;font-size:12.5px;color:var(--mut);background:var(--fill);border-radius:980px;padding:3px 10px;margin-top:14px}
-@media(max-width:760px){.sep{grid-template-columns:minmax(0,1fr)}}
-.founder{max-width:720px;margin:0 auto;text-align:center}.founder h2{font-size:clamp(30px,4vw,44px);line-height:1.08}.founder p{color:var(--mut);font-size:19px;margin:18px 0 0}
-.nextrow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:34px auto 0;max-width:760px}.nextrow span{font-size:14px;background:var(--page);border-radius:980px;padding:6px 13px}.nextrow b{width:100%;text-align:center;font-weight:500;color:var(--mut);font-size:14px;margin-bottom:4px}
-.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:40px}.faq h2{font-size:clamp(30px,4vw,44px);line-height:1.08}
-.faq details{border-bottom:1px solid var(--line)}.faq summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:500;display:flex;justify-content:space-between;gap:12px}.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";color:var(--mut);font-size:22px;line-height:1}.faq details[open] summary::after{content:"–"}.faq details p{margin:0 0 18px;color:var(--mut)}
-@media(max-width:760px){.faq{grid-template-columns:minmax(0,1fr);gap:16px}}
-.join{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:40px;align-items:start}.join h2{font-size:clamp(30px,4vw,44px);line-height:1.08}.join-copy p{color:var(--mut);font-size:18px}
-.wl{background:#fff;border-radius:22px;padding:26px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
-.f{display:grid;gap:6px;border:0;margin:0;padding:0;min-width:0}.f.full{grid-column:1/-1}.f label,.f legend{font-size:14px;font-weight:500;padding:0}
-.wl input:not([type=checkbox]),.wl select{font:16px var(--ft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;background:#fff;color:var(--ink);width:100%}
-.wl input:focus,.wl select:focus{outline:0;border-color:var(--g);box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 18%,transparent)}
-.picks{display:flex;flex-wrap:wrap;gap:8px}.picks label{position:relative}.picks input{position:absolute;opacity:0}.picks span{display:inline-block;font-size:14px;background:var(--fill);border-radius:980px;padding:7px 13px;cursor:pointer}
-.picks input:checked+span{background:var(--ink);color:#fff}.picks input:focus-visible+span{outline:3px solid color-mix(in srgb,var(--g) 45%,transparent)}
-.wl .btn{grid-column:1/-1;min-height:44px}.hp{position:absolute;left:-9999px}.msg{grid-column:1/-1;margin:0;font-size:14px}.msg.ok{color:var(--g)}.msg.err{color:#d70015}
-@media(max-width:760px){.join{grid-template-columns:minmax(0,1fr)}.wl{grid-template-columns:minmax(0,1fr)}}
-footer{background:var(--page);padding:50px 0 30px;font-size:13px;color:var(--mut)}footer a{color:var(--mut);text-decoration:none}footer a:hover{color:var(--ink)}
-.foot{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px}.foot h4{margin:0 0 10px;color:var(--ink);font-weight:500}.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}.foot .mark{font-size:15px}
-.legal{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:30px;padding-top:18px}.legal span:nth-child(3){flex-basis:100%}
-@media(max-width:760px){.foot{grid-template-columns:1fr 1fr}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.hero{position:relative;overflow:hidden;padding:72px 0 96px}
+.hero .contours{position:absolute;inset:auto -8% -60px auto;width:min(860px,80vw);height:auto;color:var(--gt2);opacity:.8;pointer-events:none}
+.hgrid{position:relative;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:64px;align-items:center}
+.hero h1{max-width:13ch}
+.hero .lede{font-size:clamp(18px,1.6vw,20px);color:var(--mut);max-width:34em;margin:22px 0 36px;line-height:1.55}
+.resume{margin:22px 2px 0;font-size:15px;color:var(--mut)}.resume a{font-weight:600}
+@media(max-width:980px){.hgrid{grid-template-columns:minmax(0,1fr);gap:56px}.hero{padding:48px 0 72px}}
+
+/* the looping product mockup: address → snapshot → documents */
+.demo{position:relative;justify-self:end;width:100%;max-width:520px;margin:0}
+@media(max-width:980px){.demo{justify-self:stretch;max-width:none}}
+.win{background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:0 2px 4px rgba(26,36,32,.04),0 40px 80px -24px rgba(26,36,32,.28);overflow:hidden}
+.win-bar{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}
+.win-bar i{width:10px;height:10px;border-radius:50%;background:var(--line2)}
+.win-bar span{margin-left:6px}
+.stage{position:relative;height:336px}
+.scene{position:absolute;inset:0;padding:24px;opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease;pointer-events:none}
+.scene.on{opacity:1;transform:none}
+.s-addr label{display:block;font-weight:600;font-size:14px;margin-bottom:10px}
+.s-field{display:flex;align-items:center;gap:10px;border:1.5px solid var(--g);border-radius:14px;padding:13px 14px;box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 14%,transparent);font-size:15.5px}
+.s-field svg{color:var(--g);flex:none}
+.s-type{white-space:nowrap;overflow:hidden;border-right:2px solid var(--g);max-width:0}
+.scene.on .s-type{animation:type 1.7s steps(38,end) .25s forwards,caret .8s step-end infinite}
+@keyframes type{to{max-width:100%}}@keyframes caret{50%{border-color:transparent}}
+.s-sugg{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:6px;opacity:0}
+.scene.on .s-sugg{animation:fadein .3s ease 2.1s forwards}
+.s-sugg div{display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;font-size:14.5px}.s-sugg div:first-child{background:var(--gt)}
+.s-sugg svg{color:var(--soft);flex:none}
+.s-btn{margin-top:18px;display:inline-flex;background:var(--g);color:#fff;border-radius:12px;padding:12px 18px;font-weight:600;font-size:14.5px;opacity:0}
+.scene.on .s-btn{animation:fadein .3s ease 2.6s forwards}
+@keyframes fadein{to{opacity:1}}
+.s-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:14px}
+.s-head b{font-family:var(--serif);font-size:18px;font-weight:600}
+.s-head small{color:var(--mut);font-size:12.5px}
+.s-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.s-tile{border:1px solid var(--line);border-radius:14px;padding:12px 13px;opacity:0;transform:translateY(6px)}
+.scene.on .s-tile{animation:rise .45s ease forwards}
+.scene.on .s-tile:nth-child(2){animation-delay:.12s}.scene.on .s-tile:nth-child(3){animation-delay:.24s}.scene.on .s-tile:nth-child(4){animation-delay:.36s}.scene.on .s-tile:nth-child(5){animation-delay:.48s}.scene.on .s-tile:nth-child(6){animation-delay:.6s}
+@keyframes rise{to{opacity:1;transform:none}}
+.s-tile small{display:block;color:var(--mut);font-size:12px;margin-bottom:3px}
+.s-tile b{font-size:15px;font-weight:600}
+.s-tile.wide{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--gt);border-color:transparent}
+.s-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.s-list li{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:14.5px;opacity:.38;transition:opacity .3s}
+.s-list li.ok{opacity:1}
+.s-list .tk{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:#fff;transition:background .3s}
+.s-list li.ok .tk{background:var(--g)}
+.s-list small{margin-left:auto;color:var(--soft);font-size:12px}
+.steps3{display:flex;justify-content:center;gap:8px;margin-top:18px}
+.steps3 button{all:unset;cursor:pointer;font-size:13px;font-weight:600;color:var(--mut);padding:7px 13px;border-radius:999px;transition:background .2s,color .2s}
+.steps3 button[aria-current=true]{background:var(--paper);color:var(--g);box-shadow:var(--sh1)}
+.steps3 button:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 55%,transparent)}
+.demo-cap{text-align:center;font-size:12.5px;color:var(--soft);margin-top:10px}
+
+/* what the snapshot shows */
+.shows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+.shows>div{padding:30px 26px 6px 0}
+.shows>div+div{padding-left:26px;border-left:1px solid var(--line)}
+.ic{width:46px;height:46px;border-radius:14px;background:var(--gt);color:var(--g);display:grid;place-items:center;margin-bottom:18px}
+.shows h3{font-size:19px;margin-bottom:8px}
+.shows p{color:var(--mut);font-size:15.5px}
+.after{margin-top:44px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;padding:22px 26px;border-radius:var(--r2);background:var(--bg)}
+.after p{flex:1;min-width:260px;color:var(--mut)}.after b{color:var(--ink)}
+@media(max-width:900px){.shows{grid-template-columns:1fr 1fr}.shows>div:nth-child(3){padding-left:0;border-left:0}.shows>div:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:560px){.shows{grid-template-columns:1fr}.shows>div{padding:26px 0 4px!important;border-left:0!important}.shows>div+div{border-top:1px solid var(--line)}}
+
+/* how it works: a real sequence */
+.how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;counter-reset:h}
+.how li{position:relative;padding-top:58px}
+.how li::before{counter-increment:h;content:counter(h);position:absolute;top:0;left:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--paper);border:1.5px solid var(--g);color:var(--g);font:600 17px var(--serif)}
+.how li:not(:last-child)::after{content:"";position:absolute;top:20px;left:52px;right:-8px;height:1.5px;background:var(--gt2)}
+.how h3{font-size:19.5px;margin-bottom:8px}
+.how p{color:var(--mut);font-size:15.5px}
+.how .free{margin-top:12px}
+@media(max-width:900px){.how{grid-template-columns:1fr 1fr;gap:36px 24px}.how li::after{display:none}}
+@media(max-width:560px){.how{grid-template-columns:1fr}}
+
+/* proof */
+.proof{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:64px;align-items:start}
+.proof .lead{margin-bottom:0}
+.proof .src{margin-top:24px;font-size:14.5px;color:#c7ddd2}
+.checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.checks li{display:flex;gap:12px;padding:15px 0;border-top:1px solid rgba(255,255,255,.14);font-size:15.5px;color:#eaf3ee}
+.checks svg{flex:none;margin-top:3px;color:var(--sun)}
+@media(max-width:900px){.proof{grid-template-columns:1fr;gap:36px}}
+@media(max-width:560px){.checks{grid-template-columns:1fr}}
+
+/* founder */
+.founder{display:grid;grid-template-columns:auto minmax(0,1fr);gap:56px;align-items:center;max-width:980px;margin:0 auto}
+.portrait{width:220px;height:260px;border-radius:120px 120px 24px 24px;background:var(--gt);display:grid;place-items:center;overflow:hidden;color:var(--g)}
+.portrait img{width:100%;height:100%;object-fit:cover}
+.founder blockquote{margin:0;font:500 clamp(22px,2.4vw,28px)/1.42 var(--serif);color:var(--ink);text-wrap:pretty}
+.founder .who{margin-top:22px;color:var(--mut);font-size:15.5px}.founder .who b{color:var(--ink)}
+.founder .facts{margin-top:26px;display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:760px){.founder{grid-template-columns:1fr;gap:30px}.portrait{width:160px;height:190px}}
+
+/* voices (hidden until there are quotes) */
+.voices{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.voices figure{margin:0;padding:28px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r3)}
+.voices blockquote{margin:0;font:400 18px/1.55 var(--serif)}
+.voices figcaption{margin-top:16px;color:var(--mut);font-size:14.5px}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.plan{padding:34px;display:flex;flex-direction:column}
+.plan.found{border:1.5px solid var(--g);box-shadow:var(--sh2);position:relative}
+.plan h3{font-size:22px}
+.plan .price{display:flex;align-items:baseline;gap:8px;margin:18px 0 6px}
+.plan .price b{font:600 54px/1 var(--serif);letter-spacing:-.02em}
+.plan .price span{color:var(--mut);font-size:15.5px}
+.plan .why{color:var(--mut);font-size:15.5px}
+.meter{margin:24px 0 0}
+.meter .bar{height:8px;border-radius:99px;background:var(--sunt);overflow:hidden}
+.meter .bar i{display:block;height:100%;border-radius:99px;background:var(--sun);width:0;transition:width 1s ease}
+.meter p{margin-top:9px;font-size:14.5px;font-weight:600;color:var(--sund)}
+.plan .cta{margin-top:auto;padding-top:28px}
+.multi{margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;padding:22px 28px;border-radius:var(--r3);background:var(--sunt)}
+.multi b{font:600 20px var(--serif)}
+.multi p{color:var(--sund);flex:1;min-width:240px}
+.incl{margin-top:44px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px}
+.incl ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
+.incl li{display:flex;gap:10px;font-size:15.5px}.incl li svg{flex:none;margin-top:4px;color:var(--g)}
+.fine{margin-top:36px;padding-top:24px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;font-size:14.5px;color:var(--mut)}
+.fine b{display:block;color:var(--ink);margin-bottom:4px;font-size:15px}
+@media(max-width:900px){.plans,.incl{grid-template-columns:1fr}.fine{grid-template-columns:1fr}}
+@media(max-width:560px){.incl ul{grid-template-columns:1fr}.plan{padding:26px}}
+
+/* faq */
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:20px 0;font-weight:600;font-size:17px;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:12px;height:12px;margin-top:7px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(-135deg);margin-top:11px}
+.faq details p{padding:0 0 22px;color:var(--mut);max-width:62ch}
+@media(max-width:900px){.faq{grid-template-columns:1fr;gap:20px}}
+
+/* contact */
+.contact{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px;align-items:start}
+.contact form{padding:30px;display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.contact .field.full,.contact .btn,.contact .msg{grid-column:1/-1}
+.contact textarea.inp{min-height:120px;resize:vertical}
+.contact .msg{font-size:14.5px;margin-top:12px}.contact .msg.ok{color:var(--g)}.contact .msg.err{color:var(--red)}
+.hp{position:absolute;left:-9999px}
+@media(max-width:900px){.contact{grid-template-columns:1fr;gap:28px}}
+@media(max-width:560px){.contact form{grid-template-columns:1fr;padding:22px}}
 </style>
 </head>
 <body>
-<header class="nav" id="nav"><div class="wrap">
-  <a class="mark" href="/" aria-label="Surveyday home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1d1d1f"/><path d="M16 6l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V9z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M12.5 15.5l2.5 2.5 4.5-4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Surveyday</a>
-  <nav aria-label="Main"><button type="button" class="tbtn" id="toolsBtn" aria-expanded="false" aria-controls="tools">Tools<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg></button><a href="#how">How it works</a><a href="#ai">AI</a><a href="#about">About</a><a href="#faq">FAQ</a><a href="/cemp/#signin">Sign in</a></nav>
-  <a class="btn" href="/cemp/">Open CEMP Builder</a>
-  <button type="button" class="mbtn" id="menuBtn" aria-expanded="false" aria-controls="tools" aria-label="Menu"><span></span><span></span></button>
-</div>
-<div class="tools" id="tools" hidden><div class="wrap tgrid">
-  <div><p class="tl">Available now</p><a class="tool live" href="/cemp/"><b>CEMP Builder</b><span>Your county-ready emergency plan, every attachment and all four maps.</span></a></div>
-  <div><p class="tl">Coming soon</p><div class="tsoon">
-    <a href="#join"><b>Fire safety plan</b><span>For your fire authority's yearly approval</span></a>
-    <a href="#join"><b>EECP</b><span>Generator power and cooling plan</span></a>
-    <a href="#join"><b>License roadmap</b><span>Opening a new ALF, step by step</span></a>
-    <a href="#join"><b>Inspection readiness</b><span>Be ready for your AHCA survey</span></a>
-    <a href="#join"><b>Policies and procedures</b><span>Written for your facility</span></a>
-    <a href="#join"><b>Staff compliance</b><span>Training, background checks and renewals</span></a>
-  </div></div>
-  <div class="tmob"><a href="#how">How it works</a><a href="#ai">AI</a><a href="#about">About</a><a href="#faq">FAQ</a></div>
-</div></div></header>
+<header id="top"></header>
+<script src="/assets/site.js"></script>
 <main>
-<section class="hero"><div class="wrap">
-  <p class="eyebrow">For Florida assisted living · All 67 counties</p>
-  <h1>Your CEMP,<br>made simple.</h1>
-  <p class="lede">Type your facility's address. We fill in what public records know and write the rest of your emergency plan for your county's reviewers.</p>
-  <div class="find">
-    <form id="find" role="search" autocomplete="off">
-      <svg class="pin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-      <input id="addr" type="text" placeholder="Start typing your facility's address" aria-label="Facility address" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="acl">
-      <button class="btn" type="submit">Start my CEMP</button>
-    </form>
-    <ul class="ac" id="acl" role="listbox" hidden></ul>
+
+<section class="hero" id="start">
+  <svg class="contours" viewBox="0 0 900 640" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+    <path d="M120 600c40-120 160-170 260-160s150-90 210-170 180-110 290-60"/><path d="M170 640c40-110 150-150 240-140s170-80 230-160 150-100 260-50"/>
+    <path d="M60 560c50-130 180-190 300-180s140-100 200-190 200-120 330-70"/><path d="M10 500c60-140 190-210 330-200s140-110 190-200 210-140 360-90"/>
+    <path d="M260 640c30-80 120-110 190-100s180-70 240-140 120-80 210-50"/><path d="M-20 430c70-150 200-230 360-220s120-120 170-210 220-160 390-110"/>
+    <circle cx="610" cy="250" r="5" fill="currentColor" stroke="none"/>
+  </svg>
+  <div class="wrap hgrid">
+    <div>
+      <h1>Your emergency plan, written for your county.</h1>
+      <p class="lede">Start with your facility's address. See your zones, the nearest help, who reviews your plan and what they'll ask for. Then build the complete CEMP in one place.</p>
+      <div class="find">
+        <label class="lbl" for="addr">Get your free facility snapshot</label>
+        <form id="find" role="search" autocomplete="off">
+          <svg class="pin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <input id="addr" type="text" placeholder="Facility street address" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="acl">
+          <button class="btn" type="submit">See my snapshot</button>
+        </form>
+        <ul class="ac" id="acl" role="listbox" aria-label="Matching addresses" hidden></ul>
+        <p class="err" role="alert"></p>
+        <p class="assure"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Free</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Ready in about 30 seconds</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>All 67 Florida counties</span></p>
+      </div>
+      <p class="resume" id="resume" hidden></p>
+    </div>
+
+    <figure class="demo" aria-label="Sample: an address becomes a facility snapshot and a document checklist">
+      <div class="win">
+        <div class="win-bar" aria-hidden="true"><i></i><i></i><i></i><span>Sample facility snapshot</span></div>
+        <div class="stage">
+          <div class="scene s-addr" data-s="0" aria-hidden="true">
+            <label>Get your free facility snapshot</label>
+            <div class="s-field"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="s-type">410 Sample Palm Way, Lake Worth Beach</span></div>
+            <div class="s-sugg"><div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span><b>410 Sample Palm Way</b> Lake Worth Beach, FL 33460</span></div><div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span><b>410 Sample Palm Ct</b> Lake Worth, FL 33463</span></div></div>
+            <span class="s-btn">See my snapshot</span>
+          </div>
+          <div class="scene" data-s="1" aria-hidden="true">
+            <div class="s-head"><b>410 Sample Palm Way</b><small>Palm Beach County</small></div>
+            <div class="s-grid">
+              <div class="s-tile"><small>Evacuation zone</small><b>Zone B</b></div>
+              <div class="s-tile"><small>Flood zone</small><b>AE, high risk</b></div>
+              <div class="s-tile"><small>Nearest hospital</small><b>2.4 mi · 7 min</b></div>
+              <div class="s-tile"><small>Nuclear plant</small><b>48 mi · 50-mile zone</b></div>
+              <div class="s-tile wide"><span><small>Who reviews your plan</small><b>County emergency management</b></span><span class="pill">Online portal</span></div>
+            </div>
+          </div>
+          <div class="scene" data-s="2" aria-hidden="true">
+            <div class="s-head"><b>Documents your plan needs</b><small>8 items</small></div>
+            <ul class="s-list">
+              <li><span class="tk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>AHCA license<small>Copy</small></li>
+              <li><span class="tk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Fire safety plan and approval<small>Appendix F</small></li>
+              <li><span class="tk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>EECP and approval letter<small>Appendix G</small></li>
+              <li><span class="tk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Two receiving-facility agreements<small>Same license type</small></li>
+              <li><span class="tk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Transportation agreement<small>Signed</small></li>
+              <li><span class="tk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Emergency alert registration<small>Screenshot</small></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="steps3" role="tablist" aria-label="Sample steps"><button type="button" data-go="0" aria-current="false">Address</button><button type="button" data-go="1" aria-current="false">Snapshot</button><button type="button" data-go="2" aria-current="false">Documents</button></div>
+      <figcaption class="demo-cap">Sample address and values, for illustration</figcaption>
+    </figure>
   </div>
-  <p class="sub"><span>Free during early access</span><span>No account needed</span><span>Stays in your browser</span></p>
-  <p class="resume" id="resume" hidden></p>
-</div></section>
-<section class="show"><div class="wrap">
-  <figure class="fill" aria-label="What Surveyday fills in from an address">
-    <div class="fill-top"><span class="dotpin"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><b>From one address</b><small>Filled in from public records in about 10 seconds</small></div></div>
-    <ul id="fl">
-      <li><span class="tick"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span>County, reviewer and AHCA area office<small>1.3</small></li>
-      <li><span class="tick"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span>License, beds and licensee from AHCA<small>1.3</small></li>
-      <li><span class="tick"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span>Parcel number, size, year built and construction<small>2.2.1</small></li>
-      <li><span class="tick"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span>Evacuation zone, flood zone and nuclear zone<small>2.2</small></li>
-      <li><span class="tick"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span>Hazards specific to the location<small>2.1</small></li>
-      <li><span class="tick"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span>Nearest hospital, fire station and police, with drive times<small>5.2.3</small></li>
-      <li><span class="tick"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span>Major roads, interstates and railroads<small>2.2.5</small></li>
+</section>
+
+<section class="sec paper" id="snapshot">
+  <div class="wrap">
+    <div class="lead"><h2>What your free snapshot shows</h2><p>One address, checked against public maps and your county's own published requirements.</p></div>
+    <div class="shows">
+      <div><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c3-2 6-2 9 0s6 2 9 0"/><path d="M3 12c3-2 6-2 9 0s6 2 9 0"/><path d="M12 3v5"/><path d="M9.5 5.5L12 3l2.5 2.5"/></svg></span><h3>Location risks</h3><p>Hurricane evacuation zone, FEMA flood zone, distance to a nuclear plant and nearby rail or interstate.</p></div>
+      <div><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/><path d="M12 10v6M9 13h6"/><path d="M4 20h16"/></svg></span><h3>Nearest help</h3><p>The closest hospital emergency department, fire station and law enforcement agency, with drive times.</p></div>
+      <div><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg></span><h3>Who reviews your plan</h3><p>Your county's reviewing office, how plans are submitted, the review fee and anything extra your county asks for.</p></div>
+      <div><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 13l2 2 3.5-3.5"/></svg></span><h3>What it will take</h3><p>The documents your plan needs and the common reasons plans are sent back for corrections.</p></div>
+    </div>
+    <div class="after"><p><b>The snapshot is free and yours to keep.</b> When you're ready, a facility plan unlocks the full builder: the written plan, portal answers and every attachment.</p><a class="btn quiet" href="#pricing">See pricing</a></div>
+  </div>
+</section>
+
+<section class="sec" id="how">
+  <div class="wrap">
+    <div class="lead"><h2>From address to a plan you can submit</h2><p>You confirm what public records already know and answer only what's specific to your facility.</p></div>
+    <ol class="how">
+      <li><h3>Get your snapshot</h3><p>Type your address. See your zones, nearest help, reviewing office and required documents.</p><span class="pill free">Free</span></li>
+      <li><h3>Add your facility</h3><p>Enter your AHCA license number. We match it to the state's list, so the plan is tied to your facility.</p></li>
+      <li><h3>Build the plan</h3><p>Short, plain-language steps. Your team, residents, power and agreements, checked as you go.</p></li>
+      <li><h3>Submit with confidence</h3><p>Portal-ready answers, the written plan and every attachment, with your county's submission steps.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec green" id="proof">
+  <div class="wrap proof">
+    <div class="lead">
+      <h2>Built from county-approved Palm Beach plans</h2>
+      <p>Surveyday's checks come from plans that passed Palm Beach County review, the county's published guide and AHCA's criteria. The builder flags anything that commonly sends a plan back, before you submit.</p>
+      <p class="src">Each check in the builder shows where it comes from: the rule, the county guide or our own recommendation.</p>
+    </div>
+    <ul class="checks">
+      <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Agreements that expire within 60 days of submitting</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Two receiving facilities with the same license type</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Primary and alternate routes that don't overlap</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>A fire plan approved within the past year</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>A clear chain of command, top to bottom</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Lessons learned updated for this year</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Fuel, food and water sized to your bed count</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Numbers that match across the plan, EECP and fire plan</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Signed agreements for staff vehicles used to evacuate</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Every attachment the county asks to see</li>
     </ul>
-    <figcaption class="fill-foot"><b>Then you answer the rest</b> in short, plain-language steps.</figcaption>
-  </figure>
-</div></section>
-<section aria-label="Why Surveyday"><div class="wrap"><div class="trust">
-  <div><b>Built by an administrator</b><span>ALF owner in Palm Beach County</span></div>
-  <div><b>All 67 counties</b><span>Each county's format and contacts</span></div>
-  <div><b>Any size ALF</b><span>6-bed homes to large communities</span></div>
-  <div><b>AHCA's criteria</b><span>Form 3180-5006, item by item</span></div>
-</div></div></section>
-<section class="sec gray" id="how"><div class="wrap">
-  <div class="head"><h2>Address to finished plan in three steps.</h2><p>You confirm what we found and answer what only you know.</p></div>
-  <ol class="steps">
-    <li><h3>Enter your address</h3><p>We look up your county, zones, building, hazards and nearby emergency services.</p></li>
-    <li><h3>Answer the rest</h3><p>Your team, residents, generator and vendors, in short steps. Every answer updates the whole plan.</p></li>
-    <li><h3>Download and submit</h3><p>Every attachment and a final check, with your county's submission steps.</p></li>
-  </ol>
-</div></section>
-<section class="sec ai" id="ai"><div class="wrap">
-  <div class="head"><h2>It reads the paperwork, so you don't have to.</h2><p>AI is built into every step, trained on what county reviewers look for.</p></div>
-  <div class="aig">
-    <ul class="ail">
-      <li><b>Bring last year's plan</b><span>Upload the PDF, Word file or phone photos. Your team, generator, host facilities, vendors and drills fill in for you to check.</span></li>
-      <li><b>Read signed agreements</b><span>Upload a host or transportation agreement. It fills in the details and flags an expired date or the wrong facility name.</span></li>
-      <li><b>A reviewer's check before you submit</b><span>Your whole plan is read section by section, the way the county reads it, with a suggested fix for anything that would send it back.</span></li>
-      <li><b>Answers in plain English</b><span>Type what happened last hurricane season, or a quick note on an answer. It becomes wording a surveyor approves.</span></li>
-      <li><b>Ask anything</b><span>Questions about generators, receiving facilities or the review process, answered with your facility and county in mind.</span></li>
-    </ul>
-    <div class="rv" aria-label="Example reviewer check">
-      <div class="rv-top"><b>Reviewer check</b><small>1 would be sent back · 1 to fix</small></div>
-      <div class="rv-i"><span class="rv-l s">Would be sent back</span><div>Alternate receiving facility agreement expired in October.</div></div>
-      <div class="rv-i"><span class="rv-l x">Fix</span><div>Fuel supply covers 48 hours; 72 hours is required for your bed count.<p>Suggested: The facility keeps 72 hours of fuel on site and has a priority delivery agreement with…</p></div></div>
+  </div>
+</section>
+
+<section class="sec paper" id="about">
+  <div class="wrap">
+    <div class="founder">
+      <!-- Founder photo: set FOUNDER.photo below (e.g. "/assets/founder.jpg"). Leave empty to show the illustration. -->
+      <div class="portrait" id="portrait"><svg width="120" height="120" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M60 104V58"/><path d="M60 60c-6-14-20-20-34-16 8 12 20 17 34 16z"/><path d="M60 60c6-14 20-20 34-16-8 12-20 17-34 16z"/><path d="M60 46c-4-12 0-24 10-30 2 13-2 23-10 30z"/><path d="M60 46c4-12 0-24-10-30-2 13 2 23 10 30z"/><path d="M38 104h44"/></svg></div>
+      <div>
+        <blockquote>“I file emergency plans for my own assisted living facilities every year. Surveyday is the tool I wanted: it knows what my county's reviewers look for, so the next administrator can spend less time on paperwork and more time with residents.”</blockquote>
+        <p class="who" id="who"><b>Founder of Surveyday</b>, assisted living owner and administrator in Palm Beach County</p>
+        <div class="facts"><span class="pill gray">Files CEMPs every year</span><span class="pill gray">Owner and administrator</span><span class="pill gray">Palm Beach County</span></div>
+      </div>
     </div>
   </div>
-  <p class="ai-note">You review every suggestion before it changes your plan. Documents are read and not kept. Never upload resident names or health records.</p>
-</div></section>
-<section class="sec" id="features"><div class="wrap">
-  <div class="head"><h2>Everything the reviewer asks for.</h2><p>The full plan and its attachments, not just the questions.</p></div>
-  <div class="feats">
-    <div class="feat"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>Written for your county</h3><p>Palm Beach gets answers in its portal's order. Every other county gets a complete plan in AHCA's order, with the crosswalk filled in.</p></div>
-    <div class="feat"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h9V3M12 12v9M16 12h5"/></svg></span><h3>Your floor plan, redrawn</h3><p>Upload any copy, even a rough one. We redraw it cleanly, draw every escape route and make all four required maps.</p></div>
-    <div class="feat"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l5 5v13H6z"/><path d="M14 3v6h6M9 13h8M9 17h6"/></svg></span><h3>Every attachment written</h3><p>Agreements, procedures, rosters, logs and maps, named and ordered the way reviewers expect.</p></div>
-    <div class="feat"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20l-5-2V4l5 2 6-2 5 2v14l-5-2z"/><path d="M9 6v14M15 4v14"/></svg></span><h3>Evacuation routes, built for you</h3><p>Primary and alternate routes to both receiving facilities, mapped and written out turn by turn.</p></div>
+</section>
+
+<section class="sec" id="voices" hidden>
+  <div class="wrap"><div class="lead"><h2>From administrators using Surveyday</h2></div><div class="voices" id="voiceList"></div></div>
+</section>
+
+<section class="sec paper" id="pricing">
+  <div class="wrap">
+    <div class="lead"><h2>Simple pricing, per facility</h2><p>One plan for each licensed facility, billed once a year. Every plan includes everything.</p></div>
+    <div class="plans">
+      <div class="card plan found">
+        <div><span class="pill sun">Founding member</span></div>
+        <div class="price"><b class="num">$199</b><span>per facility, per year</span></div>
+        <p class="why">For the first 100 facilities. Your price stays locked at $199 for as long as you stay subscribed.</p>
+        <div class="meter" id="meter" hidden><div class="bar"><i id="meterBar"></i></div><p id="meterTxt"></p></div>
+        <div class="cta"><a class="btn block" href="#start" data-start-h>Start with a free snapshot</a></div>
+      </div>
+      <div class="card plan">
+        <div><span class="pill gray">Standard</span></div>
+        <div class="price"><b class="num">$299</b><span>per facility, per year</span></div>
+        <p class="why">The regular price once the founding spots are taken. The same plan, with everything included.</p>
+        <div class="cta"><a class="btn block quiet" href="#start" data-start-h>Start with a free snapshot</a></div>
+      </div>
+    </div>
+    <div class="multi"><b>3 or more facilities?</b><p>Take 20% off every facility on your account once you have three or more plans, founding or standard.</p></div>
+    <div class="incl">
+      <div><h3>Every plan includes</h3><p class="mut" style="margin-top:10px">No tiers and no add-ons. New tools join every plan as they're released.</p></div>
+      <ul>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>The full CEMP builder</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Written plan and portal answers</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Every attachment and map</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>AI that reads documents and checks your plan</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Expiration Radar and email reminders</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Your account on any device</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>New modules: EECP, fire plan, generator checklists and licensing tools</li>
+      </ul>
+    </div>
+    <div class="fine">
+      <div><b>One license, one facility</b>Each plan is matched to one active AHCA license. Your exports carry the facility's name, address and license number.</div>
+      <div><b>Yearly, with a reminder</b>Plans renew automatically each year. We email you before renewal, and you can cancel any time from your account.</div>
+      <div><b>Your county decides</b>Approval is decided by your county's reviewers. Surveyday helps you meet the published requirements. See our <a href="/privacy/">privacy statement</a> and <a href="/terms/">terms</a>.</div>
+    </div>
   </div>
-</div></section>
-<section class="sec gray" id="plans"><div class="wrap">
-  <div class="head"><h2>Two plans you attach.</h2><p>The fire safety plan and the EECP are separate plans with their own approvals. Your CEMP needs both attached.</p></div>
-  <div class="sep">
-    <div><b>Fire safety plan</b><p>Approved by your local fire authority and good for one year. Attached to the CEMP as Appendix F.</p><span class="tag">Separate service · coming soon</span></div>
-    <div><b>EECP</b><p>Your Emergency Environmental Control Plan for generator power and cooling, approved by the county. Attached as Appendix G.</p><span class="tag">Separate service · coming soon</span></div>
+</section>
+
+<section class="sec" id="faq">
+  <div class="wrap faq">
+    <div><h2>Common questions</h2><p class="mut" style="margin-top:14px">Can't find your answer? <a href="#contact">Write to us</a>.</p></div>
+    <div>
+      <details><summary>What's in the free snapshot?</summary><p>Your hurricane evacuation zone, FEMA flood zone, distance to the nearest nuclear plant, nearby rail and interstate, the closest hospital, fire station and law enforcement, who reviews CEMPs in your county and how to submit, the county's fee, the documents your plan will need, and the common reasons plans are sent back. No account is required to see it.</p></details>
+      <details><summary>What does a facility plan cost?</summary><p>Founding members pay $199 per facility per year, locked for as long as they stay subscribed. That price is for the first 100 paid facilities; after that it's $299 per facility per year. With three or more facilities on one account, each one is 20% off.</p></details>
+      <details><summary>Why is each plan tied to a license?</summary><p>A CEMP is written for one licensed facility: its address, beds, building and county. Matching the plan to your AHCA license keeps every document accurate, and your exports carry the facility's name, address and license number. A second facility needs its own plan.</p></details>
+      <details><summary>Will my plan be approved?</summary><p>Approval is decided by your county's reviewers. Surveyday writes to AHCA's criteria and your county's published requirements and flags common issues before you submit, but you review every answer and the county makes the decision.</p></details>
+      <details><summary>Does it work in my county?</summary><p>Yes, in all 67 Florida counties. Palm Beach County plans come out in the portal's order. Every other county gets a complete written plan in AHCA's order with the crosswalk filled in, plus that county's submission steps and contacts. The snapshot tells you what we've confirmed for your county.</p></details>
+      <details><summary>How do renewals and cancellations work?</summary><p>Plans are billed yearly and renew automatically. We email you before each renewal. You can turn off renewal any time from your account; your plan stays active through the year you've paid for.</p></details>
+      <details><summary>Where is my information kept?</summary><p>Your plan is saved to your account so you can open it on any device. Never enter resident names or health records; Surveyday doesn't need them. Read the <a href="/privacy/">privacy statement</a>.</p></details>
+      <details><summary>How does the AI use my documents?</summary><p>When you ask it to read a document or check your plan, the text goes through our server to Anthropic, our AI provider, to produce the answer. Anthropic doesn't use it to train models.</p></details>
+      <details><summary>Are you part of the county or the state?</summary><p>No. Surveyday is an independent company, not affiliated with AHCA or any county emergency management office.</p></details>
+    </div>
   </div>
-</div></section>
-<section class="sec" id="about"><div class="wrap">
-  <div class="founder"><h2>Built by someone who files these every year.</h2><p>I'm an owner and administrator of multiple assisted living facilities in Palm Beach County. Surveyday exists so administrators spend less time on emergency plan paperwork and more time with residents.</p></div>
-  <div class="nextrow"><b>Coming next</b><span>Fire safety plan</span><span>EECP</span><span>License roadmap</span><span>Inspection readiness</span><span>Policies and procedures</span><span>Staff compliance</span></div>
-</div></section>
-<section class="sec gray" id="faq"><div class="wrap faq">
-  <h2>Questions administrators ask.</h2>
-  <div>
-    <details><summary>What does it cost?</summary><p>The CEMP Builder is free during early access. We'll tell everyone on the waitlist before any paid plans begin.</p></details>
-    <details><summary>Does it work in my county?</summary><p>Yes, in all 67 Florida counties. In Palm Beach County you get answers in the portal's order. Everywhere else you get a complete written plan in AHCA's criteria order with the crosswalk filled in, plus your county's submission steps and contacts.</p></details>
-    <details><summary>Is it only for small homes?</summary><p>No. It works for any licensed ALF, from 6-bed homes to large communities. Fuel rules, transportation, staffing and multi-story evacuation adjust to your bed count and building.</p></details>
-    <details><summary>Do you write the fire safety plan and EECP?</summary><p>Not inside the CEMP Builder. They're separate plans with their own approvals, and Surveyday will offer each as its own service. The CEMP Builder reminds you to attach them and checks their approval dates.</p></details>
-    <details><summary>Where is my information stored?</summary><p>In your own browser, on your own device. We don't keep a copy on our servers. Never enter resident names or health records. See the <a href="/privacy/">privacy policy</a>.</p></details>
-    <details><summary>How does the AI use my documents?</summary><p>When you ask it to read a document or check your plan, the text is sent through our server to Anthropic, our AI provider, to produce the answer. We don't keep the document or the answer on our servers, and Anthropic doesn't use it to train models. Leave out resident names and health records.</p></details>
-    <details><summary>Is my county's format built in?</summary><p>Every Florida county starts from AHCA's criteria, and Surveyday writes every plan to them. We've also confirmed and built in the county-specific requirements for Alachua, Brevard, Broward, Bradford, Charlotte, Collier, Duval, Hillsborough, Lake, Lee, Marion, Martin, Miami-Dade, Okaloosa, Orange, Osceola, Palm Beach, Pasco, Pinellas, Polk, St. Lucie, Sarasota, Seminole and Volusia counties. If your county isn't on the list yet, the builder tells you and writes an email asking your county for its current crosswalk, so you can confirm before you rely on the plan or pay for anything.</p></details>
-    <details><summary>Who is responsible for my plan?</summary><p>You are. Surveyday is a drafting tool. It doesn't replace the administrator, professional advice or the agencies that review your plan. You review every answer, adopt the plan, train your staff on it and make the decisions in an emergency. See the <a href="/terms/">terms of use</a>.</p></details>
-    <details><summary>Will my plan be approved?</summary><p>Answers are written to AHCA's criteria and your county's format, but your county makes the final decision. Review every answer before you submit.</p></details>
-    <details><summary>Are you part of the county or the state?</summary><p>No. Surveyday is independent and isn't affiliated with any government agency.</p></details>
-  </div>
-</div></section>
-<section class="sec" id="join"><div class="wrap">
-  <div class="join">
-    <div class="join-copy"><h2>Get the next tools first.</h2><p>Tell us what you run and what you need. We'll email you when each tool opens.</p><p>Rather talk to a person? Email <a href="mailto:andrewjgallo96@gmail.com">andrewjgallo96@gmail.com</a></p></div>
-    <form class="wl" id="wl" novalidate style="background:var(--page)">
-      <div class="f"><label for="wlName">Your name</label><input id="wlName" name="name" autocomplete="name"></div>
-      <div class="f"><label for="wlEmail">Email</label><input id="wlEmail" name="email" type="email" autocomplete="email"></div>
-      <div class="f"><label for="wlType">Facility type</label><select id="wlType" name="facility_type"><option>Assisted living</option><option>Adult family care home</option><option>Memory care</option><option>Nursing home</option><option>Home health</option><option>Other</option></select></div>
-      <div class="f"><label for="wlBeds">Licensed beds</label><input id="wlBeds" name="beds" inputmode="numeric" placeholder="e.g., 6 or 120"></div>
-      <fieldset class="f full"><legend>What would help you most?</legend><div class="picks">
-        <label><input type="checkbox" name="interest" value="Fire safety plan"><span>Fire safety plan</span></label><label><input type="checkbox" name="interest" value="EECP"><span>EECP</span></label><label><input type="checkbox" name="interest" value="License roadmap"><span>License roadmap</span></label><label><input type="checkbox" name="interest" value="Inspection readiness"><span>Inspection readiness</span></label><label><input type="checkbox" name="interest" value="Policies and procedures"><span>Policies and procedures</span></label><label><input type="checkbox" name="interest" value="Staff compliance"><span>Staff compliance</span></label>
-      </div></fieldset>
+</section>
+
+<section class="sec paper" id="contact">
+  <div class="wrap contact">
+    <div class="lead" style="margin:0"><h2>Talk to a person</h2><p>Questions about your county, pricing or several facilities? Write to us and the founder will answer. You can also email <a href="mailto:andrewjgallo96@gmail.com">andrewjgallo96@gmail.com</a>.</p></div>
+    <form class="card" id="ask" novalidate>
+      <div class="field"><label for="askName">Your name</label><input class="inp" id="askName" name="name" autocomplete="name"></div>
+      <div class="field"><label for="askEmail">Email</label><input class="inp" id="askEmail" name="email" type="email" autocomplete="email"></div>
+      <div class="field full"><label for="askMsg">Your question</label><textarea class="inp" id="askMsg" name="message" placeholder="Please leave out resident names and health information."></textarea></div>
       <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button class="btn" type="submit">Join the waitlist</button>
-      <p class="msg" id="wlMsg" role="status" aria-live="polite"></p>
+      <button class="btn" type="submit">Send message</button>
+      <p class="msg" id="askMsgOut" role="status" aria-live="polite"></p>
     </form>
   </div>
-</div></section>
+</section>
+
 </main>
-<footer><div class="wrap">
-  <div class="foot">
-    <div><a class="mark" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1d1d1f"/><path d="M16 6l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V9z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M12.5 15.5l2.5 2.5 4.5-4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Surveyday</a><p>Florida CEMPs, made simple. Built by an ALF owner and administrator in Palm Beach County.</p></div>
-    <div><h4>Product</h4><ul><li><a href="/cemp/">CEMP Builder</a></li><li><a href="#how">How it works</a></li><li><a href="#join">Waitlist</a></li></ul></div>
-    <div><h4>Company</h4><ul><li><a href="#about">About</a></li><li><a href="#faq">FAQ</a></li><li><a href="mailto:andrewjgallo96@gmail.com">Contact</a></li></ul></div>
-    <div><h4>Legal</h4><ul><li><a href="/privacy/">Privacy policy</a></li><li><a href="/terms/">Terms of use</a></li></ul></div>
-  </div>
-  <div class="legal"><span>© <span id="yr">2026</span> Surveyday</span><span>Independent. Not affiliated with any state agency, county emergency management office or licensing authority.</span><span>Surveyday is a drafting tool, not legal or professional advice, and doesn't replace your administrator or your own judgment. You're responsible for reviewing, adopting and carrying out your plan. See the <a href="/terms/">terms of use</a>.</span></div>
-</div></footer>
+<footer id="foot"></footer>
 <script>
-document.getElementById('yr').textContent=new Date().getFullYear();
-/* someone who already picked a path can continue it, or go back and pick new or renewal */
-try{const j=JSON.parse(localStorage.getItem('cemp-builder-v2')||'null'),x=j&&!j.sample&&j.d;if(x&&x.started){const r=document.getElementById('resume'),nm=String(x.name||'').trim(),e=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- r.innerHTML=`<span>You're working on ${x.mode==='renew'?'a renewal':'a new facility plan'}${nm?' for <b>'+e(nm)+'</b>':''}.</span><a href="/cemp/">Continue my plan</a><a href="/cemp/#choose">Switch new facility or renewal</a>`;r.hidden=false}}catch(e){}
-const nav=document.getElementById('nav');
-{const P=document.getElementById('tools'),B=[document.getElementById('toolsBtn'),document.getElementById('menuBtn')];
- const set=(o,from)=>{P.hidden=!o;B.forEach(b=>b.setAttribute('aria-expanded',String(o)));if(!o&&from)from.focus()};
- B.forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();set(P.hidden)}));
- P.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
- document.addEventListener('click',e=>{if(!P.hidden&&!e.target.closest('#nav'))set(false)});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden)set(false,B.find(b=>b.offsetParent))})}
-addEventListener('scroll',()=>nav.classList.toggle('s',scrollY>8),{passive:true});
-(()=>{const li=[...document.querySelectorAll('#fl li')];if(matchMedia('(prefers-reduced-motion: reduce)').matches){li.forEach(x=>x.classList.add('on'));return}li.forEach((x,i)=>setTimeout(()=>x.classList.add('on'),400+i*260))})();
-(()=>{
-  const f=document.getElementById('find'),inp=document.getElementById('addr'),box=document.getElementById('acl');let items=[],idx=-1,t=0;const cache={};
-  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const tidy=s=>s.replace(/,\s*USA$/,'').replace(/,\s*FL,\s*(\d{5})/,', FL $1');
-  const close=()=>{box.hidden=true;inp.setAttribute('aria-expanded','false');idx=-1};
-  const show=()=>{if(!items.length)return close();box.innerHTML=items.map((x,i)=>{const [a,...r]=tidy(x.text).split(', ');return `<li role="option" id="o${i}" data-i="${i}" aria-selected="${i===idx}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span><b>${esc(a)}</b> ${esc(r.join(', '))}</span></li>`}).join('')+'<li class="foot">Florida addresses</li>';box.hidden=false;inp.setAttribute('aria-expanded','true');idx>=0?inp.setAttribute('aria-activedescendant','o'+idx):inp.removeAttribute('aria-activedescendant')};
-  const go=(text,key)=>{location.href='/cemp/?addr='+encodeURIComponent(tidy(text))+(key?'&mk='+encodeURIComponent(key):'')};
-  const query=async()=>{const q=inp.value.trim();if(q.length<3){close();return}
-    try{const j=cache[q]||(cache[q]=await fetch('https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/suggest?f=json&maxSuggestions=7&countryCode=USA&category=Address,Postal,Subaddress&searchExtent=-87.7,24.3,-79.8,31.1&text='+encodeURIComponent(q)).then(r=>r.json()));
-      if(inp.value.trim()!==q)return;items=(j.suggestions||[]).filter(x=>!x.isCollection&&/,\s*(FL|Florida)\b/i.test(x.text));idx=-1;show()}catch(e){close()}};
-  inp.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(query,170)});
-  inp.addEventListener('keydown',e=>{if(box.hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();idx=(idx+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;show()}else if(e.key==='Escape')close()});
-  inp.addEventListener('blur',()=>setTimeout(close,150));
-  box.addEventListener('mousedown',e=>{const li=e.target.closest('li[data-i]');if(li){e.preventDefault();const x=items[+li.dataset.i];go(x.text,x.magicKey)}});
-  f.addEventListener('submit',e=>{e.preventDefault();const x=idx>=0?items[idx]:items[0];if(x&&!box.hidden)return go(x.text,x.magicKey);const v=inp.value.trim();if(v)go(v,'');else{inp.focus();inp.placeholder='Type your facility’s street address'}});
-})();
-(()=>{
-  const f=document.getElementById('wl'),msg=document.getElementById('wlMsg'),btn=f.querySelector('button');
-  f.addEventListener('submit',async e=>{e.preventDefault();msg.className='msg';
-    const name=f.name.value.trim(),email=f.email.value.trim();
-    if(!name){msg.className='msg err';msg.textContent='Add your name so we know who to reply to.';f.name.focus();return}
-    if(!/^\S+@\S+\.\S+$/.test(email)){msg.className='msg err';msg.textContent='Enter a valid email address, like you@example.com.';f.email.focus();return}
-    if(f._honey.value)return;
-    const interest=[...f.querySelectorAll('[name=interest]:checked')].map(x=>x.value).join(', ')||'Not specified';
-    btn.disabled=true;btn.textContent='Joining…';
-    try{const r=await fetch('https://formsubmit.co/ajax/andrewjgallo96@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'New Surveyday waitlist signup',_template:'table',name,email,facility_type:f.facility_type.value,beds:f.beds.value.trim()||'Not given',interest})});
-      const j=await r.json().catch(()=>({}));if(!r.ok||String(j.success)==='false')throw 0;
-      f.reset();msg.className='msg ok';msg.textContent="You're on the list. We'll email you when your tools open."}
-    catch(x){msg.className='msg err';msg.innerHTML='That didn’t go through. Email <a href="mailto:andrewjgallo96@gmail.com">andrewjgallo96@gmail.com</a> and we’ll add you.'}
-    btn.disabled=false;btn.textContent='Join the waitlist'});
-})();
+/* Founder details: fill in to show a photo and first name. Never name, picture or link a facility here. */
+const FOUNDER={name:"",photo:""};
+/* Administrator quotes: the section stays hidden until at least one is added, e.g. {q:"…",who:"Administrator, 6-bed ALF, Broward County"} */
+const QUOTES=[];
+
+SD.find(document.getElementById("find"));
+if(FOUNDER.photo)document.getElementById("portrait").innerHTML=`<img src="${SD.esc(FOUNDER.photo)}" alt="${SD.esc(FOUNDER.name||"Founder of Surveyday")}">`;
+if(FOUNDER.name)document.getElementById("who").innerHTML=`<b>${SD.esc(FOUNDER.name)}, founder of Surveyday</b>, assisted living owner and administrator in Palm Beach County`;
+if(QUOTES.length){document.getElementById("voiceList").innerHTML=QUOTES.map(x=>`<figure><blockquote>“${SD.esc(x.q)}”</blockquote><figcaption>${SD.esc(x.who)}</figcaption></figure>`).join("");document.getElementById("voices").hidden=false}
+document.addEventListener("click",e=>{if(e.target.closest("[data-start-h]")){e.preventDefault();document.getElementById("start").scrollIntoView({behavior:"smooth"});setTimeout(()=>document.getElementById("addr").focus({preventScroll:true}),400)}});
+
+/* someone with a plan in progress can go straight back to it */
+SD.me().then(j=>{if(!j||!j.user)return;const r=document.getElementById("resume"),fs=(j.facilities||[]).filter(f=>f.active);
+  if(j.entitled){r.innerHTML=fs.length===1?`Welcome back. <a href="/cemp/?fac=${encodeURIComponent(fs[0].license)}">Continue the plan for ${SD.esc(fs[0].name)}</a>`:`Welcome back. <a href="/account/">Open your facilities</a>`;r.hidden=false}});
+
+/* live founding spots */
+SD.quote().then(q=>{const p=SD.priceCopy(q);if(!p)return;const m=document.getElementById("meter");m.hidden=false;document.getElementById("meterTxt").textContent=p.spots;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{document.getElementById("meterBar").style.width=Math.max(4,100*p.left/p.limit)+"%"}))});
+
+/* the sample: address → snapshot → documents, looping; still on the snapshot when motion is reduced */
+(()=>{const S=[...document.querySelectorAll(".scene")],B=[...document.querySelectorAll(".steps3 button")],L=[...document.querySelectorAll(".s-list li")];
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;let i=-1,t=0,lt=[];
+  const show=n=>{i=n;S.forEach((s,k)=>s.classList.toggle("on",k===n));B.forEach((b,k)=>b.setAttribute("aria-current",String(k===n)));lt.forEach(clearTimeout);lt=[];L.forEach(l=>l.classList.remove("ok"));
+    if(n===2)L.forEach((l,k)=>lt.push(setTimeout(()=>l.classList.add("ok"),reduce?0:350+k*380)))};
+  const loop=()=>{show((i+1)%3);t=setTimeout(loop,[3900,4200,4200][i])};
+  B.forEach((b,k)=>b.addEventListener("click",()=>{clearTimeout(t);show(k);if(!reduce)t=setTimeout(loop,7000)}));
+  if(reduce){show(1);L.forEach(l=>l.classList.add("ok"))}else loop();
+  document.addEventListener("visibilitychange",()=>{if(reduce)return;clearTimeout(t);if(!document.hidden)t=setTimeout(loop,1200)})})();
+
+/* contact form: same address as before */
+(()=>{const f=document.getElementById("ask"),out=document.getElementById("askMsgOut"),btn=f.querySelector("button");
+  f.addEventListener("submit",async e=>{e.preventDefault();out.className="msg";const name=f.name.value.trim(),email=f.email.value.trim(),message=f.message.value.trim();
+    if(!name){out.className="msg err";out.textContent="Add your name so we know who to reply to.";f.name.focus();return}
+    if(!/^\S+@\S+\.\S+$/.test(email)){out.className="msg err";out.textContent="Enter a valid email address, like you@example.com.";f.email.focus();return}
+    if(!message){out.className="msg err";out.textContent="Write your question.";f.message.focus();return}
+    if(f._honey.value)return;btn.disabled=true;btn.textContent="Sending…";
+    try{const r=await fetch("https://formsubmit.co/ajax/andrewjgallo96@gmail.com",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({_subject:"Surveyday question",_template:"table",name,email,message})});
+      const j=await r.json().catch(()=>({}));if(!r.ok||String(j.success)==="false")throw 0;f.reset();out.className="msg ok";out.textContent="Sent. We'll reply by email."}
+    catch(x){out.className="msg err";out.innerHTML='That didn’t go through. Email <a href="mailto:andrewjgallo96@gmail.com">andrewjgallo96@gmail.com</a> instead.'}
+    btn.disabled=false;btn.textContent="Send message"})})();
 </script>
 </body>
 </html>

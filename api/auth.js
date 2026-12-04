@@ -47,7 +47,8 @@ export default async function handler(req, res) {
     const token = rand(24), code = String(crypto.randomInt(0, 1e6)).padStart(6, "0");
     await kv("SET", "login:t:" + sha(token), JSON.stringify({ email, optIn: !!b.optIn }), "EX", TTL);
     await kv("SET", "login:c:" + email, JSON.stringify({ h: sha(email + ":" + code), t: sha(token), tries: 0, optIn: !!b.optIn }), "EX", TTL);
-    const link = `${SITE}/cemp/?signin=${token}`;
+    const nx = /^\/[\w\-\/?=&%.]*$/.test(String(b.next || "")) && !String(b.next).startsWith("//") ? String(b.next) : "";
+    const link = `${SITE}/account/?signin=${token}` + (nx ? "&next=" + encodeURIComponent(nx) : "");
     try {
       await sendMail(email, `Your Surveyday sign-in code: ${code}`,
         `Sign in to Surveyday: ${link}\n\nOr enter this code: ${code}\n\nThe link and code work for 15 minutes. If you didn't ask to sign in, ignore this email.`,

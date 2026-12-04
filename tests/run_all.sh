@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.." || exit 1
 rm -rf qa-out && mkdir -p qa-out
 python3 tests/run_suite.py unit overhaul polish &
 python3 tests/run_suite.py guided trust qa_tools &
-python3 tests/run_suite.py launch integrity pass3 pass4 &
+python3 tests/run_suite.py launch integrity pass3 pass4 redesign &
 python3 tests/run_suite.py scenarios:S01,S02,S03,S04 &
 python3 tests/run_suite.py scenarios:S05,S06,S07,S08,S13 &
 python3 tests/run_suite.py scenarios:S09,S10,S11,S12 &

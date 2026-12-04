@@ -156,3 +156,10 @@ Every change traces to Rule 59A-36.019 / Form 3180-5006, Rule 59A-36.025, Palm B
 - Tablet & safety: compact header/step bar/bottom bar at 1024×768 (a question visible on every step), help text under labels, 44 px pills and buttons, 32 px "?" targets, tapped Yes/No stays in place, 10 s Undo on removals, red "Delete [name]" dialog then the projects list, vehicle cards titled by vehicle with Owned/Contracted, seats check for owned vehicles, old Back/Next markup removed.
 - Fixed a race where the background public-records fill blocked the document-address lookup.
 - Tests: tests/e2e/launch.py (22 checks); guided/overhaul/polish updated for the finished-check rule, Appendix E numbering and the failure card.
+
+## Redesign: homepage, free snapshot, pricing and paywall (branch `redesign`, not live)
+- New homepage (warm green + marigold, Gelasio/DM Sans self-hosted), hero address bar "Get your free facility snapshot" with a looping address → snapshot → documents mockup, proof section, founder placeholder (no facility named), hidden quotes, pricing, FAQ, contact form (same address), independence footer.
+- /snapshot/: free, no account. Zones, nuclear distance, rail/interstates, nearest hospital/fire/police with drive times, county reviewer, submission method, fee, county requirements, documents needed, common send-back reasons; "Build this plan" with the price up front.
+- Billing: $199 founding (first 100, locked), $299 standard, 20% off each with 3+ facilities; one AHCA license = one facility; test-mode checkout until Stripe is approved (live keys ignored unless BILLING_LIVE=1); renewal reminder 14 days ahead; cancel keeps the paid year.
+- Paywall: /cemp/ served by api/app.js only to admins, complimentary accounts or accounts with an active facility; AI, sync and reminders need a plan; projects tied to licenses; exports stamped with name, address and license.
+- Tests: tests/e2e/redesign.py (home, snapshot, funnel, paywall, multi, mobile), tests/billing.test.mjs.

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add your facility · Surveyday</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f7f4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b5a43'/%3E%3Cpath d='M16 6.5l7.5 2.8v5.9c0 4.8-3.3 7.9-7.5 8.8-4.2-.9-7.5-4-7.5-8.8V9.3z' fill='none' stroke='white' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12.6 15.4l2.4 2.4 4.4-4.4' fill='none' stroke='%23efb047' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/gelasio.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/fonts/dmsans.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.co{padding:48px 0 110px}
+.co h1{font-size:clamp(32px,4vw,44px)}
+.co .intro{color:var(--mut);margin:10px 0 34px;font-size:17px;max-width:620px}
+.cg{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:36px;align-items:start}
+.step{padding:28px 30px;margin-bottom:18px}
+.step header{display:flex;align-items:center;gap:14px}
+.step .n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 16px var(--serif);border:1.5px solid var(--line2);color:var(--mut)}
+.step.cur .n{border-color:var(--g);color:var(--g)}
+.step.done .n{background:var(--g);border-color:var(--g);color:#fff}
+.step h2{font-size:21px;font-family:var(--serif)}
+.step .sum{margin-left:auto;color:var(--mut);font-size:14.5px;text-align:right}
+.step .body{margin-top:22px}
+.step:not(.cur) .body{display:none}
+.step.wait{opacity:.6}
+.fac{border:1px solid var(--line);border-radius:var(--r2);padding:18px 20px;margin:4px 0 16px;background:var(--bg)}
+.fac b{font:600 19px var(--serif)}
+.fac p{color:var(--mut);font-size:15px;margin-top:4px}
+.fac .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.lrow{display:flex;gap:10px}.lrow .inp{flex:1}
+.agree{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:var(--mut);margin:18px 0}
+.agree input{width:20px;height:20px;margin-top:2px;accent-color:var(--g);flex:none}
+.order{padding:28px;position:sticky;top:92px}
+.order h2{font-size:22px;margin-bottom:16px}
+.line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.line:first-of-type{border-top:0}
+.line.tot{font-weight:600;font-size:17px;border-top:1.5px solid var(--ink);margin-top:6px;padding-top:14px}
+.line span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.line.disc span:last-child{color:var(--g)}
+.order .meta{margin-top:16px;font-size:13.5px;color:var(--mut);display:grid;gap:6px}
+.testbar{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;border-radius:14px;background:var(--sunt);color:var(--sund);font-size:14.5px;margin-bottom:22px}
+.testbar b{color:var(--ink)}
+.card-fake{border:1px dashed var(--line2);border-radius:14px;padding:18px;color:var(--mut);font-size:14.5px;margin:4px 0 18px;background:var(--bg)}
+.done-ok{text-align:center;padding:30px 10px}
+.done-ok .ic{width:64px;height:64px;border-radius:50%;background:var(--gt);color:var(--g);display:grid;place-items:center;margin:0 auto 18px}
+@media(max-width:960px){.cg{grid-template-columns:1fr}.order{position:static}}
+@media(max-width:560px){.step{padding:22px}.lrow{flex-direction:column}.step .sum{display:none}}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<script src="/assets/site.js"></script>
+<main class="co"><div class="wrap" id="app"></div></main>
+<footer id="foot"></footer>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),esc=SD.esc,app=$("#app"),qs=new URLSearchParams(location.search);
+const ADDR=qs.get("addr")||"",TEST=qs.get("test")||"";
+const check='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+/* ---- the built-in test checkout (no card, no charge) ---- */
+if(TEST){
+  app.innerHTML=`<h1>Test checkout</h1><p class="intro">Confirm the order to finish adding your facility.</p><div class="cg"><div class="card step cur" id="tbox"><span class="spin"></span></div><aside class="card order" id="tsum"></aside></div>`;
+  SD.api("/api/billing/",{action:"testcheck",token:TEST}).then(({checkout:c})=>{
+    $("#tbox").innerHTML=`<div class="testbar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><span><b>Test mode.</b> No card is collected and nothing is charged. Live payments stay off until billing is approved.</span></div>
+      <div class="fac"><b>${esc(c.lic.name)}</b><p>${esc([c.lic.addr,c.lic.city,"FL "+c.lic.zip].filter(Boolean).join(", "))}</p><div class="tags"><span class="pill gray">AHCA license ${esc(c.lic.license)}</span>${c.lic.beds?`<span class="pill gray">${c.lic.beds} beds</span>`:""}</div></div>
+      <div class="card-fake">In live mode, this is where Stripe's secure card form appears.</div>
+      <button class="btn block" id="pay">Complete test payment · ${SD.money(c.price)}</button><p class="err" role="alert" style="color:var(--red);margin-top:10px"></p>`;
+    $("#tsum").innerHTML=summary({plan:c.plan,base:c.base,price:c.price,multi:c.price<c.base});
+    $("#pay").addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;b.innerHTML='<span class="spin"></span> Completing';
+      try{const r=await SD.api("/api/billing/",{action:"testpay",token:TEST});location.href="/account/?paid="+encodeURIComponent(r.facility.license)}
+      catch(x){$("#tbox .err").textContent=x.message;b.disabled=false;b.textContent="Complete test payment"}})
+  }).catch(x=>{$("#tbox").innerHTML=`<p class="note bad">${esc(x.message)}</p><p style="margin-top:16px"><a class="btn quiet" href="/checkout/">Start again</a></p>`;$("#tsum").remove()});
+  return;
+}
+
+function summary(n,q){const disc=n.multi?n.base-n.price:0;
+  return `<h2>Your plan</h2>
+   <div class="line"><span>${n.plan==="founding"?"Founding member":"Standard"} plan, 1 facility</span><span>${SD.money(n.base)}/yr</span></div>
+   ${disc?`<div class="line disc"><span>3 or more facilities, ${q?q.multiPct:20}% off</span><span>−${SD.money(disc)}</span></div>`:""}
+   <div class="line tot"><span>Due today</span><span>${SD.money(n.price)}</span></div>
+   <div class="meta"><span>Renews yearly at ${SD.money(n.price)}${n.plan==="founding"?", locked while you stay subscribed":""}.</span><span>We email you before it renews. Cancel any time from your account.</span>${disc?`<span>Every facility on your account is 20% off while you have 3 or more.</span>`:""}</div>`}
+
+/* ---- three steps: account, facility, pay ---- */
+let ME=null,Q=null,FAC=null;
+app.innerHTML=`<h1>Add your facility</h1><p class="intro">${ADDR?`For ${esc(ADDR)}. `:""}Three short steps. Each plan is matched to one licensed facility.</p>
+ <div class="cg"><div>
+  <section class="card step" id="s1"><header><span class="n">1</span><h2>Your account</h2><span class="sum"></span></header><div class="body"></div></section>
+  <section class="card step" id="s2"><header><span class="n">2</span><h2>Your facility</h2><span class="sum"></span></header><div class="body"></div></section>
+  <section class="card step" id="s3"><header><span class="n">3</span><h2>Review and pay</h2><span class="sum"></span></header><div class="body"></div></section>
+ </div><aside class="card order" id="sum"><span class="sk big"></span></aside></div>`;
+const st=(id,cls,sum)=>{const s=$("#"+id);s.className="card step "+cls;if(sum!=null)s.querySelector(".sum").innerHTML=sum};
+
+async function start(){
+  [ME,Q]=await Promise.all([SD.me(true),SD.quote()]);
+  if(Q)$("#sum").innerHTML=summary(Q.next,Q)+(Q.foundingLeft>0?`<div class="meter" style="margin-top:18px"><div style="height:7px;border-radius:9px;background:var(--sunt);overflow:hidden"><i style="display:block;height:100%;width:${Math.max(4,100*Q.foundingLeft/Q.foundingLimit)}%;background:var(--sun)"></i></div><p style="margin-top:8px;font-weight:600;font-size:14px;color:var(--sund)">${Q.foundingLeft} of ${Q.foundingLimit} founding spots left</p></div>`:"");
+  if(!ME.user){st("s1","cur","");st("s2","wait");st("s3","wait");
+    SD.signin($("#s1 .body"),{next:location.pathname+location.search,onDone:()=>{SD.quote&&(window.__q=null);location.reload()}});return}
+  st("s1","done",`${esc(ME.user.email)} · <button type="button" class="link" id="so">Sign out</button>`);$("#so").addEventListener("click",SD.signout);
+  facility();
+}
+
+function facility(){
+  st("s2","cur","");st("s3","wait","");
+  const b=$("#s2 .body");b.innerHTML=`<form id="lf" novalidate><div class="field"><label for="lic">AHCA license number</label><small>It's on your license certificate, and on FloridaHealthFinder. For example AL12345 or 12345.</small>
+    <div class="lrow"><input class="inp num" id="lic" autocomplete="off" value="${esc(qs.get("license")||"")}"><button class="btn" type="submit">Find my facility</button></div></div><p class="err" role="alert" style="color:var(--red);font-size:14.5px"></p></form><div id="fres"></div>`;
+  const f=$("#lf"),err=f.querySelector(".err");
+  f.addEventListener("submit",async e=>{e.preventDefault();err.textContent="";$("#fres").innerHTML="";const lic=$("#lic").value.trim();if(!lic){err.textContent="Enter your AHCA license number.";return}
+    const btn=f.querySelector("button");btn.disabled=true;btn.innerHTML='<span class="spin"></span> Checking';
+    try{const r=await SD.api("/api/billing/",{action:"verify",license:lic,addr:ADDR});FAC=r.facility;Q=r.quote;
+      $("#fres").innerHTML=`<div class="fac"><b>${esc(FAC.name)}</b><p>${esc([FAC.addr,FAC.city,"FL "+FAC.zip].filter(Boolean).join(", "))}</p><div class="tags"><span class="pill">${check.replace(/28/g,14)} Active license ${esc(FAC.license)}</span>${FAC.beds?`<span class="pill gray">${FAC.beds} beds</span>`:""}</div></div>
+       ${r.addrMatch===false?`<p class="note warn" style="margin-bottom:16px">The state lists this license at ${esc(FAC.addr)}, not ${esc(ADDR.split(",")[0])}. Your plan will be written for the licensed address. If that's wrong, check the license number.</p>`:""}
+       <button class="btn" id="useFac">This is my facility</button> <button class="btn quiet" id="notFac" type="button">Try another number</button>`;
+      $("#useFac").addEventListener("click",pay);$("#notFac").addEventListener("click",()=>{$("#fres").innerHTML="";$("#lic").select()})}
+    catch(x){err.textContent=x.message}
+    btn.disabled=false;btn.textContent="Find my facility"});
+  if(qs.get("license"))f.requestSubmit();else $("#lic").focus();
+}
+
+function pay(){
+  st("s2","done",esc(FAC.name));$("#s2").querySelector(".sum").insertAdjacentHTML("beforeend",` · <button type="button" class="link" id="chg">Change</button>`);$("#chg").addEventListener("click",facility);
+  st("s3","cur","");$("#sum").innerHTML=summary(Q.next,Q);
+  const live=Q.mode!=="test";
+  $("#s3 .body").innerHTML=`<div class="fac"><b>${esc(FAC.name)}</b><p>AHCA license ${esc(FAC.license)} · ${esc(FAC.city)}${FAC.county?" · "+esc(FAC.county)+" County":""}</p></div>
+    <label class="agree"><input type="checkbox" id="ok"><span>I agree to the <a href="/terms/" target="_blank" rel="noopener">terms of use</a>. My plan renews each year until I cancel, and payments aren't refundable. Approval is decided by my county's reviewers.</span></label>
+    <button class="btn block" id="go" disabled>${live?"Continue to secure checkout":"Continue to test checkout"} · ${SD.money(Q.next.price)}</button>
+    <p style="margin-top:12px;font-size:13.5px;color:var(--mut);text-align:center">${live?"Payments are processed by Stripe. We never see your full card number.":"Test mode: no card is collected and nothing is charged."}</p><p class="err" role="alert" style="color:var(--red);margin-top:10px"></p>`;
+  $("#ok").addEventListener("change",e=>{$("#go").disabled=!e.target.checked});
+  $("#go").addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;b.innerHTML='<span class="spin"></span> Preparing checkout';
+    try{await SD.api("/api/auth/",{action:"prefs",ack:"2026-12-04"}).catch(()=>{});const r=await SD.api("/api/billing/",{action:"checkout",license:FAC.license,addr:ADDR});location.href=r.url}
+    catch(x){$("#s3 .err").textContent=x.message;b.disabled=false;b.textContent="Try again"}});
+}
+start();
+})();
+</script>
+</body>
+</html>

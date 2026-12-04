@@ -11,7 +11,7 @@
 //
 // Prices are in cents. The founding price is locked for as long as that facility stays subscribed; three or more paid
 // facilities on one account take 20% off each (founding or standard).
-import { kv, kvJSON, env, ADMINS, normEmail } from "./core.js";
+import { kv, kvJSON, env, ADMINS, normEmail, isPaid } from "./core.js";
 
 export const PLAN = {
   founding: 19900, standard: 29900,
@@ -34,6 +34,8 @@ export const isActive = f => !!f && (f.status === "active" || f.status === "canc
 /* the account may use the builder, AI, sync and reminders: an admin, or anyone with an active paid facility */
 export async function entitled(email) {
   if (!email) return false; if (ADMINS().includes(normEmail(email))) return true;
+  /* a complimentary account the owner switched on (PAID_EMAILS or user.paid) */
+  if (isPaid(email, await kvJSON("user:" + normEmail(email)))) return true;
   return (await facilitiesOf(email)).some(isActive);
 }
 

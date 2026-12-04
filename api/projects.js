@@ -7,12 +7,13 @@
 // POST {action:"commit", id, up, of, base, force, info} -> makes the upload the saved copy
 // POST {action:"rename", id, name} | {action:"delete", id}
 // The plan is compressed in the browser and sent in chunks so large floor plan images fit.
-import { kv, kvJSON, rand, body, sessionEmail, sameSite, projectLimit, storeReady, ADMINS } from "./_lib/core.js";
+import { kv, kvJSON, rand, body, sessionEmail, sameSite, projectLimit, storeReady, ADMINS, isPaid } from "./_lib/core.js";
+import { normLic, isActive } from "./_lib/billing.js";
 
 export const config = { api: { bodyParser: { sizeLimit: "4mb" } } };
 const MAXPART = 900000, MAXPARTS = 24;
 const clean = s => String(s || "").replace(/\s+/g, " ").trim().slice(0, 90);
-const pub = m => ({ id: m.id, name: m.name, created: m.created, updated: m.updated, rev: m.rev, parts: m.parts, size: m.size || 0, info: m.info || {}, ...(m.test ? { test: true, scenario: m.scenario || "" } : {}) });
+const pub = m => ({ id: m.id, name: m.name, license: m.license || "", created: m.created, updated: m.updated, rev: m.rev, parts: m.parts, size: m.size || 0, info: m.info || {}, ...(m.test ? { test: true, scenario: m.scenario || "" } : {}) });
 
 export default async function handler(req, res) {
   res.setHeader("cache-control", "no-store");
@@ -43,8 +44,17 @@ export default async function handler(req, res) {
     const ids = (await kv("SMEMBERS", "uproj:" + email)) || [], admin = ADMINS().includes(email), test = !!b.test && admin;
     /* test projects (admin QA tools) don't count toward the project limit */
     let real = ids.length; if (admin) { real = 0; for (const pid of ids) { const pm = await kvJSON("proj:" + pid); if (pm && !pm.test) real++ } }
-    if (!test && real >= limit) return res.status(402).json({ error: limit === 1 ? "Free accounts include one project. Paid plans for more locations are coming." : `Your plan includes ${limit} projects.`, limit });
+    /* a paid facility gets one project, tied to its license; admins and complimentary accounts aren't tied */
+    let fac = null;
+    if (!test && !admin && !isPaid(email, user)) {
+      const n = normLic(b.license); fac = n && await kvJSON("fac:" + n);
+      if (!fac || fac.owner !== email || !isActive(fac)) return res.status(402).json({ error: "Each plan is for one licensed facility. Add the facility's plan from your account first.", kind: "plan" });
+      const had = fac.projId && await kvJSON("proj:" + fac.projId);
+      if (had && had.owner === email) return res.status(200).json({ meta: pub(had), existing: true });
+    }
+    else if (!test && real >= limit) return res.status(402).json({ error: limit === 1 ? "Free accounts include one project. Paid plans for more locations are coming." : `Your plan includes ${limit} projects.`, limit });
     const now = new Date().toISOString(), m = { id: rand(12), owner: email, name: clean(b.name) || "My facility", created: now, updated: null, rev: 0, parts: 0, info: {}, named: !!b.named, ...(test ? { test: true, scenario: String(b.scenario || "").replace(/[^\w-]/g, "").slice(0, 20) } : {}) };
+    if (fac) { m.license = fac.license; m.name = clean(b.name) || fac.name; fac.projId = m.id; await kv("SET", "fac:" + fac.license, JSON.stringify(fac)) }
     await kv("SET", "proj:" + m.id, JSON.stringify(m)); await kv("SADD", "uproj:" + email, m.id);
     if (user && !test) { user.projects = real + 1; await kv("SET", "user:" + email, JSON.stringify(user)) }
     return res.status(200).json({ meta: pub(m) });
@@ -57,6 +67,7 @@ export default async function handler(req, res) {
     await kv("SET", `pup:${m.id}:${up}:${part}`, data, "EX", 900);
     return res.status(200).json({ ok: true });
   }
+  if (a === "commit" && m.license) { const f = await kvJSON("fac:" + m.license); if (!f || f.owner !== email || !isActive(f)) return res.status(402).json({ error: `The plan for ${m.name} has ended. Renew it from your account to keep saving.`, kind: "plan" }) }
   if (a === "commit") {
     const up = String(b.up || ""), of = +b.of;
     if (!/^[a-z0-9]{8,32}$/.test(up) || !(of >= 1 && of <= MAXPARTS)) return res.status(400).json({ error: "Bad upload." });

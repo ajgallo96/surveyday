@@ -1,0 +1,90 @@
+/* Surveyday site helpers: header and footer, the address search, the account API and prices. */
+(function(){
+const SD=window.SD={};
+const esc=SD.esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+SD.money=c=>"$"+(c/100).toFixed(c%100?2:0);
+SD.CONTACT="andrewjgallo96@gmail.com";
+const MARK='<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0b5a43"/><path d="M16 6.5l7.5 2.8v5.9c0 4.8-3.3 7.9-7.5 8.8-4.2-.9-7.5-4-7.5-8.8V9.3z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M12.6 15.4l2.4 2.4 4.4-4.4" fill="none" stroke="#efb047" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+SD.MARK=MARK;
+
+/* account API: same-site header, cookies */
+SD.api=async(path,body)=>{const r=await fetch(path,{method:body?"POST":"GET",credentials:"same-origin",headers:body?{"content-type":"application/json","x-surveyday":"1"}:{},body:body?JSON.stringify(body):undefined});
+  let j={};try{j=await r.json()}catch(e){}if(!r.ok){const e=new Error(j.error||"Something went wrong. Try again.");e.status=r.status;e.data=j;throw e}return j};
+let MEP=null;SD.me=(fresh)=>{if(!MEP||fresh)MEP=SD.api("/api/billing/?view=me").catch(()=>({user:null,facilities:[]}));return MEP};
+let QP=null;SD.quote=()=>{if(!QP)QP=SD.api("/api/billing/?view=quote").catch(()=>null);return QP};
+
+/* header and footer */
+const NAV=[["/#how","How it works"],["/#snapshot","The snapshot"],["/#pricing","Pricing"],["/#about","About"],["/#faq","FAQ"]];
+SD.chrome=()=>{
+  const top=document.getElementById("top");
+  if(top&&!top.dataset.done){top.dataset.done=1;top.className="top";
+    top.innerHTML=`<div class="wrap"><a class="mark" href="/" aria-label="Surveyday home">${MARK}Surveyday</a>
+      <nav class="main-nav" aria-label="Main">${NAV.map(([h,t])=>`<a href="${h}">${t}</a>`).join("")}</nav>
+      <div class="acts"><a class="btn sm quiet hide-m" href="/account/" id="acctLink">Sign in</a><a class="btn sm" href="/#start" data-start>Free snapshot</a>
+      <button type="button" class="menu" aria-expanded="false" aria-controls="drawer" aria-label="Menu"><span></span><span></span></button></div></div>
+      <nav class="drawer" id="drawer" aria-label="Menu" hidden>${NAV.map(([h,t])=>`<a href="${h}">${t}</a>`).join("")}<a href="/account/" id="acctLink2">Sign in</a></nav>`;
+    const m=top.querySelector(".menu"),dr=top.querySelector("#drawer");
+    m.addEventListener("click",()=>{const o=dr.hidden;dr.hidden=!o;m.setAttribute("aria-expanded",String(o))});
+    dr.addEventListener("click",e=>{if(e.target.closest("a")){dr.hidden=true;m.setAttribute("aria-expanded","false")}});
+    addEventListener("scroll",()=>top.classList.toggle("s",scrollY>6),{passive:true});
+    top.addEventListener("click",e=>{const a=e.target.closest("[data-start]");const inp=document.getElementById("addr");if(a&&inp&&location.pathname==="/"){e.preventDefault();document.getElementById("start").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>inp.focus({preventScroll:true}),350)}});
+    SD.me().then(j=>{if(j&&j.user)for(const id of ["acctLink","acctLink2"]){const a=document.getElementById(id);if(a)a.textContent="My account"}});
+  }
+  const ft=document.getElementById("foot");
+  if(ft&&!ft.dataset.done){ft.dataset.done=1;ft.className="foot";const y=new Date().getFullYear();
+    ft.innerHTML=`<div class="wrap"><div class="fgrid">
+      <div><a class="mark" href="/">${MARK}Surveyday</a><p>Emergency plans for Florida assisted living, written from your address and checked against your county's requirements.</p></div>
+      <div><h4>Product</h4><ul><li><a href="/#start">Free facility snapshot</a></li><li><a href="/#how">How it works</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/account/">My account</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="/#about">About</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/#contact">Contact</a></li><li><a href="mailto:${SD.CONTACT}">${SD.CONTACT}</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="/privacy/">Privacy statement</a></li><li><a href="/terms/">Terms of use</a></li></ul></div></div>
+      <div class="legal"><p class="ind">Independent company, not affiliated with AHCA or any county emergency management office.</p>
+      <p>Approval is decided by your county's reviewers. Surveyday helps you meet the published requirements; you review, adopt and carry out your plan. © ${y} Surveyday.</p></div></div>`}
+};
+
+/* the address search: Esri suggestions limited to Florida; picking one opens the free snapshot */
+SD.find=(form,{go}={})=>{
+  const inp=form.querySelector("input"),box=form.parentNode.querySelector(".ac"),err=form.parentNode.querySelector(".err");let items=[],idx=-1,t=0;const cache={};
+  go=go||((text,key)=>{location.href="/snapshot/?addr="+encodeURIComponent(text)+(key?"&mk="+encodeURIComponent(key):"")});
+  const tidy=s=>s.replace(/,\s*USA$/,"").replace(/,\s*FL,\s*(\d{5})/,", FL $1");
+  const close=()=>{box.hidden=true;inp.setAttribute("aria-expanded","false");idx=-1;inp.removeAttribute("aria-activedescendant")};
+  const show=()=>{if(!items.length)return close();box.innerHTML=items.map((x,i)=>{const [a,...r]=tidy(x.text).split(", ");return `<li role="option" id="o${i}" data-i="${i}" aria-selected="${i===idx}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span><b>${esc(a)}</b> ${esc(r.join(", "))}</span></li>`}).join("")+'<li class="foot" aria-hidden="true">Florida addresses</li>';
+    box.hidden=false;inp.setAttribute("aria-expanded","true");idx>=0?inp.setAttribute("aria-activedescendant","o"+idx):inp.removeAttribute("aria-activedescendant")};
+  const query=async()=>{const q=inp.value.trim();if(q.length<3){close();return}
+    try{const j=cache[q]||(cache[q]=await fetch("https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/suggest?f=json&maxSuggestions=6&countryCode=USA&category=Address,Postal,Subaddress&searchExtent=-87.7,24.3,-79.8,31.1&text="+encodeURIComponent(q)).then(r=>r.json()));
+      if(inp.value.trim()!==q)return;items=(j.suggestions||[]).filter(x=>!x.isCollection&&/,\s*(FL|Florida)\b/i.test(x.text));idx=-1;show()}catch(e){close()}};
+  inp.addEventListener("input",()=>{if(err)err.textContent="";clearTimeout(t);t=setTimeout(query,160)});
+  inp.addEventListener("keydown",e=>{if(box.hidden)return;if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();idx=(idx+(e.key==="ArrowDown"?1:-1)+items.length)%items.length;show()}else if(e.key==="Escape")close()});
+  inp.addEventListener("blur",()=>setTimeout(close,150));
+  box.addEventListener("mousedown",e=>{const li=e.target.closest("li[data-i]");if(li){e.preventDefault();const x=items[+li.dataset.i];inp.value=tidy(x.text);close();go(tidy(x.text),x.magicKey)}});
+  form.addEventListener("submit",e=>{e.preventDefault();const x=idx>=0?items[idx]:(!box.hidden&&items[0]);if(x)return go(tidy(x.text),x.magicKey);const v=inp.value.trim();
+    if(v.length>5)go(v,"");else{if(err)err.textContent="Type your facility's street address, then pick it from the list.";inp.focus()}});
+};
+
+/* email sign-in: a 6-digit code (or the link in the same email) */
+SD.signin=(el,{next="",lead="",onDone}={})=>{
+  el.innerHTML=`<form class="si" novalidate><div class="field"><label for="siEmail">Work email</label><input class="inp" id="siEmail" type="email" autocomplete="email" placeholder="you@yourfacility.com"></div>
+    <button class="btn block" type="submit">Email me a sign-in code</button><p class="err" role="alert" style="color:var(--red);font-size:14.5px;margin-top:10px"></p></form>
+    <form class="si2" novalidate hidden><p class="note" style="margin-bottom:16px">We sent a 6-digit code to <b class="em"></b>. It works for 15 minutes. You can also use the link in the email.</p>
+    <div class="field"><label for="siCode">Sign-in code</label><input class="inp num" id="siCode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" style="letter-spacing:.2em;font-size:20px"></div>
+    <button class="btn block" type="submit">Sign in</button><p class="err" role="alert" style="color:var(--red);font-size:14.5px;margin-top:10px"></p>
+    <p style="margin-top:12px;font-size:14.5px"><button type="button" class="link" data-back>Use a different email</button></p></form>`;
+  const f1=el.querySelector(".si"),f2=el.querySelector(".si2"),e1=f1.querySelector(".err"),e2=f2.querySelector(".err");let email="";
+  f1.addEventListener("submit",async e=>{e.preventDefault();email=f1.querySelector("input").value.trim().toLowerCase();e1.textContent="";
+    if(!/^\S+@\S+\.\S+$/.test(email)){e1.textContent="Enter a valid email address, like you@example.com.";return}
+    const b=f1.querySelector("button");b.disabled=true;b.innerHTML='<span class="spin"></span> Sending';
+    try{await SD.api("/api/auth/",{action:"start",email,next});f1.hidden=true;f2.hidden=false;f2.querySelector(".em").textContent=email;f2.querySelector("input").focus()}catch(x){e1.textContent=x.message}
+    b.disabled=false;b.textContent="Email me a sign-in code"});
+  f2.addEventListener("submit",async e=>{e.preventDefault();e2.textContent="";const code=f2.querySelector("input").value.replace(/\D/g,"");
+    if(code.length!==6){e2.textContent="Enter the 6-digit code from the email.";return}
+    const b=f2.querySelector("button[type=submit]");b.disabled=true;b.innerHTML='<span class="spin"></span> Signing in';
+    try{await SD.api("/api/auth/",{action:"verify",email,code});SD.me(true);onDone&&onDone(email)}catch(x){e2.textContent=x.message;b.disabled=false;b.textContent="Sign in"}});
+  f2.querySelector("[data-back]").addEventListener("click",()=>{f2.hidden=true;f1.hidden=false;f1.querySelector("input").focus()});
+};
+SD.signout=async()=>{try{await SD.api("/api/auth/",{action:"logout"})}catch(e){}location.href="/"};
+
+/* the price line shown wherever a plan is offered */
+SD.priceCopy=q=>{if(!q)return null;const f=q.foundingLeft>0;return {f,price:f?q.founding:q.standard,left:q.foundingLeft,limit:q.foundingLimit,
+  spots:f?`${q.foundingLeft} of ${q.foundingLimit} founding spots left`:"Founding spots are all taken",multi:`${q.multiPct}% off each facility when you have ${q.multiMin} or more`}};
+
+document.addEventListener("DOMContentLoaded",SD.chrome);if(document.readyState!=="loading")SD.chrome();
+})();

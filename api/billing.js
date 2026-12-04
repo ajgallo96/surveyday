@@ -12,8 +12,9 @@ import { kv, kvJSON, body, sessionEmail, sameSite, storeReady, env, rand, sendMa
 import { PLAN, quote, facilitiesOf, entitled, activate, verifyLicense, normLic, isActive, stripeKey, billingMode, dollars, reprice } from "./_lib/billing.js";
 import { getList, norm, score } from "./ahca.js";
 
-export const config = { api: { bodyParser: false } };
-const readRaw = async req => { if (typeof req.body === "string") return req.body; if (req.body && typeof req.body === "object") return JSON.stringify(req.body); let s = ""; for await (const c of req) s += c; return s };
+/* the webhook signature is over the exact bytes, so that request is read from the stream before anything parses it */
+const readRaw = async req => { if (req[Symbol.asyncIterator]) { let s = ""; for await (const c of req) s += c; if (s) return s } return typeof req.body === "string" ? req.body : JSON.stringify(req.body || {}) };
+const jsonBody = req => { const b = req.body; if (b && typeof b === "object") return b; try { return JSON.parse(b || "{}") } catch (e) { return {} } };
 
 async function stripe(path, params) {
   const r = await fetch("https://api.stripe.com/v1/" + path, { method: params ? "POST" : "GET", headers: { authorization: "Bearer " + stripeKey(), "content-type": "application/x-www-form-urlencoded" }, body: params ? new URLSearchParams(params).toString() : undefined });
@@ -62,7 +63,7 @@ export default async function handler(req, res) {
   }
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
   if (!sameSite(req)) return res.status(403).json({ error: "Missing header." });
-  let b = {}; try { b = JSON.parse(await readRaw(req) || "{}") } catch (e) { }
+  const b = jsonBody(req);
   const a = String(b.action || "");
   if (!email) return res.status(401).json({ error: "Sign in first." });
 

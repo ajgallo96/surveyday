@@ -1342,7 +1342,7 @@ const need=l=>`[needs: ${l}]`;
 const v=(k,l)=>val(k)||need(l);
 const ageDays=s=>has(s)?(Date.now()-Date.parse(s))/864e5:Infinity;
 const fdate=s=>has(s)?new Date(Date.parse(s)+43200000).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}):"";
-const save=()=>{if(window.SDFREEZE)return;try{localStorage.setItem(KEY,JSON.stringify({d,sample:isSample}))}catch(e){}};
+const save=()=>{if(window.SDFREEZE)return;if(d._fac&&d._fac.license&&d.lic!==d._fac.license)d.lic=d._fac.license;try{localStorage.setItem(KEY,JSON.stringify({d,sample:isSample}))}catch(e){}};
 const arr=k=>Array.isArray(d[k])?d[k]:(d[k]=[]);
 const byRole=r=>arr("team").find(p=>p.role===r);
 const who=p=>p?`${p.name||need("name")}${p.phone?", "+p.phone:""}`:"";
@@ -1601,7 +1601,7 @@ function renderForm(){GLSEEN=new Set();{const t=(STEPS[step]||{}).t,g=GHEAD[t],h
   $("#form").innerHTML=(isNew&&s.nh?`<div class="nh"><b>First facility?</b>${esc(s.nh)}</div>`:"")+look+agreeCard()+(s.t==="Power and supplies"?planCard("eecp"):s.t==="Training and drills"?planCard("fire"):"")+`<fieldset><legend>${esc(s.t)}</legend><p class="lead flead">${esc(s.lead)}</p><div class="fields">${fields.map((f,fi)=>{const pre=f.g&&(fi===0||fields[fi-1].g!==f.g)?`</div><section class="fgroup"><header><span class="gn">${GT[f.g][0]}</span><div><h4>${GT[f.g][1]}</h4>${GT[f.g][2]?`<small>${GT[f.g][2]}</small>`:""}</div></header>${f.g==="h1"?rtInfo(1):f.g==="h2"?rtInfo(2):""}<div class="fields">`:"",post=f.g&&(fi===fields.length-1||fields[fi+1].g!==f.g)?`</div></section><div class="fields">`:"";return pre+(()=>{
     if(f.type==="rows"){const rows=arr(f.id);return `${HELP[f.id]?`<p class="rowhelp">${esc(HELP[f.id])}</p>`:""}<div class="rows" id="f-${f.id}">${rows.map((r,i)=>`<div class="prow"><div class="frh"><b>${esc(f.id==="tveh"?(/bus/i.test(r.vm||"")?"Bus":/van/i.test(r.vm||"")?"Van":"Vehicle"):({team:"Person",vend:"Vendor",ex:"Exercise",ll:"Event"})[f.id]||"Item")} ${i+1}${has(r.name||r.org||(f.id==="tveh"?[r.vy,r.vm].filter(Boolean).join(" "):""))?` <span>· ${esc(r.name||r.org||[r.vy,r.vm].filter(Boolean).join(" "))}</span>`:""}</b><button type="button" class="link frx" data-del="${f.id}" data-i="${i}" aria-label="Remove ${esc(({team:"person",vend:"vendor",tveh:"vehicle",ex:"exercise",ll:"event"})[f.id]||"item")} ${i+1}">Remove</button></div>${f.cols.filter(c=>!c.show||c.show(r)).map(c=>`<div class="f c-${c.k}${c.type==="area"||c.k==="home"||c.k==="event"||(f.id==="team"&&c.k==="role")?" wide":""}"><div class="lrow"><label for="r-${f.id}-${i}-${c.k}">${esc(c.l)}</label>${qbtn(f.id+"."+c.k,f.id+i+c.k)}</div>${qbox(f.id+"."+c.k,f.id+i+c.k)}${ctl(c,c.norm?c.norm(r[c.k]??""):r[c.k]??"",{id:`r-${f.id}-${i}-${c.k}`,data:`data-r="${f.id}" data-i="${i}" data-c="${c.k}"`})}${f.id==="vend"&&/^(date|exp)$/.test(c.k)&&has(r[c.k])&&has(r.dsrc)?`<small class="dsrc">Read from: “${esc(r.dsrc)}”</small>`:""}</div>`).join("")}${f.id==="ll"?`<div class="aiwrap"><div class="row2"><button type="button" class="btn ai sm" data-aill="${i}">✨ Write it up for the CEMP</button><span class="status" id="llS-${i}"></span></div><textarea id="llF-${i}" data-llfull="${i}" placeholder="Your notes become a complete lesson-learned entry (what happened, lesson learned, corrective action) for items 2.1 and 4.6." aria-label="Written lesson learned">${esc(r.full||"")}</textarea></div>`:""}</div>`).join("")}<div><button type="button" class="btn ghost sm" data-add="${f.id}">${esc(f.add)}</button></div></div>`}
     const odd=oddVal(f.id),au=(d._auto||[]).includes(f.id)&&!odd;
-    return `<div class="f${f.w?" wide":""}${au?" auto":""}${odd?" odd":""}"><div class="lrow"><label for="f-${f.id}">${esc(f.l)}${au?' <span class="autotag">· filled automatically</span>':""}</label>${srcBadge(f.id)}${qbtn(f.id,f.id)}</div>${qbox(f.id,f.id)}${odd?`<p class="oddnote" role="note"><b>Please check:</b> ${esc(odd)}</p>`:""}${glossFor(f)}${ctl(f,d[f.id]??"",{id:"f-"+f.id,data:`data-k="${f.id}"`})}${f.h&&!HELP[f.id]?`<span class="hint">${esc(f.h)}</span>`:""}</div>`})()+post}).join("")}</div>
+    return `<div class="f${f.w?" wide":""}${au?" auto":""}${odd?" odd":""}"><div class="lrow"><label for="f-${f.id}">${esc(f.l)}${au?' <span class="autotag">· filled automatically</span>':""}</label>${srcBadge(f.id)}${qbtn(f.id,f.id)}</div>${qbox(f.id,f.id)}${odd?`<p class="oddnote" role="note"><b>Please check:</b> ${esc(odd)}</p>`:""}${glossFor(f)}${f.id==="lic"&&d._fac?ctl(f,d._fac.license,{id:"f-"+f.id,data:`data-k="${f.id}"`}).replace(/<input/,'<input readonly aria-readonly="true"')+`<span class="hint">Tied to your Surveyday plan for ${esc(d._fac.name)}. A different license needs its own plan; add it from <a href="/account/">your account</a>.</span>`:ctl(f,d[f.id]??"",{id:"f-"+f.id,data:`data-k="${f.id}"`})}${f.h&&!HELP[f.id]?`<span class="hint">${esc(f.h)}</span>`:""}</div>`})()+post}).join("")}</div>
   ${d.started?"":`<div class="nav"><button class="btn ghost" type="button" id="prev">${step===0?"Back: Overview":"Back"}</button><button class="btn" type="button" id="next">${step===STEPS.length-1?"Next: Floor plan →":"Next: "+esc(STEPS[step+1].t)+" →"}</button></div>`}</fieldset>`;
   renderSteps();
 }
@@ -2134,18 +2134,20 @@ function subSteps(){const c=CTY(),L=[],lk=(u,t)=>`<a href="${u}" target="_blank"
  L.push("Watch for comments. Counties have up to 60 days for a first review, so answer comments quickly.");
  return L.map(x=>`<li>${x}</li>`).join("")}
 function whereCard(){const c=CTY();return `<p><b>${esc(CEM())}</b>${c.ph?` · ${esc(c.ph)}`:""}</p><p>${c.what&&c.what!==CEM()?esc(c.what):c.m?"":"Call the office and ask how it takes healthcare CEMPs."}</p><p><a href="${c.link||c.em}" target="_blank" rel="noopener">${c.link?"Healthcare CEMP page":"County emergency management website"}</a>${c.email?` · <a href="mailto:${c.email}">${esc(c.email)}</a>`:""}</p>${c.n==="Palm Beach"?`<p>Plan status and meetings: 561-712-6362</p>`:""}<p class="hint">Wrong county? Change it under Facility details.</p>`}
+/* exports from a paid facility carry its name, address and AHCA license as the state lists them */
+const STAMP=()=>{const f=d._fac;return f&&f.license?`Prepared for ${f.name} · ${[f.addr,f.city,"FL "+(f.zip||"")].filter(Boolean).join(", ")} · AHCA license ${f.license}`:""};
 function planHTML(o={}){const S=answers(),nm=val("name")||"[Facility name]",y=new Date().getFullYear();
  const X=CX(),own=X&&X.map,cross=S.flatMap(([h,its])=>its.map(([n,q])=>`<tr><td>${esc(n)}</td><td>${esc(q)}</td><td>Section ${esc(n)}</td>${own?`<td>${esc(X.map(n))}</td>`:""}</tr>`)).join("");
  const body=S.map(([h,its])=>`<h2>${esc(h)}</h2>`+its.map(([n,q,a])=>`<h3>${esc(n)} ${esc(q)}</h3><p>${esc(a).replace(/\n/g,"<br>")}</p>`).join("")).join("");
  const apps=[["A","Legal authorities and references (Section 5.1)"],["B","Organizational chart, key personnel roster and emergency contacts"],["C","Standard operating procedures by hazard"],["D","Agreements: receiving facilities, transportation and vendors"],["E","Maps: location, evacuation routes with directions, floor plan with evacuee space"],["F","Fire safety plan and its approval letter"],["G","Emergency Environmental Control Plan and prior approval letter"],["H","Health Facility Reporting System registration and other support material"]].map(([k,t])=>`<tr><td>Appendix ${k}</td><td>${esc(t)}</td></tr>`).join("");
  const exl=(CX()&&CX().uploads)||CTY().extras||[],extras=exl.length?`<h3>${esc(CN())} also asks for</h3><ul>${exl.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
  return `<html><head><meta charset="utf-8"><title>${esc(nm)} CEMP ${y}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.4;color:#111}h1{font-size:22pt;margin:0 0 6pt}h2{font-size:14pt;margin:18pt 0 6pt;border-bottom:1px solid #999;padding-bottom:3pt;page-break-after:avoid}h3{font-size:11pt;margin:10pt 0 2pt;page-break-after:avoid}p{margin:0 0 6pt}table{border-collapse:collapse;width:100%;font-size:10pt}td,th{border:1px solid #999;padding:3pt 5pt;vertical-align:top;text-align:left}.cover{text-align:center;padding:120pt 0;page-break-after:always}.cover p{font-size:13pt}.pb{page-break-before:always}mark{background:#fde68a}@media print{body{margin:0.6in}}</style></head><body>
- <div class="cover"><h1>Comprehensive Emergency Management Plan</h1><p><b>${esc(nm)}</b></p><p>${esc(val("addr")||"[Street]")}, ${esc(val("city")||"[City]")}, FL ${esc(val("zip")||"")}</p><p>${esc(CN())} · AHCA license ${esc(val("lic")||"pending")} · ${esc(num("beds")||"")} licensed beds</p><p>Prepared for ${esc(CEM())}, ${y}</p><p style="font-size:10pt;margin-top:40pt">Written to the Minimum Emergency Management Planning Criteria for Assisted Living Facilities, AHCA Form 3180-5006 (Rule 59A-36.019, F.A.C.)</p></div>
+ <div class="cover"><h1>Comprehensive Emergency Management Plan</h1><p><b>${esc(nm)}</b></p><p>${esc(val("addr")||"[Street]")}, ${esc(val("city")||"[City]")}, FL ${esc(val("zip")||"")}</p><p>${esc(CN())} · AHCA license ${esc(val("lic")||"pending")} · ${esc(num("beds")||"")} licensed beds</p><p>Prepared for ${esc(CEM())}, ${y}</p>${STAMP()?`<p style="font-size:9.5pt;color:#555;margin-top:24pt">${esc(STAMP())}</p>`:""}<p style="font-size:10pt;margin-top:40pt">Written to the Minimum Emergency Management Planning Criteria for Assisted Living Facilities, AHCA Form 3180-5006 (Rule 59A-36.019, F.A.C.)</p></div>
  ${o.noLetter?"":`<h2>Cover letter</h2><p>${esc(letter()).replace(/\n/g,"<br>")}</p>`}
  <h2 class="pb">AHCA criteria crosswalk</h2><p>Each planning criterion is answered in the plan section with the same number.</p><table><tr><th>Item</th><th>Planning criteria</th><th>Location in this plan</th>${own?`<th>${esc(X.layout)}</th>`:""}</tr>${cross}</table>
  <div class="pb"></div>${body.replace(/\[needs: [^\]]+\]/g,m=>`<mark>${m}</mark>`)}
  <h2 class="pb">Appendices</h2><table>${apps}</table>${extras}
- </body></html>`}
+ ${STAMP()?`<div style="margin-top:30pt;font-size:9pt;color:#555;border-top:1px solid #ccc;padding-top:6pt">${esc(STAMP())}</div>`:""}</body></html>`}
 async function planDoc(kind){const html=planHTML(),nm=(val("short")||val("name")||"Facility")+` - CEMP - ${new Date().getFullYear()}`;
  if(kind==="print"){const st=document.querySelector(VIEW==="submit"?"#oneS":"#status"),w=window.open("","_blank");if(!w){if(st)st.textContent="Your browser blocked the new window. Allow pop-ups for this site and try again.";return}
   w.document.write(`<!doctype html><title>Preparing your PDF</title><body style="font:16px Arial;display:grid;place-items:center;height:90vh;color:#0f1f1b"><div style="text-align:center"><b>Putting everything into one file…</b><p id="prep" style="color:#667">Starting…</p></div></body>`);
@@ -3178,7 +3180,7 @@ const SDTEST=(()=>{
  const EECP={eecpStatus:"Approved",eecp:T(-60),gen:"Permanent standby",genCover:"Entire facility",genMake:"Generac RG022, 22 kW",fuel:"Propane",fuelHrs:"96",fuelDist:"Sunshine Propane",cooled:"Entire facility",eecpTemp:"81 degrees F or below"};
  const FIRE={fireStatus:"Approved",fireDate:T(-120),fireAHJ:"Palm Beach Gardens Fire Rescue",fireInsp:T(-125),fireExits:"3"};
  function base(){const V=[["Generator service","Coastal Generator Service","Alex Park","561-555-0410",T(-50)],["Fuel supplier","Sunshine Propane","Sam Ruiz","561-555-0420",T(-55)],["Food and water","Gardens Food Supply","Lee Chan","561-555-0430",T(-40)],["Pharmacy","Burns Road Pharmacy","Dana Fox","561-555-0440",T(-45)],["Oxygen / medical equipment","Palm Medical Supply","Rae Kim","561-555-0450",T(-30)]];
-  return {mode:"renew",llOk:"Reviewed for this year (no new events)",started:true,sample:false,ack:{v:"2026-12-01",at:new Date().toISOString()},county:"Palm Beach",...FAC,short:"BTAL",ph:"561-555-0100",ph24:"561-555-0199",lic:"AL99999",beds:16,spec:"Limited Nursing Services",
+  return {mode:"renew",llOk:"Reviewed for this year (no new events)",started:true,sample:false,ack:{v:"2026-12-04",at:new Date().toISOString()},county:"Palm Beach",...FAC,short:"BTAL",ph:"561-555-0100",ph24:"561-555-0199",lic:"AL99999",beds:16,spec:"Limited Nursing Services",
    zone:"None",flood:"X",epz:"Within the 50-mile zone",built:1999,constr:"CBS (concrete block)",reno:"None",elev:"18.2 ft NAVD88 (elevation certificate)",dial:0,lat:26.8337,lon:-80.0896,parcel:"52434201000000000",
    roadN:"PGA Blvd, 0.9",roadS:"Northlake Blvd, 1.2",roadE:"US-1, 1.4",roadW:"Military Trail, 0.8",hwy:"I-95 0.6 mi west",railFEC:2.4,railFECDir:"east",railTri:0.6,railTriDir:"west",railOther:"None",
    police:"Palm Beach Gardens Police Department, 10500 N Military Trail",policePh:"(561) 799-4445",hospital:"Palm Beach Gardens Medical Center",fireStn:"Palm Beach Gardens Fire Station 63",
@@ -3928,7 +3930,7 @@ function cxShow(){if($("#cxOv")||!d.county||CX())return;const o=document.createE
  <div class="row2"><a class="btn" href="${cxMail()}" id="cxMail">Email the county</a><button type="button" class="btn ghost" id="cxGo">I'll check, continue</button></div></div>`;
  document.body.appendChild(o);const done=()=>{d.cxSeen=d.county;save();o.remove()};$("#cxGo").focus();$("#cxGo").addEventListener("click",done);$("#cxMail").addEventListener("click",()=>setTimeout(done,300));o.addEventListener("keydown",e=>{if(e.key==="Escape")done()})}
 /* the terms are accepted once: per account when signed in, and per browser, not per project */
-const ACKV="2026-12-01";
+const ACKV="2026-12-04";
 function ackOk(){if(d.ack&&d.ack.v===ACKV)return true;let ok=false;try{ok=localStorage.getItem("sd-ack")===ACKV}catch(e){}if(!ok&&window.SDACC&&window.SDACC.ack===ACKV)ok=true;if(ok){d.ack={v:ACKV,at:new Date().toISOString()};}return ok}
 function ackRemember(){try{localStorage.setItem("sd-ack",ACKV)}catch(e){}try{if(window.SDACC&&window.SDACC.ack!==ACKV)fetch("/api/auth/",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json","x-surveyday":"1"},body:JSON.stringify({action:"prefs",ack:ACKV})})}catch(e){}}
 function ackShow(k,noFocus){if($("#ackOv"))return;const o=document.createElement("div");o.id="ackOv";o.className="ackov";o.innerHTML=`<div class="ackbox" role="dialog" aria-modal="true" aria-labelledby="ackH"><h2 id="ackH">Before you begin</h2>
@@ -4041,7 +4043,11 @@ let AI=null;
 /* answers the person typed or picked themselves (public-record fill-ins don't count) */
 function userAnswers(){const auto=new Set(d._auto||[]);let n=0;STEPS.forEach(st=>st.f.forEach(f=>{if(f.type==="rows"||f.ro&&d.mode==="new")return;if(has(d[f.id])&&!auto.has(f.id))n++}));
  n+=arr("team").filter(p=>p.name).length+arr("vend").filter(x=>x.org).length+arr("ex").filter(x=>x.month&&x.type).length;return n}
-window.APP={get d(){return d},get looking(){return LOOKING},
+window.APP={get d(){return d},get looking(){return LOOKING},stamp:()=>STAMP(),
+ /* the account script ties this plan to a paid facility (license, name and address from the state's list) */
+ bindFacility:f=>{if(!f||!f.license)return;const was=JSON.stringify(d._fac||null);d._fac={license:f.license,name:f.name,addr:f.addr,city:f.city,zip:f.zip,county:f.county||"",beds:f.beds||null};d.lic=f.license;
+  if(!has(d.name))d.name=f.name;if(!has(d.addr))d.addr=f.addr;if(!has(d.city))d.city=f.city;if(!has(d.zip))d.zip=f.zip;if(!has(d.beds)&&f.beds)d.beds=f.beds;
+  if(JSON.stringify(d._fac)!==was){save();try{refresh();renderForm()}catch(e){}}},
  /* for the admin QA tools: the same "a person typed this" and "a person edited this list" paths the form uses */
  answer:(k,v)=>userAnswer(k,v,null),rows:(k,list)=>{d[k]=JSON.parse(JSON.stringify(list||[]));touch();refresh()},
  qa:{steps:()=>STEPS.map((x,i)=>({i,t:x.t,f:x.f.map(f=>({id:f.id,l:typeof f.l==="string"?f.l:"",type:f.type||"text",o:f.o||null}))})),screens:()=>SCREENS.map((x,i)=>({i,k:x.k,gi:x.gi,t:x.t||""})),
@@ -4057,7 +4063,7 @@ setTimeout(async()=>{try{if(true||isSample||!AI_ON||!d.lat||!val("addr")||!(val(
   const dl=await use("downloads");window.__dl=dl;
   if(dl){$("#dl").hidden=false;$("#dl").addEventListener("click",async()=>{
     const body=answers().map(([h,items])=>`<h2>${esc(h)}</h2>`+items.map(([n,q,a])=>`<h3>${esc(n)} ${esc(q)}</h3><p>${esc(a).replace(/\n/g,"<br>")}</p>`).join("")).join("");
-    const html=`<html><head><meta charset="utf-8"><title>CEMP answers</title><style>body{font-family:Calibri,Arial;font-size:11pt}h2{font-size:15pt}h3{font-size:11.5pt;margin-bottom:2pt}</style></head><body><h1>${esc(val("name")||"Facility")} – CEMP answers</h1>${body}<h2>Cover letter</h2><p>${esc(letter()).replace(/\n/g,"<br>")}</p></body></html>`;
+    const html=`<html><head><meta charset="utf-8"><title>CEMP answers</title><style>body{font-family:Calibri,Arial;font-size:11pt}h2{font-size:15pt}h3{font-size:11.5pt;margin-bottom:2pt}</style></head><body><h1>${esc(val("name")||"Facility")} – CEMP answers</h1>${STAMP()?`<p style="color:#555;font-size:9.5pt">${esc(STAMP())}</p>`:""}${body}<h2>Cover letter</h2><p>${esc(letter()).replace(/\n/g,"<br>")}</p></body></html>`;
     try{await dl.save({filename:(val("short")||"Facility")+" CEMP answers.doc",data:new Blob([html],{type:"application/msword"})});$("#status").textContent="Download started."}catch(e){$("#status").textContent="Download was cancelled or blocked."}})}
 })();
 }
@@ -7335,7 +7341,7 @@ const qaLoad=()=>{if(!(S.user&&S.user.admin)||window.__qaLoading)return;window._
 window.SDACCT={get admin(){return !!(S.user&&S.user.admin)},projId:()=>S.proj&&S.proj.id,isTest:()=>!!(S.proj&&S.proj.test),scenario:()=>(S.proj&&S.proj.scenario)||"",
  newTest:(name,scenario,after)=>S.user&&S.user.admin?newProject(name,{scenario,after}):Promise.resolve({error:"admin only"}),
  /* after the open test project was deleted by the QA tools: drop this browser's copy and show the projects list */
- forgetLocal:()=>{if(!(S.proj&&S.proj.test))return;window.SDFREEZE=true;wipeLocal();S.proj=null;keepProj();try{sessionStorage.setItem("sd-after-del","test project")}catch(e){}location.reload()},status:()=>({status:S.status,syncing:S.syncing,dirty:!!(S.proj&&S.proj.dirty)}),list:async()=>{if(!S.user)return [];return await loadList()},open:v=>open(v),fresh:async()=>{const LIM="Free accounts hold one facility, and your current plan is using it. Paid plans hold many; email andrewjgallo96@gmail.com, or choose Open to keep working on the current one.";
+ forgetLocal:()=>{if(!(S.proj&&S.proj.test))return;window.SDFREEZE=true;wipeLocal();S.proj=null;keepProj();try{sessionStorage.setItem("sd-after-del","test project")}catch(e){}location.reload()},status:()=>({status:S.status,syncing:S.syncing,dirty:!!(S.proj&&S.proj.dirty)}),list:async()=>{if(!S.user)return [];return await loadList()},open:v=>open(v),fresh:async()=>{const LIM="Each facility has its own plan. Add another facility from your account at mysurveyday.com/account, or choose Open to keep working on the current one.";
  try{if(!S.user)return {error:"Sign in first."};if(!S.list)await loadList();
   if(S.proj){await quiesce();window.SDFREEZE=false}
   else if(localWork()){if(S.list.length>=S.limit)return {error:LIM};const r=await api("/api/projects/",{action:"create",name:info().name||"My facility"});if(!r.ok)return {error:r.j.error||"Couldn't save your current plan."};S.proj={id:r.j.meta.id,rev:0,name:r.j.meta.name,dirty:true};keepProj();await sync();await loadList()}
@@ -7371,7 +7377,7 @@ function open(v){S.view=v||(S.user?"account":"signin");if(!$("#acctOv")){const o
  if(S.view==="account"&&S.user&&!S.list)loadList().then(paint);paint();setTimeout(()=>{const f=$("#acctOv input:not([type=checkbox])");f&&f.focus()},40)}
 function close(){const o=$("#acctOv");if(o)o.remove();S.msg=""}
 /* what an account and the paid plan include, shown at the first save and on the sign-in screen */
-const TIERS=()=>`<div class="tiers"><div class="tier"><b>Free account</b><ul><li>Save one facility to your account</li><li>Open it from any computer</li><li>A calendar file with your review dates</li></ul></div><div class="tier pd"><b>Paid plan</b><ul><li>Many facilities, each its own project</li><li>Email reminders a month and two weeks before each annual review and staff training</li><li>Everything in the free account</li></ul><small>Paid plans start after early access. Want one now? <a href="mailto:andrewjgallo96@gmail.com?subject=Surveyday%20paid%20plan">Email us</a>.</small></div></div>`;
+const TIERS=()=>`<div class="tiers"><div class="tier pd" style="grid-column:1/-1"><b>Your facility plan</b><ul><li>One plan for each licensed facility, saved to your account</li><li>Open it from any computer</li><li>Email reminders before each annual review, staff training and expiring agreement</li></ul><small>Add or manage facilities in <a href="/account/">your account</a>.</small></div></div>`;
 function paint(){const el=$("#acBody");if(!el)return;const v=S.view,dis=S.busy?"disabled":"",msg=S.msg?`<p class="acm${/^(Saved|Project deleted)/.test(S.msg)?" ok":""}" role="status">${esc(S.msg)}</p>`:"";let h="";
  if(v==="signin")h=`<h2 id="acH">Sign in to save your work</h2><p class="acl">Save each facility as a project and open it from any computer. There's no password: we email you a sign-in link and a code.</p>${TIERS()}
   <label class="acf">Email<input type="email" id="acEmail" autocomplete="email" value="${esc(S.email)}" placeholder="you@facility.com"></label>
@@ -7428,7 +7434,27 @@ document.addEventListener("keydown",e=>{if(!$("#acctOv"))return;if(e.key==="Esca
  const wantSign=location.hash==="#signin";if(wantSign)history.replaceState(null,"",location.pathname);
  try{const r=await api("/api/auth/");if(r.ok&&r.j.user){S.user=r.j.user;S.limit=S.user.limit;window.SDACC=S.user;paintBtn();qaLoad();await afterSignIn(false);let del="";try{del=sessionStorage.getItem("sd-after-del")||"";sessionStorage.removeItem("sd-after-del")}catch(e){}
   /* after deleting the open project: the projects list, never another project */
-  if(del){S.msg=`Deleted “${del}”.`;open("account")}else if(wantSign&&!$("#acctOv"))open("account")}else{if(S.proj)setStatus("signedout");if(wantSign)open("signin")}}catch(e){}})();
+  if(del){S.msg=`Deleted “${del}”.`;open("account")}else if(wantSign&&!$("#acctOv"))open("account")
+  await facilityBoot()}else{if(S.proj)setStatus("signedout");if(wantSign)open("signin")}}catch(e){}})();
+/* Paid facilities: /cemp/?fac=<license> opens that facility's own project (creating it the first time), and any
+   project tied to a facility is bound to it, so its license, name and address come from the state's list. */
+async function facilityBoot(){
+ let me;try{const r=await api("/api/billing/?view=me");if(!r.ok)return;me=r.j}catch(e){return}
+ const fs=(me.facilities||[]).filter(f=>f.active),q=new URLSearchParams(location.search),want=(q.get("fac")||"").replace(/\D/g,"");
+ const stamp=f=>{let el=document.getElementById("sdStamp");if(!el){el=document.createElement("div");el.id="sdStamp";document.body.appendChild(el);
+   const st=document.createElement("style");st.textContent="#sdStamp{display:none}@media print{#sdStamp{display:block;position:fixed;bottom:0;left:0;right:0;font:8.5pt Arial,sans-serif;color:#555;text-align:center;padding:2pt 0;background:#fff}}";document.head.appendChild(st)}
+   el.textContent=window.APP&&APP.stamp?APP.stamp():""};
+ const bind=f=>{try{window.APP&&APP.bindFacility(f);window.SDFAC=f;stamp(f)}catch(e){}};
+ if(want){const f=fs.find(x=>x.license===want);history.replaceState(null,"",location.pathname+location.hash);
+  if(!f){S.msg=me.user&&me.user.admin?"":"That facility doesn't have an active plan on this account.";if(S.msg)open("account");return}
+  if(S.proj&&S.proj.id===f.projId)return bind(f);
+  const r=await api("/api/projects/",{action:"create",license:f.license,name:f.name});if(!r.ok){S.msg=r.j.error||"Couldn't open that facility.";return open("account")}
+  if(r.j.existing){S.busy=true;return openProject(r.j.meta.id)}
+  await quiesce();wipeLocal();S.proj={id:r.j.meta.id,rev:0,name:r.j.meta.name,dirty:false};keepProj();
+  location.replace("/cemp/?addr="+encodeURIComponent([f.addr,f.city,"FL "+f.zip].filter(Boolean).join(", ")));return}
+ const f=S.proj&&fs.find(x=>x.projId===S.proj.id);if(f)bind(f);
+ else if(!S.proj&&fs.length===1&&!(me.user&&me.user.admin)&&!fs[0].projId){location.replace("/cemp/?fac="+fs[0].license)}
+}
 window.SDA={state:S,sync,open};
 })();
 </script>

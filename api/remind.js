@@ -165,6 +165,7 @@ async function main(req, res) {
 
   if (!sameSite(req)) return res.status(403).json({ error: "Missing header." });
   const email = await sessionEmail(req); if (!email) return res.status(401).json({ error: "Sign in first." });
+  { const { entitled } = await import("./_lib/billing.js"); if (!(await entitled(email))) return res.status(402).json({ error: "Reminders are part of a paid facility plan.", kind: "plan" }) }
   const user = await kvJSON("user:" + email);
   let r = await kvJSON(ukey(email));
   const save = async () => { r.updated = new Date().toISOString(); await kv("SET", ukey(email), JSON.stringify(r)); await kv("SADD", "r2:users", email); await kv("SET", "r2:addr:" + normEmail(r.email), email) };
