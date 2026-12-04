@@ -139,7 +139,8 @@ For each answer that a reviewer would send back or question, report it. Judge li
 For each finding give a replacement answer only if you can write a complete one from the facts and the current answer without inventing anything; otherwise leave "fix" empty.
 Reply with JSON only:
 {"findings":[{"n":"item number","level":"stop|fix|tip","basis":"Form 3180-5006 item, rule or county criterion","issue":"one plain sentence a reviewer would write","fix":"full replacement answer or empty"}]}
-"stop" = would get the plan sent back because AHCA Form 3180-5006, Rule 59A-36.019 or 59A-36.025, F.A.C., or the county's written criteria require it (name which in "basis"); "fix" = should be fixed; "tip" = good practice beyond the requirements (never "stop"). Every finding's "n" is the form item it's about.` };
+"stop" = would get the plan sent back because AHCA Form 3180-5006, Rule 59A-36.019 or 59A-36.025, F.A.C., or the county's written criteria require it (name which in "basis"); "fix" = should be fixed; "tip" = good practice beyond the requirements (never "stop"). Every finding's "n" is the form item it's about.
+"fix" is only for something a reviewer would actually question: a contradiction, a wrong fact or agency, a required detail that is missing, or vague wording where the criteria ask for specifics. Extra details the criteria don't ask for (for example phone numbers for the nearest fire station or hospital when 911 is listed) are "tip". Wording that repeats the rule itself is never a finding: Rule 59A-36.019(5) says the over-capacity report goes to the AHCA Field Office "within 48 hours or as soon as practical", or to the Agency Central Office at (850)412-4304.` };
 
   if (task === "sort") {
     const files = (Array.isArray(b.files) ? b.files : []).slice(0, 12);
