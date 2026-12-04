@@ -35,7 +35,7 @@ size, reviewer time, autosaves per edit). In the browser console: `__qa.runCheck
 - **Replay** (default): recorded answers from `qa/replay/cache.json` (and any recorded on the live site), then the
   fixture's truth file for documents and floor plans. An answer that isn't recorded is treated as "AI not available",
   the same every time, and the report counts it.
-- **Live**: the real models.
+- **Live**: the real models, for one action at a time (3 minutes), after a confirm that says "This uses AI credits". CI always uses Replay and fails on any live call.
 - **Record**: live, and every answer is kept. On mysurveyday.com: QA → Record → **Re-record this scenario**, then
   **Download replay file** and commit it as `qa/replay/cache.json`. Regressions then show up as diffs.
 
@@ -44,19 +44,19 @@ size, reviewer time, autosaves per edit). In the browser console: `__qa.runCheck
 | Path | What |
 |---|---|
 | `qa/qa.js` | the QA panel, `window.__qa`, Run checks, Replay |
-| `qa/scenarios/*.json` | S01–S12; `_base.json` is the complete 16-bed sample they start from. Rebuild with `python3 qa/tools/make_scenarios.py` |
+| `qa/scenarios/*.json` | S01–S13, each fully explicit (no sample data). Rebuild with `python3 qa/tools/make_scenarios.py` |
 | `qa/fixtures/*` | test documents and floor plans, each with `<name>.truth.json`. Rebuild with `python3 qa/tools/make_fixtures.py` |
-| `qa/known-failures.json` | checks that fail today because of product bugs the tools found. CI fails only on failures not listed here; when a fix makes one pass, CI says so and it comes off the list in the same commit |
+| `qa/regulations.json` | every citation id, its class (REGULATION / COUNTY / SITE POLICY) and source. Rebuild with `python3 qa/tools/make_regulations.py`; `tests/regulations.test.mjs` checks the app matches |
 | `qa/changes.json` | "What changed" in the panel: add an entry with every deploy |
 | `qa/replay/cache.json` | recorded AI answers |
-| `tests/e2e/*.py` | the end-to-end suites; `scenarios.py` runs S01–S12, `qa_tools.py` the tools themselves |
+| `tests/e2e/*.py` | the end-to-end suites; `scenarios.py` runs S01–S13, `qa_tools.py` the tools themselves |
 | `tests/run_all.sh` | everything, in parallel (about 5 minutes); results in `qa-out/summary.md` |
 | `.github/workflows/qa.yml` | CI on every push and pull request; the summary goes to the `qa-results` branch for the panel |
 
 ## Rules
 
 - **Every bug fix ships with a test that fails before the fix and passes after.** Put it in the suite for that area
-  (or `qa_tools.py` → `regress`), and if the bug is in a scenario's known failures, take it off the list.
+  (or `qa_tools.py` → `regress`). CI fails on any failing scenario check; there is no allow-list.
 - Keep `qa/changes.json` current: date, areas touched, tests added or changed, known issues.
 - To make a failing CI block production: Vercel → Project → Settings → Deployment Checks → add the GitHub check
   **QA / all tests**.

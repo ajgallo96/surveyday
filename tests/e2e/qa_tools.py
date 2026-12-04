@@ -142,6 +142,18 @@ with sync_playwright() as p:
     c8, c9 = S.get("C-8", ""), S.get("C-9", "")
     check("regress", re.search(r"quick, organized search", c8) and re.search(r"calls 911 immediately", c8) and "Don't wait to call" in c8, "C-8 (missing resident): a quick search, then 911 immediately", c8[:300])
     check("regress", re.search(r"never locked or blocked", c9) and not re.search(r"\block (the|all|every) (door|room)s?\b", c9, re.I), "C-9 (active threat): rooms are never locked and exits stay usable", c9[:300])
+    # FIX PASS 2: live reviewer findings on S12, each now answered in the text
+    allS = "\n".join(S.values())
+    check("regress", "as required" not in allS, "no SOP says AHCA or the health department are notified 'as required' (C-7, C-8)", [k for k, v in S.items() if "as required" in v])
+    check("regress", re.search(r"same day calls the AHCA Field Office", c8), "C-8 names who reports to AHCA and when", c8[:400])
+    check("regress", "two-way radio" not in allS, "the communications SOP doesn't rely on radios the plan never lists (C-11 vs 3.4.6)")
+    gasS = next((v for k, v in S.items() if re.search(r"smell of gas", v)), "")
+    check("regress", "propane supplier" in gasS, "with propane fuel, the gas-leak SOP calls the propane supplier (C-5)", gasS[:300])
+    pg.evaluate("()=>{APP.d.receive='Yes';APP.d.receiveN=4;APP.d.ex=[{month:'March',type:'Tabletop exercise'},{month:'September',type:'Fire drill'},{month:'October',type:'Functional exercise'}];APP.save();APP.refresh()}")
+    A = pg.evaluate("Object.fromEntries(answers().flatMap(s=>s[1]).map(x=>[x[0],x[2]]))")
+    check("regress", re.search(r"plus at least \d+ more for up to 4 evacuees", A.get("3.6.5", "")), "3.6.5 gives a number of extra staff for the evacuees", A.get("3.6.5", "")[:300])
+    t45 = A.get("4.5", "")
+    check("regress", "Fire drills (September)" in t45 and "• September" not in t45, "4.5 lists fire drills separately from the two CEMP exercises", t45[:400])
     pg.context.close()
     b.close()
 
