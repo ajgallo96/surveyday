@@ -62,7 +62,9 @@
     .replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g, (m, mo, d, y) => rel(y, mo, d) || m)
     .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{1,2}),? (\d{4})\b/g, (m, mo, d, y) => rel(y, MONS.indexOf(mo.toLowerCase()) + 1, d) || m)
     .replace(/\b(19|20)\d{2}\b/g, "<yr>");
-  const keyOf = async (task, bodyText) => task + ":" + await hex(relDates(bodyText));
+  /* the reviewer's answer is keyed by the section and its answers only: the surrounding context (which checks pass, which
+     files are attached) can differ by a few milliseconds of loading between runs, and mustn't make a recording miss */
+  const keyOf = async (task, bodyText) => { let t = bodyText; if (task === "review") { try { const b = JSON.parse(bodyText); t = JSON.stringify({ v: 2, section: b.section, items: b.items }) } catch (e) { } } return task + ":" + await hex(relDates(t)) };
   const seedFor = async (task, body) => {
     if (!ACTIVE.name || Date.now() - ACTIVE.at > 90000 || !ACTIVE.truth || !ACTIVE.truth.seed || !ACTIVE.truth.seed[task]) return null;
     let ans = JSON.parse(JSON.stringify(ACTIVE.truth.seed[task]));

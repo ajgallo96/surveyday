@@ -2637,7 +2637,8 @@ function docCount(){const S=ATTS(),M=myUploads(),MF=d.myFiles||{},SK=d.upSkip||{
 function myUploads(){return [["x_lic",`AHCA license${d.mode==="new"?" (once issued)":""}`,"A copy of the current license"],["x_fire","Fire safety plan and approval letter",`Appendix F. The separate plan approved by ${val("fireAHJ")||"your fire authority"}`],["x_eecp","EECP and approval letter","Appendix G. The separate plan approved by the county"],["x_alert",`${CALERT()} registration`,"A screenshot of the confirmation"],["x_hfrs","HFRS registration","A screenshot of the confirmation"],...((CX()&&CX().uploads)||CTY().extras||[]).filter(e=>!/fire (safety )?plan|fire plan approv|approved fire plan|fire marshal|HFRS|alert(pbc)? registration|registration screenshot/i.test(e)).map((e,i)=>["x_c"+i,e,`${CN()} asks for this`]),...radarItems().filter(x=>x.type==="agreements").map(x=>[slotOf(x),`Signed: ${x.label}`,"The signed copy. Adding it here also attaches it on Dates, where its expiration is tracked."]),...((d.myFiles||{}).x_prev?[["x_prev","Other attachments from last year's plan","Agreements, maps and letters brought in from last year. Check each is still current."]]:[])]}
 /* ONE "needed before you send" model, used by Review & send, the side panel and progress: the plan's own needed
    checks (answers, maps, agreements), documents still missing details, files only you can add, and the reviewer */
-function sendModel(){const R=readiness(),items=window.ATT&&window.ATT.items?window.ATT.items():[],mine=myUploads(),MF=d.myFiles||{},SK0=d.upSkip||{};
+let SMMEMO=null;function sendModel(){if(SMMEMO)return SMMEMO;const r=sendModel0();SMMEMO=r;setTimeout(()=>{SMMEMO=null},0);return r}
+function sendModel0(){const R=readiness(),items=window.ATT&&window.ATT.items?window.ATT.items():[],mine=myUploads(),MF=d.myFiles||{},SK0=d.upSkip||{};
  const notReadyItems=[...items.filter(x=>!x.ready&&x.id!=="floor").map(x=>({...x,t:(window.ATT.title&&window.ATT.title(x.id))||x.id})),...mine.filter(([id])=>!((MF[id]||[]).length||SK0[id]||slotAnswered(id))).map(([id,t])=>({id,t,up:1}))];
  const RV=revCount(),C=checks().filter(c=>!c.ok&&!c.na),RO=revOpen().F,cl=c=>c.cite?citeLabel(c.cite):"";
  const go=c=>c.k.startsWith("doc:")?{open:c.k.slice(4)}:{go:c.k};
@@ -2812,7 +2813,9 @@ const curGi=()=>{const i=scrIdx();return i>=0&&SCREENS[i]?SCREENS[i].gi:-1};
 const shownChecks=C=>{const g=curGi();return C.filter(c=>{const s2=stepOfKey(c.k);return g>=0?s2<=g:reached(s2)})};
 /* the one progress number: answers (reviewer checks met) 50%, floor plan and maps 20%, documents ready 20%, dates set 10%.
    It reaches 100% only when every part is complete. */
-function planProgress(){let R;try{R=readiness()}catch(e){return {pct:0,parts:{}}}
+/* computed once per task: the step bar, header, panels and screens all ask for it many times in one render */
+let PPMEMO=null;function planProgress(){if(PPMEMO)return PPMEMO;const r=planProgress0();if(r&&!r.loading){PPMEMO=r;setTimeout(()=>{PPMEMO=null},0)}return r}
+function planProgress0(){let R;try{R=readiness()}catch(e){return {pct:0,parts:{}}}
  /* before the documents module has loaded, the number isn't known yet: say nothing rather than flash a low one */
  if(!(window.ATT&&window.ATT.stats))return {pct:null,loading:true,parts:{},R,D:dateStats(),fresh:false};const S=ATTS(),fl=FLOOR_OK(),fs=(d.att&&d.att.floor)||{},D=dateStats();
  const DC=docCount(),parts={answers:R.pct/100,floor:fl?1:PMX().planDone()?.5:0,docs:DC.total?DC.ready/DC.total:0,dates:D.t?D.dn/D.t:0};
