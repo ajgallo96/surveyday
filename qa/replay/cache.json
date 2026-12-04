@@ -1,1 +1,83 @@
-{"note":"Recorded AI answers for test projects, keyed by task and a hash of the request. Empty until someone records with AI set to Record on the live site (QA panel > Re-record this scenario), then downloads the file and commits it here.","entries":{}}
+{
+ "note": "Recorded AI answers for test projects, keyed by task and a hash of the request. S12's reviewer answers were recorded live on Dec 4, 2026 (0 needed, 0 worth fixing). To add more: QA panel > Re-record this scenario on the live site, Download replay file, commit it here.",
+ "entries": {
+  "review:6e4aa5715d898d2986f2a8daeb4a06f9c0513408": {
+   "json": {
+    "findings": []
+   },
+   "cached": true
+  },
+  "review:dd0e8a6f62f3e0be9cdbf78e6d6495098a529625": {
+   "json": {
+    "findings": []
+   },
+   "cached": true
+  },
+  "review:9bc6af7cb452736156cecd483a42d0349dd2e7b9": {
+   "json": {
+    "findings": []
+   },
+   "cached": true
+  },
+  "review:1c7fb26be349bdd769c2042ec4f9b1ac0ee08738": {
+   "json": {
+    "findings": [
+     {
+      "n": "3.3.1",
+      "level": "tip",
+      "basis": "Rule 59A-36.025(1)(c), F.A.C.; EECP (Appendix G)",
+      "issue": "The sentence compares 96 hours of cooling with the 260 sq ft requirement, which mixes time and area, so a reviewer may find it confusing. It would be clearer to say the generator cools the entire facility, which exceeds the 260 sq ft needed for 13 residents, and separately that 96 hours of fuel are on site.",
+      "fix": ""
+     },
+     {
+      "n": "3.3.3",
+      "level": "tip",
+      "basis": "Form 3180-5006 continuing services for residents with dependencies; facility profile (does not admit residents dependent on electrical medical equipment)",
+      "issue": "The answer says oxygen concentrators run on generator power while the facility reports it admits no residents who depend on electrical medical equipment, so a reviewer may ask how the one resident on oxygen is classified. The answer should state that the cylinder backup covers that resident if a concentrator fails.",
+      "fix": ""
+     },
+     {
+      "n": "3.2.2",
+      "level": "tip",
+      "basis": "Form 3180-5006 emergency staffing criteria; Rule 59A-36.019, F.A.C.",
+      "issue": "The answer relies on 'staff from affiliated facilities' without naming any such facility or arrangement. Name the source of backup staff, or remove the reference.",
+      "fix": ""
+     }
+    ]
+   }
+  },
+  "review:deb42eb65618206f5ec1a5cda61d5ec913239586": {
+   "json": {
+    "findings": []
+   },
+   "cached": true
+  },
+  "review:7664a09ca1e9260523fb9e72eab806021f9e18c6": {
+   "json": {
+    "findings": []
+   },
+   "cached": true
+  },
+  "review:cba5449c2376e7698e0f2dc0b6cc9cae65060757": {
+   "json": {
+    "findings": [
+     {
+      "n": "5.2.3",
+      "level": "tip",
+      "basis": "Good practice beyond Form 3180-5006 (911 is already listed)",
+      "issue": "The nearest fire station and nearest hospital emergency department are named without phone numbers or addresses, so staff cannot call them directly if 911 is unavailable.",
+      "fix": ""
+     },
+     {
+      "n": "3.1.1.2",
+      "level": "tip",
+      "basis": "Good practice: consistent role titles across the plan (Form 3180-5006 Section 3.1)",
+      "issue": "Casey Lee is called Resident Care Director in 3.1.1.2 and 3.1.2, Alternate incident commander in 3.2.1 and 5.2.2, and Alternate Administrator in 3.2.2. Using one title throughout would avoid reviewer questions about who the designated alternate is.",
+      "fix": ""
+     }
+    ]
+   },
+   "cached": true
+  }
+ }
+}

@@ -13,7 +13,7 @@
    "Check your plan list and highlights"
   ],
   "tests": "tests/e2e/pass3.py; scenarios S01–S13 in Replay",
-  "known": "S12 needs its AI reviewer answers re-recorded once live after this deploy."
+  "known": "Reading uploaded plans (plandoc) isn't recorded for the built-in sample; Replay falls back to the labeled text, which S12 doesn't depend on."
  },
  {
   "date": "2026-12-04",
