@@ -242,6 +242,9 @@ def routes(b):
     t = pg.evaluate("(answers().flatMap(s=>s[1]).find(x=>x[0]==='3.5.2.3')||[])[2]||''")
     f = pg.evaluate("APP.checks().filter(c=>!c.ok&&!c.na&&/same road as the primary/.test(c.t)).map(c=>[c.lvl,c.cite])")
     check("routes", "avoid the primary route's main roads" not in t and f and f[0][0] == "stop", "when the alternate shares the primary's road, the plan doesn't claim it avoids it, and it's needed", json.dumps([t[-200:], f]))
+    pg.evaluate("()=>{APP.d.route4='West on Burns Rd, south on Florida\\'s Turnpike, east on Boynton Beach Blvd, south on Congress Ave to Woolbright Rd';APP.save();APP.refresh()}")
+    f = pg.evaluate("APP.checks().filter(c=>!c.ok&&!c.na&&/barrier island/.test(c.t)).length")
+    check("routes", f == 0, "Boynton Beach Blvd is a mainland road, not a barrier-island crossing")
     pg.close()
 
 
