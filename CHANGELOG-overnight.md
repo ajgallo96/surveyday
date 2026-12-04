@@ -2,6 +2,15 @@
 
 Each entry: what changed, why, and how it was verified.
 
+## Testability pass (Dec 3, 2026)
+- Admin QA tools (`qa/qa.js`), loaded only for admin accounts. They add a QA panel with: Load scenario (S01–S12), Run checks, Copy report, Use test file, Delete all test projects, What changed, Last CI run and AI Replay/Live/Record. They also expose `window.__qa`.
+- Test projects carry a TEST flag. They are never enrolled in reminders and never emailed (refused by the server, logged in the panel), and they don't count toward limits or contacts. Real projects can't be bulk-deleted.
+- A fixture library (`qa/fixtures`, generated, with truth files) and an extraction accuracy report.
+- Run checks, the invariant engine: readiness, plan text, rules, dates, floor plan, routes, lookup, stability, network, console and performance.
+- Tests: `scenarios.py` (S01–S12: load ≤ 20 s, known-failure gate, Continue and Back, 2 reloads with zero diff, identical second report) and `qa_tools.py` (the tools, isolation, C-8/C-9).
+- `tests/run_all.sh` and `.github/workflows/qa.yml` run everything in parallel. Results are published to the `qa-results` branch for the panel.
+- App changes: none visible to customers. The form's answer handler became one shared function. There is a passive request/error log, plus a read-only `?qaframe=1` copy for the stability check.
+
 ## Integrity pass (Dec 3, 2026)
 - Switching or creating a project waits for pending saves, cancels reviewer and lookup jobs, freezes writes, and starts from an empty plan.
 - Opening a plan no longer recomputes routes, re-runs the public-records lookup, migrates answers or recomputes floor-plan zones. Routes are found with "Find routes" or when their inputs change.

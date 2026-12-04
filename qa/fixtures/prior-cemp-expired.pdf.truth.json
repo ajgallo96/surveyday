@@ -1,0 +1,58 @@
+{
+ "kind": "prior_cemp",
+ "slot": "renewal",
+ "expect": {
+  "name": "Seagrape Gardens ALF",
+  "addr": "1200 Seagrape Way",
+  "city": "West Palm Beach",
+  "zip": "33409",
+  "lic": "AL13579",
+  "transExp": "2025-07-01",
+  "hfrsProof": "Yes",
+  "hfrs": "Casey Lee",
+  "fuelExp": "{SOON}"
+ },
+ "labels": {
+  "name": "Facility name",
+  "addr": "Street address",
+  "city": "City",
+  "zip": "ZIP",
+  "lic": "License number",
+  "transExp": "Transport expires",
+  "hfrsProof": "Registered in HFRS",
+  "hfrs": "Updates HFRS",
+  "fuelExp": "Fuel agreement expires"
+ },
+ "seed": {
+  "import": {
+   "json": {
+    "fields": {
+     "name": "Seagrape Gardens ALF",
+     "hfrsProof": "Yes",
+     "hfrs": "Casey Lee"
+    },
+    "evidence": {
+     "hfrsProof": "Registered - Yes"
+    },
+    "vend": [
+     {
+      "role": "Transportation",
+      "org": "Sunshine Medical Transport",
+      "phone": "561-555-0900",
+      "signed": "",
+      "expires": "2025-07-01"
+     },
+     {
+      "role": "Fuel supplier",
+      "org": "Coastal Diesel Supply",
+      "phone": "561-555-0420",
+      "signed": "",
+      "expires": "{SOON}"
+     }
+    ],
+    "notes": []
+   }
+  }
+ },
+ "note": "{SOON} is filled in when the scenario loads: 30 days after the day the test runs, so it is always inside the 60-day window."
+}

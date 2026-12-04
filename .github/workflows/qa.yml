@@ -1,0 +1,79 @@
+# Every automated test on every push and pull request, in parallel jobs (about 6 minutes).
+# The summary is published to the qa-results branch, which the admin QA panel reads ("Last CI run").
+# To stop a failing build from reaching production: Vercel > Project > Settings > Deployment Checks > add "QA / all tests".
+name: QA
+on:
+  push:
+    branches-ignore: [qa-results]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  suite:
+    name: ${{ matrix.lane }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - lane: unit + overhaul + polish
+            run: unit overhaul polish
+          - lane: guided + trust + qa tools
+            run: guided trust qa_tools
+          - lane: launch + integrity
+            run: launch integrity
+          - lane: scenarios S01–S04
+            run: scenarios:S01,S02,S03,S04
+          - lane: scenarios S05–S08
+            run: scenarios:S05,S06,S07,S08
+          - lane: scenarios S09–S12
+            run: scenarios:S09,S10,S11,S12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install test tools
+        run: |
+          pip install playwright==1.49.1
+          npm install --no-save --no-package-lock pdfjs-dist@6.2.108 || npm install --no-save --no-package-lock pdfjs-dist
+          echo "CHROME=$(which google-chrome || which chromium)" >> "$GITHUB_ENV"
+      - name: Run
+        run: python3 tests/run_suite.py ${{ matrix.run }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-${{ strategy.job-index }}
+          path: qa-out/
+          retention-days: 14
+  all:
+    name: all tests
+    needs: suite
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: qa-in, pattern: qa-*, merge-multiple: true }
+      - name: Summary
+        id: sum
+        run: |
+          mkdir -p qa-out && cp -r qa-in/* qa-out/ 2>/dev/null || true
+          git fetch origin qa-results --depth=1 2>/dev/null && git show origin/qa-results:summary.json > prev.json 2>/dev/null || echo '{}' > prev.json
+          set +e; python3 tests/qa_summary.py prev.json; echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat qa-out/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish for the QA panel
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "QA bot"; git config user.email "noreply@github.com"
+          mkdir -p /tmp/pub && cp qa-out/summary.json qa-out/summary.md /tmp/pub/ && cp qa-out/report-*.txt qa-out/shot-*.png /tmp/pub/ 2>/dev/null || true
+          git checkout --orphan qa-results-new && git rm -rf . -q && cp /tmp/pub/* . && git add -A && git commit -qm "QA results for ${GITHUB_SHA::7}" && git push -f origin HEAD:qa-results
+      - name: Fail if anything failed
+        if: steps.sum.outputs.code != '0' || needs.suite.result != 'success'
+        run: exit 1

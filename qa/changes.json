@@ -1,0 +1,5 @@
+[
+ {"date":"2026-12-03","title":"Testability pass","areas":["Admin QA tools (new)","Test projects","Reminders (test projects never enroll)","Admin cleanup (real projects one at a time)","CI"],"tests":"scenarios.py (S01–S12), regress.py added; all earlier suites run in CI","known":"See the CI panel for failing scenarios; AI answers aren't recorded yet, so Replay answers unrecorded AI calls as “AI not available”."},
+ {"date":"2026-12-03","title":"Integrity pass","areas":["Project switching","Opening a plan changes nothing","Public records never overwrite","Importer","Agreement dates","Routes","Generated text","Readiness"],"tests":"integrity.py (18 checks)","known":"Live reviewer 0/0 not verified."},
+ {"date":"2026-12-02","title":"Launch pass","areas":["AI reviewer","County text","Readiness model","Multi-floor plans","Tablet"],"tests":"launch.py (22 checks)","known":""}
+]

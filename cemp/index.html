@@ -734,6 +734,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 .acacts{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}.acmini{display:flex;gap:10px}.acmini .link{color:var(--mut);font-size:14px;text-decoration:none}.acmini .link:hover{color:var(--ink);text-decoration:underline}
 .acnow{font-size:14px;color:var(--g);font-weight:600;padding:5px 10px;border-radius:999px;background:color-mix(in srgb,var(--g) 14%,transparent)}.acempty{color:var(--mut);font-size:14px;border-style:dashed!important}
 .acfoot a{color:var(--g)}
+.qatag{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.02em;background:#fde68a;color:#78350f;border-radius:4px;padding:1px 5px;vertical-align:1px}
 .acnew{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}.acfoot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:12px;margin-top:6px;font-size:14px}
 .acchoices{display:grid;gap:10px}.acchoices .link{justify-self:center;margin-top:4px}
 
@@ -999,6 +1000,14 @@ fieldset>.flead{font-size:16px;margin:2px 0 12px;color:var(--mut)}
  <div class="ws-body"><aside class="ws-form" id="wsForm"></aside><section class="ws-prev" aria-label="Preview"><p id="wsMsg" class="status"></p><div id="paper"></div></section></div>
 </div>
 <script>
+/* a passive record of this page's requests and errors since it opened, read only by the admin "Run checks" report.
+   Counts stay in memory on this device; nothing is sent anywhere and nothing behaves differently. */
+(()=>{const L=window.__sdlog={t0:Date.now(),req:[],err:[]},F=window.fetch;
+ window.fetch=async function(u,o){const t=Date.now(),url=String(u&&u.url||u),m=String((o&&o.method)||(u&&u.method)||"GET").toUpperCase();
+  try{const r=await F.apply(this,arguments);if(L.req.length<400)L.req.push({url,m,st:r.status,red:r.redirected,ms:Date.now()-t,at:t-L.t0});return r}
+  catch(e){if(L.req.length<400)L.req.push({url,m,st:0,ms:Date.now()-t,at:t-L.t0});throw e}};
+ const E=x=>{if(L.err.length<100)L.err.push(String(x).slice(0,300))};addEventListener("error",e=>E(e.message||e));addEventListener("unhandledrejection",e=>E("unhandled: "+(e.reason&&e.reason.message||e.reason)));
+ const ce=console.error;console.error=function(){E([...arguments].map(String).join(" "));return ce.apply(this,arguments)}})();
 /* in-page question instead of the browser's confirm() box: larger text, clear buttons, works with keyboard */
 window.sdAsk=(msg,yes="Yes, continue",no="Cancel",danger)=>new Promise(res=>{const w=document.createElement("div");w.className="sdask";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");
  w.innerHTML=`<div class="sdask-box"><p></p><div class="sdask-b"><button type="button" class="btn ghost" data-a="0"></button><button type="button" class="btn${danger?" danger":""}" data-a="1"></button></div></div>`;
@@ -2109,9 +2118,10 @@ function refresh(fromRoutes){try{migrate()}catch(e){console.warn("migrate",e)}tr
 function render(){renderForm();refresh()}
 const touch=()=>{if(isSample){isSample=false;$("#sampleNote").hidden=true}};
 
-$("#form").addEventListener("input",e=>{const t=e.target;const hm=(t.dataset.k||"").match(/^host([12])(Street|City|Zip)$/);if(hm){d[t.dataset.k]=t.value;const i=hm[1],st=val("host"+i+"Street"),ct=val("host"+i+"City"),zp=val("host"+i+"Zip");d["host"+i+"Addr"]=st?`${st}, ${ct}${ct?", ":""}FL${zp?" "+zp:""}`.replace(", , ",", "):""}if(/^host[12](Addr|Street|City|Zip)$/.test(t.dataset.k||"")&&val("host"+(t.dataset.k[4])+"Street")&&(val("host"+(t.dataset.k[4])+"Zip")||val("host"+(t.dataset.k[4])+"City"))){clearTimeout(window.__rtT);window.__rtT=setTimeout(()=>window.ATT&&window.ATT.autoRoutes(),1800)}
-  if(t.dataset.k){d[t.dataset.k]=t.value;if(d._src&&d._src[t.dataset.k]&&d._src[t.dataset.k].from){d._srcOK=d._srcOK||{};d._srcOK[t.dataset.k]=true}if(d._auto){d._auto=d._auto.filter(x=>x!==t.dataset.k);const w=t.closest(".f");if(w){w.classList.remove("auto");w.querySelector(".autotag")?.remove()}}touch();refresh();if(STEPS[step].f.some(f=>f.type==="pick")&&t.dataset.r)renderForm()}
-  else if(t.dataset.r){arr(t.dataset.r)[+t.dataset.i][t.dataset.c]=t.value;touch();refresh()}});
+function userAnswer(k,v,t){const hm=(k||"").match(/^host([12])(Street|City|Zip)$/);if(hm){d[k]=v;const i=hm[1],st=val("host"+i+"Street"),ct=val("host"+i+"City"),zp=val("host"+i+"Zip");d["host"+i+"Addr"]=st?`${st}, ${ct}${ct?", ":""}FL${zp?" "+zp:""}`.replace(", , ",", "):""}if(/^host[12](Addr|Street|City|Zip)$/.test(k||"")&&val("host"+(k[4])+"Street")&&(val("host"+(k[4])+"Zip")||val("host"+(k[4])+"City"))){clearTimeout(window.__rtT);window.__rtT=setTimeout(()=>window.ATT&&window.ATT.autoRoutes(),1800)}
+  d[k]=v;if(d._src&&d._src[k]&&d._src[k].from){d._srcOK=d._srcOK||{};d._srcOK[k]=true}if(d._auto){d._auto=d._auto.filter(x=>x!==k);const w=t&&t.closest(".f");if(w){w.classList.remove("auto");w.querySelector(".autotag")?.remove()}}touch();refresh()}
+$("#form").addEventListener("input",e=>{const t=e.target;if(t.dataset.k){userAnswer(t.dataset.k,t.value,t);if(STEPS[step].f.some(f=>f.type==="pick")&&t.dataset.r)renderForm();return}
+  if(t.dataset.r){arr(t.dataset.r)[+t.dataset.i][t.dataset.c]=t.value;touch();refresh()}});
 $("#form").addEventListener("change",e=>{const k=e.target.dataset.k;if(k&&STEPS[step].f.some(f=>f.show||(Object.getOwnPropertyDescriptor(f,"l")||{}).get)){const id=e.target.id,y=scrollY;renderForm();const el=id&&document.getElementById(id);if(el)el.focus({preventScroll:true});scrollTo(0,y);return}if((e.target.dataset.r==="team"&&e.target.dataset.c==="name")||(e.target.dataset.r==="vend"&&e.target.dataset.c==="org"))setTimeout(()=>{const a=document.activeElement,id=a&&a.id,F=()=>[...document.querySelectorAll("#form input,#form select,#form textarea,#form button")],ix=F().indexOf(a),open=[...document.querySelectorAll("#form .helpbox:not([hidden])")].map(x=>x.id),y=scrollY;renderForm();for(const h of open){const b=document.getElementById(h);if(b){b.hidden=false;const q=document.querySelector(`[aria-controls="${h}"]`);q&&q.setAttribute("aria-expanded","true")}}const el=id?document.getElementById(id):ix>=0?F()[ix]:null;if(el)el.focus({preventScroll:true});scrollTo(0,y)},0)});
 $("#form").addEventListener("submit",e=>e.preventDefault());
 $("#form").addEventListener("click",e=>{const t=e.target;
@@ -2552,7 +2562,7 @@ function renderSubmit(){{const e=document.getElementById("subEyebrow");if(e)e.te
    return row(id,title,`<small>${esc(help)}</small>${fl.length?`<ul class="fl">${fl.map(f=>`<li><span>📄 ${esc(f.name)}</span><button type="button" class="link" data-myrm="${id}|${f.k}" aria-label="Remove ${esc(f.name)}">Remove</button></li>`).join("")}</ul>${DOCFIELD[id]?dReadHTML(id):""}`:""}`,!!done[id],`<label class="btn ghost sm addf">${fl.length?"Add another":"Upload"}<input type="file" accept=".pdf,image/*" data-myfile="${id}" multiple hidden></label>${fl.length?"":`<button type="button" class="link skipl" data-upskip="${id}|1">Skip – I'll attach it myself later</button>`}`)}).join("");
   const nIn=items.filter(x=>x.ready).length+mine.filter(m=>(MF[m[0]]||[]).length||(d.upSkip||{})[m[0]]).length;
   /* ONE "needed before you send" count: the plan's own checks plus the reviewer's open, current findings */
-  const SK0=d.upSkip||{},mapsOpen=!FLOOR_OK(),notReady=[...(mapsOpen?[{id:"floor",t:"Floor plan maps",up:1}]:[]),...items.filter(x=>!x.ready),...mine.filter(([id])=>!((MF[id]||[]).length||SK0[id]||slotAnswered(id))).map(([id,t])=>({id,t,up:1}))],RV=revCount(),need=R.stop+RV.stop+notReady.length,worth=R.fix+RV.fix,AS=aiState(),aiOk=AS==="ok",okPlan=!need&&aiOk,first=(checks().filter(c=>!c.ok&&!c.na&&c.lvl==="stop")[0]||checks().filter(c=>!c.ok&&!c.na&&c.lvl==="fix")[0]||{}).k;
+  const SK0=d.upSkip||{},mapsOpen=!FLOOR_OK(),notReady=[...(mapsOpen?[{id:"floor",t:"Floor plan maps",up:1}]:[]),...items.filter(x=>!x.ready),...mine.filter(([id])=>!((MF[id]||[]).length||SK0[id]||slotAnswered(id))).map(([id,t])=>({id,t,up:1}))],RV=revCount(),need=R.stop+RV.stop+notReady.length,worth=R.fix+RV.fix,AS=aiState(),aiOk=AS==="ok",okPlan=!need&&aiOk,_sm=(window.__sendModel={need,worth,rules:R.stop,reviewer:RV.stop,notReady:notReady.map(x=>x.t),ai:AS}),first=(checks().filter(c=>!c.ok&&!c.na&&c.lvl==="stop")[0]||checks().filter(c=>!c.ok&&!c.na&&c.lvl==="fix")[0]||{}).k;
   const aiLine=aiOk?"":AS==="running"?"Reviewer check running…":AS==="failed"?"Reviewer check not finished: try again below":AS==="off"?"Reviewer check not finished: it runs on mysurveyday.com":"Reviewer check not finished";
   $("#submitBody").innerHTML=`<div class="sflow">
   <section class="sstep"><div class="sbody"><h2>Check your plan</h2><p class="muted">Finish anything still needed, then send.</p>
@@ -3830,7 +3840,11 @@ let AI=null;
 /* answers the person typed or picked themselves (public-record fill-ins don't count) */
 function userAnswers(){const auto=new Set(d._auto||[]);let n=0;STEPS.forEach(st=>st.f.forEach(f=>{if(f.type==="rows"||f.ro&&d.mode==="new")return;if(has(d[f.id])&&!auto.has(f.id))n++}));
  n+=arr("team").filter(p=>p.name).length+arr("vend").filter(x=>x.org).length+arr("ex").filter(x=>x.month&&x.type).length;return n}
-window.APP={get d(){return d},get looking(){return LOOKING},goField:k=>goField(k),stepOfKey:k=>stepOfKey(k),curGi:()=>curGi(),screenDone:i=>screenDone(i),nScreens:()=>SCREENS.length,get lookHtml(){return LOOK_HTML},nice:t=>nice(t),cancelJobs:()=>cancelJobs(),rev:{run:()=>runReview(),state:()=>aiState(),open:()=>revOpen(),stale:()=>revStale(),hash:x=>hashOf(x),fv:()=>fvNow(),answers:()=>answers()},aiTask:(t,p)=>aiTask(t,p),aiErr:e=>aiErr(e),renderGuide:()=>{try{renderGuide()}catch(e){}},samePerson,pdfRead,pbcParse:(...a)=>pbcParse(...a),pbcFields:(...a)=>pbcFields(...a),userAnswers,planHTML,myUploads,checks,readiness,CN,CEM,CALERT,CTY,coAddr,AHCA,isPBC,esc,has,arr,ROLES,sops,save,answers,refresh,go};
+window.APP={get d(){return d},get looking(){return LOOKING},
+ /* for the admin QA tools: the same "a person typed this" and "a person edited this list" paths the form uses */
+ answer:(k,v)=>userAnswer(k,v,null),rows:(k,list)=>{d[k]=JSON.parse(JSON.stringify(list||[]));touch();refresh()},
+ qa:{steps:()=>STEPS.map((x,i)=>({i,t:x.t,f:x.f.map(f=>({id:f.id,l:typeof f.l==="string"?f.l:"",type:f.type||"text",o:f.o||null}))})),screens:()=>SCREENS.map((x,i)=>({i,k:x.k,gi:x.gi,t:x.t||""})),
+  shown:C=>shownChecks(C),progLabel:P=>progLabel(P),fstep:k=>FSTEP[k],gi:()=>curGi(),view:()=>VIEW,skip:i=>skipScr(i)},goField:k=>goField(k),stepOfKey:k=>stepOfKey(k),curGi:()=>curGi(),screenDone:i=>screenDone(i),nScreens:()=>SCREENS.length,get lookHtml(){return LOOK_HTML},nice:t=>nice(t),cancelJobs:()=>cancelJobs(),rev:{run:()=>runReview(),state:()=>aiState(),open:()=>revOpen(),stale:()=>revStale(),hash:x=>hashOf(x),fv:()=>fvNow(),answers:()=>answers()},aiTask:(t,p)=>aiTask(t,p),aiErr:e=>aiErr(e),renderGuide:()=>{try{renderGuide()}catch(e){}},samePerson,pdfRead,pbcParse:(...a)=>pbcParse(...a),pbcFields:(...a)=>pbcFields(...a),userAnswers,planHTML,myUploads,checks,readiness,CN,CEM,CALERT,CTY,coAddr,AHCA,isPBC,esc,has,arr,ROLES,sops,save,answers,refresh,go};
 render();
 /* A plan with an address but blanks that public records could fill (roads, rail, flood zone…)
    gets them once in the background, without touching anything already answered. */
@@ -6964,7 +6978,7 @@ G.floor.render=()=>{const s=PM.S();if(PM.mapsMode())return PM.MAPS.map(([k])=>{c
  const F=s.floors.filter(f=>f.img);if(!F.length)return `<div class="pg">${head("Appendix E","Floor plan maps")}<p>No floor plan yet. Upload yours in step 3 (Your floor plan).</p>${foot("Appendix E","Floor plan maps")}</div>`;
  return PM.MAPS.flatMap(([m])=>F.map(f=>`<div class="pg pmpg">${PM.sheet(f,m)}</div>`)).join("")};
 setTimeout(()=>{PM.migrate().then(ok=>{if(ok)try{A.refresh()}catch(e){}}).catch(()=>{})},400);
-window.ATT={rezoneAll:()=>Promise.all(PM.S().floors.map(f=>PM.rezone(f))),geocode:(q,w)=>geocode(q,w),trimEnds:g=>trimEnds(g),docText:id=>{try{const x=G[id];if(!x)return "";const b=document.createElement("div");b.innerHTML=x.render(ST(id));return b.innerText||b.textContent}catch(e){return "ERR "+e.message}},docIds:()=>Object.keys(G),pm:{S:()=>PM.S(),blockMsg:k=>PM.blockMsg(k),floorView:el=>PM.floorView(el),markView:el=>PM.markView(el),locView:el=>PM.locView(el),planDone:()=>PM.planDone(),markDone:()=>PM.markDone(),mapsMode:()=>PM.mapsMode(),locDone:()=>PM.locDone()},PM,prep:(id,fn)=>{fn(ST(id));A.save()},open:id=>WS.open(id),setRows:(id,rows)=>{const s=ST(id),x=G[id];const L=s.list||(x&&x.rowsDef?x.rowsDef():[]);for(const r of rows){const ex=L.find(q=>q.owner&&r.owner&&A.samePerson(q.owner,r.owner));if(ex){for(const [k,v2] of Object.entries(r))if(has(v2)&&!has(ex[k]))ex[k]=v2}else L.push(r)}s.list=L;A.save()},gaps:()=>Object.fromEntries(allIds().map(id=>[id,[G[id].ruleOK(),G[id].gaps()]])),list,WS,stats,items,pdf:id=>id==="floor"?PM.exportAll().then(ok=>ok?"saved":"print"):pdf(id),isMap,floorReady:()=>G.floor.ready(),floorView,autoRoutes,bundle,FILES,title:id=>G[id]&&G[id].title,app:id=>G[id]&&G[id].app};/* routes are built when the addresses change or on "Find routes", never just because a plan was opened */list();
+window.ATT={rezoneAll:()=>Promise.all(PM.S().floors.map(f=>PM.rezone(f))),geocode:(q,w)=>geocode(q,w),trimEnds:g=>trimEnds(g),docText:id=>{try{const x=G[id];if(!x)return "";const b=document.createElement("div");b.innerHTML=x.render(ST(id));return b.innerText||b.textContent}catch(e){return "ERR "+e.message}},docIds:()=>Object.keys(G),docHTML:id=>{try{const x=G[id];return x?x.render(ST(id)):""}catch(e){return ""}},pm:{S:()=>PM.S(),blockMsg:k=>PM.blockMsg(k),floorView:el=>PM.floorView(el),markView:el=>PM.markView(el),locView:el=>PM.locView(el),planDone:()=>PM.planDone(),markDone:()=>PM.markDone(),mapsMode:()=>PM.mapsMode(),locDone:()=>PM.locDone()},PM,prep:(id,fn)=>{fn(ST(id));A.save()},open:id=>WS.open(id),setRows:(id,rows)=>{const s=ST(id),x=G[id];const L=s.list||(x&&x.rowsDef?x.rowsDef():[]);for(const r of rows){const ex=L.find(q=>q.owner&&r.owner&&A.samePerson(q.owner,r.owner));if(ex){for(const [k,v2] of Object.entries(r))if(has(v2)&&!has(ex[k]))ex[k]=v2}else L.push(r)}s.list=L;A.save()},gaps:()=>Object.fromEntries(allIds().map(id=>[id,[G[id].ruleOK(),G[id].gaps()]])),list,WS,stats,items,pdf:id=>id==="floor"?PM.exportAll().then(ok=>ok?"saved":"print"):pdf(id),isMap,floorReady:()=>G.floor.ready(),floorView,autoRoutes,bundle,FILES,title:id=>G[id]&&G[id].title,app:id=>G[id]&&G[id].app};/* routes are built when the addresses change or on "Find routes", never just because a plan was opened */list();
 A.go((location.hash||"").slice(1)||"home",true);
 }
 
@@ -6997,7 +7011,10 @@ const unpack=async s=>{if(!s)return {main:null,att:null};const body=s.slice(1);i
 const setStatus=st=>{S.status=st;paintBtn()};
 /* what counts as a change: the answers and files, not which screens were visited or where the page was scrolled */
 const realHash=()=>{let t="";try{const o=JSON.parse(ls.get(KEY)||"null");const d0=o&&o.d?{...o.d}:{};for(const k of ["_seen","_reached","_scroll","_lastScr","_ui","_tips","_open"])delete d0[k];t=JSON.stringify(d0)+"|"+(ls.get(KA)||"")}catch(e){t=String(Math.random())}let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+":"+t.length};
-async function sync(force){if(!S.user||!S.proj)return;if(S.syncing){S.again=true;return}
+/* the admin "Run checks" stability test opens this page in a hidden frame (?qaframe=1) to see whether opening changes
+   anything; that copy never saves to the account */
+const QAFRAME=/[?&]qaframe=1/.test(location.search);
+async function sync(force){if(!S.user||!S.proj||QAFRAME)return;if(S.syncing){S.again=true;return}
  if(!force&&S.proj.h&&S.proj.h===realHash()){S.proj.dirty=false;keepProj();setStatus("saved");return}
  try{const o=JSON.parse(ls.get(KEY)||"null");if(o&&o.sample)return}catch(e){}
  S.syncing=true;setStatus("saving");
@@ -7040,14 +7057,20 @@ async function openProject(id,opts={}){S.busy=true;S.msg="Opening…";paint();
   for(let i=0;i<meta.parts;i++){const r=await api(`/api/projects/?id=${id}&part=${i}`);if(!r.ok)throw new Error("Couldn't download it.");data+=r.j.data}
   const o=await unpack(data);
   S.applying=true;try{if(o.main)_set.call(localStorage,KEY,o.main);else ls.del(KEY);if(o.att)_set.call(localStorage,KA,o.att);else ls.del(KA)}finally{S.applying=false}
-  S.proj={id,rev:meta.rev,name:meta.name,at:meta.updated,dirty:false,h:realHash(),opened:Date.now()};keepProj();location.reload()}
+  S.proj={id,rev:meta.rev,name:meta.name,at:meta.updated,dirty:false,h:realHash(),opened:Date.now(),...(meta.test?{test:true,scenario:meta.scenario||""}:{})};keepProj();location.reload()}
  catch(e){S.busy=false;S.msg=e.message||"Couldn't open it.";paint()}}
-async function newProject(name){S.busy=true;S.msg="";paint();await quiesce();
- const r=await api("/api/projects/",{action:"create",name,named:!!name});
- if(!r.ok){window.SDFREEZE=false;S.busy=false;S.msg=r.j.error||"Couldn't create it.";return paint()}
- wipeLocal();S.proj={id:r.j.meta.id,rev:0,name:r.j.meta.name,dirty:false};keepProj();location.reload()}
+async function newProject(name,test){S.busy=true;S.msg="";paint();await quiesce();
+ const r=await api("/api/projects/",{action:"create",name,named:!!name,...(test?{test:true,scenario:test.scenario||""}:{})});
+ if(!r.ok){window.SDFREEZE=false;S.busy=false;S.msg=r.j.error||"Couldn't create it.";paint();return {error:S.msg}}
+ wipeLocal();S.proj={id:r.j.meta.id,rev:0,name:r.j.meta.name,dirty:false,...(r.j.meta.test?{test:true,scenario:r.j.meta.scenario||""}:{})};keepProj();
+ if(test&&test.after)try{sessionStorage.setItem("sd-qa-after",JSON.stringify(test.after))}catch(e){}location.reload();return {}}
+/* the admin QA tools (qa/qa.js) load only for admin accounts; customers never download them */
+const qaLoad=()=>{if(!(S.user&&S.user.admin)||window.__qaLoading)return;window.__qaLoading=1;import("/qa/qa.js").catch(e=>console.warn("QA tools didn't load",e))};
 /* "Start a new facility" from a different landing-page address: keep the current plan in the account, then open a fresh project. */
-window.SDACCT={get admin(){return !!(S.user&&S.user.admin)},projId:()=>S.proj&&S.proj.id,list:async()=>{if(!S.user)return [];return await loadList()},open:v=>open(v),fresh:async()=>{const LIM="Free accounts hold one facility, and your current plan is using it. Paid plans hold many; email andrewjgallo96@gmail.com, or choose Open to keep working on the current one.";
+window.SDACCT={get admin(){return !!(S.user&&S.user.admin)},projId:()=>S.proj&&S.proj.id,isTest:()=>!!(S.proj&&S.proj.test),scenario:()=>(S.proj&&S.proj.scenario)||"",
+ newTest:(name,scenario,after)=>S.user&&S.user.admin?newProject(name,{scenario,after}):Promise.resolve({error:"admin only"}),
+ /* after the open test project was deleted by the QA tools: drop this browser's copy and show the projects list */
+ forgetLocal:()=>{if(!(S.proj&&S.proj.test))return;window.SDFREEZE=true;wipeLocal();S.proj=null;keepProj();try{sessionStorage.setItem("sd-after-del","test project")}catch(e){}location.reload()},status:()=>({status:S.status,syncing:S.syncing,dirty:!!(S.proj&&S.proj.dirty)}),list:async()=>{if(!S.user)return [];return await loadList()},open:v=>open(v),fresh:async()=>{const LIM="Free accounts hold one facility, and your current plan is using it. Paid plans hold many; email andrewjgallo96@gmail.com, or choose Open to keep working on the current one.";
  try{if(!S.user)return {error:"Sign in first."};if(!S.list)await loadList();
   if(S.proj){await quiesce();window.SDFREEZE=false}
   else if(localWork()){if(S.list.length>=S.limit)return {error:LIM};const r=await api("/api/projects/",{action:"create",name:info().name||"My facility"});if(!r.ok)return {error:r.j.error||"Couldn't save your current plan."};S.proj={id:r.j.meta.id,rev:0,name:r.j.meta.name,dirty:true};keepProj();await sync();await loadList()}
@@ -7070,14 +7093,14 @@ async function afterSignIn(fresh){await loadList();try{window.dispatchEvent(new 
 async function start(){S.busy=true;S.msg="";paint();const r=await api("/api/auth/",{action:"start",email:S.email,optIn:S.opt});S.busy=false;
  if(r.ok){S.view="code";S.msg=""}else S.msg=r.j.error||"Couldn't send the email.";paint();setTimeout(()=>{const c=$("#acCode");c&&c.focus()},40)}
 async function verify(body){S.busy=true;S.msg="";paint();const r=await api("/api/auth/",{action:"verify",...body});S.busy=false;
- if(!r.ok){S.msg=r.j.error||"Couldn't sign you in.";return paint()}S.user=r.j.user;S.limit=S.user.limit;window.SDACC=S.user;paintBtn();close();afterSignIn(true)}
+ if(!r.ok){S.msg=r.j.error||"Couldn't sign you in.";return paint()}S.user=r.j.user;S.limit=S.user.limit;window.SDACC=S.user;paintBtn();close();qaLoad();afterSignIn(true)}
 async function signOut(){S.busy=true;paint();if(S.proj&&S.proj.dirty)await sync();await api("/api/auth/",{action:"logout"});
  ls.del(KEY);ls.del(KA);ls.del(PK);location.reload()}
 
 /* ---- UI ---- */
 const btn=()=>$("#acctBtn");
 function paintBtn(){try{const at=S.savedAt||(S.proj&&S.proj.at?Date.parse(S.proj.at)||+S.proj.at||0:0);window.dispatchEvent(new CustomEvent("sd-saved",{detail:{status:S.status||(S.proj&&!S.proj.dirty?"saved":""),at,acct:!!(S.user&&S.proj)}}))}catch(e){}const b=btn();if(!b)return;const st={saving:"Saving…",saved:"Saved",pending:"Saving…",offline:"Not saved, offline",conflict:"Needs attention",unsaved:"Not saved to account",signedout:"Signed out",toobig:"Too large to save"}[S.status]||"";
- b.innerHTML=S.user?`<span class="acav" aria-hidden="true">${esc(S.user.email[0].toUpperCase())}</span><span class="act"><b>${esc((S.proj&&S.proj.name)||"My account")}</b>${st?`<small class="s-${S.status}">${st}</small>`:""}</span>`:`<span class="act"><b>Sign in</b><small>Save your work</small></span>`;
+ b.innerHTML=S.user?`<span class="acav" aria-hidden="true">${esc(S.user.email[0].toUpperCase())}</span><span class="act"><b>${S.proj&&S.proj.test?'<i class="qatag">TEST</i> ':""}${esc((S.proj&&S.proj.name)||"My account")}</b>${st?`<small class="s-${S.status}">${st}</small>`:""}</span>`:`<span class="act"><b>Sign in</b><small>Save your work</small></span>`;
  b.setAttribute("aria-label",S.user?`Account and projects${st?": "+st:""}`:"Sign in to save your work")}
 function open(v){S.view=v||(S.user?"account":"signin");if(!$("#acctOv")){const o=document.createElement("div");o.id="acctOv";o.className="acov";o.innerHTML=`<div class="acp" role="dialog" aria-modal="true" aria-labelledby="acH"><button type="button" class="acx" data-ac="close" aria-label="Close">×</button><div id="acBody"></div></div>`;document.body.appendChild(o)}
  if(S.view==="account"&&S.user&&!S.list)loadList().then(paint);paint();setTimeout(()=>{const f=$("#acctOv input:not([type=checkbox])");f&&f.focus()},40)}
@@ -7094,9 +7117,9 @@ function paint(){const el=$("#acBody");if(!el)return;const v=S.view,dis=S.busy?"
  if(v==="code")h=`<h2 id="acH">Check your email</h2><p class="acl">We sent a sign-in link to <b>${esc(S.email)}</b>. Open it on this device, or enter the 6-digit code from the email.</p>
   <label class="acf">Code<input id="acCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label>${msg}
   <button type="button" class="btn acgo" data-ac="code" ${dis}>${S.busy?"Checking…":"Sign in"}</button><p class="acs"><button type="button" class="link" data-ac="resend">Send a new email</button> · <button type="button" class="link" data-ac="other">Use a different email</button> · Check your spam folder if it doesn't arrive.</p>`;
- if(v==="account"){const L=S.list,at=L&&L.length>=S.limit;
+ if(v==="account"){const L=S.list,at=L&&L.filter(p=>!p.test).length>=S.limit;
   h=`<h2 id="acH">Your projects</h2><p class="acl">${esc(S.user.email)} · ${S.user.paid?"Paid plan":"Free plan, 1 project"}</p>${msg}
-  <ul class="aclist">${L?L.map(p=>{const cur=S.proj&&S.proj.id===p.id,where=[p.info&&p.info.addr,p.info&&p.info.county&&p.info.county+" County"].filter(Boolean).join(" · ");return `<li class="${cur?"cur":""}"><span class="acic" aria-hidden="true">${esc((p.name||"?").trim()[0].toUpperCase())}</span><div class="acmeta"><b>${esc(p.name)}</b><small>${esc(where||"No address yet")}</small><small>${p.updated?"Saved "+ago(p.updated):"Not saved yet"}</small></div>
+  <ul class="aclist">${L?L.map(p=>{const cur=S.proj&&S.proj.id===p.id,where=[p.info&&p.info.addr,p.info&&p.info.county&&p.info.county+" County"].filter(Boolean).join(" · ");return `<li class="${cur?"cur":""}"><span class="acic" aria-hidden="true">${esc((p.name||"?").trim()[0].toUpperCase())}</span><div class="acmeta"><b>${p.test?'<i class="qatag">TEST</i> ':""}${esc(p.name)}</b><small>${esc(where||"No address yet")}</small><small>${p.updated?"Saved "+ago(p.updated):"Not saved yet"}</small></div>
    <div class="acacts">${cur?`<span class="acnow">Open now</span>`:`<button type="button" class="btn sm" data-ac="open" data-id="${p.id}" ${dis}>Open</button>`}<span class="acmini"><button type="button" class="link" data-ac="rename" data-id="${p.id}">Rename</button><button type="button" class="link" data-ac="del" data-id="${p.id}">Delete</button></span></div></li>`}).join("")||`<li class="acempty">No projects yet.</li>`:`<li class="acempty">Loading…</li>`}</ul>
   ${!S.proj&&localWork()&&L&&L.length<S.limit?`<button type="button" class="btn sm" data-ac="savehere" ${dis}>Save the plan in this browser as a project</button>`:""}
   <div class="acnew">${at?`<p class="acl">Free accounts include one project. Plans for more locations are coming; email <a href="mailto:andrewjgallo96@gmail.com">andrewjgallo96@gmail.com</a> if you need more now.</p>`:`<label class="acf">New project<span class="acrow"><input id="acNew" placeholder="Facility or location name"><button type="button" class="btn sm" data-ac="new" ${dis}>Create</button></span></label>`}</div>
@@ -7138,7 +7161,7 @@ document.addEventListener("keydown",e=>{if(!$("#acctOv"))return;if(e.key==="Esca
  let tok=null;try{const q=new URLSearchParams(location.search);tok=q.get("signin");if(tok){q.delete("signin");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:""))}}catch(e){}
  if(tok){open("code");S.msg="Signing you in…";S.busy=true;paint();return verify({token:tok})}
  const wantSign=location.hash==="#signin";if(wantSign)history.replaceState(null,"",location.pathname);
- try{const r=await api("/api/auth/");if(r.ok&&r.j.user){S.user=r.j.user;S.limit=S.user.limit;window.SDACC=S.user;paintBtn();await afterSignIn(false);let del="";try{del=sessionStorage.getItem("sd-after-del")||"";sessionStorage.removeItem("sd-after-del")}catch(e){}
+ try{const r=await api("/api/auth/");if(r.ok&&r.j.user){S.user=r.j.user;S.limit=S.user.limit;window.SDACC=S.user;paintBtn();qaLoad();await afterSignIn(false);let del="";try{del=sessionStorage.getItem("sd-after-del")||"";sessionStorage.removeItem("sd-after-del")}catch(e){}
   /* after deleting the open project: the projects list, never another project */
   if(del){S.msg=`Deleted “${del}”.`;open("account")}else if(wantSign&&!$("#acctOv"))open("account")}else{if(S.proj)setStatus("signedout");if(wantSign)open("signin")}}catch(e){}})();
 window.SDA={state:S,sync,open};

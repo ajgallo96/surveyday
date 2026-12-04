@@ -1,0 +1,180 @@
+{
+ "kind": "floor",
+ "slot": "floor",
+ "plan": {
+  "W": 1480,
+  "H": 1240,
+  "P": 20,
+  "O": [
+   100,
+   120
+  ],
+  "tilt": 0,
+  "rooms": [
+   {
+    "name": "Bedroom 1",
+    "x": 260.0,
+    "y": 240.0
+   },
+   {
+    "name": "Bedroom 2",
+    "x": 580.0,
+    "y": 240.0
+   },
+   {
+    "name": "Bedroom 3",
+    "x": 900.0,
+    "y": 240.0
+   },
+   {
+    "name": "Bedroom 4",
+    "x": 1220.0,
+    "y": 240.0
+   },
+   {
+    "name": "Bedroom 5",
+    "x": 250.0,
+    "y": 620.0
+   },
+   {
+    "name": "Bedroom 6",
+    "x": 250.0,
+    "y": 950.0
+   },
+   {
+    "name": "Dining room",
+    "x": 550.0,
+    "y": 790.0
+   },
+   {
+    "name": "Kitchen",
+    "x": 950.0,
+    "y": 790.0
+   },
+   {
+    "name": "Bedroom 7",
+    "x": 1240.0,
+    "y": 620.0
+   },
+   {
+    "name": "Bedroom 8",
+    "x": 1240.0,
+    "y": 950.0
+   },
+   {
+    "name": "Hallway",
+    "x": 740.0,
+    "y": 410.0
+   },
+   {
+    "name": "Hallway 2",
+    "x": 750.0,
+    "y": 790.0
+   }
+  ],
+  "exits": [
+   {
+    "x": 100,
+    "y": 410.0,
+    "stair": false
+   },
+   {
+    "x": 1380,
+    "y": 410.0,
+    "stair": false
+   },
+   {
+    "x": 750.0,
+    "y": 1120,
+    "stair": false
+   }
+  ],
+  "zones": {
+   "max": 3
+  }
+ },
+ "expect": {},
+ "labels": {},
+ "note": "A T-shaped corridor with three exits: at most 3 zones, and no route may cross a wall.",
+ "seed": {
+  "planread": {
+   "json": {
+    "rooms": [
+     {
+      "name": "Bedroom 1",
+      "x": 260.0,
+      "y": 240.0,
+      "px": true
+     },
+     {
+      "name": "Bedroom 2",
+      "x": 580.0,
+      "y": 240.0,
+      "px": true
+     },
+     {
+      "name": "Bedroom 3",
+      "x": 900.0,
+      "y": 240.0,
+      "px": true
+     },
+     {
+      "name": "Bedroom 4",
+      "x": 1220.0,
+      "y": 240.0,
+      "px": true
+     },
+     {
+      "name": "Bedroom 5",
+      "x": 250.0,
+      "y": 620.0,
+      "px": true
+     },
+     {
+      "name": "Bedroom 6",
+      "x": 250.0,
+      "y": 950.0,
+      "px": true
+     },
+     {
+      "name": "Dining room",
+      "x": 550.0,
+      "y": 790.0,
+      "px": true
+     },
+     {
+      "name": "Kitchen",
+      "x": 950.0,
+      "y": 790.0,
+      "px": true
+     },
+     {
+      "name": "Bedroom 7",
+      "x": 1240.0,
+      "y": 620.0,
+      "px": true
+     },
+     {
+      "name": "Bedroom 8",
+      "x": 1240.0,
+      "y": 950.0,
+      "px": true
+     },
+     {
+      "name": "Hallway",
+      "x": 740.0,
+      "y": 410.0,
+      "px": true
+     },
+     {
+      "name": "Hallway 2",
+      "x": 750.0,
+      "y": 790.0,
+      "px": true
+     }
+    ],
+    "exits": []
+   }
+  }
+ }
+}

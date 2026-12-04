@@ -1,0 +1,18 @@
+{
+ "id": "S09",
+ "title": "Renewal: last year's plan with dates written 3 ways and one reversed signed/expires pair",
+ "mode": "renew",
+ "base": "_base",
+ "fillBlanksOnly": true,
+ "fillExclude": [
+  "^trans(Name|Addr|Ph|Date|Exp)$",
+  "^host[12]"
+ ],
+ "renewal": "prior-cemp-dates.pdf",
+ "expected": {
+  "accuracy": true,
+  "mustFlag": [
+   "Burns Road Pharmacy"
+  ]
+ }
+}

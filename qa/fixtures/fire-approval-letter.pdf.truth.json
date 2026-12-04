@@ -1,0 +1,12 @@
+{
+ "kind": "fire_letter",
+ "slot": "fire_letter",
+ "expect": {
+  "fireDate": "2025-09-18",
+  "fireAHJ": "Palm Beach County Fire Rescue"
+ },
+ "labels": {
+  "fireDate": "Fire plan approved",
+  "fireAHJ": "Fire authority"
+ }
+}

@@ -45,6 +45,8 @@ def page(b, ai=None, ext=None, w=1300, h=900):
                 if pat in u: return fn(r)
         return r.continue_() if u.startswith(U) else r.abort()
     pg.route("**/*", rt)
+    # the CDN copy of pdf.js isn't reachable in tests: load the local one on every page load (scenarios reload the page)
+    pg.add_init_script("import('/pdfjs/pdf.mjs').then(m=>{m.GlobalWorkerOptions.workerSrc='/pdfjs/pdf.worker.mjs';window.pdfjsLib=m}).catch(()=>{})")
     pg.goto(U + "/cemp/")
     pg.evaluate("(async()=>{try{const m=await import('/pdfjs/pdf.mjs');m.GlobalWorkerOptions.workerSrc='/pdfjs/pdf.worker.mjs';window.pdfjsLib=m}catch(e){}})()")
     pg.wait_for_timeout(500)

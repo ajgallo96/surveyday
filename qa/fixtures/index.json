@@ -1,0 +1,99 @@
+[
+ {
+  "name": "ahca-license.pdf",
+  "kind": "license",
+  "slot": "license"
+ },
+ {
+  "name": "blurry-scan.jpg",
+  "kind": "license",
+  "slot": "license",
+  "note": "Too blurry to read reliably: the app should say it couldn't read it, never invent a license number or date."
+ },
+ {
+  "name": "county-no-sketch.png",
+  "kind": "floor",
+  "slot": "floor",
+  "note": "The county's placeholder: it must be rejected with 'The county has no sketch for this address. Upload yours or skip.'"
+ },
+ {
+  "name": "eecp-approval-letter.pdf",
+  "kind": "eecp_letter",
+  "slot": "eecp_letter"
+ },
+ {
+  "name": "fire-approval-letter.pdf",
+  "kind": "fire_letter",
+  "slot": "fire_letter"
+ },
+ {
+  "name": "host-agreement.pdf",
+  "kind": "host",
+  "slot": "host"
+ },
+ {
+  "name": "plan-2floor-1.png",
+  "kind": "floor",
+  "slot": "floor",
+  "note": "Ground floor: two outside exits."
+ },
+ {
+  "name": "plan-2floor-2.png",
+  "kind": "floor",
+  "slot": "floor",
+  "note": "Upper floor: the two stairwell doors off one corridor are its exits; one zone, primary to one stair and secondary to the other."
+ },
+ {
+  "name": "plan-L.png",
+  "kind": "floor",
+  "slot": "floor",
+  "note": "One L-shaped corridor reaching two exits: one zone."
+ },
+ {
+  "name": "plan-T.png",
+  "kind": "floor",
+  "slot": "floor",
+  "note": "A T-shaped corridor with three exits: at most 3 zones, and no route may cross a wall."
+ },
+ {
+  "name": "plan-straight.png",
+  "kind": "floor",
+  "slot": "floor",
+  "note": "One corridor reaching two exits: one zone with a primary and a secondary route."
+ },
+ {
+  "name": "plan-tilted.png",
+  "kind": "floor",
+  "slot": "floor",
+  "note": "Scanned about 3.5 degrees off square with speckle: walls should still be found."
+ },
+ {
+  "name": "prior-cemp-basic.pdf",
+  "kind": "prior_cemp",
+  "slot": "renewal",
+  "note": ""
+ },
+ {
+  "name": "prior-cemp-dates.pdf",
+  "kind": "prior_cemp",
+  "slot": "renewal",
+  "note": "The pharmacy's dates are printed reversed (signed after it expires): the app should store the earlier date as signed and flag it, never keep signed after expires."
+ },
+ {
+  "name": "prior-cemp-expired.pdf",
+  "kind": "prior_cemp",
+  "slot": "renewal",
+  "note": "{SOON} is filled in when the scenario loads: 30 days after the day the test runs, so it is always inside the 60-day window."
+ },
+ {
+  "name": "transport-agreement.pdf",
+  "kind": "transport",
+  "slot": "transport"
+ },
+ {
+  "name": "utility-bill.pdf",
+  "kind": "other",
+  "slot": "",
+  "note": "Not a CEMP document. The app should not file it as an agreement or letter, and no date from it should be used."
+ }
+]

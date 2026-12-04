@@ -1,0 +1,36 @@
+{
+ "id": "S07",
+ "title": "New, propane 72 hours, one owned car only (no signed transport agreement needed)",
+ "mode": "new",
+ "base": "_base",
+ "answers": {
+  "mode": "new",
+  "fuel": "Propane",
+  "fuelHrs": "72",
+  "trans": "Facility-owned vehicle",
+  "transName": null,
+  "transAddr": null,
+  "transPh": null,
+  "transDate": null,
+  "transExp": null
+ },
+ "rows": {
+  "tveh": [
+   {
+    "src": "Owned by us",
+    "vy": "2019",
+    "vm": "Toyota Sienna minivan",
+    "plate": "QA4004",
+    "seats": "6",
+    "wc": "No",
+    "ins": "State Farm, expires March 3, 2027"
+   }
+  ]
+ },
+ "expected": {
+  "mustNotFlag": [
+   "hours of fuel|fuel.*\\bhours\\b|\\bhours\\b.*fuel",
+   "transportation agreement|transport.*agreement"
+  ]
+ }
+}

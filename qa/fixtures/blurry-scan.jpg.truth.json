@@ -1,0 +1,7 @@
+{
+ "kind": "license",
+ "slot": "license",
+ "expect": {},
+ "labels": {},
+ "note": "Too blurry to read reliably: the app should say it couldn't read it, never invent a license number or date."
+}

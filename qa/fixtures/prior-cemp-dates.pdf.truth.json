@@ -1,0 +1,57 @@
+{
+ "kind": "prior_cemp",
+ "slot": "renewal",
+ "expect": {
+  "name": "Seagrape Gardens ALF",
+  "addr": "1200 Seagrape Way",
+  "city": "West Palm Beach",
+  "zip": "33409",
+  "lic": "AL13579",
+  "transDate": "2025-07-01",
+  "transExp": "2027-07-01",
+  "host1": "Palm Haven Assisted Living",
+  "pharmacySigned": "2026-02-01",
+  "pharmacyExp": "2027-02-01"
+ },
+ "labels": {
+  "name": "Facility name",
+  "addr": "Street address",
+  "city": "City",
+  "zip": "ZIP",
+  "lic": "License number",
+  "transDate": "Transport signed",
+  "transExp": "Transport expires",
+  "host1": "Receiving facility",
+  "pharmacySigned": "Pharmacy signed",
+  "pharmacyExp": "Pharmacy expires"
+ },
+ "seed": {
+  "import": {
+   "json": {
+    "fields": {
+     "name": "Seagrape Gardens ALF",
+     "host1": "Palm Haven Assisted Living"
+    },
+    "evidence": {},
+    "vend": [
+     {
+      "role": "Transportation",
+      "org": "Sunshine Medical Transport",
+      "phone": "561-555-0900",
+      "signed": "2025-07-01",
+      "expires": "2027-07-01"
+     },
+     {
+      "role": "Pharmacy",
+      "org": "Burns Road Pharmacy",
+      "phone": "561-555-0440",
+      "signed": "2027-02-01",
+      "expires": "2026-02-01"
+     }
+    ],
+    "notes": []
+   }
+  }
+ },
+ "note": "The pharmacy's dates are printed reversed (signed after it expires): the app should store the earlier date as signed and flag it, never keep signed after expires."
+}

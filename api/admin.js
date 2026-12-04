@@ -2,10 +2,19 @@
 // GET  /api/admin                          -> {users:[...]}
 // POST /api/admin {action:"paid", email, paid}  -> marks an account as paid or free
 // GET  /api/admin?view=cleanup             -> {enrollments:[...], projects:[...]} for removing QA data
-// POST /api/admin {action:"cleanup", enrollments:[email], projects:[{owner,id}]} -> removes them (at most 200 each)
+// POST /api/admin {action:"cleanup", enrollments:[email], projects:[{owner,id}]} -> removes them (at most 200 each; more than one project only if all are test projects)
+// GET  /api/admin?view=tests | POST {action:"delete-tests", ids?}  -> test projects made by the QA tools; only those are removed
+// GET  /api/admin?view=replay | POST {action:"replay-put", entries} | {action:"replay-clear"} -> recorded AI answers for Replay
 import { pruneOrphans } from "./remind.js";
 import { kv, kvJSON, body, sessionEmail, sameSite, ADMINS, isPaid, normEmail, storeReady } from "./_lib/core.js";
 
+async function testProjects() {
+  const out = [];
+  for (const e of ((await kv("SMEMBERS", "users")) || [])) for (const id of ((await kv("SMEMBERS", "uproj:" + e)) || [])) {
+    const m = await kvJSON("proj:" + id); if (m && m.test) out.push({ id, owner: e, name: m.name, scenario: m.scenario || "", created: m.created, updated: m.updated || "" });
+  }
+  return out;
+}
 export default async function handler(req, res) {
   res.setHeader("cache-control", "no-store");
   if (!storeReady()) return res.status(503).json({ error: "Accounts aren't switched on yet." });
@@ -16,7 +25,25 @@ export default async function handler(req, res) {
   if (req.method === "POST") {
     if (!sameSite(req)) return res.status(403).json({ error: "Missing header." });
     const b = body(req), email = normEmail(b.email);
+    /* test projects made by the QA tools; real projects are never removed here */
+    if (b.action === "delete-tests") {
+      const want = new Set((Array.isArray(b.ids) ? b.ids : []).map(String)); let n = 0; const names = [];
+      for (const p of await testProjects()) { if (want.size && !want.has(p.id)) continue; const m = await kvJSON("proj:" + p.id); if (!m || !m.test) continue;
+        for (let i = 0; i < (m.parts || 0); i++) await kv("DEL", `pdata:${m.id}:${m.rev}:${i}`);
+        await kv("DEL", "proj:" + m.id); await kv("SREM", "uproj:" + m.owner, m.id); n++; names.push(m.name) }
+      return res.status(200).json({ ok: true, deleted: n, names });
+    }
+    /* AI answers recorded live for test projects, so Replay gives the same answer every time (QA tools) */
+    if (b.action === "replay-put") {
+      const E = b.entries && typeof b.entries === "object" ? b.entries : {}; let n = 0;
+      for (const [k, v] of Object.entries(E).slice(0, 200)) { if (!/^[a-z]+:[a-f0-9]{16,64}$/.test(k)) continue; const j = JSON.stringify(v); if (j.length > 200000) continue; await kv("SET", "qa:ai:" + k, j); await kv("SADD", "qa:ai", k); n++ }
+      return res.status(200).json({ ok: true, stored: n });
+    }
+    if (b.action === "replay-clear") { for (const k of ((await kv("SMEMBERS", "qa:ai")) || [])) { await kv("DEL", "qa:ai:" + k); await kv("SREM", "qa:ai", k) } return res.status(200).json({ ok: true }) }
     if (b.action === "cleanup") {
+      /* bulk removal is for test data only: real projects go one at a time */
+      const pl = (Array.isArray(b.projects) ? b.projects : []);
+      if (pl.length > 1) for (const p of pl) { const m = await kvJSON("proj:" + String(p && p.id || "")); if (m && !m.test) return res.status(400).json({ error: "Real projects can't be removed in bulk. Select test projects only, or remove a real project on its own." }) }
       let enr = 0, prj = 0;
       for (const e of (Array.isArray(b.enrollments) ? b.enrollments : []).slice(0, 200).map(normEmail).filter(Boolean)) {
         const r = await kvJSON("r2:u:" + e);
@@ -39,7 +66,10 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, paid: isPaid(email, u) });
   }
 
-  if (String((req.query || {}).view || new URL(req.url, "http://x").searchParams.get("view") || "") === "cleanup") {
+  const view = String((req.query || {}).view || new URL(req.url, "http://x").searchParams.get("view") || "");
+  if (view === "tests") return res.status(200).json({ projects: await testProjects() });
+  if (view === "replay") { const out = {}; for (const k of ((await kv("SMEMBERS", "qa:ai")) || [])) { const v = await kvJSON("qa:ai:" + k); if (v) out[k] = v } return res.status(200).json({ entries: out }) }
+  if (view === "cleanup") {
     const enrollments = [], projects = [];
     for (const e of ((await kv("SMEMBERS", "r2:users")) || [])) {
       const r = await kvJSON("r2:u:" + e);
@@ -49,7 +79,7 @@ export default async function handler(req, res) {
       enrollments.push({ email: e, to: r.email || e, on: !!r.on, updated: r.updated || r.created || "", facilities: Object.values(r.facilities || {}).map(f => ({ name: f.name, dates: (f.items || []).length })) });
     }
     for (const e of ((await kv("SMEMBERS", "users")) || [])) for (const id of ((await kv("SMEMBERS", "uproj:" + e)) || [])) {
-      const m = await kvJSON("proj:" + id); if (m) projects.push({ id, owner: e, name: m.name, addr: (m.info || {}).addr || "", updated: m.updated || "" });
+      const m = await kvJSON("proj:" + id); if (m) projects.push({ id, owner: e, name: m.name, addr: (m.info || {}).addr || "", updated: m.updated || "", test: !!m.test });
     }
     return res.status(200).json({ enrollments, projects });
   }
@@ -57,7 +87,7 @@ export default async function handler(req, res) {
   for (const email of emails) {
     const u = await kvJSON("user:" + email); if (!u) continue;
     const ids = (await kv("SMEMBERS", "uproj:" + email)) || [], projects = [];
-    for (const id of ids) { const m = await kvJSON("proj:" + id); if (m) projects.push({ name: m.name, county: (m.info || {}).county || "", addr: (m.info || {}).addr || "", pct: (m.info || {}).pct || 0, updated: m.updated }) }
+    for (const id of ids) { const m = await kvJSON("proj:" + id); if (m && !m.test) projects.push({ name: m.name, county: (m.info || {}).county || "", addr: (m.info || {}).addr || "", pct: (m.info || {}).pct || 0, updated: m.updated }) }
     users.push({ email, created: u.created, last: u.last, logins: u.logins || 0, optIn: !!u.optIn, paid: isPaid(email, u), paidManual: !!u.paid, projects });
   }
   users.sort((a, b) => String(b.created).localeCompare(String(a.created)));

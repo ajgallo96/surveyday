@@ -220,7 +220,9 @@ with sync_playwright() as p:
     pg.once("dialog", lambda d: d.accept())
     pg.click('[data-cl="rm"]'); pg.wait_for_function("()=>/Removed/.test((document.querySelector('.cl .note')||{}).textContent||'')", timeout=15000)
     gone = not J("/__get?k=r2:u:" + EM)
-    check("admin", listed and gone and EM not in pg.inner_text("#app"), "admin lists test enrollments and projects and removes them in bulk", pg.inner_text(".cl .note"))
+    # since the Testability pass "Select test data" picks only projects marked TEST; real projects are never removed in bulk
+    ens = pg.inner_text("#app").split("Saved projects")[0]
+    check("admin", listed and gone and EM not in ens, "admin lists test enrollments and projects and removes the test enrollments in bulk (real projects stay)", pg.inner_text(".cl .note"))
     pg.context.close()
 
     # the drawing editor (room split, drawing panel) was retired; see tests/e2e/overhaul.py

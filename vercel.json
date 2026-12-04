@@ -55,5 +55,10 @@
       "source": "/api/remind/:sub(status|list)/",
       "destination": "/api/remind?sub=:sub"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "qa-results": false
+    }
+  }
 }

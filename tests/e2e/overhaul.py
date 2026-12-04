@@ -22,7 +22,10 @@ def page(b, w=1300, h=900):
     ctx = b.new_context(viewport={"width": w, "height": h}, accept_downloads=True)
     pg = ctx.new_page(); pg._errs = []
     pg.on("pageerror", lambda e: pg._errs.append(str(e)))
-    pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(U) else r.abort())
+    W = next((p for p in ["/tmp/srvroot/pdfjs/pdf.worker.mjs", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../node_modules/pdfjs-dist/build/pdf.worker.mjs")] if os.path.exists(p)), None)
+    # the CDN's pdf.js worker isn't reachable in tests: serve the local one (without it PDFs are read on the page's own thread, slowly)
+    pg.route("**/*", lambda r: r.fulfill(status=200, content_type="text/javascript", body=open(W).read()) if W and "pdf.worker" in r.request.url and not r.request.url.startswith(U) else r.continue_() if r.request.url.startswith(U) else r.abort())
+    pg.add_init_script("import('/pdfjs/pdf.mjs').then(m=>{m.GlobalWorkerOptions.workerSrc='/pdfjs/pdf.worker.mjs';window.pdfjsLib=m}).catch(()=>{})")
     pg.goto(U + "/cemp/")
     pg.evaluate("(async()=>{try{const m=await import('/pdfjs/pdf.mjs');m.GlobalWorkerOptions.workerSrc='/pdfjs/pdf.worker.mjs';window.pdfjsLib=m}catch(e){}})()")
     pg.wait_for_timeout(500)
@@ -154,8 +157,9 @@ with sync_playwright() as p:
     want = {"plan-photo.jpg": -6, "hand-sketch.jpg": 4}
     for fn in ["plan-photo.jpg", "hand-sketch.jpg"]:
         pg.set_input_files('#v-floor input[data-pmfile="plan"] >> nth=0', FX + fn); pg.wait_for_function("()=>!document.querySelector('#v-floor .pmbusy')", timeout=90000); pg.wait_for_timeout(400)
-    pg.set_input_files('#v-floor input[data-pmfile="plan"] >> nth=0', FX + "plan-licensure.pdf"); pg.wait_for_selector("[data-pmpage]", timeout=90000)
-    pg.click('[data-pmpage="2"]'); pg.wait_for_function("()=>ATT.PM.S().floors.length===3&&!document.querySelector('#v-floor .pmbusy')", timeout=90000); pg.wait_for_timeout(400)
+    # a 2-page PDF is rendered page by page; on a busy machine (all suites in parallel) that can take a few minutes
+    pg.set_input_files('#v-floor input[data-pmfile="plan"] >> nth=0', FX + "plan-licensure.pdf"); pg.wait_for_selector("[data-pmpage]", timeout=240000)
+    pg.click('[data-pmpage="2"]'); pg.wait_for_function("()=>ATT.PM.S().floors.length===3&&!document.querySelector('#v-floor .pmbusy')", timeout=240000); pg.wait_for_timeout(400)
     stats = pg.evaluate("""async()=>{const out=[];for(const f of ATT.PM.S().floors){const im=new Image();im.src=f.img;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height).data;let w=0,k=0,n=0;for(let i=0;i<d.length;i+=40){const v=(d[i]+d[i+1]+d[i+2])/3;n++;if(v>235)w++;else if(v<80)k++}
       out.push({src:f.src,a:f.T.a,iw:f.iw,ih:f.ih,white:w/n,dark:k/n,mid:1-(w+k)/n})}return out}""")
     for s in stats:

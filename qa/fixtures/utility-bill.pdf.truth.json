@@ -1,0 +1,7 @@
+{
+ "kind": "other",
+ "slot": "",
+ "expect": {},
+ "labels": {},
+ "note": "Not a CEMP document. The app should not file it as an agreement or letter, and no date from it should be used."
+}

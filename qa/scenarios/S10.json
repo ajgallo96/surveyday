@@ -1,0 +1,23 @@
+{
+ "id": "S10",
+ "title": "Renewal: one agreement expired, one expiring within 60 days, HFRS registered",
+ "mode": "renew",
+ "base": "_base",
+ "fillBlanksOnly": true,
+ "fillExclude": [
+  "^trans(Name|Addr|Ph|Date|Exp)$",
+  "^host[12]"
+ ],
+ "renewal": "prior-cemp-expired.pdf",
+ "expected": {
+  "accuracy": true,
+  "pctMax": 99,
+  "mustFlag": [
+   "ran out on Jul 1, 2025",
+   "Coastal Diesel Supply"
+  ],
+  "mustNotFlag": [
+   "HFRS"
+  ]
+ }
+}

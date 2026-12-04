@@ -28,6 +28,8 @@ const ukey = e => "r2:u:" + normEmail(e);
 const stopUrl = tok => `${SITE}/api/remind/?stop=${tok}`;
 export { stopUrl as remStopUrl };
 
+/* a facility key "p<project id>" belongs to a saved project; test projects carry test:true */
+export async function isTestFacility(f) { const k = String((f && f.key) || f || ""), m = k.match(/^p([a-f0-9]{24})$/); if (!m) return false; const p = await kvJSON("proj:" + m[1]); return !!(p && p.test) }
 const NONAME = /^\s*(your|the|my)\s+facility\s*$/i;
 /* drop legacy enrollments that have no facility name; returns true if anything was removed */
 export function pruneNameless(r) {
@@ -170,6 +172,9 @@ async function main(req, res) {
   const meta = { beta: BETA(), allowed: allowed(user), consentText: CONSENT_TEXT, consentVer: CONSENT_VER, types: Object.fromEntries(TYPE_KEYS.map(k => [k, TYPES[k].label])) };
 
   if (a === "get") return res.status(200).json({ ...meta, rem: pub(r) });
+  /* test projects (made by the admin QA tools) are never enrolled and never email anyone: the call is answered as if
+     it worked and the QA panel logs what would have been sent */
+  if (["optin", "sync", "add", "mytest"].includes(a) && await isTestFacility(b.facility)) return res.status(200).json({ ...meta, rem: pub(r), test: true, skipped: "test project", wouldSend: a === "optin" || a === "mytest" ? (r && r.email) || email : "" });
   if (!allowed(user)) return res.status(402).json({ error: "Reminders are part of paid plans." });
 
   if (a === "optin") {

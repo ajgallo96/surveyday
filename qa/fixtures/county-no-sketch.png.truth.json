@@ -1,0 +1,8 @@
+{
+ "kind": "floor",
+ "slot": "floor",
+ "placeholder": true,
+ "expect": {},
+ "labels": {},
+ "note": "The county's placeholder: it must be rejected with 'The county has no sketch for this address. Upload yours or skip.'"
+}

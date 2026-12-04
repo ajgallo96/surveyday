@@ -2,17 +2,17 @@
 // GET  /api/projects                        -> {projects:[meta], limit}
 // GET  /api/projects?id=ID                  -> {meta}
 // GET  /api/projects?id=ID&part=N           -> {data} one chunk of the saved plan
-// POST {action:"create", name}               -> {meta}     (free accounts: 1 project)
+// POST {action:"create", name, test?}         -> {meta}     (free accounts: 1 project; test:true only for admins, never counted)
 // POST {action:"put", id, up, part, of, data} -> stores one chunk of an upload
 // POST {action:"commit", id, up, of, base, force, info} -> makes the upload the saved copy
 // POST {action:"rename", id, name} | {action:"delete", id}
 // The plan is compressed in the browser and sent in chunks so large floor plan images fit.
-import { kv, kvJSON, rand, body, sessionEmail, sameSite, projectLimit, storeReady } from "./_lib/core.js";
+import { kv, kvJSON, rand, body, sessionEmail, sameSite, projectLimit, storeReady, ADMINS } from "./_lib/core.js";
 
 export const config = { api: { bodyParser: { sizeLimit: "4mb" } } };
 const MAXPART = 900000, MAXPARTS = 24;
 const clean = s => String(s || "").replace(/\s+/g, " ").trim().slice(0, 90);
-const pub = m => ({ id: m.id, name: m.name, created: m.created, updated: m.updated, rev: m.rev, parts: m.parts, size: m.size || 0, info: m.info || {} });
+const pub = m => ({ id: m.id, name: m.name, created: m.created, updated: m.updated, rev: m.rev, parts: m.parts, size: m.size || 0, info: m.info || {}, ...(m.test ? { test: true, scenario: m.scenario || "" } : {}) });
 
 export default async function handler(req, res) {
   res.setHeader("cache-control", "no-store");
@@ -40,11 +40,13 @@ export default async function handler(req, res) {
   const b = body(req), a = String(b.action || "");
 
   if (a === "create") {
-    const ids = (await kv("SMEMBERS", "uproj:" + email)) || [];
-    if (ids.length >= limit) return res.status(402).json({ error: limit === 1 ? "Free accounts include one project. Paid plans for more locations are coming." : `Your plan includes ${limit} projects.`, limit });
-    const now = new Date().toISOString(), m = { id: rand(12), owner: email, name: clean(b.name) || "My facility", created: now, updated: null, rev: 0, parts: 0, info: {}, named: !!b.named };
+    const ids = (await kv("SMEMBERS", "uproj:" + email)) || [], admin = ADMINS().includes(email), test = !!b.test && admin;
+    /* test projects (admin QA tools) don't count toward the project limit */
+    let real = ids.length; if (admin) { real = 0; for (const pid of ids) { const pm = await kvJSON("proj:" + pid); if (pm && !pm.test) real++ } }
+    if (!test && real >= limit) return res.status(402).json({ error: limit === 1 ? "Free accounts include one project. Paid plans for more locations are coming." : `Your plan includes ${limit} projects.`, limit });
+    const now = new Date().toISOString(), m = { id: rand(12), owner: email, name: clean(b.name) || "My facility", created: now, updated: null, rev: 0, parts: 0, info: {}, named: !!b.named, ...(test ? { test: true, scenario: String(b.scenario || "").replace(/[^\w-]/g, "").slice(0, 20) } : {}) };
     await kv("SET", "proj:" + m.id, JSON.stringify(m)); await kv("SADD", "uproj:" + email, m.id);
-    if (user) { user.projects = ids.length + 1; await kv("SET", "user:" + email, JSON.stringify(user)) }
+    if (user && !test) { user.projects = real + 1; await kv("SET", "user:" + email, JSON.stringify(user)) }
     return res.status(200).json({ meta: pub(m) });
   }
   const m = await own(b.id); if (!m) return res.status(404).json({ error: "Project not found." });
@@ -75,7 +77,7 @@ export default async function handler(req, res) {
     for (let i = 0; i < m.parts; i++) await kv("DEL", `pdata:${m.id}:${m.rev}:${i}`);
     await kv("DEL", "proj:" + m.id); await kv("SREM", "uproj:" + email, m.id);
     try { const rk = "r2:u:" + email, rr = await kvJSON(rk); if (rr && rr.facilities && rr.facilities["p" + m.id]) { delete rr.facilities["p" + m.id]; rr.removed = rr.removed || {}; rr.removed["p" + m.id] = new Date().toISOString(); await kv("SET", rk, JSON.stringify(rr)) } } catch (e) { }
-    if (user) { user.projects = Math.max(0, (user.projects || 1) - 1); await kv("SET", "user:" + email, JSON.stringify(user)) }
+    if (user && !m.test) { user.projects = Math.max(0, (user.projects || 1) - 1); await kv("SET", "user:" + email, JSON.stringify(user)) }
     return res.status(200).json({ ok: true });
   }
   return res.status(400).json({ error: "Unknown action." });

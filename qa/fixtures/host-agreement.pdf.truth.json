@@ -1,0 +1,29 @@
+{
+ "kind": "host",
+ "slot": "host",
+ "expect": {
+  "host1": "Palm Haven Assisted Living",
+  "host1Date": "2026-03-02",
+  "host1Exp": "2027-03-01"
+ },
+ "labels": {
+  "host1": "Receiving facility",
+  "host1Date": "Host signed",
+  "host1Exp": "Host expires"
+ },
+ "seed": {
+  "agreement": {
+   "json": {
+    "kind": "host",
+    "org": "Palm Haven Assisted Living",
+    "signed": "2026-03-02",
+    "expires": "2027-03-01",
+    "names_facility": true,
+    "addr": "4500 Okeechobee Blvd, West Palm Beach, FL 33417",
+    "lic": "AL24680",
+    "contact": "Chris Lane",
+    "phone": "561-555-0300"
+   }
+  }
+ }
+}

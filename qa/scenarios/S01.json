@@ -1,0 +1,94 @@
+{
+ "id": "S01",
+ "title": "New, 4 beds, natural gas, not receiving, typed only, floor plan skipped",
+ "mode": "new",
+ "base": "_base",
+ "answers": {
+  "mode": "new",
+  "beds": 4,
+  "avg": 4,
+  "wc": 1,
+  "dem": 1,
+  "oxy": 0,
+  "mh": 0,
+  "fuel": "Piped natural gas",
+  "fuelHrs": null,
+  "fuelDist": null,
+  "receive": "No",
+  "receiveN": null,
+  "cooled": "80",
+  "genCover": "Cooled area and essential circuits",
+  "maps": null
+ },
+ "rows": {
+  "tveh": [
+   {
+    "src": "Owned by us",
+    "vy": "2019",
+    "vm": "Toyota Sienna minivan",
+    "plate": "QA4004",
+    "seats": "6",
+    "wc": "No",
+    "ins": "State Farm, expires March 3, 2027"
+   }
+  ],
+  "vend": [
+   {
+    "role": "Generator service",
+    "org": "Coastal Generator Service",
+    "contact": "Alex Park",
+    "phone": "561-555-0410",
+    "date": "2026-10-14",
+    "ok": "Yes",
+    "addr": "100 Industrial Way, Riviera Beach, FL 33404",
+    "qty": "2 services a year"
+   },
+   {
+    "role": "Food and water",
+    "org": "Gardens Food Supply",
+    "contact": "Lee Chan",
+    "phone": "561-555-0430",
+    "date": "2026-10-24",
+    "ok": "Yes",
+    "addr": "120 Industrial Way, Riviera Beach, FL 33404",
+    "qty": "16 people for 7 days"
+   },
+   {
+    "role": "Pharmacy",
+    "org": "Burns Road Pharmacy",
+    "contact": "Dana Fox",
+    "phone": "561-555-0440",
+    "date": "2026-10-19",
+    "ok": "Yes",
+    "addr": "130 Industrial Way, Riviera Beach, FL 33404",
+    "qty": "7 days of early refills"
+   },
+   {
+    "role": "Oxygen / medical equipment",
+    "org": "Palm Medical Supply",
+    "contact": "Rae Kim",
+    "phone": "561-555-0450",
+    "date": "2026-11-03",
+    "ok": "Yes",
+    "addr": "140 Industrial Way, Riviera Beach, FL 33404",
+    "qty": "3 days of oxygen cylinders"
+   }
+  ]
+ },
+ "floors": "skip",
+ "expected": {
+  "pctMax": 99,
+  "mustFlag": [
+   "floor plan|maps"
+  ],
+  "mustNotFlag": [
+   "hours of fuel|fuel.*\\bhours\\b|\\bhours\\b.*fuel"
+  ],
+  "text": {
+   "mustNot": [
+    "evacuees? from other|additional residents|receiving residents from another facility.*will",
+    "\\ba 8\\b"
+   ]
+  }
+ }
+}

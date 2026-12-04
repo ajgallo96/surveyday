@@ -1,0 +1,32 @@
+{
+ "id": "S05",
+ "title": "New, coastal evacuation zone A, flood zone AE, one floor with an L-shaped corridor (must be 1 zone)",
+ "mode": "new",
+ "base": "_base",
+ "answers": {
+  "mode": "new",
+  "zone": "A",
+  "flood": "AE",
+  "fireExits": "2"
+ },
+ "floors": [
+  {
+   "fixture": "plan-L.png",
+   "exits": "truth",
+   "routes": "auto"
+  }
+ ],
+ "expected": {
+  "zones": [
+   {
+    "floor": 0,
+    "exact": 1
+   }
+  ],
+  "text": {
+   "must": [
+    "[Zz]one A"
+   ]
+  }
+ }
+}

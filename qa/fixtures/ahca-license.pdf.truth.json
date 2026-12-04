@@ -1,0 +1,14 @@
+{
+ "kind": "license",
+ "slot": "license",
+ "expect": {
+  "lic": "AL13579",
+  "beds": 16,
+  "licExp": "2027-04-14"
+ },
+ "labels": {
+  "lic": "License number",
+  "beds": "Licensed beds",
+  "licExp": "License expires"
+ }
+}

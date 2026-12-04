@@ -1,0 +1,27 @@
+{
+ "id": "S02",
+ "title": "New, 16 beds, diesel 48 hours (the fuel boundary; 47 must fail)",
+ "mode": "new",
+ "base": "_base",
+ "answers": {
+  "mode": "new",
+  "beds": 16,
+  "fuel": "Diesel",
+  "fuelHrs": "48"
+ },
+ "probes": [
+  {
+   "set": {
+    "fuelHrs": "47"
+   },
+   "mustFlag": [
+    "hours of fuel|fuel.*\\bhours\\b|\\bhours\\b.*fuel"
+   ]
+  }
+ ],
+ "expected": {
+  "mustNotFlag": [
+   "hours of fuel|fuel.*\\bhours\\b|\\bhours\\b.*fuel"
+  ]
+ }
+}

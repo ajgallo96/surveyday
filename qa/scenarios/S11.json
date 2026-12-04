@@ -1,0 +1,41 @@
+{
+ "id": "S11",
+ "title": "Renewal: 2 floors with Stair A and Stair B on one corridor, last year's floor plan uploaded",
+ "mode": "renew",
+ "base": "_base",
+ "fillBlanksOnly": true,
+ "fillExclude": [
+  "^trans(Name|Addr|Ph|Date|Exp)$",
+  "^host[12]"
+ ],
+ "renewal": "prior-cemp-basic.pdf",
+ "answers": {
+  "stories": 2,
+  "fireExits": "2"
+ },
+ "floors": [
+  {
+   "fixture": "plan-2floor-1.png",
+   "exits": "truth",
+   "routes": "auto"
+  },
+  {
+   "fixture": "plan-2floor-2.png",
+   "exits": "truth",
+   "routes": "auto"
+  }
+ ],
+ "expected": {
+  "accuracy": true,
+  "zones": [
+   {
+    "floor": 0,
+    "exact": 1
+   },
+   {
+    "floor": 1,
+    "exact": 1
+   }
+  ]
+ }
+}

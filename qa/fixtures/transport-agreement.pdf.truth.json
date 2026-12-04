@@ -1,0 +1,27 @@
+{
+ "kind": "transport",
+ "slot": "transport",
+ "expect": {
+  "transName": "Sunshine Medical Transport",
+  "transDate": "2026-01-14",
+  "transExp": "2028-01-14"
+ },
+ "labels": {
+  "transName": "Transport company",
+  "transDate": "Transport signed",
+  "transExp": "Transport expires"
+ },
+ "seed": {
+  "agreement": {
+   "json": {
+    "kind": "transport",
+    "org": "Sunshine Medical Transport",
+    "signed": "2026-01-14",
+    "expires": "2028-01-14",
+    "names_facility": true,
+    "contact": "Dana Ortiz",
+    "phone": "561-555-0900"
+   }
+  }
+ }
+}

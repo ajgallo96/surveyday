@@ -1,0 +1,14 @@
+{
+ "id": "S12",
+ "title": "Built-in sample (Load test facility \u00b7 with uploads): 100%, 0 needed, 0 worth fixing",
+ "builtin": "uploads",
+ "expected": {
+  "pct": 100,
+  "needed": 0,
+  "worth": 0,
+  "reviewer": {
+   "needed": 0,
+   "worth": 0
+  }
+ }
+}

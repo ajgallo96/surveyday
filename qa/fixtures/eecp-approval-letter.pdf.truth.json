@@ -1,0 +1,10 @@
+{
+ "kind": "eecp_letter",
+ "slot": "eecp_letter",
+ "expect": {
+  "eecp": "2025-10-06"
+ },
+ "labels": {
+  "eecp": "EECP approval date"
+ }
+}

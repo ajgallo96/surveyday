@@ -1,0 +1,25 @@
+{
+ "id": "S06",
+ "title": "New, one floor with a T-shaped corridor (3 zones at most, no route through a wall)",
+ "mode": "new",
+ "base": "_base",
+ "answers": {
+  "mode": "new",
+  "fireExits": "3"
+ },
+ "floors": [
+  {
+   "fixture": "plan-T.png",
+   "exits": "truth",
+   "routes": "auto"
+  }
+ ],
+ "expected": {
+  "zones": [
+   {
+    "floor": 0,
+    "max": 3
+   }
+  ]
+ }
+}

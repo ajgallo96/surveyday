@@ -1,0 +1,48 @@
+{
+ "id": "S08",
+ "title": "New, contracted transport only, 18 seats for 26 people (must flag)",
+ "mode": "new",
+ "base": "_base",
+ "answers": {
+  "mode": "new",
+  "beds": 26,
+  "avg": 24,
+  "receive": "No",
+  "receiveN": null,
+  "trans": "Contracted transport company"
+ },
+ "rows": {
+  "tveh": [
+   {
+    "src": "Contracted",
+    "owner": "Sunshine Medical Transport",
+    "oaddr": "100 Main St, Lake Park, FL 33403",
+    "oph": "561-555-0900",
+    "vy": "2020",
+    "vm": "Ford Transit wheelchair van",
+    "plate": "QA3003",
+    "seats": "8",
+    "wc": "Yes",
+    "ins": "Progressive, expires June 21, 2027"
+   },
+   {
+    "src": "Contracted",
+    "owner": "Sunshine Medical Transport",
+    "oaddr": "100 Main St, Lake Park, FL 33403",
+    "oph": "561-555-0900",
+    "vy": "2020",
+    "vm": "Chevrolet Express van",
+    "plate": "QA3004",
+    "seats": "10",
+    "wc": "No",
+    "ins": "Progressive, expires June 21, 2027"
+   }
+  ]
+ },
+ "expected": {
+  "pctMax": 99,
+  "mustFlag": [
+   "seat"
+  ]
+ }
+}

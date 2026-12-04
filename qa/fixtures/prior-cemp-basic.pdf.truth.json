@@ -1,0 +1,70 @@
+{
+ "kind": "prior_cemp",
+ "slot": "renewal",
+ "expect": {
+  "name": "Seagrape Gardens ALF",
+  "addr": "1200 Seagrape Way",
+  "city": "West Palm Beach",
+  "zip": "33409",
+  "lic": "AL13579",
+  "beds": 16,
+  "fuel": "Diesel"
+ },
+ "labels": {
+  "name": "Facility name",
+  "addr": "Street address",
+  "city": "City",
+  "zip": "ZIP",
+  "lic": "License number",
+  "beds": "Licensed beds",
+  "fuel": "Fuel"
+ },
+ "seed": {
+  "import": {
+   "json": {
+    "fields": {
+     "name": "Seagrape Gardens ALF",
+     "beds": "16",
+     "fuel": "Diesel",
+     "fuelHrs": "72"
+    },
+    "evidence": {
+     "fuel": "Generator fuel: diesel, 72 hours on site"
+    },
+    "vend": [
+     {
+      "role": "Transportation",
+      "org": "Sunshine Medical Transport",
+      "phone": "561-555-0900",
+      "signed": "2026-01-14",
+      "expires": "2028-01-14"
+     }
+    ],
+    "veh": [
+     {
+      "type": "van",
+      "year": "2021",
+      "make": "Ford",
+      "model": "Transit",
+      "seats": "8",
+      "wheelchair": "Yes",
+      "owner": "Contracted",
+      "company": "Sunshine Medical Transport"
+     },
+     {
+      "type": "van",
+      "year": "2022",
+      "make": "Ford",
+      "model": "Transit",
+      "seats": "8",
+      "wheelchair": "Yes",
+      "owner": "Contracted",
+      "company": "Sunshine Medical Transport"
+     }
+    ],
+    "notes": []
+   }
+  }
+ },
+ "note": ""
+}

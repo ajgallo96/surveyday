@@ -1,0 +1,28 @@
+{
+ "id": "S03",
+ "title": "New, 17 beds, diesel 72 hours (71 must fail)",
+ "mode": "new",
+ "base": "_base",
+ "answers": {
+  "mode": "new",
+  "beds": 17,
+  "avg": 15,
+  "fuel": "Diesel",
+  "fuelHrs": "72"
+ },
+ "probes": [
+  {
+   "set": {
+    "fuelHrs": "71"
+   },
+   "mustFlag": [
+    "hours of fuel|fuel.*\\bhours\\b|\\bhours\\b.*fuel"
+   ]
+  }
+ ],
+ "expected": {
+  "mustNotFlag": [
+   "hours of fuel|fuel.*\\bhours\\b|\\bhours\\b.*fuel"
+  ]
+ }
+}
