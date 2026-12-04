@@ -161,6 +161,8 @@ with sync_playwright() as p:
     pg.evaluate("()=>{APP.d.tveh=[APP.d.tveh&&APP.d.tveh[0]||{src:'Contracted company',seats:8}];APP.save();APP.refresh()}")
     t3541 = pg.evaluate("(answers().flatMap(s=>s[1]).find(x=>x[0]==='3.5.4.1')||[])[2]||''")
     check("regress", "It seats" in t3541 and "Together they seat" not in t3541, "3.5.4.1 with one vehicle doesn't say 'Together they seat'", t3541[:300])
+    t333 = A.get("3.3.3", "")
+    check("regress", re.search(r"covered for the full \d+ days of supplies in Section 3.3.2", t333), "3.3.3 oxygen backup matches the plan's supply days (3.3.2)", t333[:400])
     t45 = A.get("4.5", "")
     check("regress", "Fire drills (September)" in t45 and "• September" not in t45, "4.5 lists fire drills separately from the two CEMP exercises", t45[:400])
     pg.context.close()
