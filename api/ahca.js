@@ -20,8 +20,10 @@ function sliceJSON(h, from) {
   throw new Error("unterminated data");
 }
 
-async function getList() {
+export async function getList() {
   if (LIST && Date.now() - LIST_AT < 12 * 3600e3) return LIST;
+  /* tests: a fixed copy of the state's list */
+  if (process.env.AHCA_LIST_FILE) { const fs = await import("node:fs"); LIST = JSON.parse(fs.readFileSync(process.env.AHCA_LIST_FILE, "utf8")); LIST_AT = Date.now(); return LIST }
   const r = await fetch(FHF + "/Facility-Provider/ALF?&type=1", { headers: UA });
   if (!r.ok) throw new Error("FloridaHealthFinder HTTP " + r.status);
   const h = await r.text(), k = h.indexOf("const data");
@@ -37,11 +39,11 @@ async function getList() {
 }
 
 const SUF = { STREET: "ST", AVENUE: "AVE", ROAD: "RD", DRIVE: "DR", BOULEVARD: "BLVD", LANE: "LN", COURT: "CT", CIRCLE: "CIR", PLACE: "PL", TERRACE: "TER", PARKWAY: "PKWY", HIGHWAY: "HWY", TRAIL: "TRL", WAY: "WAY", NORTH: "N", SOUTH: "S", EAST: "E", WEST: "W", NORTHWEST: "NW", NORTHEAST: "NE", SOUTHWEST: "SW", SOUTHEAST: "SE" };
-const norm = s => String(s || "").toUpperCase().replace(/#.*$|\b(UNIT|APT|STE|SUITE|BLDG)\b.*$/, "").replace(/[^A-Z0-9 ]/g, " ")
+export const norm = s => String(s || "").toUpperCase().replace(/#.*$|\b(UNIT|APT|STE|SUITE|BLDG)\b.*$/, "").replace(/[^A-Z0-9 ]/g, " ")
   .split(/\s+/).filter(Boolean).map(w => SUF[w] || w).join(" ");
 const meters = (a, b, c, d) => { const k = Math.cos(a * Math.PI / 180); return Math.hypot((c - a) * 111320, (d - b) * 111320 * k); };
 
-function score(f, q) {
+export function score(f, q) {
   const a = norm(f.addr).split(" "), b = q.addr.split(" ");
   let s = 0;
   const near = q.lat && f.lat ? meters(q.lat, q.lon, f.lat, f.lon) : 1e9;
