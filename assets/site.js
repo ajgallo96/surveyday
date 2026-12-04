@@ -14,28 +14,35 @@ let MEP=null;SD.me=(fresh)=>{if(!MEP||fresh)MEP=SD.api("/api/billing/?view=me").
 let QP=null;SD.quote=()=>{if(!QP)QP=SD.api("/api/billing/?view=quote").catch(()=>null);return QP};
 
 /* header and footer */
-const NAV=[["/#how","How it works"],["/#snapshot","The snapshot"],["/#pricing","Pricing"],["/#about","About"],["/#faq","FAQ"]];
+const NAV=[["/how-it-works/","How it works"],["/pricing/","Pricing"],["/about/","About"]];
+const TOOLS=[["/account/","CEMP Builder","Your county-ready emergency plan, every attachment and map",1],["/pricing/#soon","EECP","Generator power and cooling plan"],["/pricing/#soon","Fire safety plan","For your fire authority's yearly approval"],["/pricing/#soon","Generator checklists","Weekly and monthly testing logs"],["/pricing/#soon","Licensing tools","Opening and renewing an ALF license"]];
+const here=h=>location.pathname===h?' aria-current="page"':"";
 SD.chrome=()=>{
   const top=document.getElementById("top");
   if(top&&!top.dataset.done){top.dataset.done=1;top.className="top";
     top.innerHTML=`<div class="wrap"><a class="mark" href="/" aria-label="Surveyday home">${MARK}Surveyday</a>
-      <nav class="main-nav" aria-label="Main">${NAV.map(([h,t])=>`<a href="${h}">${t}</a>`).join("")}</nav>
+      <nav class="main-nav" aria-label="Main"><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-controls="ddp">Tools<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg></button>
+        <div class="ddp" id="ddp" hidden>${TOOLS.map(([h,t,d,live])=>`<a href="${h}" class="${live?"live":""}"><b>${t}${live?"":' <span class="soon">Coming soon</span>'}</b><span>${d}</span></a>`).join("")}</div></div>
+        ${NAV.map(([h,t])=>`<a href="${h}"${here(h)}>${t}</a>`).join("")}</nav>
       <div class="acts"><a class="btn sm quiet hide-m" href="/account/" id="acctLink">Sign in</a><a class="btn sm" href="/#start" data-start>Free snapshot</a>
       <button type="button" class="menu" aria-expanded="false" aria-controls="drawer" aria-label="Menu"><span></span><span></span></button></div></div>
-      <nav class="drawer" id="drawer" aria-label="Menu" hidden>${NAV.map(([h,t])=>`<a href="${h}">${t}</a>`).join("")}<a href="/account/" id="acctLink2">Sign in</a></nav>`;
+      <nav class="drawer" id="drawer" aria-label="Menu" hidden><p class="dh">Tools</p>${TOOLS.map(([h,t,d,live])=>`<a href="${h}" class="tl">${t}${live?"":' <span class="soon">Coming soon</span>'}</a>`).join("")}<p class="dh">Surveyday</p>${NAV.map(([h,t])=>`<a href="${h}">${t}</a>`).join("")}<a href="/account/" id="acctLink2">Sign in</a></nav>`;
+    {const b=top.querySelector(".ddb"),pn=top.querySelector("#ddp"),set=o=>{pn.hidden=!o;b.setAttribute("aria-expanded",String(o))};
+     b.addEventListener("click",e=>{e.stopPropagation();set(pn.hidden)});document.addEventListener("click",e=>{if(!e.target.closest(".dd"))set(false)});
+     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!pn.hidden){set(false);b.focus()}})}
     const m=top.querySelector(".menu"),dr=top.querySelector("#drawer");
     m.addEventListener("click",()=>{const o=dr.hidden;dr.hidden=!o;m.setAttribute("aria-expanded",String(o))});
     dr.addEventListener("click",e=>{if(e.target.closest("a")){dr.hidden=true;m.setAttribute("aria-expanded","false")}});
     addEventListener("scroll",()=>top.classList.toggle("s",scrollY>6),{passive:true});
-    top.addEventListener("click",e=>{const a=e.target.closest("[data-start]");const inp=document.getElementById("addr");if(a&&inp&&location.pathname==="/"){e.preventDefault();document.getElementById("start").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>inp.focus({preventScroll:true}),350)}});
+    top.addEventListener("click",e=>{const a=e.target.closest("[data-start]");const inp=document.getElementById("addr");if(a&&inp&&document.getElementById("start")){e.preventDefault();document.getElementById("start").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>inp.focus({preventScroll:true}),350)}});
     SD.me().then(j=>{if(j&&j.user)for(const id of ["acctLink","acctLink2"]){const a=document.getElementById(id);if(a)a.textContent="My account"}});
   }
   const ft=document.getElementById("foot");
   if(ft&&!ft.dataset.done){ft.dataset.done=1;ft.className="foot";const y=new Date().getFullYear();
     ft.innerHTML=`<div class="wrap"><div class="fgrid">
       <div><a class="mark" href="/">${MARK}Surveyday</a><p>Emergency plans for Florida assisted living, written from your address and checked against your county's requirements.</p></div>
-      <div><h4>Product</h4><ul><li><a href="/#start">Free facility snapshot</a></li><li><a href="/#how">How it works</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/account/">My account</a></li></ul></div>
-      <div><h4>Company</h4><ul><li><a href="/#about">About</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/#contact">Contact</a></li><li><a href="mailto:${SD.CONTACT}">${SD.CONTACT}</a></li></ul></div>
+      <div><h4>Product</h4><ul><li><a href="/#start">Free facility snapshot</a></li><li><a href="/how-it-works/">How it works</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/account/">My account</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="/about/">About</a></li><li><a href="/pricing/#faq">FAQ</a></li><li><a href="/about/#contact">Contact</a></li><li><a href="mailto:${SD.CONTACT}">${SD.CONTACT}</a></li></ul></div>
       <div><h4>Legal</h4><ul><li><a href="/privacy/">Privacy statement</a></li><li><a href="/terms/">Terms of use</a></li></ul></div></div>
       <div class="legal"><p class="ind">Independent company, not affiliated with AHCA or any county emergency management office.</p>
       <p>Approval is decided by your county's reviewers. Surveyday helps you meet the published requirements; you review, adopt and carry out your plan. © ${y} Surveyday.</p></div></div>`}

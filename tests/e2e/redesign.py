@@ -285,7 +285,22 @@ def mobile(b):
     c.close()
 
 
-SUITES = {"home": home, "snapshot": snapshot, "funnel": funnel, "paywall": paywall, "multi": multi, "mobile": mobile}
+def layouts(b):
+    c = ctx(b); p = pg_of(c)
+    for path in ["/options/a/", "/options/b/", "/options/c/", "/pricing/", "/about/", "/how-it-works/"]:
+        p.goto(U + path); p.wait_for_timeout(700)
+        t = p.inner_text("body")
+        check("layouts", "Independent company, not affiliated with AHCA" in t and not p._errs, f"{path} loads with the footer and no script errors", p._errs)
+    p.goto(U + "/options/c/"); p.click("#tab-price"); p.wait_for_timeout(200)
+    check("layouts", p.locator("#tp-price").is_visible() and p.locator("#tp-snapshot").is_hidden() and "$199" in p.inner_text("#tp-price"), "option C's tabs switch panels")
+    p.click(".ddb"); p.wait_for_timeout(200)
+    check("layouts", p.locator("#ddp").is_visible() and "CEMP Builder" in p.inner_text("#ddp") and p.inner_text("#ddp").count("Coming soon") == 4, "the Tools dropdown lists the builder and the four coming tools")
+    p.keyboard.press("Escape"); p.wait_for_timeout(100)
+    check("layouts", p.locator("#ddp").is_hidden(), "Escape closes the dropdown")
+    c.close()
+
+
+SUITES = {"layouts": layouts, "home": home, "snapshot": snapshot, "funnel": funnel, "paywall": paywall, "multi": multi, "mobile": mobile}
 if __name__ == "__main__":
     want = sys.argv[1:] or list(SUITES)
     with sync_playwright() as pw:
