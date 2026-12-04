@@ -231,7 +231,7 @@ def routes(b):
     f = pg.evaluate("APP.checks().filter(c=>!c.ok&&!c.na&&/route/i.test(c.t)&&c.lvl==='stop').map(c=>c.t)")
     check("routes", not f, "correct routes raise nothing", json.dumps(f))
     t = pg.evaluate("(answers().flatMap(s=>s[1]).find(x=>x[0]==='3.5.2.3')||[])[2]||''")
-    check("routes", "avoid the primary route's main roads" in t, "3.5.2.3 says the alternates avoid the primary's roads only when that check passes", t[:300])
+    check("routes", "avoids the primary route's main roads" in t, "3.5.2.3 says the alternates avoid the primary's roads only when that check passes", t[:300])
     WRONG["on"] = True
     pg.evaluate("window.ATT.buildRoutes()"); pg.wait_for_timeout(800)
     f = pg.evaluate("APP.checks().filter(c=>!c.ok&&!c.na&&/mi from its address/.test(c.t)).map(c=>[c.lvl,c.cite,c.t])")
@@ -241,7 +241,7 @@ def routes(b):
     pg.evaluate("()=>{APP.d.route2='Burns Rd → Military Trail → Seagrape Way (9.0 mi, about 20 min)';APP.d.route1='Burns Rd → Military Trail → Seagrape Way (8.1 mi, about 18 min)';APP.save();APP.refresh()}")
     t = pg.evaluate("(answers().flatMap(s=>s[1]).find(x=>x[0]==='3.5.2.3')||[])[2]||''")
     f = pg.evaluate("APP.checks().filter(c=>!c.ok&&!c.na&&/same road as the primary/.test(c.t)).map(c=>[c.lvl,c.cite])")
-    check("routes", "avoid the primary route's main roads" not in t and f and f[0][0] == "stop", "when the alternate shares the primary's road, the plan doesn't claim it avoids it, and it's needed", json.dumps([t[-200:], f]))
+    check("routes", "avoids the primary route's main roads" not in t and f and f[0][0] == "stop", "when the alternate shares the primary's road, the plan doesn't claim it avoids it, and it's needed", json.dumps([t[-200:], f]))
     pg.evaluate("()=>{APP.d.route4='West on Burns Rd, south on Florida\\'s Turnpike, east on Boynton Beach Blvd, south on Congress Ave to Woolbright Rd';APP.save();APP.refresh()}")
     f = pg.evaluate("APP.checks().filter(c=>!c.ok&&!c.na&&/barrier island/.test(c.t)).length")
     check("routes", f == 0, "Boynton Beach Blvd is a mainland road, not a barrier-island crossing")
