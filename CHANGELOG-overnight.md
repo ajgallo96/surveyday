@@ -163,3 +163,4 @@ Every change traces to Rule 59A-36.019 / Form 3180-5006, Rule 59A-36.025, Palm B
 - Billing: $199 founding (first 100, locked), $299 standard, 20% off each with 3+ facilities; one AHCA license = one facility; test-mode checkout until Stripe is approved (live keys ignored unless BILLING_LIVE=1); renewal reminder 14 days ahead; cancel keeps the paid year.
 - Paywall: /cemp/ served by api/app.js only to admins, complimentary accounts or accounts with an active facility; AI, sync and reminders need a plan; projects tied to licenses; exports stamped with name, address and license.
 - Tests: tests/e2e/redesign.py (home, snapshot, funnel, paywall, multi, mobile), tests/billing.test.mjs.
+- Homepage is layout C (A's order + priced steps + founder quote + "Example" result in the hero). Source sections live in qa/tools/home-src.html; `python3 qa/tools/make_layouts.py` builds index.html, /pricing/, /about/, /how-it-works/. Layout review pages removed.

@@ -206,3 +206,4 @@
 .ex figcaption{text-align:center;font-size:12.5px;color:var(--soft);margin-top:12px}
 @media(max-width:980px){.ex{justify-self:stretch;max-width:none}}
 .how .tag{margin-top:12px}
+.pstrip .pfine{grid-column:1/-1;font-size:13.5px;color:var(--mut);padding-top:16px;border-top:1px solid var(--line)}

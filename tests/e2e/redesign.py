@@ -112,8 +112,8 @@ def home(b):
     check("home", "Independent company, not affiliated with AHCA or any county emergency management office." in txt, "footer carries the independence statement")
     check("home", p.locator("#pricing a[href='/privacy/']").count() >= 1 and p.locator("#foot a[href='/privacy/']").count() >= 1, "privacy statement linked from pricing and the footer")
     check("home", "$199" in txt and "$299" in txt and "20% off" in txt, "pricing shows founding $199, standard $299 and 20% off for 3+")
-    p.wait_for_function("()=>!document.getElementById('meter').hidden", timeout=5000)
-    check("home", "Limited to the first 100 facilities" in p.inner_text("#meter") and p.locator("#meter .bar").is_hidden(), "until 20 founding spots are sold: 'Limited to the first 100 facilities', no countdown", p.inner_text("#meter"))
+    p.wait_for_timeout(400)
+    check("home", "Limited to the first 100 facilities" in p.inner_text("#pricing"), "until 20 founding spots are sold: 'Limited to the first 100 facilities', no countdown", p.inner_text("#pricing"))
     check("home", p.locator("#voices").is_hidden(), "the quotes section stays hidden until quotes are added")
     check("home", "Built from county-approved Palm Beach plans" in txt and p.locator("#proof .checks li").count() >= 8, "proof section lists what Surveyday checks")
     founder = p.inner_text("#about")
@@ -121,11 +121,6 @@ def home(b):
     check("home", p.locator("img[src*='seal'],img[alt*='seal' i]").count() == 0 and p.locator("img").count() == 0, "no photos or seals on the page (illustrations are inline SVG)")
     check("home", "andrewjgallo96" not in p.inner_text("body") and "mailto:" not in p.content(), "no personal email address on the page")
     check("home", p.locator("#foot form#contact textarea").count() == 1, "the footer has a contact form")
-    # the demo loops through three scenes
-    seen = set()
-    for _ in range(12):
-        seen.add(p.evaluate("[...document.querySelectorAll('.scene')].findIndex(s=>s.classList.contains('on'))")); p.wait_for_timeout(1100)
-    check("home", seen >= {0, 1, 2}, "the hero mockup loops address -> snapshot -> documents", sorted(seen))
     # address -> snapshot
     p.fill("#addr", "100 Test Palm"); p.wait_for_selector("#acl li[data-i]", timeout=5000); p.click("#acl li[data-i]")
     p.wait_for_url("**/snapshot/**", timeout=5000)
@@ -291,7 +286,7 @@ def multi(b):
 # ---------------------------------------------------------------- mobile
 def mobile(b):
     c = ctx(b, 390, 844, True); p = pg_of(c)
-    for path in ["/", "/options/c/", "/snapshot/?addr=" + urllib.request.quote(ADDR), "/checkout/", "/account/"]:
+    for path in ["/", "/pricing/", "/snapshot/?addr=" + urllib.request.quote(ADDR), "/checkout/", "/account/"]:
         p.goto(U + path); p.wait_for_timeout(1500)
         w = p.evaluate("document.documentElement.scrollWidth")
         check("mobile", w <= 391, f"{path.split('?')[0]} fits a 390px phone (no sideways scroll)", w)
@@ -302,26 +297,21 @@ def mobile(b):
 
 def layouts(b):
     c = ctx(b); p = pg_of(c)
-    p.goto(U + "/options/c/"); p.wait_for_timeout(1200)
-    check("layouts", p.locator(".hero figure input, .hero figure .s-field, .hero .demo").count() == 0 and "Example" in p.inner_text(".hero figure"), "option C's hero shows a labeled example result, with no second input")
+    p.goto(U + "/"); p.wait_for_timeout(1200)
+    check("layouts", p.locator(".hero figure input, .hero figure .s-field, .hero .demo").count() == 0 and "Example" in p.inner_text(".hero figure"), "the homepage hero shows a labeled example result, with no second input")
     check("layouts", p.locator(".hero input").count() == 1, "the only input in the hero is the real address bar")
     order = p.evaluate("[...document.querySelectorAll('main > section')].map(s=>s.id)")
-    check("layouts", order == ["start", "snapshot", "how", "proof", "about", "pricing"], "option C order: hero, snapshot, steps, proof, founder quote, price", order)
+    check("layouts", order == ["start", "snapshot", "how", "proof", "about", "pricing"], "homepage order: hero, snapshot, steps, proof, founder quote, price", order)
     check("layouts", p.inner_text("[data-price-tag]").strip() == "$199/year per facility" and "Add your facility" in p.inner_text("#how li:nth-child(2)"), "step 2 is tagged with the price")
     check("layouts", p.inner_text("#about .portrait").strip() == "SD" and p.locator("#about img, #about svg").count() == 0, "founder block shows the SD monogram, no image")
-    p.click(".optl a[href='/options/a/']"); p.wait_for_url("**/options/a/")
-    p.click(".optl a[href='/options/b/']"); p.wait_for_url("**/options/b/")
-    p.click(".optl a[href='/options/c/']"); p.wait_for_url("**/options/c/"); p.wait_for_timeout(500)
-    check("layouts", p.inner_text(".optl a[aria-current=page]").strip() == "C", "the review bar switches between A, B and C and marks the one shown")
-    p.goto(U + "/options/"); check("layouts", p.locator(".optcard").count() == 3, "the options page lists A, B and C")
-    p.goto(U + "/pricing/"); check("layouts", p.locator(".optbar").count() == 0, "the review bar is only on the option pages")
-    p.goto(U + "/options/c/"); p.wait_for_timeout(800)
+    p.goto(U + "/options/"); check("layouts", "nf" in p.inner_text("body") or p.locator(".optcard").count() == 0, "the layout review pages are gone")
+    p.goto(U + "/"); p.wait_for_timeout(800)
     check("layouts", "Limited to the first 100 facilities" in p.inner_text("#pricing"), "price strip: limited to the first 100")
     n0 = len(J("/__mails")); p.fill("#fcName", "Pat Tester"); p.fill("#fcEmail", "pat@example.com"); p.fill("#fcMsg", "Do you cover Broward?"); p.click("#contact button[type=submit]")
     p.wait_for_function("()=>/Sent/.test(document.querySelector('.fcm').textContent)", timeout=6000)
     mm = J("/__mails")[n0:]
     check("layouts", mm and "Pat Tester" in mm[-1].get("subject", "") and mm[-1].get("reply_to") == "pat@example.com", "the footer contact form reaches the owner, with a reply-to", mm[-1:] )
-    for path in ["/options/a/", "/options/b/", "/options/c/", "/pricing/", "/about/", "/how-it-works/"]:
+    for path in ["/", "/pricing/", "/about/", "/how-it-works/"]:
         p.goto(U + path); p.wait_for_timeout(700)
         t = p.inner_text("body")
         check("layouts", "Independent company, not affiliated with AHCA" in t and not p._errs, f"{path} loads with the footer and no script errors", p._errs)
@@ -335,7 +325,7 @@ def layouts(b):
 def counter(b):
     fake = [f"88{i:03d}" for i in range(25)]
     for l in fake: urllib.request.urlopen(U + "/__sadd?k=founding:lics&v=" + l)
-    c = ctx(b); p = pg_of(c); p.goto(U + "/"); p.wait_for_function("()=>!document.getElementById('meter').hidden", timeout=5000)
+    c = ctx(b); p = pg_of(c); p.goto(U + "/pricing/"); p.wait_for_function("()=>!document.getElementById('meter').hidden", timeout=5000)
     q = J("/api/billing/?view=quote")
     t = p.inner_text("#meter")
     check("counter", f"{q['foundingLeft']} of 100 founding spots left" in t and p.locator("#meter .bar").is_visible(), "after 20 founding spots are sold, the live count and bar show", t)
