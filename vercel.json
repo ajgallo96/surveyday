@@ -76,5 +76,6 @@
       "qa-results": false
     }
   },
-  "buildCommand": "mkdir -p api/_app && cp cemp/index.html api/_app/cemp.html && rm -f cemp/index.html"
+  "buildCommand": "bash build.sh",
+  "outputDirectory": "public"
 }
