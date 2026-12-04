@@ -184,3 +184,19 @@
 @media(max-width:900px){.soonlist{grid-template-columns:1fr 1fr}}@media(max-width:560px){.soonlist{grid-template-columns:1fr}}
 .ctab{text-align:center}.ctab p{color:#c7ddd2;margin:12px 0 28px;font-size:18px}
 .sunbtn{background:var(--sun);color:#2a1d02}.sunbtn:hover{background:#f5c165;color:#2a1d02}
+
+.mono{font:600 64px/1 var(--serif);letter-spacing:-.02em;color:var(--g)}.portrait.sm .mono{font-size:34px}
+/* hero: a finished snapshot, shown as an example (not a form) */
+.ex{position:relative;justify-self:end;width:100%;max-width:520px;margin:0}
+.ex .card{padding:24px 24px 20px;box-shadow:0 2px 4px rgba(26,36,32,.04),0 40px 80px -24px rgba(26,36,32,.28);user-select:none}
+.ex .exh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.ex .exh b{display:block;font:600 20px/1.2 var(--serif)}.ex .exh small{color:var(--mut);font-size:13px}
+.exlab{flex:none;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--sund);background:var(--sunt);border:1px dashed color-mix(in srgb,var(--sun) 70%,transparent);border-radius:999px;padding:4px 10px}
+.ex .s-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ex .s-tile{opacity:1;transform:none;animation:none;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.ex .s-tile small{display:block;color:var(--mut);font-size:11.5px}.ex .s-tile b{font-size:14.5px;font-weight:600}
+.ex .exrows{margin-top:12px;border-top:1px solid var(--line)}
+.ex .exrow{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13.5px}.ex .exrow span{color:var(--mut)}.ex .exrow b{font-weight:600}
+.ex .exdocs{margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 13px;border-radius:12px;background:var(--gt);font-size:13.5px}
+.ex figcaption{text-align:center;font-size:12.5px;color:var(--soft);margin-top:12px}
+@media(max-width:980px){.ex{justify-self:stretch;max-width:none}}
+.how .tag{margin-top:12px}

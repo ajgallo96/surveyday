@@ -81,6 +81,9 @@
 .buy .small{margin-top:14px;font-size:13px;color:var(--mut);text-align:center}
 .buy .lic{margin:0 0 18px;padding:12px 14px;border-radius:12px;background:var(--gt);font-size:14px}
 .ok{color:var(--g)}
+.keep{padding:24px 26px;margin-top:18px}.keep h2{font-size:20px}.keep>p{color:var(--mut);font-size:14.5px;margin:6px 0 16px}
+.optin{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mut);margin:2px 0 16px}.optin input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--g)}
+.kmsg{margin-top:10px;font-size:14px}.kmsg.ok{color:var(--g)}.kmsg.err{color:var(--red)}.kfine{margin-top:10px;font-size:12.5px;color:var(--soft)}
 .fine{margin-top:8px;color:var(--soft);font-size:13px}
 .empty{text-align:center;padding:70px 0}
 .empty h1{font-size:clamp(30px,4vw,44px)}
@@ -90,7 +93,7 @@
 @media(max-width:1000px){.shead,.cols{grid-template-columns:minmax(0,1fr)}.change{justify-self:stretch}.aside{position:static}
   .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;gap:12px;align-items:center;justify-content:space-between;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(26,36,32,.08)}
   .mbar p{font-size:14px;color:var(--mut)}.mbar b{color:var(--ink);font-size:16px}}
-@media(max-width:600px){.tiles{grid-template-columns:1fr}.kv{grid-template-columns:1fr}.kv dd{border-top:0;padding-top:0}.blk{padding:22px}.row{grid-template-columns:40px minmax(0,1fr)}.row .d{grid-column:2;text-align:left}.row .d span{display:inline;margin-left:6px}}
+@media(max-width:600px){.checklist li{grid-template-columns:26px minmax(0,1fr)}.checklist li>.pill{grid-column:2;justify-self:start;margin-top:-4px}.tiles{grid-template-columns:1fr}.kv{grid-template-columns:1fr}.kv dd{border-top:0;padding-top:0}.blk{padding:22px}.row{grid-template-columns:40px minmax(0,1fr)}.row .d{grid-column:2;text-align:left}.row .d span{display:inline;margin-left:6px}}
 @media print{.top,.foot,.change,.aside,.mbar,.status{display:none!important}.cols{grid-template-columns:1fr}.blk{box-shadow:none;break-inside:avoid}}
 </style>
 </head>
@@ -98,6 +101,7 @@
 <header id="top"></header>
 <script src="/assets/site.js"></script>
 <script src="/snapshot/counties.js"></script>
+<script src="/assets/snappdf.js"></script>
 <main class="snap"><div class="wrap" id="app"></div></main>
 <div class="mbar" id="mbar" hidden><p><b id="mbarPrice">$199</b> per facility, per year</p><a class="btn sm" id="mbarGo" href="#buy">Build this plan</a></div>
 <footer id="foot"></footer>
@@ -122,6 +126,8 @@ const ptQ=(p,f)=>`geometry=${encodeURIComponent(JSON.stringify({x:p.x,y:p.y,spat
 const near=(p,mi,where,f)=>`geometry=${p.x},${p.y}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=${mi}&units=esriSRUnit_StatuteMile&where=${encodeURIComponent(where)}&outFields=${f}&returnGeometry=false&f=json`;
 const miles=(a,b)=>{const r=t=>t*Math.PI/180,dy=r(b.y-a.y),dx=r(b.x-a.x)*Math.cos(r((a.y+b.y)/2));return 3958.8*Math.hypot(dx,dy)};
 const title=s=>String(s||"").replace(/\b([B-DF-HJ-NP-TV-Z]{2,4})\b/g,(m,w)=>/^(ST|RD|DR|LN|CT|PL|BLVD|HWY|PKWY|TRL|CIR|TER|TPKE|SQ|STS)$/.test(w)?w:"\u0001"+w).toLowerCase().replace(/\u0001([a-z]+)/g,(m,w)=>w.toUpperCase()).replace(/\b[a-z]/g,c=>c.toUpperCase()).replace(/\b(Us|Sr|Cr|Nw|Ne|Sw|Se|Fl)\b/g,m=>m.toUpperCase()).replace(/\bMc([a-z])/g,(m,c)=>"Mc"+c.toUpperCase());
+/* place names as the public sources give them, tidied: small words lower-case ("Fire and Rescue") */
+const nice=n=>String(n||"").replace(/\s+/g," ").trim().replace(/(?!^)\b(And|Of|The|At|For|In|On|By)\b/g,w=>w.toLowerCase()).replace(/\s*-\s*(?=Sheriff)/," ");
 const NUKES=[{n:"St. Lucie Nuclear Power Plant",y:27.3487,x:-80.2464},{n:"Turkey Point Nuclear Generating Station",y:25.4352,x:-80.3311},{n:"Joseph M. Farley Nuclear Plant (Alabama)",y:31.2228,x:-85.1125}];
 const kyz=a=>"https://floridadisaster.maps.arcgis.com/apps/instant/lookup/index.html?appid=aa18a2d8737c4d66bb6434a09e17203a&find="+encodeURIComponent(a||"");
 const esriCat=(p,cat,n)=>getJ(`https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&category=${encodeURIComponent(cat)}&location=${p.x},${p.y}&maxLocations=${n}&outFields=PlaceName,Place_addr,Phone,Distance`).then(j=>(j.candidates||[]).map(c=>({n:String(c.attributes.PlaceName||"").trim(),a:String(c.attributes.Place_addr||"").replace(/, Florida(, \d{5}(-\d{4})?)?$/,""),ph:c.attributes.Phone||"",x:c.location.x,y:c.location.y})).filter(c=>c.n));
@@ -145,8 +151,32 @@ app.innerHTML=`
   <section class="card blk" aria-labelledby="h-back"><h2 id="h-back">Common reasons plans are sent back</h2><p class="why" id="back-why">Each one costs time, and in some counties another review fee.</p><ul class="back" id="back">${sk}</ul></section>
   <p class="fine">Map data comes from public sources and can be out of date; confirm zones with your county. Approval is decided by your county's reviewers. Surveyday is an independent company, not affiliated with AHCA or any county emergency management office.</p>
  </div>
- <aside class="aside" id="buy"><div class="card buy">${sk}</div></aside></div>`;
+ <aside class="aside" id="buy"><div class="card buy">${sk}</div>
+  <div class="card keep" id="keep"><h2>Keep this snapshot</h2><p>Get it as a PDF to share with your team or keep with your plan.</p>
+   <button type="button" class="btn quiet block" id="keepOpen">Email me this snapshot (PDF)</button>
+   <form id="keepForm" novalidate hidden><div class="field"><label for="keepEmail">Email</label><input class="inp" id="keepEmail" type="email" autocomplete="email" placeholder="you@yourfacility.com"></div>
+    <label class="optin"><input type="checkbox" id="keepOpt"><span>Also email me about Surveyday and my facility's plan. You can stop these any time.</span></label>
+    <button class="btn block" type="submit">Send the PDF</button><p class="kmsg" role="status" aria-live="polite"></p>
+    <p class="kfine">We keep your email, this address and your choice above so we can send it. See the <a href="/privacy/">privacy statement</a>.</p></form></div></aside></div>`;
 SD.find($("#find"));
+$("#keepOpen").addEventListener("click",()=>{$("#keepOpen").hidden=true;$("#keepForm").hidden=false;$("#keepEmail").focus()});
+$("#keepForm").addEventListener("submit",async e=>{e.preventDefault();const out=$("#keepForm .kmsg"),em=$("#keepEmail").value.trim(),btn=$("#keepForm button[type=submit]");out.className="kmsg";
+  if(!/^\S+@\S+\.\S+$/.test(em)){out.className="kmsg err";out.textContent="Enter a valid email address, like you@example.com.";$("#keepEmail").focus();return}
+  if(!$("#status").hidden){out.className="kmsg err";out.textContent="The snapshot is still loading. Try again in a few seconds.";return}
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span> Sending';
+  try{await SD.api("/api/billing/",{action:"snapmail",email:em,optIn:$("#keepOpt").checked,addr:S.addr,county:S.county,pdf:window.SDPDF(pdfModel())});out.className="kmsg ok";out.textContent=`Sent to ${em}. Check your inbox in a minute.`;btn.textContent="Sent"}
+  catch(x){out.className="kmsg err";out.textContent=x.message;btn.disabled=false;btn.textContent="Send the PDF"}});
+/* the PDF says exactly what the page shows */
+function pdfModel(){const T=el=>el?el.innerText.replace(/\s+\n/g,"\n").trim():"",q=(r,s)=>r.querySelector(s);
+  const risk=[...document.querySelectorAll(".tile")].map(t=>({b:T(q(t,"small"))+": "+T(q(t,"b")),t:T(q(t,"p")),s:T(q(t,".src"))?"Source: "+T(q(t,".src")).replace(/\s*·\s*Confirm on Know Your Zone/,""):""}));
+  const help=[...document.querySelectorAll("#help .row")].map(r=>({b:T(q(r,"small"))+": "+T(q(r,"b")),t:T(q(r,"p")),r:T(q(r,".d")).replace(/\n/," · ")}));
+  const dts=[...document.querySelectorAll("#county dt")],co=dts.map(dt=>({b:T(dt),t:T(dt.nextElementSibling)}));
+  const docs=[...document.querySelectorAll("#docs li")].map(li=>({b:T(q(li,"b"))+(T(q(li,".pill"))?" ("+T(q(li,".pill"))+")":""),t:T(q(li,"p"))}));
+  const bk=[...document.querySelectorAll("#back li")].map(li=>({b:T(q(li,"b")),t:T(q(li,"p")),s:T(q(li,"small"))}));
+  const d=new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+  return {title:S.street?title(S.street):S.addr,sub:`${S.city||""}, FL ${S.zip||""}${S.county?" · "+S.county+" County":""} · Prepared ${d}`,
+   sections:[{h:"Location risks",items:risk},{h:"Nearest help",items:help},{h:"Who reviews your plan",items:co},{h:"Documents this plan will need",items:docs},{h:"Common reasons plans are sent back",items:bk}],
+   foot:`Made at mysurveyday.com from public map data and county records on ${d}. Map data can be out of date; confirm zones with your county. Approval is decided by your county's reviewers; Surveyday helps you meet the published requirements.`}}
 
 const setTile=(id,label,val,txt,src,hi)=>{const t=$("#"+id);t.className="tile"+(hi?" hi":"");t.innerHTML=`<small>${label}</small><b>${val}</b><p>${txt}</p>${src?`<span class="src">${src}</span>`:""}`};
 
@@ -203,13 +233,15 @@ async function nearest(p,CO){
    getJ(`https://services.arcgis.com/XG15cJAlne2vxtgt/ArcGIS/rest/services/Hospitals_hifld/FeatureServer/0/query?geometry=${p.x},${p.y}&geometryType=esriGeometryPoint&inSR=4326&distance=48000&units=esriSRUnit_Meter&outFields=NAME,ADDRESS,CITY,TELEPHONE,TYPE,STATUS&returnGeometry=true&outSR=4326&f=json&where=${encodeURIComponent("STATUS='OPEN'")}`,14000),
    esriCat(p,"Fire Station",10),esriCat(p,"Police Station",20),
    getJ("https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Places_CouSub_ConCity_SubMCD/MapServer/4/query?"+ptQ(p,"NAME,LSADC,FUNCSTAT"),10000)]);
- const hs=hj.status==="fulfilled"?(hj.value.features||[]).filter(f=>/GENERAL ACUTE|CRITICAL ACCESS/i.test(f.attributes.TYPE||"")&&f.geometry).map(f=>({n:title(f.attributes.NAME),a:[/^\d/.test(f.attributes.ADDRESS||"")?title(f.attributes.ADDRESS):"",title(f.attributes.CITY)].filter(Boolean).join(", "),x:f.geometry.x,y:f.geometry.y})):[];
- const fs=(fj.status==="fulfilled"?fj.value:[]).filter(c=>/fire|rescue/i.test(c.n)&&/station|district|rescue|department|\bfd\b/i.test(c.n)&&!/equipment|extinguisher|protection|sprinkler|safety|alarm|supply|training|academy|marshal|inspect|admin|headquarters|museum/i.test(c.n));
+ const hs=hj.status==="fulfilled"?(hj.value.features||[]).filter(f=>/GENERAL ACUTE|CRITICAL ACCESS/i.test(f.attributes.TYPE||"")&&f.geometry).map(f=>({n:nice(title(f.attributes.NAME)),a:[/^\d/.test(f.attributes.ADDRESS||"")?title(f.attributes.ADDRESS):"",title(f.attributes.CITY)].filter(Boolean).join(", "),x:f.geometry.x,y:f.geometry.y})):[];
+ const fs=(fj.status==="fulfilled"?fj.value:[]).map(c=>({...c,n:nice(c.n)})).filter(c=>/fire|rescue/i.test(c.n)&&/station|district|rescue|department|\bfd\b/i.test(c.n)&&!/equipment|extinguisher|protection|sprinkler|safety|alarm|supply|training|academy|marshal|inspect|admin|headquarters|museum/i.test(c.n));
  const city=pl.status==="fulfilled"&&(pl.value.features||[])[0]&&pl.value.features[0].attributes.FUNCSTAT!=="S"?String(pl.value.features[0].attributes.NAME).replace(/\s+(city|town|village)$/i,""):"";
  const key=v=>String(v).toLowerCase().replace(/\bsaint\b/g,"st").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
- const pols=(pj.status==="fulfilled"?pj.value:[]).filter(c=>/police|sheriff/i.test(c.n)&&!/highway patrol|university|college|school|campus|fdle|federal|union|benevolent|athletic|foundation|museum|memorial|explorer|auxiliary|academy|supply|training/i.test(c.n));
+ const pols=(pj.status==="fulfilled"?pj.value:[]).filter(c=>/police|sheriff/i.test(c.n)&&!/highway patrol|university|college|school|campus|fdle|federal|union|benevolent|athletic|foundation|museum|memorial|explorer|auxiliary|academy|supply|training|pension|fund|league|clerk|elections|retirement/i.test(c.n));
  const po=city?pols.find(c=>/police/i.test(c.n)&&key(c.n).includes(key(city))):null,sh=pols.find(c=>/sheriff/i.test(c.n)&&(!CO||key(c.n).includes(key(CO.n))));
  const pick=a=>a.map(c=>({...c,m:miles(p,c)})).sort((u,v)=>u.m-v.m)[0];
+ const dist=n=>{const m=String(n).match(/\b(district|substation)\s*#?\s*(\d+)/i);return m?` (${m[1][0].toUpperCase()+m[1].slice(1).toLowerCase()} ${m[2]})`:""};
+ if(po)po.n=`${city} Police Department`;if(sh&&CO)sh.n=`${CO.n} County Sheriff's Office`+dist(sh.n);
  const H=pick(hs),F=pick(fs),P=po?{...po,m:miles(p,po),note:`Inside ${city} city limits`}:sh?{...sh,m:miles(p,sh),note:city?`No ${city} police department found nearby; confirm who patrols your address`:"Unincorporated area"}:CO?{n:CO.n+" County Sheriff's Office",a:"",x:null,note:city?`Inside ${city} city limits: confirm whether the city police or the sheriff patrols your address`:"Unincorporated area: the sheriff patrols"}:null;
  const list=[["hosp","Hospital emergency department",H],["fire","Fire station",F],["shield","Law enforcement",P]];
  let dr=[];const pts=list.map(x=>x[2]).filter(x=>x&&x.x!=null);
@@ -269,7 +301,7 @@ function back(CO){
 }
 
 async function buy(){
- const [q,me]=await Promise.all([SD.quote(),SD.me()]);const el=$("#buy .buy");const P=SD.priceCopy(q)||{f:true,price:19900,left:null,limit:100,spots:""};
+ const [q,me]=await Promise.all([SD.quote(),SD.me()]);const el=$("#buy .buy");const P=SD.priceCopy(q)||{f:true,live:false,price:19900,left:null,limit:100,spots:"Limited to the first 100 facilities"};
  const mine=me&&me.facilities&&S.lic&&me.facilities.find(f=>f.license===S.lic.license&&f.active);
  const next=q,price=next?next.next.price:P.price,multi=next&&next.next.multi;
  const go=`/checkout/?addr=${encodeURIComponent(S.addr)}${S.lic?"&license="+encodeURIComponent(S.lic.license):""}`;
@@ -278,7 +310,7 @@ async function buy(){
   ${S.lic?`<p class="lic">State records list <b>${esc(S.lic.name)}</b> at this address (AHCA license ${esc(S.lic.license)}${S.lic.beds?`, ${S.lic.beds} beds`:""}).</p>`:""}
   <div class="price"><b class="num">${SD.money(price)}</b><span>per facility, per year</span></div>
   <p class="lock">${multi?`Includes ${q.multiPct}% off for 3 or more facilities. `:""}${P.f?"Founding price, locked while you stay subscribed.":"Standard price."}</p>
-  ${P.f&&P.left!=null?`<div class="meter"><div class="bar"><i style="width:${Math.max(4,100*P.left/P.limit)}%"></i></div><p>${esc(P.spots)}</p></div>`:""}
+  ${P.f?`<div class="meter">${P.live?`<div class="bar"><i style="width:${Math.max(4,100*P.left/P.limit)}%"></i></div>`:""}<p>${esc(P.spots)}</p></div>`:""}
   <ul><li>${ico("check",16,2.6)}Written plan and portal answers</li><li>${ico("check",16,2.6)}Every attachment and map</li><li>${ico("check",16,2.6)}AI document reading and plan check</li><li>${ico("check",16,2.6)}Expiration Radar and reminders</li><li>${ico("check",16,2.6)}${q?q.multiPct:20}% off each with 3 or more facilities</li></ul>
   <a class="btn block" href="${go}" id="buyGo">Build this plan</a>
   <p class="small">Billed yearly. We email you before it renews; cancel any time.<br>Approval is decided by your county's reviewers.</p>`;

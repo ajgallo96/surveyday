@@ -11,7 +11,7 @@ find = hero[hero.index('<div class="find">'):hero.index('<p class="resume"')]
 demo = hero[hero.index('<figure class="demo"'):hero.index("</figure>") + 9]
 contours = hero[hero.index('<svg class="contours"'):hero.index("</svg>") + 6]
 shows = sec["snapshot"]; how = sec["how"]; proof = sec["proof"]; about = sec["about"]; voices = sec["voices"]
-pricing = sec["pricing"]; faq = sec["faq"]; contact = sec["contact"]
+pricing = sec["pricing"]; faq = sec["faq"]
 plans = pricing[pricing.index('<div class="plans">'):pricing.index('<div class="incl">')]
 checks = proof[proof.index('<ul class="checks">'):proof.index("</ul>", proof.index('<ul class="checks">')) + 5]
 howlist = how[how.index('<ol class="how">'):how.index("</ol>") + 5]
@@ -19,12 +19,22 @@ showlist = shows[shows.index('<div class="shows">'):shows.index('<div class="aft
 details = re.findall(r"<details>.*?</details>", faq, re.S)
 TICK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 
+EXAMPLE = '''<figure class="ex" aria-label="Example of a finished facility snapshot">
+  <div class="card" aria-hidden="true">
+    <div class="exh"><div><b>410 Sample Palm Way</b><small>Lake Worth Beach · Palm Beach County</small></div><span class="exlab">Example</span></div>
+    <div class="s-grid"><div class="s-tile"><small>Evacuation zone</small><b>Zone B</b></div><div class="s-tile"><small>Flood zone</small><b>AE, high risk</b></div>
+      <div class="s-tile"><small>Nuclear plant</small><b>48 mi · 50-mile zone</b></div><div class="s-tile"><small>Rail within 1 mile</small><b>Yes, FEC line</b></div></div>
+    <div class="exrows"><div class="exrow"><span>Nearest hospital</span><b>2.4 mi · 7 min</b></div><div class="exrow"><span>Fire station</span><b>1.1 mi · 4 min</b></div>
+      <div class="exrow"><span>Reviewed by</span><b>County emergency management</b></div><div class="exrow"><span>Review fee</span><b>$93.75</b></div></div>
+    <div class="exdocs"><span>Documents to gather</span><b>9 items</b></div>
+  </div>
+  <figcaption>Example result for a made-up address</figcaption></figure>'''
 pstrip = f'''<section class="sec paper" id="pricing"><div class="wrap"><div class="pstrip card">
-  <div><span class="pill sun">Founding member</span><p class="pp"><b class="num">$199</b> per facility, per year</p><p class="mut">Locked for as long as you stay subscribed. <span data-spots>Founding spots are limited</span>.</p></div>
+  <div><span class="pill sun">Founding member</span><p class="pp"><b class="num">$199</b> per facility, per year</p><p class="mut">Locked for as long as you stay subscribed. <span data-spots>Limited to the first 100 facilities</span>.</p></div>
   <ul><li>{TICK}Everything included, no tiers</li><li>{TICK}20% off each with 3 or more facilities</li><li>{TICK}$299 after the first 100 facilities</li></ul>
   <div class="pcta"><a class="btn" href="#start" data-start-h>Start with a free snapshot</a><a class="link" href="/pricing/">See full pricing</a></div></div></div></section>'''
 fnote = '''<section class="sec" id="about"><div class="wrap"><div class="fnote">
-  <div class="portrait sm" id="portrait"><svg width="64" height="64" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M60 104V58"/><path d="M60 60c-6-14-20-20-34-16 8 12 20 17 34 16z"/><path d="M60 60c6-14 20-20 34-16-8 12-20 17-34 16z"/><path d="M60 46c-4-12 0-24 10-30 2 13-2 23-10 30z"/><path d="M60 46c4-12 0-24-10-30-2 13 2 23 10 30z"/></svg></div>
+  <div class="portrait sm" id="portrait" aria-hidden="true"><span class="mono">SD</span></div>
   <div><p class="fq">“Built by an assisted living owner and administrator who files CEMPs in Palm Beach County every year.”</p><p class="who" id="who"><b>Founder of Surveyday</b></p></div>
   <a class="btn quiet" href="/about/">Our story</a></div></div></section>'''
 faqt = f'''<section class="sec" id="faq"><div class="wrap faq"><div><h2>Common questions</h2><p class="mut" style="margin-top:14px"><a href="/pricing/#faq">See all questions</a></p></div><div>{"".join(details[i] for i in (0, 1, 3))}</div></div></section>'''
@@ -47,10 +57,13 @@ def page(path, title, body, desc=None, index=False):
 
 ph = lambda t, p: f'<header class="pagehead"><div class="wrap"><h1>{t}</h1><p>{p}</p></div></header>'
 banner = lambda n, t: f'<div class="optbar"><div class="wrap"><b>Layout option {n}</b> · {t} · <a href="/options/a/">A</a> <a href="/options/b/">B</a> <a href="/options/c/">C</a></div></div>'
-page("options/a", "Option A: Focused · Surveyday", banner("A", "Focused: hero, what you get, proof, price") + hero + shows + proof + pstrip + fnote)
-page("options/b", "Option B: Guided story · Surveyday", banner("B", "Guided story: centered hero, steps, founder, prices, top questions") + heroB + how + about + pricing.replace(pricing[pricing.index('<div class="incl">'):pricing.index("</div>\n</section>")], "").replace('<div class="multi">', '<div class="multi">', 1) + faqt)
-page("options/c", "Option C: Tabbed · Surveyday", banner("C", "Tabbed: hero, then every topic in one panel") + hero + explore + fnote)
+page("options/a", "Option A: Focused · Surveyday", hero + shows + proof + pstrip + fnote)
+page("options/b", "Option B: Guided story · Surveyday", heroB + how + about + pricing.replace(pricing[pricing.index('<div class="incl">'):pricing.index("</div>\n</section>")], "").replace('<div class="multi">', '<div class="multi">', 1) + faqt)
+heroC = hero[:hero.index('<figure class="demo"')] + EXAMPLE + hero[hero.index("</figure>") + 9:]
+howC = how.replace('<li><h3>Add your facility</h3><p>Enter your AHCA license number. We match it to the state\'s list, so the plan is tied to your facility.</p></li>', '<li><h3>Add your facility</h3><p>Enter your AHCA license number. We match it to the state\'s list, so the plan is tied to your facility.</p><span class="pill sun tag" data-price-tag>$199/year per facility</span></li>')
+assert howC != how
+page("options/c", "Option C · Surveyday", heroC + shows + howC + proof + about + pstrip)
 page("pricing", "Pricing · Surveyday", ph("Pricing", "One plan for each licensed facility, billed once a year, with everything included.") + pricing.replace('<div class="lead"><h2>Simple pricing, per facility</h2><p>One plan for each licensed facility, billed once a year. Every plan includes everything.</p></div>', "") + soon + faq)
-page("about", "About · Surveyday", ph("About Surveyday", "An independent company, built by an assisted living owner and administrator in Palm Beach County.") + about + voices + contact)
+page("about", "About · Surveyday", ph("About Surveyday", "An independent company, built by an assisted living owner and administrator in Palm Beach County.") + about + voices)
 page("how-it-works", "How it works · Surveyday", ph("How it works", "From your facility's address to a plan you can submit.") + shows + how + proof + cta)
 print("built options a, b, c and pricing, about, how-it-works")

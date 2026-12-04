@@ -42,10 +42,16 @@ SD.chrome=()=>{
     ft.innerHTML=`<div class="wrap"><div class="fgrid">
       <div><a class="mark" href="/">${MARK}Surveyday</a><p>Emergency plans for Florida assisted living, written from your address and checked against your county's requirements.</p></div>
       <div><h4>Product</h4><ul><li><a href="/#start">Free facility snapshot</a></li><li><a href="/how-it-works/">How it works</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/account/">My account</a></li></ul></div>
-      <div><h4>Company</h4><ul><li><a href="/about/">About</a></li><li><a href="/pricing/#faq">FAQ</a></li><li><a href="/about/#contact">Contact</a></li><li><a href="mailto:${SD.CONTACT}">${SD.CONTACT}</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="/about/">About</a></li><li><a href="/pricing/#faq">FAQ</a></li><li><a href="#contact">Contact</a></li></ul></div>
       <div><h4>Legal</h4><ul><li><a href="/privacy/">Privacy statement</a></li><li><a href="/terms/">Terms of use</a></li></ul></div></div>
+      <form class="fcontact" id="contact" novalidate aria-labelledby="fcH"><div><h4 id="fcH">Questions? Write to us</h4><p>The founder answers every message by email. Please leave out resident names and health information.</p></div>
+        <div class="fcf"><label class="sr" for="fcName">Your name</label><input class="inp" id="fcName" name="name" autocomplete="name" placeholder="Your name">
+        <label class="sr" for="fcEmail">Email</label><input class="inp" id="fcEmail" name="email" type="email" autocomplete="email" placeholder="Email">
+        <label class="sr" for="fcMsg">Your question</label><textarea class="inp" id="fcMsg" name="message" rows="2" placeholder="Your question"></textarea>
+        <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn" type="submit">Send</button><p class="fcm" role="status" aria-live="polite"></p></div></form>
       <div class="legal"><p class="ind">Independent company, not affiliated with AHCA or any county emergency management office.</p>
-      <p>Approval is decided by your county's reviewers. Surveyday helps you meet the published requirements; you review, adopt and carry out your plan. © ${y} Surveyday.</p></div></div>`}
+      <p>Approval is decided by your county's reviewers. Surveyday helps you meet the published requirements; you review, adopt and carry out your plan. © ${y} Surveyday.</p></div></div>`;
+    SD.contactForm(ft.querySelector("#contact"),ft.querySelector(".fcm"))}
 };
 
 /* the address search: Esri suggestions limited to Florida; picking one opens the free snapshot */
@@ -89,9 +95,21 @@ SD.signin=(el,{next="",lead="",onDone}={})=>{
 };
 SD.signout=async()=>{try{await SD.api("/api/auth/",{action:"logout"})}catch(e){}location.href="/"};
 
-/* the price line shown wherever a plan is offered */
-SD.priceCopy=q=>{if(!q)return null;const f=q.foundingLeft>0;return {f,price:f?q.founding:q.standard,left:q.foundingLeft,limit:q.foundingLimit,
-  spots:f?`${q.foundingLeft} of ${q.foundingLimit} founding spots left`:"Founding spots are all taken",multi:`${q.multiPct}% off each facility when you have ${q.multiMin} or more`}};
+/* contact: sent through our own server, so no personal address appears on the site */
+SD.contactForm=(f,out)=>{if(!f)return;const btn=f.querySelector("button[type=submit]"),lbl=btn.textContent;
+  f.addEventListener("submit",async e=>{e.preventDefault();out.className="fcm";const name=f.name.value.trim(),email=f.email.value.trim(),message=f.message.value.trim();
+    const bad=(m,el)=>{out.className="fcm err";out.textContent=m;el.focus()};
+    if(!name)return bad("Add your name so we know who to reply to.",f.name);if(!/^\S+@\S+\.\S+$/.test(email))return bad("Enter a valid email address, like you@example.com.",f.email);if(!message)return bad("Write your question.",f.message);
+    if(f._honey.value)return;btn.disabled=true;btn.textContent="Sending…";
+    try{await SD.api("/api/billing/",{action:"contact",name,email,message,page:location.pathname});f.reset();out.className="fcm ok";out.textContent="Sent. We'll reply by email."}
+    catch(x){out.className="fcm err";out.textContent=x.status===429?x.message:"That didn't go through. Try again in a minute."}
+    btn.disabled=false;btn.textContent=lbl})};
+
+/* the price line shown wherever a plan is offered: "Limited to the first 100 facilities" until 20 founding spots
+   are sold, then the live count */
+SD.SHOW_COUNT_AFTER=20;
+SD.priceCopy=q=>{if(!q)return null;const f=q.foundingLeft>0,sold=q.foundingLimit-q.foundingLeft,live=f&&sold>=SD.SHOW_COUNT_AFTER;return {f,live,price:f?q.founding:q.standard,left:q.foundingLeft,limit:q.foundingLimit,
+  spots:!f?"Founding spots are all taken":live?`${q.foundingLeft} of ${q.foundingLimit} founding spots left`:`Limited to the first ${q.foundingLimit} facilities`,multi:`${q.multiPct}% off each facility when you have ${q.multiMin} or more`}};
 
 document.addEventListener("DOMContentLoaded",SD.chrome);if(document.readyState!=="loading")SD.chrome();
 })();

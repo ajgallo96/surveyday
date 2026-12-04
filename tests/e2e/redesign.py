@@ -35,7 +35,7 @@ def net(route):
         return route.continue_()
     if "findAddressCandidates" in u and "category=" in u:
         if "Fire" in u:
-            return js({"candidates": [{"attributes": {"PlaceName": "Test County Fire Rescue Station 31", "Place_addr": "4115 S Test Trl, Lake Worth, Florida, 33463"}, "location": {"x": -80.112, "y": 26.611}}]})
+            return js({"candidates": [{"attributes": {"PlaceName": "Test County Fire And Rescue Station 31", "Place_addr": "4115 S Test Trl, Lake Worth, Florida, 33463"}, "location": {"x": -80.112, "y": 26.611}}]})
         return js({"candidates": [{"attributes": {"PlaceName": "Lake Worth Police", "Place_addr": "120 N Test St, Lake Worth, Florida, 33460", "Phone": "(561) 555-0100"}, "location": {"x": -80.0605, "y": 26.6162}}]})
     if "findAddressCandidates" in u:
         if "Nowhere" in u:
@@ -113,13 +113,14 @@ def home(b):
     check("home", p.locator("#pricing a[href='/privacy/']").count() >= 1 and p.locator("#foot a[href='/privacy/']").count() >= 1, "privacy statement linked from pricing and the footer")
     check("home", "$199" in txt and "$299" in txt and "20% off" in txt, "pricing shows founding $199, standard $299 and 20% off for 3+")
     p.wait_for_function("()=>!document.getElementById('meter').hidden", timeout=5000)
-    check("home", re.search(r"\d+ of 100 founding spots left", p.inner_text("#meter")), "live founding spots counter", p.inner_text("#meter"))
+    check("home", "Limited to the first 100 facilities" in p.inner_text("#meter") and p.locator("#meter .bar").is_hidden(), "until 20 founding spots are sold: 'Limited to the first 100 facilities', no countdown", p.inner_text("#meter"))
     check("home", p.locator("#voices").is_hidden(), "the quotes section stays hidden until quotes are added")
     check("home", "Built from county-approved Palm Beach plans" in txt and p.locator("#proof .checks li").count() >= 8, "proof section lists what Surveyday checks")
     founder = p.inner_text("#about")
     check("home", "Palm Beach County" in founder and not re.search(r"\b(ALF|Manor|Villa|Home|House|Cottage)\b\s+(of|at)\b|https?://", founder) and p.locator("#about a").count() == 0, "founder section names no facility and links nowhere")
     check("home", p.locator("img[src*='seal'],img[alt*='seal' i]").count() == 0 and p.locator("img").count() == 0, "no photos or seals on the page (illustrations are inline SVG)")
-    check("home", "mailto:andrewjgallo96@gmail.com" in p.content() and p.locator("#ask").count() == 1, "the existing contact method is kept (email and the FormSubmit form)")
+    check("home", "andrewjgallo96" not in p.inner_text("body") and "mailto:" not in p.content(), "no personal email address on the page")
+    check("home", p.locator("#foot form#contact textarea").count() == 1, "the footer has a contact form")
     # the demo loops through three scenes
     seen = set()
     for _ in range(12):
@@ -142,7 +143,7 @@ def snapshot(b):
     check("snapshot", "St. Lucie" in t("#t-nuke") and "miles away" in t("#t-nuke"), "nearest nuclear plant and its zone", t("#t-nuke"))
     check("snapshot", "Florida East Coast Railway" in t("#t-trans"), "rail within a mile", t("#t-trans"))
     h = t("#help")
-    check("snapshot", "Test Regional Medical Center" in h and "Fire Rescue Station 31" in h and "Lake Worth Police" in h and "min drive" in h, "nearest hospital, fire station and police with drive times", h[:300])
+    check("snapshot", "Test Regional Medical Center" in h and "Fire and Rescue Station 31" in h and "Lake Worth Police Department" in h and "min drive" in h, "nearest hospital, fire station and police with drive times", h[:300])
     co = t("#county")
     check("snapshot", "Palm Beach County Office of Emergency Management" in co and "CEMP Portal" in co and "$93.75" in co, "who reviews the plan, how to submit and the county fee", co[:300])
     check("snapshot", "Fire plan approved" in co, "county-specific requirements", co[:400])
@@ -152,9 +153,23 @@ def snapshot(b):
     check("snapshot", "60 days" in bk and "Source: Palm Beach County CEMP Portal user guide" in bk, "common send-back reasons, each with its source", bk[:300])
     p.wait_for_function("()=>document.querySelector('#buyGo')", timeout=8000)
     buy_t = t("#buy")
-    check("snapshot", "Build this plan" in buy_t and "$199" in buy_t and re.search(r"\d+ of 100 founding spots left", buy_t) and "20% off" in buy_t, "the price is up front: founding price, spots left, multi-facility discount", buy_t[:400])
+    check("snapshot", "Build this plan" in buy_t and "$199" in buy_t and "Limited to the first 100 facilities" in buy_t and "20% off" in buy_t, "the price is up front: founding price, spots left, multi-facility discount", buy_t[:400])
     check("snapshot", "Seagrape Test Manor" in buy_t and "90001" in p.get_attribute("#buyGo", "href"), "the licensed facility at the address is recognized and carried to checkout", p.get_attribute("#buyGo", "href"))
     check("snapshot", not re.search(r"money.back|guarantee", p.inner_text("body"), re.I), "no guarantee language")
+    # email me this snapshot (PDF): opt-in starts unchecked; the lead is kept with the choice made
+    n0 = len(J("/__mails")); p.click("#keepOpen")
+    check("snapshot", not p.is_checked("#keepOpt"), "the follow-up opt-in starts unchecked")
+    em = f"lead-{T}@example.com"; p.fill("#keepEmail", em); p.click("#keepForm button[type=submit]")
+    p.wait_for_function("()=>/Sent to/.test(document.querySelector('#keepForm .kmsg').textContent)", timeout=8000)
+    m = [x for x in J("/__mails")[n0:] if em in json.dumps(x.get("to"))]
+    import base64
+    att = (m[0].get("attachments") or [{}])[0] if m else {}
+    pdf = base64.b64decode(att.get("content", "")) if att else b""
+    check("snapshot", bool(m) and att.get("filename", "").endswith(".pdf") and pdf.startswith(b"%PDF") and pdf.rstrip().endswith(b"%%EOF"), "the snapshot arrives as a PDF attachment", att.get("filename"))
+    check("snapshot", b"Zone B" in pdf and b"Palm Beach County Office of Emergency Management" in pdf and b"Fire and Rescue Station 31" in pdf, "the PDF holds what the page shows")
+    db = J("/__db"); leads = [J("/__get?k=lead:" + i) for i in db["sets"].get("leads", [])]
+    ld = next((x for x in leads if x and x.get("email") == em), None)
+    check("snapshot", ld and ld["addr"].startswith("100 Test Palm Way") and ld["county"] == "Palm Beach" and ld["optIn"] is False and ld["at"] and "unchecked" in ld["consent"], "the lead is stored: address, county, email, consent and date", ld)
     # a bad address explains itself
     p.goto(U + "/snapshot/?addr=1%20Nowhere%20Rd"); p.wait_for_timeout(1200)
     check("snapshot", "couldn't find that address" in p.inner_text("main"), "an address that can't be found says what to do")
@@ -276,7 +291,7 @@ def multi(b):
 # ---------------------------------------------------------------- mobile
 def mobile(b):
     c = ctx(b, 390, 844, True); p = pg_of(c)
-    for path in ["/", "/snapshot/?addr=" + urllib.request.quote(ADDR), "/checkout/", "/account/"]:
+    for path in ["/", "/options/c/", "/snapshot/?addr=" + urllib.request.quote(ADDR), "/checkout/", "/account/"]:
         p.goto(U + path); p.wait_for_timeout(1500)
         w = p.evaluate("document.documentElement.scrollWidth")
         check("mobile", w <= 391, f"{path.split('?')[0]} fits a 390px phone (no sideways scroll)", w)
@@ -287,12 +302,23 @@ def mobile(b):
 
 def layouts(b):
     c = ctx(b); p = pg_of(c)
+    p.goto(U + "/options/c/"); p.wait_for_timeout(1200)
+    check("layouts", p.locator(".hero figure input, .hero figure .s-field, .hero .demo").count() == 0 and "Example" in p.inner_text(".hero figure"), "option C's hero shows a labeled example result, with no second input")
+    check("layouts", p.locator(".hero input").count() == 1, "the only input in the hero is the real address bar")
+    order = p.evaluate("[...document.querySelectorAll('main > section')].map(s=>s.id)")
+    check("layouts", order == ["start", "snapshot", "how", "proof", "about", "pricing"], "option C order: hero, snapshot, steps, proof, founder quote, price", order)
+    check("layouts", p.inner_text("[data-price-tag]").strip() == "$199/year per facility" and "Add your facility" in p.inner_text("#how li:nth-child(2)"), "step 2 is tagged with the price")
+    check("layouts", p.inner_text("#about .portrait").strip() == "SD" and p.locator("#about img, #about svg").count() == 0, "founder block shows the SD monogram, no image")
+    check("layouts", p.locator(".optbar").count() == 0, "no layout switcher bar")
+    check("layouts", "Limited to the first 100 facilities" in p.inner_text("#pricing"), "price strip: limited to the first 100")
+    n0 = len(J("/__mails")); p.fill("#fcName", "Pat Tester"); p.fill("#fcEmail", "pat@example.com"); p.fill("#fcMsg", "Do you cover Broward?"); p.click("#contact button[type=submit]")
+    p.wait_for_function("()=>/Sent/.test(document.querySelector('.fcm').textContent)", timeout=6000)
+    mm = J("/__mails")[n0:]
+    check("layouts", mm and "Pat Tester" in mm[-1].get("subject", "") and mm[-1].get("reply_to") == "pat@example.com", "the footer contact form reaches the owner, with a reply-to", mm[-1:] )
     for path in ["/options/a/", "/options/b/", "/options/c/", "/pricing/", "/about/", "/how-it-works/"]:
         p.goto(U + path); p.wait_for_timeout(700)
         t = p.inner_text("body")
         check("layouts", "Independent company, not affiliated with AHCA" in t and not p._errs, f"{path} loads with the footer and no script errors", p._errs)
-    p.goto(U + "/options/c/"); p.click("#tab-price"); p.wait_for_timeout(200)
-    check("layouts", p.locator("#tp-price").is_visible() and p.locator("#tp-snapshot").is_hidden() and "$199" in p.inner_text("#tp-price"), "option C's tabs switch panels")
     p.click(".ddb"); p.wait_for_timeout(200)
     check("layouts", p.locator("#ddp").is_visible() and "CEMP Builder" in p.inner_text("#ddp") and p.inner_text("#ddp").count("Coming soon") == 4, "the Tools dropdown lists the builder and the four coming tools")
     p.keyboard.press("Escape"); p.wait_for_timeout(100)
@@ -300,7 +326,18 @@ def layouts(b):
     c.close()
 
 
-SUITES = {"layouts": layouts, "home": home, "snapshot": snapshot, "funnel": funnel, "paywall": paywall, "multi": multi, "mobile": mobile}
+def counter(b):
+    fake = [f"88{i:03d}" for i in range(25)]
+    for l in fake: urllib.request.urlopen(U + "/__sadd?k=founding:lics&v=" + l)
+    c = ctx(b); p = pg_of(c); p.goto(U + "/"); p.wait_for_function("()=>!document.getElementById('meter').hidden", timeout=5000)
+    q = J("/api/billing/?view=quote")
+    t = p.inner_text("#meter")
+    check("counter", f"{q['foundingLeft']} of 100 founding spots left" in t and p.locator("#meter .bar").is_visible(), "after 20 founding spots are sold, the live count and bar show", t)
+    for l in fake: urllib.request.urlopen(U + "/__srem?k=founding:lics&v=" + l)
+    c.close()
+
+
+SUITES = {"layouts": layouts, "home": home, "snapshot": snapshot, "funnel": funnel, "paywall": paywall, "multi": multi, "mobile": mobile, "counter": counter}
 if __name__ == "__main__":
     want = sys.argv[1:] or list(SUITES)
     with sync_playwright() as pw:

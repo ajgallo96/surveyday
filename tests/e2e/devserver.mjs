@@ -18,6 +18,8 @@ http.createServer(async(req,res)=>{const u=new URL(req.url,"http://x");
  if(u.pathname==="/__mails"){res.setHeader("content-type","application/json");return res.end(JSON.stringify(mails))}
  if(u.pathname==="/__cron"){res.setHeader("content-type","application/json");return res.end(JSON.stringify(await CRON.runReminders({today:u.searchParams.get("today")||undefined})))}
  if(u.pathname==="/__renew"){res.setHeader("content-type","application/json");const B=await import(path.join(ROOT,"api/billing.js"));return res.end(JSON.stringify(await B.renewalReminders(u.searchParams.get("today")||undefined)))}
+ if(u.pathname==="/__sadd"){const k=u.searchParams.get("k");(sets.get(k)||sets.set(k,new Set()).get(k)).add(u.searchParams.get("v"));return res.end("ok")}
+ if(u.pathname==="/__srem"){sets.get(u.searchParams.get("k"))?.delete(u.searchParams.get("v"));return res.end("ok")}
  if(u.pathname==="/__set"){let b="";for await(const c of req)b+=c;db.set(u.searchParams.get("k"),b);return res.end("ok")}if(u.pathname==="/__get"){res.setHeader("content-type","application/json");return res.end(db.get(u.searchParams.get("k"))||"null")}
  if(u.pathname==="/__mail"){res.setHeader("content-type","application/json");return res.end(JSON.stringify(mails[mails.length-1]||null))}
  if(u.pathname==="/__db"){res.setHeader("content-type","application/json");return res.end(JSON.stringify({keys:[...db.keys()],sets:Object.fromEntries([...sets].map(([k,v])=>[k,[...v]]))}))}

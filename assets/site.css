@@ -139,3 +139,14 @@ p{margin:0}
 .spin{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;display:inline-block;vertical-align:-3px}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* footer contact form */
+.fcontact{margin-top:40px;padding:26px 28px;border-radius:var(--r3);background:var(--bg);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:24px;align-items:start}
+.fcontact h4{margin:0 0 6px;color:var(--ink);font-size:16px}.fcontact p{margin:0;font-size:14px}
+.fcf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fcf textarea{grid-column:1/-1;min-height:74px;resize:vertical}
+.fcf .btn{grid-column:1/-1;justify-self:start;min-height:44px}
+.fcm{grid-column:1/-1;font-size:14px}.fcm.ok{color:var(--g)}.fcm.err{color:var(--red)}
+.foot .inp{min-height:44px;font-size:15px;padding:10px 12px}
+.hp{position:absolute;left:-9999px}
+@media(max-width:760px){.fcontact{grid-template-columns:1fr;padding:22px}.fcf{grid-template-columns:1fr}}

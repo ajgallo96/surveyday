@@ -75,6 +75,8 @@ export default async function handler(req, res) {
   }
 
   const view = String((req.query || {}).view || new URL(req.url, "http://x").searchParams.get("view") || "");
+  if (view === "leads") { const out = []; for (const id of ((await kv("SMEMBERS", "leads")) || [])) { const v = await kvJSON("lead:" + id); if (v) out.push({ id, ...v }) } out.sort((x, y) => String(y.at).localeCompare(String(x.at))); return res.status(200).json({ leads: out }) }
+  if (view === "messages") { const out = []; for (const id of ((await kv("SMEMBERS", "msgs")) || [])) { const v = await kvJSON("msg:" + id); if (v) out.push({ id, ...v }) } out.sort((x, y) => String(y.at).localeCompare(String(x.at))); return res.status(200).json({ messages: out }) }
   if (view === "tests") return res.status(200).json({ projects: await testProjects() });
   /* AI calls and estimated cost: today, the last 7 days, per project (QA panel) */
   if (view === "aiusage") { const alert = await kvJSON("aialert"); const days = []; for (let i = 0; i < 7; i++) { const dt = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); const v = await kvJSON("aiu:" + dt); days.push({ day: dt, ...(v || {}) }) } return res.status(200).json({ alert, days, budget: +process.env.QA_DAILY_BUDGET || 2 }) }

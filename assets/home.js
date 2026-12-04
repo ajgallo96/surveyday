@@ -15,7 +15,7 @@ SD.me().then(j=>{if(!j||!j.user||!$id("resume"))return;const r=document.getEleme
   if(j.entitled){r.innerHTML=fs.length===1?`Welcome back. <a href="/cemp/?fac=${encodeURIComponent(fs[0].license)}">Continue the plan for ${SD.esc(fs[0].name)}</a>`:`Welcome back. <a href="/account/">Open your facilities</a>`;r.hidden=false}});
 
 /* live founding spots */
-SD.quote().then(q=>{const p=SD.priceCopy(q);if(!p)return;document.querySelectorAll("[data-spots]").forEach(x=>x.textContent=p.spots);const m=$id("meter");if(!m)return;m.hidden=false;$id("meterTxt").textContent=p.spots;
+SD.quote().then(q=>{const p=SD.priceCopy(q);if(!p)return;document.querySelectorAll("[data-spots]").forEach(x=>x.textContent=p.spots);document.querySelectorAll("[data-price-tag]").forEach(x=>x.textContent=SD.money(p.price)+"/year per facility");const m=$id("meter");if(!m)return;m.hidden=false;$id("meterTxt").textContent=p.spots;if(!p.live){m.querySelector(".bar").hidden=true;return}
   requestAnimationFrame(()=>requestAnimationFrame(()=>{$id("meterBar").style.width=Math.max(4,100*p.left/p.limit)+"%"}))});
 
 /* the sample: address → snapshot → documents, looping; still on the snapshot when motion is reduced */
@@ -28,17 +28,6 @@ SD.quote().then(q=>{const p=SD.priceCopy(q);if(!p)return;document.querySelectorA
   if(reduce){show(1);L.forEach(l=>l.classList.add("ok"))}else loop();
   document.addEventListener("visibilitychange",()=>{if(reduce)return;clearTimeout(t);if(!document.hidden)t=setTimeout(loop,1200)})})();
 
-/* contact form: same address as before */
-(()=>{const f=document.getElementById("ask");if(!f)return;const out=document.getElementById("askMsgOut"),btn=f.querySelector("button");
-  f.addEventListener("submit",async e=>{e.preventDefault();out.className="msg";const name=f.name.value.trim(),email=f.email.value.trim(),message=f.message.value.trim();
-    if(!name){out.className="msg err";out.textContent="Add your name so we know who to reply to.";f.name.focus();return}
-    if(!/^\S+@\S+\.\S+$/.test(email)){out.className="msg err";out.textContent="Enter a valid email address, like you@example.com.";f.email.focus();return}
-    if(!message){out.className="msg err";out.textContent="Write your question.";f.message.focus();return}
-    if(f._honey.value)return;btn.disabled=true;btn.textContent="Sending…";
-    try{const r=await fetch("https://formsubmit.co/ajax/andrewjgallo96@gmail.com",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({_subject:"Surveyday question",_template:"table",name,email,message})});
-      const j=await r.json().catch(()=>({}));if(!r.ok||String(j.success)==="false")throw 0;f.reset();out.className="msg ok";out.textContent="Sent. We'll reply by email."}
-    catch(x){out.className="msg err";out.innerHTML='That didn’t go through. Email <a href="mailto:andrewjgallo96@gmail.com">andrewjgallo96@gmail.com</a> instead.'}
-    btn.disabled=false;btn.textContent="Send message"})})();
 /* tabs (layout option C): arrow keys move between them */
 (()=>{const T=[...document.querySelectorAll('.tabs [role=tab]')];if(!T.length)return;
   const sel=t=>{T.forEach(x=>{const on=x===t;x.setAttribute("aria-selected",String(on));x.tabIndex=on?0:-1;document.getElementById(x.getAttribute("aria-controls")).hidden=!on})};

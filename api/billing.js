@@ -8,7 +8,7 @@
 // POST /api/billing?hook=stripe                   -> Stripe webhook (signature checked)
 // Live payments stay off until the owner sets BILLING_LIVE=1 with a live Stripe key.
 import crypto from "node:crypto";
-import { kv, kvJSON, body, sessionEmail, sameSite, storeReady, env, rand, sendMail, mailReady, mailWrap, SITE, ADMINS } from "./_lib/core.js";
+import { kv, kvJSON, body, sessionEmail, sameSite, storeReady, env, rand, sendMail, mailReady, mailWrap, SITE, ADMINS, limited, okEmail, normEmail, esc } from "./_lib/core.js";
 import { PLAN, quote, facilitiesOf, entitled, activate, verifyLicense, normLic, isActive, stripeKey, billingMode, dollars, reprice } from "./_lib/billing.js";
 import { getList, norm, score } from "./ahca.js";
 
@@ -65,6 +65,39 @@ export default async function handler(req, res) {
   if (!sameSite(req)) return res.status(403).json({ error: "Missing header." });
   const b = jsonBody(req);
   const a = String(b.action || "");
+  const clean = (v, n) => String(v || "").replace(/[\u0000-\u001f]+/g, " ").trim().slice(0, n);
+
+  /* website contact form: sent to the owner through our own email service */
+  if (a === "contact") {
+    const name = clean(b.name, 120), from = normEmail(b.email), msg = String(b.message || "").trim().slice(0, 4000);
+    if (!name || !okEmail(from) || !msg) return res.status(400).json({ error: "Add your name, a valid email and your question." });
+    if (limited(req, "contact", 5, 3600e3)) return res.status(429).json({ error: "Too many messages. Try again in an hour." });
+    if (!mailReady()) return res.status(503).json({ error: "Email isn't switched on yet." });
+    const id = rand(8); await kv("SET", "msg:" + id, JSON.stringify({ name, email: from, msg, page: clean(b.page, 80), at: new Date().toISOString() }), "EX", 365 * 86400); await kv("SADD", "msgs", id);
+    try { await sendMail(env("CONTACT_EMAIL") || ADMINS()[0], `Surveyday question from ${name}`, `${name} <${from}> wrote (from ${clean(b.page, 80) || "the website"}):\n\n${msg}`, mailWrap(`<p><b>${esc(name)}</b> &lt;${esc(from)}&gt; wrote:</p><p style="white-space:pre-wrap">${esc(msg)}</p>`), null, from) }
+    catch (e) { return res.status(502).json({ error: "That didn't go through. Try again in a minute." }) }
+    return res.status(200).json({ ok: true });
+  }
+  /* "Email me this snapshot": the PDF made in the browser, emailed; the lead is kept with the consent given */
+  if (a === "snapmail") {
+    const to = normEmail(b.email), pdf = String(b.pdf || "");
+    if (!okEmail(to)) return res.status(400).json({ error: "Enter a valid email address, like you@example.com." });
+    if (!pdf || pdf.length > 900000 || !Buffer.from(pdf.slice(0, 12), "base64").toString("latin1").startsWith("%PDF")) return res.status(400).json({ error: "The snapshot file couldn't be made. Reload the page and try again." });
+    if (limited(req, "snapmail", 8, 3600e3)) return res.status(429).json({ error: "Too many emails from here. Try again in an hour." });
+    if (!mailReady()) return res.status(503).json({ error: "Email isn't switched on yet." });
+    const addr = clean(b.addr, 200), county = clean(b.county, 40), optIn = b.optIn === true, at = new Date().toISOString();
+    const lead = { email: to, addr, county, optIn, consent: optIn ? "Yes, email me about Surveyday and my facility's plan. (checked by the visitor)" : "No follow-up emails (box left unchecked)", at, emailed: false };
+    const id = rand(8);
+    const file = (addr.split(",")[0] || "Facility").replace(/[^\w .-]/g, "").trim() + " - Surveyday snapshot.pdf";
+    try {
+      await sendMail(to, `Your facility snapshot: ${addr.split(",")[0] || "your facility"}`, `Here's the facility snapshot for ${addr}, as a PDF.\n\nWhen you're ready to build the plan: ${SITE}/snapshot/?addr=${encodeURIComponent(addr)}\n\nApproval is decided by your county's reviewers. Surveyday is an independent company, not affiliated with AHCA or any county emergency management office.`,
+        mailWrap(`<p style="font-size:17px;margin:0 0 12px"><b>Your facility snapshot</b></p><p>The snapshot for ${esc(addr)} is attached as a PDF.</p><p><a href="${SITE}/snapshot/?addr=${encodeURIComponent(addr)}" style="display:inline-block;background:#0b5a43;color:#fff;padding:11px 20px;border-radius:10px;text-decoration:none">Open it online</a></p><p style="color:#666;font-size:13px">Approval is decided by your county's reviewers. Surveyday is an independent company, not affiliated with AHCA or any county emergency management office.</p>`),
+        [{ filename: file, content: pdf }]);
+      lead.emailed = true;
+    } catch (e) { await kv("SET", "lead:" + id, JSON.stringify(lead), "EX", 730 * 86400); await kv("SADD", "leads", id); return res.status(502).json({ error: "We couldn't send the email. Check the address and try again." }) }
+    await kv("SET", "lead:" + id, JSON.stringify(lead), "EX", 730 * 86400); await kv("SADD", "leads", id);
+    return res.status(200).json({ ok: true });
+  }
   if (!email) return res.status(401).json({ error: "Sign in first." });
 
   if (a === "verify" || a === "checkout") {
