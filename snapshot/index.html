@@ -201,7 +201,7 @@ const setTile=(id,label,val,txt,src,hi)=>{const t=$("#"+id);t.className="tile"+(
 async function nearest(p,CO){
  const [hj,fj,pj,pl]=await Promise.allSettled([
    getJ(`https://services.arcgis.com/XG15cJAlne2vxtgt/ArcGIS/rest/services/Hospitals_hifld/FeatureServer/0/query?geometry=${p.x},${p.y}&geometryType=esriGeometryPoint&inSR=4326&distance=48000&units=esriSRUnit_Meter&outFields=NAME,ADDRESS,CITY,TELEPHONE,TYPE,STATUS&returnGeometry=true&outSR=4326&f=json&where=${encodeURIComponent("STATUS='OPEN'")}`,14000),
-   esriCat(p,"Fire Station",10),esriCat(p,"Police Station",12),
+   esriCat(p,"Fire Station",10),esriCat(p,"Police Station",20),
    getJ("https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Places_CouSub_ConCity_SubMCD/MapServer/4/query?"+ptQ(p,"NAME,LSADC,FUNCSTAT"),10000)]);
  const hs=hj.status==="fulfilled"?(hj.value.features||[]).filter(f=>/GENERAL ACUTE|CRITICAL ACCESS/i.test(f.attributes.TYPE||"")&&f.geometry).map(f=>({n:title(f.attributes.NAME),a:[/^\d/.test(f.attributes.ADDRESS||"")?title(f.attributes.ADDRESS):"",title(f.attributes.CITY)].filter(Boolean).join(", "),x:f.geometry.x,y:f.geometry.y})):[];
  const fs=(fj.status==="fulfilled"?fj.value:[]).filter(c=>/fire|rescue/i.test(c.n)&&/station|district|rescue|department|\bfd\b/i.test(c.n)&&!/equipment|extinguisher|protection|sprinkler|safety|alarm|supply|training|academy|marshal|inspect|admin|headquarters|museum/i.test(c.n));
@@ -210,12 +210,12 @@ async function nearest(p,CO){
  const pols=(pj.status==="fulfilled"?pj.value:[]).filter(c=>/police|sheriff/i.test(c.n)&&!/highway patrol|university|college|school|campus|fdle|federal|union|benevolent|athletic|foundation|museum|memorial|explorer|auxiliary|academy|supply|training/i.test(c.n));
  const po=city?pols.find(c=>/police/i.test(c.n)&&key(c.n).includes(key(city))):null,sh=pols.find(c=>/sheriff/i.test(c.n)&&(!CO||key(c.n).includes(key(CO.n))));
  const pick=a=>a.map(c=>({...c,m:miles(p,c)})).sort((u,v)=>u.m-v.m)[0];
- const H=pick(hs),F=pick(fs),P=po?{...po,m:miles(p,po),note:`Inside ${city} city limits`}:sh?{...sh,m:miles(p,sh),note:city?`No ${city} police department found; the sheriff patrols unincorporated areas`:"Unincorporated area"}:null;
+ const H=pick(hs),F=pick(fs),P=po?{...po,m:miles(p,po),note:`Inside ${city} city limits`}:sh?{...sh,m:miles(p,sh),note:city?`No ${city} police department found nearby; confirm who patrols your address`:"Unincorporated area"}:CO?{n:CO.n+" County Sheriff's Office",a:"",x:null,note:city?`Inside ${city} city limits: confirm whether the city police or the sheriff patrols your address`:"Unincorporated area: the sheriff patrols"}:null;
  const list=[["hosp","Hospital emergency department",H],["fire","Fire station",F],["shield","Law enforcement",P]];
- let dr=[];const pts=list.map(x=>x[2]).filter(Boolean);
+ let dr=[];const pts=list.map(x=>x[2]).filter(x=>x&&x.x!=null);
  if(pts.length){try{const j=await getJ(`https://router.project-osrm.org/table/v1/driving/${[p,...pts].map(q=>(+q.x).toFixed(6)+","+(+q.y).toFixed(6)).join(";")}?sources=0&annotations=duration,distance`,9000);dr=pts.map((q,i)=>j.distances[0][i+1]!=null?{mi:j.distances[0][i+1]/1609.34,min:j.durations[0][i+1]/60}:null)}catch(e){}}
  let k=0;$("#help").innerHTML=list.map(([ic,lab,x])=>{if(!x)return `<div class="row"><span class="ic">${ico(ic)}</span><div><small>${lab}</small><b>Not found nearby</b><p>The builder helps you find and enter it.</p></div><span></span></div>`;
-  const d=dr[k++];return `<div class="row"><span class="ic">${ico(ic)}</span><div><small>${lab}</small><b>${esc(x.n)}</b><p>${esc([x.a,x.note].filter(Boolean).join(" · "))}</p></div><span class="d num">${d?d.mi.toFixed(1)+" mi":x.m.toFixed(1)+" mi"}<span>${d?"about "+Math.max(1,Math.round(d.min))+" min drive":"straight line"}</span></span></div>`}).join("")+`<p class="fine" style="margin-top:6px">Esri places, HIFLD hospitals and U.S. Census city limits; drive times from OSRM.</p>`;
+  const d=x.x!=null?dr[k++]:null;return `<div class="row"><span class="ic">${ico(ic)}</span><div><small>${lab}</small><b>${esc(x.n)}</b><p>${esc([x.a,x.note].filter(Boolean).join(" · "))}</p></div>${x.x!=null?`<span class="d num">${d?d.mi.toFixed(1)+" mi":x.m.toFixed(1)+" mi"}<span>${d?"about "+Math.max(1,Math.round(d.min))+" min drive":"straight line"}</span></span>`:"<span></span>"}</div>`}).join("")+`<p class="fine" style="margin-top:6px">Esri places, HIFLD hospitals and U.S. Census city limits; drive times from OSRM.</p>`;
 }
 
 function county(CO){
