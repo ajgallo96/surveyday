@@ -1,12 +1,230 @@
 {
  "id": "S06",
- "title": "New, one floor with a T-shaped corridor (3 zones at most, no route through a wall)",
- "mode": "new",
- "base": "_base",
+ "title": "New, one floor with a T-shaped corridor (3 zones at most, every hall routed, no route through a wall)",
  "answers": {
   "mode": "new",
-  "fireExits": "3"
+  "started": true,
+  "ack": true,
+  "zone": "None",
+  "flood": "X",
+  "epz": "Within the 50-mile emergency planning zone",
+  "built": 1999,
+  "constr": "Concrete block (CBS)",
+  "reno": "No",
+  "dial": 0,
+  "noElec": "No",
+  "roadN": "Northlake Blvd, 1.2",
+  "roadS": "Okeechobee Blvd, 0.6",
+  "roadE": "Australian Ave, 1.4",
+  "roadW": "Military Trail, 0.8",
+  "hwy": "I-95, 1.6",
+  "railFEC": "2.4",
+  "railTri": "1.6",
+  "police": "West Palm Beach Police Department",
+  "policePh": "561-822-1600",
+  "hospital": "St. Mary's Medical Center",
+  "fireStn": "West Palm Beach Fire Rescue Station 3",
+  "wc": 1,
+  "dem": 1,
+  "oxy": 0,
+  "mh": 0,
+  "selfSuf": 1,
+  "interp": "No",
+  "minStaff": 2,
+  "days": 7,
+  "water": 2,
+  "storage": "Locked supply room; administrator and alternate have keys",
+  "gen": "Permanent standby",
+  "genMake": "Generac RG022, 22 kW",
+  "genCover": "Entire facility",
+  "cooled": "Entire facility",
+  "fuel": "Propane",
+  "fuelHrs": "96",
+  "eecp": "{d-60}",
+  "eecpStatus": "Approved",
+  "eecpTemp": "81",
+  "fireAHJ": "West Palm Beach Fire Rescue",
+  "fireDate": "{d-120}",
+  "fireStatus": "Approved",
+  "fireExits": "3",
+  "fireInsp": "{d-120}",
+  "host1": "Palm Haven Assisted Living",
+  "host1Street": "4500 Okeechobee Blvd",
+  "host1City": "West Palm Beach",
+  "host1Zip": "33417",
+  "host1Addr": "4500 Okeechobee Blvd, West Palm Beach, FL 33417",
+  "host1Ph": "561-555-0300",
+  "host1Adm": "Chris Lane",
+  "host1Lic": "AL24680",
+  "host1Date": "{d-90}",
+  "host1Ok": "Yes",
+  "host2": "Coral Palms ALF",
+  "host2Street": "2240 W Woolbright Rd",
+  "host2City": "Boynton Beach",
+  "host2Zip": "33426",
+  "host2Addr": "2240 W Woolbright Rd, Boynton Beach, FL 33426",
+  "host2Ph": "561-555-0310",
+  "host2Adm": "Sam Ortiz",
+  "host2Lic": "AL24681",
+  "host2Date": "{d-90}",
+  "host2Ok": "Yes",
+  "evacHrs": 3,
+  "relocMin": 8,
+  "transWc": "Yes",
+  "receive": "No",
+  "famShelter": "Activity room",
+  "liaison": "Casey Lee",
+  "dev": "Jordan Rivera",
+  "hfrs": "Casey Lee",
+  "hfrsProof": "Yes",
+  "alert": "Yes",
+  "alertDate": "{d-200}",
+  "trainBy": "Jordan Rivera, administrator",
+  "trainMonth": "May",
+  "maps": "Yes",
+  "appr": "{d-300}",
+  "planExp": "{d+65}",
+  "name": "Seagrape Gardens ALF",
+  "short": "Seagrape Gardens",
+  "addr": "1200 Seagrape Way",
+  "city": "West Palm Beach",
+  "zip": "33409",
+  "county": "Palm Beach",
+  "ph": "561-555-0100",
+  "ph24": "561-555-0199",
+  "lic": "AL13579",
+  "licExp": "{d+500}",
+  "licensee": "Seagrape Gardens LLC",
+  "licCell": "561-555-0101",
+  "licEmail": "owner@example.com",
+  "spec": "None",
+  "beds": 16,
+  "avg": 15,
+  "trans": "Contracted transport company",
+  "transName": "Sunshine Medical Transport",
+  "transAddr": "100 Main St, Lake Park, FL 33403",
+  "transPh": "561-555-0900",
+  "transDate": "{d-80}"
  },
+ "rows": {
+  "team": [
+   {
+    "name": "Jordan Rivera",
+    "title": "Administrator",
+    "role": "Incident commander (administrator)",
+    "phone": "561-555-0101",
+    "email": "jordan@example.com",
+    "home": "12 Oak St, Jupiter, FL 33458",
+    "onsite": "Yes"
+   },
+   {
+    "name": "Casey Lee",
+    "title": "Resident Care Director",
+    "role": "Alternate incident commander",
+    "phone": "561-555-0102",
+    "email": "casey@example.com",
+    "home": "40 Pine Ave, Lake Park, FL 33403",
+    "onsite": "Yes"
+   },
+   {
+    "name": "Morgan Diaz",
+    "title": "Med Tech",
+    "role": "Records and medication coordinator",
+    "phone": "561-555-0103",
+    "email": "morgan@example.com",
+    "home": "9 Palm Ct, Riviera Beach, FL 33404",
+    "onsite": "Yes"
+   }
+  ],
+  "vend": [
+   {
+    "role": "Generator service",
+    "org": "Gulfstream Generator Co",
+    "contact": "Dispatch",
+    "phone": "561-555-0410",
+    "date": "{d-70}",
+    "ok": "Yes",
+    "addr": "110 Industrial Way, Riviera Beach, FL 33404",
+    "qty": "2 services a year"
+   },
+   {
+    "role": "Fuel supplier",
+    "org": "Atlantic Fuel Supply",
+    "contact": "Dispatch",
+    "phone": "561-555-0420",
+    "date": "{d-70}",
+    "ok": "Yes",
+    "addr": "120 Industrial Way, Riviera Beach, FL 33404",
+    "qty": "500 gallons within 24 hours"
+   },
+   {
+    "role": "Food and water",
+    "org": "Lakeside Food Service",
+    "contact": "Dispatch",
+    "phone": "561-555-0430",
+    "date": "{d-70}",
+    "ok": "Yes",
+    "addr": "130 Industrial Way, Riviera Beach, FL 33404",
+    "qty": "7 days"
+   },
+   {
+    "role": "Pharmacy",
+    "org": "Okeechobee Pharmacy",
+    "contact": "Dispatch",
+    "phone": "561-555-0440",
+    "date": "{d-70}",
+    "ok": "Yes",
+    "addr": "140 Industrial Way, Riviera Beach, FL 33404",
+    "qty": "7 days of early refills"
+   }
+  ],
+  "ex": [
+   {
+    "month": "January",
+    "type": "Tabletop exercise"
+   },
+   {
+    "month": "June",
+    "type": "Functional exercise"
+   },
+   {
+    "month": "September",
+    "type": "Fire drill"
+   }
+  ],
+  "ll": [
+   {
+    "date": "October 2024",
+    "event": "Hurricane Milton",
+    "lesson": "Tornado warnings came fast.",
+    "action": "Added a tornado shelter-in-place drill."
+   }
+  ],
+  "tveh": [
+   {
+    "src": "Contracted company",
+    "vy": "2021",
+    "vm": "Ford Transit wheelchair van",
+    "plate": "QA0000",
+    "seats": "8",
+    "wc": "Yes",
+    "ins": "Progressive, expires June 21, 2027"
+   },
+   {
+    "src": "Contracted company",
+    "vy": "2021",
+    "vm": "Chevrolet Express van",
+    "plate": "QA0000",
+    "seats": "10",
+    "wc": "No",
+    "ins": "Progressive, expires June 21, 2027"
+   }
+  ]
+ },
+ "mode": "new",
+ "attachLater": [
+  "x_hfrs"
+ ],
  "floors": [
   {
    "fixture": "plan-T.png",

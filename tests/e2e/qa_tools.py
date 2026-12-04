@@ -78,7 +78,7 @@ with sync_playwright() as p:
     want = ["Load scenario", "Run checks", "Copy report", "Delete all test projects", "What changed", "Last CI run", "Replay"]
     check("admin", all(w in t for w in want), "the QA panel has Load scenario, Run checks, Copy report, Delete all test projects, What changed, the CI result and the AI mode", [w for w in want if w not in t])
     n_sc = pg.evaluate("document.querySelectorAll('#qaScn option').length")
-    check("admin", n_sc == 12, f"Load scenario lists the 12 scenarios ({n_sc})")
+    check("admin", n_sc == 13, f"Load scenario lists the 13 scenarios ({n_sc})")
 
     # =================== a test project ===================
     print("\n== isolate")

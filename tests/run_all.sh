@@ -8,7 +8,7 @@ python3 tests/run_suite.py unit overhaul polish &
 python3 tests/run_suite.py guided trust qa_tools &
 python3 tests/run_suite.py launch integrity &
 python3 tests/run_suite.py scenarios:S01,S02,S03,S04 &
-python3 tests/run_suite.py scenarios:S05,S06,S07,S08 &
+python3 tests/run_suite.py scenarios:S05,S06,S07,S08,S13 &
 python3 tests/run_suite.py scenarios:S09,S10,S11,S12 &
 wait
 python3 tests/qa_summary.py "${1:-}"

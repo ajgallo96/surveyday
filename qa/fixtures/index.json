@@ -19,12 +19,19 @@
  {
   "name": "eecp-approval-letter.pdf",
   "kind": "eecp_letter",
-  "slot": "eecp_letter"
+  "slot": "eecp_letter",
+  "note": "Dates are printed as {DM060___} and become 60 days before the day the file is used, so the approval is always current."
  },
  {
   "name": "fire-approval-letter.pdf",
   "kind": "fire_letter",
   "slot": "fire_letter"
+ },
+ {
+  "name": "hfrs-screenshot.png",
+  "kind": "hfrs",
+  "slot": "hfrs",
+  "note": "Stands in for the AHCA emergency status database registration screenshot (Form 3180-5006, 5.8.1, Appendix H)."
  },
  {
   "name": "host-agreement.pdf",
@@ -77,13 +84,13 @@
   "name": "prior-cemp-dates.pdf",
   "kind": "prior_cemp",
   "slot": "renewal",
-  "note": "The pharmacy's dates are printed reversed (signed after it expires): the app should store the earlier date as signed and flag it, never keep signed after expires."
+  "note": "The pharmacy's dates are printed reversed (signed after it expires): the app keeps them exactly as printed and says they look reversed or mistyped."
  },
  {
   "name": "prior-cemp-expired.pdf",
   "kind": "prior_cemp",
   "slot": "renewal",
-  "note": "{SOON} is filled in when the scenario loads: 30 days after the day the test runs, so it is always inside the 60-day window."
+  "note": "The fuel agreement's date is printed as {SOON_DT_} and filled in when the file is used: 30 days after that day, so it is always inside the 60-day window."
  },
  {
   "name": "transport-agreement.pdf",

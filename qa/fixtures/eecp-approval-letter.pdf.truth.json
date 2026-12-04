@@ -2,9 +2,10 @@
  "kind": "eecp_letter",
  "slot": "eecp_letter",
  "expect": {
-  "eecp": "2025-10-06"
+  "eecp": "{d-60}"
  },
  "labels": {
   "eecp": "EECP approval date"
- }
+ },
+ "note": "Dates are printed as {DM060___} and become 60 days before the day the file is used, so the approval is always current."
 }

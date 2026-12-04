@@ -9,7 +9,23 @@ import { kv, storeReady } from "./_lib/core.js";
 // Small jobs use the low-cost model; reading whole plans and the reviewer check use the stronger one.
 const SMALL = process.env.AI_MODEL_SMALL || "claude-haiku-5-5";
 const BIG = process.env.AI_MODEL || "claude-sonnet-5-5";
-const MODEL_FOR = { sort: SMALL, rewrite: SMALL, lesson: SMALL, ask: SMALL, agreement: SMALL, import: BIG, review: BIG, plandoc: SMALL, planread: BIG };
+/* extraction (import) and room reading (planread) can be moved to the low-cost model with AI_MODEL_IMPORT /
+   AI_MODEL_PLANREAD once the recorded fixtures show it reads them just as well; the reviewer stays on the stronger one */
+const MODEL_FOR = { sort: SMALL, rewrite: SMALL, lesson: SMALL, ask: SMALL, agreement: SMALL, import: process.env.AI_MODEL_IMPORT || BIG, review: BIG, plandoc: SMALL, planread: process.env.AI_MODEL_PLANREAD || BIG };
+/* estimated price per million tokens [input, output], for the admin cost view only (set AI_PRICE_SMALL / AI_PRICE_BIG as "in,out") */
+const PRICE = m => (String(process.env[m === SMALL ? "AI_PRICE_SMALL" : "AI_PRICE_BIG"] || (m === SMALL ? "1,5" : "3,15")).split(",").map(Number));
+/* usage per day, per project and for admin test projects; test projects have a small daily live budget */
+const QA_BUDGET = +process.env.QA_DAILY_BUDGET || 2;
+async function usage(req, task, model, u) {
+  if (!storeReady()) return; const day0 = new Date().toISOString().slice(0, 10), key = "aiu:" + day0, [pi, po] = PRICE(model);
+  const cost = ((u.input_tokens || 0) * pi + (u.output_tokens || 0) * po) / 1e6, proj = String(req.headers["x-sd-proj"] || "").replace(/[^a-f0-9]/g, "").slice(0, 24) || "none", test = req.headers["x-sd-test"] === "1";
+  try { const v = JSON.parse((await kv("GET", key)) || "{}"); v.calls = (v.calls || 0) + 1; v.cost = (v.cost || 0) + cost; v.inTok = (v.inTok || 0) + (u.input_tokens || 0); v.outTok = (v.outTok || 0) + (u.output_tokens || 0);
+    v.byTask = v.byTask || {}; v.byTask[task] = v.byTask[task] || { calls: 0, cost: 0 }; v.byTask[task].calls++; v.byTask[task].cost += cost;
+    v.byProj = v.byProj || {}; v.byProj[proj] = v.byProj[proj] || { calls: 0, cost: 0, test }; v.byProj[proj].calls++; v.byProj[proj].cost += cost;
+    if (test) { v.test = v.test || { calls: 0, cost: 0 }; v.test.calls++; v.test.cost += cost }
+    await kv("SET", key, JSON.stringify(v), "EX", 40 * 86400) } catch (e) { }
+}
+async function testBudgetLeft() { if (!storeReady()) return true; try { const v = JSON.parse((await kv("GET", "aiu:" + new Date().toISOString().slice(0, 10))) || "{}"); return !v.test || v.test.cost < QA_BUDGET } catch (e) { return true } }
 const KEY = String(process.env.ANTHROPIC_API_KEY || "").trim().replace(/^["'](.*)["']$/, "$1").trim();
 const PER_HOUR = { sort: 20, rewrite: 30, lesson: 20, import: 4, agreement: 10, review: 600, ask: 20, plandoc: 20, planread: 12 };
 const MAX_TOKENS = { sort: 2500, rewrite: 700, lesson: 450, import: 8000, agreement: 1000, review: 5000, ask: 600, plandoc: 1200, planread: 2000 };
@@ -68,7 +84,7 @@ Rules:
 - Yes/No and other choice answers only when the document answers that exact question. Never answer "No" because the document doesn't mention something: unknown stays out. For every choice field you fill, put the document's own words that answer it (a short quote) in "evidence" under the same id.
 - Numbers as plain numbers. Dates as YYYY-MM-DD when the document gives a full date.
 - People go in "team" with name, role (closest listed role), phone, email; vendors in "vend" with role, org, contact, phone, signed (the date the agreement was signed), expires (its expiration or "valid through" date). Keep signed and expires apart: a date labeled Expires, Exp., Valid through, Term ends or Renewal is "expires", never "signed".
-- Transport vehicles go in "veh" with type (van, bus, car), year, make and model, seats (resident seats), wheelchair (Yes/No), owner ("Owned by us" or "Contracted") and company (for contracted).
+- Transport vehicles go in "veh" with type (van, bus, car), year, make and model, seats (resident seats), wheelchair (Yes/No) and owner: "Contracted company" (put the company in "company"), "Staff-owned" (a staff member's personal car; put that person in "driver", never in "company") or "Facility-owned". If the document doesn't say who owns a vehicle, leave owner out.
 - Copy every date exactly as the document writes it: 07/01/2025 is 2025-07-01. Never change a year.
 - Exercises in "ex" with month and type; past events and lessons learned in "ll" with date, event, lesson, action.
 - Never include resident names or health details about a person.${b.known ? `
@@ -122,8 +138,8 @@ ${(Array.isArray(b.items) ? b.items : []).slice(0, 40).map(x => `### ${S(x.n, 20
 For each answer that a reviewer would send back or question, report it. Judge like a real reviewer: missing required specifics, contradictions with the facts or other answers, vague language ("as needed", "appropriate"), wrong agency names, missing timeframes, phone numbers or quantities the criteria ask for. Text in [needs: ...] means the administrator hasn't filled it in yet; report it only as "fix" with what to enter. Facts listed under "Documents on file" come from documents the facility uploaded; never call them unverifiable or "not in the facility's records". Don't report answers that are fine.
 For each finding give a replacement answer only if you can write a complete one from the facts and the current answer without inventing anything; otherwise leave "fix" empty.
 Reply with JSON only:
-{"findings":[{"n":"item number","level":"stop|fix|tip","issue":"one plain sentence a reviewer would write","fix":"full replacement answer or empty"}]}
-"stop" = would get the plan sent back; "fix" = should be fixed; "tip" = would make it stronger.` };
+{"findings":[{"n":"item number","level":"stop|fix|tip","basis":"Form 3180-5006 item, rule or county criterion","issue":"one plain sentence a reviewer would write","fix":"full replacement answer or empty"}]}
+"stop" = would get the plan sent back because AHCA Form 3180-5006, Rule 59A-36.019 or 59A-36.025, F.A.C., or the county's written criteria require it (name which in "basis"); "fix" = should be fixed; "tip" = good practice beyond the requirements (never "stop"). Every finding's "n" is the form item it's about.` };
 
   if (task === "sort") {
     const files = (Array.isArray(b.files) ? b.files : []).slice(0, 12);
@@ -188,6 +204,7 @@ export default async function handler(req, res) {
   const STABLE = task === "review";
   const ckey = STABLE ? "ai:rev:" + crypto.createHash("sha256").update(JSON.stringify([MODEL_FOR[task], SYSTEM, P.text])).digest("hex") : "";
   if (ckey && storeReady()) { try { const hit = await kv("GET", ckey); if (hit) return res.status(200).json({ ...JSON.parse(hit), cached: true }) } catch (e) { } }
+  if (req.headers["x-sd-test"] === "1" && !(await testBudgetLeft())) return res.status(429).json({ error: `Today's live-AI budget for test projects ($${QA_BUDGET.toFixed(2)}) is used up. Use Replay, or try again tomorrow.`, budget: true });
   const today = new Date().toISOString().slice(0, 10);
   if (today !== day) { day = today; dayCount = 0 }
   if (++dayCount > DAILY_CAP) { res.setHeader("Retry-After", "3600"); return res.status(429).json({ error: "AI is busy today; try again tomorrow." }) }
@@ -227,6 +244,7 @@ export default async function handler(req, res) {
       }
     };
     let out = await call(MODEL_FOR[task]), retried = "";
+    if (out.ok && out.j.usage) await usage(req, task, MODEL_FOR[task], out.j.usage);
     // a model that doesn't take this thinking setting: ask again without it
     if (!out.ok && /thinking/i.test(String(out.j.error && out.j.error.message))) { console.log("thinking setting refused", task, out.j.error.message); out = await call(MODEL_FOR[task], true) }
     // if the low-cost model comes back empty, try once with the stronger model

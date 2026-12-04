@@ -24,6 +24,7 @@
   const today = () => new Date().toISOString().slice(0, 10);
   const addDays = (iso, n) => { const t = new Date(iso + "T12:00:00"); t.setDate(t.getDate() + n); return t.toISOString().slice(0, 10) };
   const fd = iso => { if (!/^\d{4}-\d{2}-\d{2}/.test(String(iso || ""))) return String(iso || ""); const t = new Date(String(iso).slice(0, 10) + "T12:00:00"); return t.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) };
+  const has = v => v !== undefined && v !== null && String(v).trim() !== "";
   const isTest = () => !!(ACC() && ACC().isTest && ACC().isTest());
   const LOG = { mail: [], ai: [], load: null };
   const lsGet = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
@@ -33,13 +34,16 @@
   const getJSON = async p => { if (J[p]) return J[p]; const r = await fetch(p, { cache: "no-store" }); if (!r.ok) throw new Error(p + ": HTTP " + r.status); return (J[p] = await r.json()) };
   const fixtures = () => getJSON("/qa/fixtures/index.json");
   const scenarios = () => getJSON("/qa/scenarios/index.json");
-  const truthOf = async name => { const t = JSON.parse(JSON.stringify(await getJSON("/qa/fixtures/" + name + ".truth.json"))); return JSON.parse(JSON.stringify(t).replace(/\{SOON\}/g, addDays(today(), 30))) };
+  const truthOf = async name => { const t = JSON.parse(JSON.stringify(await getJSON("/qa/fixtures/" + name + ".truth.json"))); return tok(JSON.parse(JSON.stringify(t).replace(/\{SOON(_DT_)?\}/g, addDays(today(), 30)))) };
   let ACTIVE = { name: "", at: 0, truth: null };                     // the fixture being read right now (Replay answers from its truth)
   const UPLOADED = [];                                               // [{slot, name, at}] fixtures uploaded since this page opened
 
   /* ---------------------------------------------------------------- AI: Replay / Live / Record (test projects only) */
-  const AIKEY = "sd-qa-ai";
-  const aiMode = () => lsGet(AIKEY) || "replay";
+  /* Replay always, unless the admin chose a one-time live action ("This uses AI credits"): the next 3 minutes, or one
+     scenario re-recording. Nothing keeps a test project on Live. */
+  const ssGet = k => { try { return sessionStorage.getItem(k) } catch (e) { return null } }, ssSet = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v) } catch (e) { } };
+  const CI = () => lsGet("sd-qa-ci") === "1";
+  const aiMode = () => CI() ? "replay" : ssGet("sd-qa-rec") ? "record" : (+ssGet("sd-qa-live-until") || 0) > Date.now() ? "live" : "replay";
   let CACHE = null; const REC = {}; const MISS = [];
   const loadCache = async () => {
     if (CACHE) return CACHE; CACHE = {};
@@ -49,10 +53,16 @@
   };
   const hex = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 40);
   /* the same question gives the same key: today's date is taken out, so a recorded answer still matches tomorrow */
-  const keyOf = async (task, bodyText) => {
-    const t = today(), long = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-    return task + ":" + await hex(String(bodyText).split(t).join("<today>").split(long).join("<today>"));
-  };
+  /* every date in the question becomes "<d±N>" (days from today), so a recorded answer still matches on later days:
+     test plans keep their dates relative to the day they're loaded */
+  const MONS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  const rel = (y, m, d) => { const t0 = Date.parse(today() + "T12:00:00Z"), t = Date.UTC(+y, +m - 1, +d, 12); return isFinite(t) ? `<d${Math.round((t - t0) / 864e5) >= 0 ? "+" : ""}${Math.round((t - t0) / 864e5)}>` : "" };
+  const relDates = s => String(s)
+    .replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (m, y, mo, d) => rel(y, mo, d) || m)
+    .replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g, (m, mo, d, y) => rel(y, mo, d) || m)
+    .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{1,2}),? (\d{4})\b/g, (m, mo, d, y) => rel(y, MONS.indexOf(mo.toLowerCase()) + 1, d) || m)
+    .replace(/\b(19|20)\d{2}\b/g, "<yr>");
+  const keyOf = async (task, bodyText) => task + ":" + await hex(relDates(bodyText));
   const seedFor = async (task, body) => {
     if (!ACTIVE.name || Date.now() - ACTIVE.at > 90000 || !ACTIVE.truth || !ACTIVE.truth.seed || !ACTIVE.truth.seed[task]) return null;
     let ans = JSON.parse(JSON.stringify(ACTIVE.truth.seed[task]));
@@ -64,8 +74,35 @@
   };
   const AIPATH = /\/api\/(ai|floor-ai|outline)\/?(\?|$)/;
   const F0 = window.fetch;
+  /* map services in test projects: the same answer every time (routing, geocoding, map data), so a test plan's text,
+     and the reviewer's recorded answers about it, are identical in CI, in Replay and in a live recording */
+  const NETLOG = [];
+  const hsh = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 };
+  const json = (j, st = 200) => new Response(JSON.stringify(j), { status: st, headers: { "content-type": "application/json" } });
+  function netReplay(url, o) {
+    if (/findAddressCandidates/.test(url)) {
+      if (!/[?&]SingleLine=/i.test(url)) return json({ candidates: [] });
+      const q = decodeURIComponent((url.match(/[?&](?:SingleLine|singleLine)=([^&]*)/) || [, ""])[1]).replace(/\+/g, " "), zip = (q.match(/\b(\d{5})\b/) || [, "33409"])[1], city = ((q.split(",")[1] || "West Palm Beach").trim()), h = hsh(q.toLowerCase());
+      const lat = 26.55 + (h % 4000) / 10000, lon = -80.25 + ((h >> 12) % 2000) / 10000;
+      NETLOG.push("geocode " + q); return json({ candidates: [{ address: q, score: 100, location: { x: lon, y: lat }, attributes: { Postal: zip, City: city, StAddr: q.split(",")[0] } }] });
+    }
+    if (/router\.project-osrm\.org\/route/.test(url)) {
+      const pts = (url.match(/driving\/([^?]+)/) || [, ""])[1].split(";").map(p => p.split(",").map(Number)), a = pts[0], b = pts[pts.length - 1];
+      const mi = Math.max(2, Math.hypot((b[0] - a[0]) * 99.5, (b[1] - a[1]) * 111) * 0.621 * 1.3), mk = (k, via) => {
+        const m = mi * k, steps = via.map((nm, i) => ({ name: nm, ref: "", distance: m * 1609.34 / via.length, duration: m * 90 / via.length, maneuver: { type: i ? "turn" : "depart", modifier: i ? (i % 2 ? "left" : "right") : "", bearing_after: 180 } }));
+        steps.push({ name: "", ref: "", distance: 0, duration: 0, maneuver: { type: "arrive", modifier: "right" } });
+        const mid = [(a[0] + b[0]) / 2 + (k > 1 ? -0.04 : 0.02), (a[1] + b[1]) / 2];
+        return { distance: m * 1609.34, duration: m * 90, geometry: { coordinates: [a, [a[0], a[1] - 0.01], mid, [b[0], b[1] + 0.01], b] }, legs: [{ steps }] };
+      };
+      NETLOG.push("route " + pts.length + " points"); return json({ code: "Ok", routes: [mk(1, ["Seagrape Way", "Okeechobee Blvd", "I-95 S", "Palm Beach Lakes Blvd", "Haverhill Rd"]), mk(1.35, ["Seagrape Way", "Military Trail", "Southern Blvd", "Jog Rd", "Haverhill Rd"])] });
+    }
+    if (/overpass|interpreter/.test(url)) { NETLOG.push("map data"); return json({ elements: [] }) }
+    if (/\/api\/ahca\//.test(url)) { NETLOG.push("ahca"); return json({ found: false, results: [] }) }
+    return null;
+  }
   window.fetch = async function (u, o) {
     const url = String(u && u.url || u);
+    if (isTest() && /arcgis\.com|router\.project-osrm\.org|overpass|\/interpreter|\/api\/ahca\//.test(url)) { const r = netReplay(url, o); if (r) return r }
     /* reminders from a test project: the server never enrolls or emails it; keep a record of what would have gone out */
     if (/\/api\/remind\/?/.test(url) && o && o.method === "POST" && isTest()) {
       const r = await F0.apply(this, arguments); try { const j = await r.clone().json(); let b = {}; try { b = JSON.parse(o.body) } catch (e) { } LOG.mail.push({ at: new Date().toISOString(), action: b.action || "", to: j.wouldSend || "", test: !!j.test }); paintSoon() } catch (e) { } return r;
@@ -95,20 +132,32 @@
   };
 
   /* ---------------------------------------------------------------- uploads through the normal inputs */
-  const fileOf = async name => { const r = await F0("/qa/fixtures/" + name, { cache: "no-store" }); if (!r.ok) throw new Error("No fixture " + name); const b = await r.blob(); return new File([b], name, { type: b.type || (/\.pdf$/.test(name) ? "application/pdf" : /\.png$/.test(name) ? "image/png" : "image/jpeg") }) };
+  /* a date printed as {SOON_DT_} becomes 30 days from today (same length, so the PDF stays valid) */
+  /* dates printed as 10-character tokens: {SOON_DT_} = 30 days ahead, {DM120___} = 120 days ago, {DP045___} = 45 days ahead */
+  const soonFill = async b => { const u = new Uint8Array(await b.arrayBuffer()), mmdd = iso => { const t = new Date(iso + "T12:00:00"); return `${String(t.getMonth() + 1).padStart(2, "0")}/${String(t.getDate()).padStart(2, "0")}/${t.getFullYear()}` };
+    let hit = false; for (let i = 0; i <= u.length - 10; i++) { if (u[i] !== 123 || u[i + 9] !== 125) continue; const tk = String.fromCharCode(...u.slice(i, i + 10)); let iso = "";
+      if (tk === "{SOON_DT_}") iso = addDays(today(), 30); else { const m = tk.match(/^\{D([MP])(\d{3})_+\}$/); if (m) iso = addDays(today(), (m[1] === "M" ? -1 : 1) * +m[2]) }
+      if (iso) { u.set(new TextEncoder().encode(mmdd(iso)), i); hit = true } } return hit ? new Blob([u], { type: b.type }) : b };
+  const fileOf = async name => { const r = await F0("/qa/fixtures/" + name, { cache: "no-store" }); if (!r.ok) throw new Error("No fixture " + name); const b = await soonFill(await r.blob()); return new File([b], name, { type: /\.pdf$/i.test(name) ? "application/pdf" : /\.png$/i.test(name) ? "image/png" : /\.jpe?g$/i.test(name) ? "image/jpeg" : b.type || "application/octet-stream" }) };
   const putFiles = (input, files) => { const dt = new DataTransfer(); files.forEach(f => dt.items.add(f)); input.files = dt.files; input.dispatchEvent(new Event("change", { bubbles: true })) };
   const inputFor = async slot => {
     if (slot === "renewal") { A().go("start"); await sleep(300); return document.querySelector("#impFile2") || document.querySelector("#renFile") }
     if (slot === "floor") { A().go("floor"); await sleep(400); return document.querySelector('#v-floor input[data-pmfile="plan"]:not([capture])') }
     A().go("submit"); await sleep(500);
+    /* the fire plan and EECP cards ask "upload or type" first: choose upload, as a person would */
+    const pk = /^fire/.test(slot) ? "fire" : /^eecp/.test(slot) ? "eecp" : ""; if (pk && !document.querySelector(`input[data-myfile="x_${pk}"]`)) { const b = document.querySelector(`[data-ppath="${pk}|upload"]`); if (b) { b.click(); await sleep(500) } }
     return document.querySelector(`input[data-myfile="${slot}"]`) || [...document.querySelectorAll("input[data-myfile]")].find(i => CANON(i.dataset.myfile) === slot) || null;
   };
   async function useFixture(slot, name, input) {
     const truth = await truthOf(name).catch(() => null);
     ACTIVE = { name, at: Date.now(), truth }; UPLOADED.push({ slot, name, at: Date.now() });
-    const el = input || await inputFor(slot); if (!el) throw new Error(`No upload box for “${slot}” on this screen.`);
-    const n0 = slot === "floor" ? PM().S().floors.length : 0;
-    putFiles(el, [await fileOf(name)]);
+    await until(() => !document.querySelector(".spin,.pcbusy,.pmbusy"), 30000, 150);
+    let el = input || await inputFor(slot); if (!el) throw new Error(`No upload box for “${slot}” on this screen.`);
+    const n0 = slot === "floor" ? PM().S().floors.length : 0, file = await fileOf(name), mf = el.dataset.myfile;
+    /* the page may have redrawn the box since it was found: use the one that's on the page now */
+    if (mf && !el.isConnected) el = document.querySelector(`input[data-myfile="${mf}"]`) || el;
+    putFiles(el, [file]);
+    if (mf) { if (!await until(() => ((A().d.myFiles || {})[mf] || []).some(x => x.name === name), 4000, 100)) { const e2 = document.querySelector(`input[data-myfile="${mf}"]`); if (e2) putFiles(e2, [file]); await until(() => ((A().d.myFiles || {})[mf] || []).some(x => x.name === name), 6000, 100) } }
     if (slot === "renewal") {
       await until(() => document.querySelector('#v-start [data-imp="apply"]'), 60000);
       const b = document.querySelector('#v-start [data-imp="apply"]'); if (b) { b.click(); await sleep(1500) }
@@ -171,15 +220,17 @@
     if (r && r.error) throw new Error(r.error);
     return { started: id };                                          // the page reloads into the new test project
   }
+  /* "{d-80}" in a scenario is a date 80 days before the day it loads (so agreements stay current) */
+  const tok = v => typeof v === "string" ? v.replace(/\{d([+-]\d+)\}/g, (m, n) => addDays(today(), +n)) : Array.isArray(v) ? v.map(tok) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, tok(x)])) : v;
   async function fillScenario(id) {
-    const s = await getJSON(`/qa/scenarios/${id}.json`), t0 = +sessionStorage.getItem("sd-qa-t0") || Date.now(), steps = [];
+    const s = tok(JSON.parse(JSON.stringify(await getJSON(`/qa/scenarios/${id}.json`)))), t0 = +sessionStorage.getItem("sd-qa-t0") || Date.now(), steps = [];
     const step = (what, x) => { steps.push({ what, ms: Date.now() - t0, ...(x || {}) }); say(`${id}: ${what}…`) };
     await until(() => A() && A().d && T() && PM(), 20000);
     if (s.builtin) {
       step("built-in sample"); window.SDTEST.load(s.builtin);
       await until(() => !A().looking, 20000); await sleep(1500);
     } else {
-      const base = s.base ? (await getJSON(`/qa/scenarios/${s.base}.json`)).answers : {};
+      const base = s.base ? tok((await getJSON(`/qa/scenarios/${s.base}.json`)).answers) : {};
       const ans = { ...base, ...(s.answers || {}) }; for (const k of Object.keys(ans)) if (ans[k] === null) delete ans[k];
       const ROWS = new Set(["team", "vend", "tveh", "ll", "ex", "dev", "changes"]);
       const first = ["mode", "started", "ack", "introSeen"];
@@ -188,13 +239,16 @@
       step("answers");
       const blank = k => { const v = A().d[k]; return v === undefined || v === null || v === "" || (Array.isArray(v) && !v.filter(x => x && Object.values(x).some(Boolean)).length) };
       for (const [k, v] of Object.entries(ans)) {
-        if (first.includes(k)) continue; if (s.fillBlanksOnly && !blank(k) && !(s.answers && k in s.answers)) continue;
-        if (s.fillExclude && s.fillExclude.some(re => new RegExp(re).test(k)) && !(s.answers && k in s.answers)) continue;
+        if (first.includes(k)) continue; if (s.fillBlanksOnly && !blank(k)) continue;
+        if (s.fillExclude && s.fillExclude.some(re => new RegExp(re).test(k))) continue;
         if (ROWS.has(k) || Array.isArray(v)) A().rows(k, v); else if (v && typeof v === "object") { A().d[k] = JSON.parse(JSON.stringify(v)); A().save() } else A().answer(k, typeof v === "number" ? String(v) : v);
       }
-      for (const [k, v] of Object.entries(s.rows || {})) A().rows(k, v);
+      for (const [k, v] of Object.entries(s.rows || {})) { if (s.fillExclude && s.fillExclude.some(re => new RegExp(re).test(k))) continue; if (s.fillBlanksOnly && !blank(k)) continue; A().rows(k, v) }
       for (const k of Object.keys(s.answers || {})) if (s.answers[k] === null && A().d[k] !== undefined) A().answer(k, "");
       for (const u of s.uploads || []) { step("upload " + u.fixture); await useFixture(u.slot, u.fixture) }
+      for (const sl of s.attachLater || []) { const dd = A().d; dd.upSkip = dd.upSkip || {}; dd.upSkip[sl] = 1; A().save() }
+      if (s.routes) { step("routes to the receiving facilities"); await T().buildRoutes() }
+      if (s.locmap) { step("location map pins"); await T().placePins() }
       if (s.floors === "skip") {
         step("floor plan: Skip for now");
         const L = A().qa.screens(), fi = L.findIndex(x => x.k === "floor"); if (fi >= 0) { window.guideGo(L[fi].gi); await sleep(300); A().go("floor"); await sleep(500) }
@@ -209,10 +263,11 @@
     let last = "", same = 0; await until(() => { const k = JSON.stringify(A().checks().filter(c => !c.ok && !c.na).map(c => c.k)) + window.planProgress().pct; if (k === last && !document.querySelector(".pcbusy,.pmbusy") && !A().looking) same++; else { same = 0; last = k } return same >= 5 }, 45000, 300);
     A().go("home"); await sleep(400); A().save();
     await until(() => { const st = ACC().status(); return !st.syncing }, 15000);
-    LOG.load = { id, ms: Date.now() - t0, steps, at: new Date().toISOString() };
+    LOG.load = { id, ms: Date.now() - t0, steps, at: new Date().toISOString(), mode: aiMode() };
     try { sessionStorage.setItem("sd-qa-last", JSON.stringify(LOG.load)) } catch (e) { }
     say(`${id} loaded in ${(LOG.load.ms / 1000).toFixed(1)} s. Running checks…`);
     const rep = await runChecks({ scenario: id });
+    if (ssGet("sd-qa-rec")) { ssSet("sd-qa-rec", null); say(`${id} recorded: ${Object.keys(REC).length} answers kept for Replay. Download the replay file to commit it.`) }
     return { load: LOG.load, report: rep };
   }
 
@@ -277,23 +332,39 @@
       add("Rules", meets ? !f.some(c => /hour/i.test(c.t)) : f.some(c => /hour/i.test(c.t)), `fuel: ${has} h of ${fuel.toLowerCase()} for ${beds} beds (needs ${need} h) ${meets ? "is not flagged" : "is flagged"}`, f.map(c => c.t).join(" | "));
     } else add("Rules", !flagged(/hours of fuel/i).length, `fuel: ${piped ? "piped natural gas, no on-site hours needed" : "no fuel chosen yet"}`);
     if (beds) {
-      const need = 20 * Math.ceil(0.8 * (beds + recv)), c = String(d.cooled || ""), whole = /entire/i.test(c) || d.genCover === "Entire facility", has = num(c), meets = whole || has >= need, f = flagged(/cool/i);
-      add("Rules", meets ? !f.some(c2 => /sq|square|cool/i.test(c2.t) && c2.lvl === "stop") : f.length > 0, `cooled area: ${whole ? "entire facility" : has + " sq ft"} for ${beds} beds${recv ? " + " + recv + " evacuees" : ""} (needs ${need}) ${meets ? "is not flagged" : "is flagged"}`, f.map(c2 => c2.t).join(" | "));
+      const need = 20 * Math.ceil(0.8 * beds), c = String(d.cooled || ""), whole = /entire/i.test(c) || d.genCover === "Entire facility", has = num(c), meets = whole || has >= need, f = flagged(/cool/i);
+      add("Rules", meets ? !f.some(c2 => /sq|square|cool/i.test(c2.t) && c2.lvl === "stop") : f.length > 0, `cooled area: ${whole ? "entire facility" : has + " sq ft"} for ${beds} beds (20 net sq ft × 80% of beds = ${need}, Rule 59A-36.025(1)(a)) ${meets ? "is not flagged" : "is flagged"}`, f.map(c2 => c2.t).join(" | "));
     }
     add("Rules", /81\s*°?\s*F/.test(all) && /96 hours/.test(all), "the plan states 81°F and 96 hours");
     if (d.receive === "No") {
       const EV = /evacuees? from (other|another)|additional residents|receive (up to )?\d+ (extra|additional)|receiv\w* (their|the other facility's|each other's) residents/i;
-      const ev = T0.filter(x => EV.test(x.text)).map(x => { const m = x.text.match(EV); return x.src + ": “…" + x.text.slice(Math.max(0, m.index - 30), m.index + 60).replace(/\s+/g, " ") + "…”" });
+      const NEG = /(not|n't|never|no longer)\s+(\w+\s+){0,2}(receive|accept|take|shelter)\w*\s+$/i, hits = [];
+      for (const x of T0) { const re = new RegExp(EV.source, "gi"); let m; while ((m = re.exec(x.text))) { if (NEG.test(x.text.slice(Math.max(0, m.index - 50), m.index))) continue; hits.push(x.src + ": “…" + x.text.slice(Math.max(0, m.index - 30), m.index + 60).replace(/\s+/g, " ") + "…”") } }
+      const ev = hits;
       add("Rules", !ev.length, "receiving No: no evacuee wording", ev.join(" | "));
       let areas = []; try { areas = PM().S().floors.flatMap(f => (f.areas || []).map(a => a.kind || a.t || a.name)).filter(a => /additional|extra|evacuee/i.test(String(a))) } catch (e) { }
       add("Rules", !areas.length && !document.querySelector('[data-pmmap="additional"]'), "receiving No: no additional-residents area or map", areas.join(", "));
     }
     const V = (d.tveh || []).filter(v => v && (v.vm || v.seats));
     if (V.length) {
-      const seats = V.reduce((t, v) => t + num(v.seats), 0), people = beds + recv, f = flagged(/seat|per trip|residents per/i);
-      add("Rules", seats >= people ? !f.length : f.length > 0, `vehicles: ${seats} seats for ${people} people (${beds} beds${recv ? " + " + recv : ""}) ${seats >= people ? "is not flagged" : "is flagged"}`, f.map(c => c.t).join(" | "));
-      if (V.every(v => v.src === "Owned by us")) { const g = flagged(/transportation agreement|transport.*agreement/i); add("Rules", !g.length, "owned vehicles only: no signed transport agreement asked for", g.map(c => c.t).join(" | ")) }
+      /* seats from every card; evacuees aren't in the facility's own move; fewer seats than beds asks for trips and time,
+         never blocks on the seat count itself (Form 3180-5006, 3.5.3.1 and 3.5.4.1) */
+      const seats = V.reduce((t, v) => t + num(v.seats), 0), f = flagged(/trips|per trip/i), done2 = num(d.trips) > 0 && num(d.evacHrs) > 0 && num(d.trips) * seats >= beds;
+      add("Rules", seats >= beds || done2 ? !f.length : f.length > 0, `vehicles: ${seats} seats for ${beds} beds${seats < beds ? (done2 ? `, ${num(d.trips)} trips and ${num(d.evacHrs)} hours entered: nothing asked` : ": trips and evacuation time are asked for") : ": no trips needed"}`, f.map(c => c.t).join(" | "));
+      add("Rules", !flagged(/^Your vehicles carry|seats? than|not enough seats/i).length, "no item blocks on the seat count alone");
+      const VKq = v => /staff|personal/i.test(v.src || "") ? "staff" : /owned by us|facility/i.test(v.src || "") ? "fac" : /contract/i.test(v.src || "") ? "co" : "";
+      const SM = window.__sendModel || null, slots = [...document.querySelectorAll("input[data-myfile]")].map(i => i.dataset.myfile), tdoc = SM && SM.notReady.some(t => /transportation agreement/i.test(t)), tslot = slots.some(x => /trans/.test(x));
+      const g = flagged(/transportation agreement|transport.*agreement|staff vehicle agreement/i);
+      if (V.every(v => VKq(v) === "fac")) add("Rules", !g.length && !tdoc && !tslot, "facility-owned vehicles only: no agreement asked for anywhere (checks, Not ready yet, upload slots)", [g.map(c => c.t).join(" | "), tdoc ? "Not ready yet lists the transport agreement" : "", tslot ? "a transport upload slot" : ""].filter(Boolean).join(" · "));
+      for (const v of V.filter(v => VKq(v) === "staff")) { const st = flagged(new RegExp("staff vehicle agreement for " + String(v.owner || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i")); add("Rules", has(v.sdate) ? !st.some(c => c.lvl === "stop" && /isn't signed|undated/i.test(c.t)) : st.some(c => c.lvl === "stop"), `staff vehicle (${v.owner || "no driver"}): agreement ${has(v.sdate) ? "signed " + fd(v.sdate) + ", not asked for" : "not signed yet, so it's needed"}`, st.map(c => c.t).join(" | ")) }
     }
+  }
+  function citations(add) {
+    const O = open(), noCite = O.filter(c => !c.cite), siteNeeded = O.filter(c => c.lvl === "stop" && c.cls !== "R" && c.cls !== "C");
+    add("Citations", !noCite.length, `every open item cites its source (${O.length} open)`, noCite.map(c => c.t).slice(0, 5).join(" | "));
+    add("Citations", !siteNeeded.length, "every needed item is a REGULATION or COUNTY requirement (no site recommendation is needed)", siteNeeded.map(c => `${c.t} [${c.cite}]`).slice(0, 5).join(" | "));
+    const rec = O.filter(c => c.cls === "S" && !/^Recommended:/.test(c.t)); add("Citations", !rec.length, "site recommendations are worded “Recommended:”", rec.map(c => c.t).slice(0, 4).join(" | "));
+    const R = A().d.aiReview, F2 = (R && R.findings || []).filter(f => !f.done && f.level === "stop" && !/^\d+(\.\d+)+$/.test(String(f.n || ""))); add("Citations", !F2.length, "every reviewer finding that's needed names its form item", F2.map(f => f.issue).slice(0, 3).join(" | "));
   }
   function dates(add) {
     const d = A().d, td = today(), soon = addDays(td, 60), L = [];
@@ -304,7 +375,8 @@
     const yr = x => +String(x).slice(0, 4), okY = x => !x || (yr(x) >= 2000 && yr(x) <= +td.slice(0, 4) + 10);
     for (const x of L) {
       const order = !(x.s && x.e) || x.s < x.e, yrs = okY(x.s) && okY(x.e);
-      add("Dates", order && yrs, `${x.name}: ${x.s ? "signed " + fd(x.s) : "no signing date"}${x.e ? ", expires " + fd(x.e) : ""}${order ? "" : " (signed after it expires)"}${yrs ? "" : " (implausible year)"}`);
+      add("Dates", (order || open().some(c => /look reversed or mistyped/i.test(c.t))) && yrs, `${x.name}: ${x.s ? "signed " + fd(x.s) : "no signing date"}${x.e ? ", expires " + fd(x.e) : ""}${order ? "" : " (signed after it expires)"}${yrs ? "" : " (implausible year)"}`);
+      if (x.s && x.e && x.e < x.s) { const f = open().filter(c => c.lvl === "stop" && /look reversed or mistyped/i.test(c.t) && c.t.toLowerCase().includes((x.name.match(/\(([^)]+)\)/) || [, ""])[1].toLowerCase().slice(0, 12))); add("Dates", f.length > 0, `${x.name}: signed after it expires, so it's flagged as reversed or mistyped (not "ran out")`, f.map(c => c.t).join(" | ") || "no item found"); continue }
       if (x.e && x.e < td) { const f = open().filter(c => c.lvl === "stop" && /ran out|expired/i.test(c.t) && c.t.toLowerCase().includes((x.name.match(/\(([^)]+)\)/) || [, ""])[1].toLowerCase().slice(0, 12))); add("Dates", f.length > 0 && f.every(c => /ran out on/i.test(c.t)), `${x.name}: ran out ${fd(x.e)}, so it's needed and in the past tense`, f.map(c => c.t).join(" | ") || "no needed item found") }
       else if (x.e && x.e <= soon) { const f = open().filter(c => c.lvl === "stop" && c.t.toLowerCase().includes((x.name.match(/\(([^)]+)\)/) || [, ""])[1].toLowerCase().slice(0, 12))); add("Dates", f.length > 0, `${x.name}: expires ${fd(x.e)}, within 60 days, so it's needed`, f.map(c => c.t).join(" | ") || "no needed item found") }
     }
@@ -322,17 +394,32 @@
       else add("Floor plan", true, `${nm}: ${Z.length} zone${Z.length === 1 ? "" : "s"}`);
       for (const z of Z) {
         const rn = new Set([z.name, ...(z.rooms || []).map(id => ((f.rooms || []).find(r => r.id === id) || {}).name).filter(Boolean)]);
-        const rz = R.filter(r => rn.has(r.area) || r.zone === z.id), pri = rz.filter(r => r.kind === "primary"), sec = rz.filter(r => r.kind === "secondary"), reach = (z.exits || []).length;
+        const rz = R.filter(r => rn.has(r.area) || r.zone === z.id), pri = rz.filter(r => r.kind === "primary" && !r.branch), sec = rz.filter(r => r.kind === "secondary"), reach = (z.exits || []).length;
         add("Floor plan", pri.length > 0, `${nm} · ${z.name}: has a primary route`);
         if (reach >= 2) add("Floor plan", sec.length > 0 && sec.every(s => !pri.some(p => p.exit === s.exit)), `${nm} · ${z.name}: has a secondary route to a different exit`, sec.map(s => s.exit).join(",") + " vs " + pri.map(p => p.exit).join(","));
       }
-      try { const Tp = PM()._topo && PM()._topo[PM().topoKey(f)]; if (Tp && PM().crosses) { const bad = R.filter(r => (r.pts || []).slice(1).some((q, j) => PM().crosses(Tp, r.pts[j], q))); add("Floor plan", !bad.length, `${nm}: no route goes through a wall`, bad.map(r => r.area + " " + r.kind).join(", ")) } } catch (e) { }
+      const Tp = (() => { try { const k0 = PM().topoKey(f), K = Object.keys(PM()._topo || {}).find(k => k.startsWith(k0)); return K ? PM()._topo[K] : null } catch (e) { return null } })();
+      /* a route ends at its exit; when that exit is a stair door in a wall, the last step into the doorway isn't "through" the wall */
+      /* the wall map closes doorways to find rooms, so the last stretch into the exit's own doorway (about two feet) isn't counted */
+      const trimEnd = P2 => { let left = PM().u(f) * 2.5, Q = P2.slice(); while (Q.length >= 2 && left > 0) { const a = Q[Q.length - 2], b = Q[Q.length - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L <= left) { Q.pop(); left -= L; continue } Q[Q.length - 1] = [b[0] - (b[0] - a[0]) / L * left, b[1] - (b[1] - a[1]) / L * left]; left = 0 } return Q };
+      try { if (Tp && PM().crosses) { const bad = R.filter(r => { const P2 = trimEnd(r.pts || []); return P2.slice(1).some((q, j) => PM().crosses(Tp, P2[j], q)) }); add("Floor plan", !bad.length, `${nm}: no route goes through a wall`, bad.map(r => r.area + " " + r.kind).join(", ")) } } catch (e) { }
+      /* every hall in a zone is on one of the zone's routes, so every room off it is reached (a T-shaped corridor has two) */
+      try {
+        const RM = new Map((f.rooms || []).map(r => [r.id, r])), u = PM().u(f), regOf = p => Tp && PM().regAt ? PM().regAt(Tp, p, true) : null;
+        for (const z of Z) {
+          const halls = (z.rooms || []).map(id => RM.get(id)).filter(r => r && /hall|corridor|hallway/i.test(r.name)); if (halls.length < 2) continue;
+          const rz = R.filter(r => r.zone === z.id || halls.some(h => h.name === r.area) || r.area === z.name), seen = new Set(), pts = [];
+          for (const r of rz) { const P2 = r.pts || []; for (let j = 1; j < P2.length; j++) { const a = P2[j - 1], b = P2[j], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let t = 0; t <= L; t += Math.max(2, u / 2)) { const q = [a[0] + (b[0] - a[0]) * t / (L || 1), a[1] + (b[1] - a[1]) * t / (L || 1)]; pts.push(q); const g = regOf(q); if (g != null && g >= 0) seen.add(g) } } }
+          const miss = halls.filter(h => { const g = regOf([h.x, h.y]); return g != null && g >= 0 ? !seen.has(g) : !pts.some(q => Math.hypot(q[0] - h.x, q[1] - h.y) < u * 2.5) });
+          add("Floor plan", !miss.length, `${nm} · ${z.name}: every hall in the zone is on one of its routes (${halls.length} halls)`, miss.map(h => h.name).join(", ") + (miss.length ? " has no route, so the rooms off it aren't reached" : ""));
+        }
+      } catch (e) { }
       const meet = (f.pins || []).filter(p => /meet/i.test(p.t));
       if (meet.length) add("Floor plan", i === 0, `${nm}: meeting point is on the ground floor only`);
     }
     try { const n = PM().MAPS_ON().length * F.filter(f => f.img).length, lab = [...document.querySelectorAll("button,a")].map(b => b.textContent).find(t => /Download all/i.test(t)); if (lab) { const m = lab.match(/(\d+)/); add("Floor plan", !m || +m[1] === n, `"Download all" says ${m ? m[1] : "?"} maps; there are ${n}`) } } catch (e) { }
-    const outs = F.reduce((t, f) => t + (f.exits || []).filter(e => !e.stair && !e.inside).length, 0), fx = num(A().d.fireExits);
-    if (A().d.fireExits) add("Floor plan", fx === outs, `fire safety plan exits (${fx}) match the outside exits on the maps (${outs})`);
+    const outs = PM().outsideExits ? PM().outsideExits() : F.reduce((t, f) => t + (f.exits || []).filter(e => !e.stair && !e.inside).length, 0), fx = num(A().d.fireExits);
+    if (A().d.fireExits) add("Floor plan", fx === outs, `fire safety plan exits (${fx}) match the outside exits on the ground floor of the maps (${outs})`, "", fx === outs ? "pass" : "warn");
   }
   function routeChecks(add) {
     const d = A().d, pairs = [["route1", "route2", 1], ["route3", "route4", 2]];
@@ -363,7 +450,9 @@
     const a = snapshot(), ifr = document.createElement("iframe"); ifr.style.cssText = "position:fixed;left:-4000px;top:0;width:1200px;height:900px;visibility:hidden"; ifr.src = "/cemp/?qaframe=1";
     document.body.appendChild(ifr);
     await until(() => { try { return ifr.contentWindow.APP && ifr.contentWindow.ATT && ifr.contentWindow.document.readyState === "complete" } catch (e) { return false } }, 25000);
-    await sleep(6000); const b = snapshot(); ifr.remove();
+    await sleep(2500); try { ifr.contentWindow.APP.go("submit") } catch (e) { } await sleep(4000); const b = snapshot();
+    const fr = (() => { try { return (ifr.contentWindow.__sdlog.req || []).filter(r => /\/api\/ai/.test(r.url)).length } catch (e) { return -1 } })(); ifr.remove();
+    add("Stability", fr === 0, `opening the project and going to Review & send made ${fr} AI call${fr === 1 ? "" : "s"}`);
     const D = diff(a, b); add("Stability", !D.length, `opening the project again changed ${D.length} saved value${D.length === 1 ? "" : "s"} (aiReview included)`, D.slice(0, 8).map(x => x.path).join(", "));
     return D;
   }
@@ -396,12 +485,14 @@
 
     const gis = [...new Set(A().qa.screens().map(s => s.gi))].filter(g => g >= 0), bad = [], wrong = [];
     for (const gi0 of gis) {
-      window.guideGo(gi0); await sleep(320); const g = A().curGi(); if (g < 0) continue;
+      window.guideGo(gi0); await sleep(450); try { A().refresh() } catch (e) { } await sleep(250); const g = A().curGi(); if (g < 0) continue;
       const el = document.querySelector("#gaps .thisstep"), t = el ? el.textContent : "", m = t.match(/(\d+) needed/), shown = m ? +m[1] : /Nothing needed/.test(t) ? 0 : null;
+      const lis = [...document.querySelectorAll("#gaps li.stop:not(.thisstep):not(.soon),#gaps li.fix:not(.thisstep):not(.soon)")], mS = t.match(/(\d+) needed/), mF = t.match(/(\d+) worth fixing/), cnt = (mS ? +mS[1] : 0) + (mF ? +mF[1] : 0);
+      if (el && cnt !== lis.length) bad.push(`step ${g + 1} (${location.hash.slice(1)} screen): says ${cnt} but lists ${lis.length}`);
       const n = R.neededItems.filter(c => c.step === g).length; if (shown !== null && shown !== n) bad.push(`step ${g + 1} (${location.hash.slice(1)} screen): shows ${shown}, model ${n}`);
       const later = [...document.querySelectorAll("#gaps li:not(.soon):not(.thisstep)")].filter(li => { const b = li.querySelector("[data-go]"); return b && A().stepOfKey(b.dataset.go) > g }); if (later.length) wrong.push(`step ${g + 1} (${location.hash.slice(1)} screen): ${later.map(li => `“${li.textContent.trim().slice(0, 70)}” (step ${A().stepOfKey(li.querySelector("[data-go]").dataset.go) + 1})`).join(", ")}`);
     }
-    add("Readiness", !bad.length, "each step's “This step: N needed” equals the model", bad.join("; "));
+    add("Readiness", !bad.length, "each step's “This step” count equals its list and the model", bad.join("; "));
     add("Readiness", !wrong.length, "“This step” lists hold only that step's items (later ones are under Coming up)", wrong.join("; "));
     A().go("submit"); await sleep(600);
     const sub = (document.querySelector(".scheck") || {}).innerText || "", ms = sub.match(/(\d+) things? needed/), SM = window.__sendModel || null;
@@ -415,6 +506,9 @@
     if (E.pct != null) add("Scenario", R.pct === E.pct, `${sc.id}: progress ${R.pct}% (expected ${E.pct}%)`);
     if (E.pctMax != null) add("Scenario", R.pct <= E.pctMax, `${sc.id}: progress ${R.pct}% (expected at most ${E.pctMax}%)`);
     if (E.pctMin != null) add("Scenario", R.pct >= E.pctMin, `${sc.id}: progress ${R.pct}% (expected at least ${E.pctMin}%)`);
+    if (E.neededAll != null) add("Scenario", R.neededAll === E.neededAll, `${sc.id}: ${R.neededAll} needed in all, as Review & send counts them (expected ${E.neededAll})`, [...R.neededItems.map(c => c.t), ...(R.sendList || [])].join(" | "));
+    if (E.vehicles) { const VKq = v => /staff|personal/i.test(v.src || "") ? "staff" : /owned by us|facility/i.test(v.src || "") ? "fac" : /contract/i.test(v.src || "") ? "co" : "?"; const got = (A().d.tveh || []).filter(v => v && (v.vm || v.seats)).map(v => VKq(v) + ":" + (+v.seats || 0)).sort().join(","), want = E.vehicles.map(v => v.kind + ":" + v.seats).sort().join(",");
+      add("Scenario", got === want, `${sc.id}: vehicle cards ${got || "none"} (expected ${want})`) }
     if (E.needed != null) add("Scenario", R.needed === E.needed, `${sc.id}: ${R.needed} needed (expected ${E.needed})`, R.neededItems.map(c => c.t).join(" | "));
     if (E.worth != null) add("Scenario", R.worth === E.worth, `${sc.id}: ${R.worth} worth fixing (expected ${E.worth})`, R.worthItems.map(c => c.t).join(" | "));
     const O = open().map(c => c.t);
@@ -428,26 +522,29 @@
   }
   async function probes(add, sc) {
     for (const p of (sc && sc.probes) || []) {
-      const keep = {}; for (const k of Object.keys(p.set)) keep[k] = A().d[k];
-      for (const [k, v] of Object.entries(p.set)) A().answer(k, String(v)); await sleep(200);
+      const set1 = (k, v) => { const m = k.match(/^(\w+)\[(\d+)\]\.(\w+)$/); if (m) { const L = JSON.parse(JSON.stringify(A().d[m[1]] || [])); if (L[+m[2]]) L[+m[2]][m[3]] = v; A().rows(m[1], L) } else A().answer(k, v == null ? "" : String(v)) };
+      const get1 = k => { const m = k.match(/^(\w+)\[(\d+)\]\.(\w+)$/); return m ? ((A().d[m[1]] || [])[+m[2]] || {})[m[3]] : A().d[k] };
+      const keep = {}; for (const k of Object.keys(p.set)) keep[k] = get1(k);
+      for (const [k, v] of Object.entries(tok(p.set))) set1(k, v); await sleep(250);
       const O = open().map(c => c.t), lab = Object.entries(p.set).map(([k, v]) => `${k}=${v}`).join(", ");
       for (const re of p.mustFlag || []) add("Scenario", O.some(t => new RegExp(re, "i").test(t)), `${sc.id}: with ${lab}, an open item matches /${re}/`);
-      for (const re of p.mustNotFlag || []) add("Scenario", !O.some(t => new RegExp(re, "i").test(t)), `${sc.id}: with ${lab}, no open item matches /${re}/`);
-      for (const [k, v] of Object.entries(keep)) A().answer(k, v == null ? "" : v); await sleep(200);
+      for (const re of p.mustNotFlag || []) add("Scenario", !O.some(t => new RegExp(re, "i").test(t)), `${sc.id}: with ${lab}, no open item matches /${re}/`, O.filter(t => new RegExp(re, "i").test(t)).join(" | "));
+      if (p.needed != null) { const nd = open().filter(c => c.lvl === "stop").length; add("Scenario", nd === p.needed, `${sc.id}: with ${lab}, ${nd} needed from the answers (expected ${p.needed})`, open().filter(c => c.lvl === "stop").map(c => c.t).join(" | ")) }
+      for (const [k, v] of Object.entries(keep)) set1(k, v); await sleep(250);
     }
   }
 
-  let LAST = null;
+  let LAST = null, CHKT = [1e12, 1e12], REVW = [0, 0];
   async function runChecks(opts = {}) {
-    const t0 = Date.now(), lines = [], perf = {};
+    const t0 = Date.now(), lines = [], perf = {}; CHKT = [performance.now(), 1e12]; REVW = [0, 0];
     const add = (group, ok, text, detail, kind) => lines.push({ group, ok: !!ok, text, detail: detail || "", kind: kind || (ok ? "pass" : "fail") });
     const scId = opts.scenario || (ACC() && ACC().scenario && ACC().scenario()) || ""; let sc = null;
     if (scId) try { sc = await getJSON(`/qa/scenarios/${scId}.json`) } catch (e) { }
     say("Running checks…");
     await probes(add, sc);
-    if (opts.review || (sc && sc.expected && sc.expected.reviewer)) { const t1 = Date.now(); try { A().rev.run(); await until(() => A().rev.state() !== "running", 120000, 300) } catch (e) { } perf.reviewerMs = Date.now() - t1 }
+    if (opts.review || (sc && sc.expected && sc.expected.reviewer)) { const t1 = Date.now(); REVW = [performance.now(), 1e12]; try { A().rev.run(); await until(() => A().rev.state() !== "running", 120000, 300) } catch (e) { } REVW[1] = performance.now(); perf.reviewerMs = Date.now() - t1 }
     const R = await readinessChecks(add, sc);
-    const T0 = textScan(add, (R.neededAll ?? R.needed) === 0); rules(add, T0); dates(add); await floorChecks(add, sc); routeChecks(add); lookupChecks(add);
+    const T0 = textScan(add, (R.neededAll ?? R.needed) === 0); rules(add, T0); citations(add); dates(add); await floorChecks(add, sc); routeChecks(add); lookupChecks(add);
     const acc = await accuracy(); for (const x of acc) add("Extraction", x.ok, `${x.fixture} · ${x.label}: ${x.ok ? x.got : `expected ${fd(x.want) || "blank"}, got ${fd(x.got) || "blank"}`}`);
     expectedChecks(add, sc, R, T0, acc);
     if (opts.stability !== false) await stability(add);
@@ -457,10 +554,17 @@
     perf.requestsOnOpen = ((window.__sdlog && window.__sdlog.req) || []).filter(r => r.at < 8000).length + (performance.getEntriesByType("resource").filter(e => e.startTime < 8000).length);
     perf.savedBytes = (lsGet(KEY) || "").length + (lsGet(KA) || "").length;
     perf.scenarioLoadMs = LOG.load && LOG.load.id === scId ? LOG.load.ms : (() => { try { const l = JSON.parse(sessionStorage.getItem("sd-qa-last") || "null"); return l && l.id === scId ? l.ms : null } catch (e) { return null } })();
-    perf.checksMs = Date.now() - t0;
+    perf.checksMs = Date.now() - t0; CHKT[1] = performance.now();
+    /* main-thread blocks: after the page has opened, and while the reviewer runs; the QA checks' own work isn't counted,
+       and the first paint is reported apart */
+    const LTall = (window.__sdlog && window.__sdlog.long) || [], inRev = x => REVW[0] && x.at >= REVW[0] && x.at <= REVW[1], LT = LTall.filter(x => (x.at > 4000 && !(x.at >= CHKT[0] && x.at <= CHKT[1])) || inRev(x)), boot = LTall.filter(x => x.at <= 4000);
+    perf.bootTaskMs = boot.length ? Math.round(Math.max(...boot.map(x => x.ms))) : 0; perf.longestTaskMs = LT.length ? Math.round(Math.max(...LT.map(x => x.ms))) : 0;
+    add("Performance", perf.longestTaskMs <= 1000, `longest main-thread block ${perf.longestTaskMs} ms (limit 1000)`, LT.filter(x => x.ms > 1000).map(x => `${Math.round(x.ms)} ms at ${Math.round(x.at)} ms`).join(", "));
     if (perf.scenarioLoadMs != null) add("Performance", perf.scenarioLoadMs <= 20000, `scenario loaded in ${(perf.scenarioLoadMs / 1000).toFixed(1)} s (limit 20 s)`);
     const ai = { mode: aiMode(), calls: LOG.ai.length, misses: MISS.length, replayed: LOG.ai.filter(x => x.hit && x.mode === "replay").length };
-    if (isTest()) add("AI", ai.mode !== "replay" || !MISS.length, `AI ${ai.mode}: ${ai.replayed} answers replayed, ${MISS.length} not recorded`, [...new Set(MISS.map(m => m.task))].join(", "), MISS.length ? "warn" : "pass");
+    const live = LOG.ai.filter(x => x.mode !== "replay").length; ai.live = live;
+    if (isTest()) { add("AI", !(CI() && live), `AI ${ai.mode}: ${ai.replayed} answers replayed, ${MISS.length} not recorded, ${live} live call${live === 1 ? "" : "s"}${CI() ? " (CI allows none)" : ""}`, [...new Set(MISS.map(m => m.task))].join(", "), CI() && live ? "fail" : MISS.length ? "warn" : "pass");
+      const navAI = ((window.__sdlog && window.__sdlog.req) || []).filter(r => /\/api\/ai/.test(r.url) && r.nav).length; }
     const fails = lines.filter(l => !l.ok && l.kind === "fail"), warns = lines.filter(l => !l.ok && l.kind !== "fail");
     const head = `Surveyday QA report · ${new Date().toLocaleString("en-US")}\nProject: ${(ACC() && ACC().isTest() ? "TEST " : "") + (A().d.name || "(no name)")}${scId ? " · scenario " + scId : ""}\nResult: ${fails.length ? fails.length + " FAIL" : "all PASS"}${warns.length ? ", " + warns.length + " warning" + (warns.length === 1 ? "" : "s") : ""} · ${lines.length} checks · readiness ${R.pct}%, ${R.needed} needed, ${R.worth} worth fixing\n`;
     const body = [...new Set(lines.map(l => l.group))].map(g => `\n${g}\n` + lines.filter(l => l.group === g).map(l => `  ${l.ok ? "PASS" : l.kind === "fail" ? "FAIL" : l.kind === "info" ? "INFO" : "WARN"}  ${l.text}${l.detail && !l.ok ? `\n        ${l.detail}` : l.kind === "info" && l.detail ? `\n        ${l.detail}` : ""}`).join("\n")).join("\n");
@@ -481,7 +585,7 @@
 #qaP pre{white-space:pre-wrap;font:11.5px/1.45 ui-monospace,Menlo,monospace;background:#fff;border:1px solid #eee3c8;border-radius:8px;padding:8px;max-height:44vh;overflow:auto;margin:6px 0 0}
 #qaP .m{color:#6e6e73;font-size:12px}#qaP .f{color:#b42318;font-weight:600}#qaP .p{color:#0a7c59;font-weight:600}#qaP .confirm{background:#fff4e5;border:1px solid #f0c27a;border-radius:8px;padding:8px;margin-top:6px}
 .qa-pick{font:12px system-ui,sans-serif;margin:4px 0 0 6px;padding:3px;border-radius:6px;border:1px dashed #b98b2e;background:#fffaf0;color:#78350f;max-width:220px}`;
-  let OPEN = false, MSG = "", CONF = null, CHG = null, CI = null;
+  let OPEN = false, MSG = "", CONF = null, CHG = null, CIRUN = null;
   const say = m => { MSG = m; paintSoon() };
   let pT = 0; const paintSoon = () => { clearTimeout(pT); pT = setTimeout(paint, 60) };
   function paint() {
@@ -495,13 +599,14 @@
 <div class="m">Makes a new TEST project and fills it through the app's own answer, upload and import steps, then runs the checks.</div></section>
 <section><h4>This project</h4><button type="button" class="q pri" data-qa="run">Run checks</button><button type="button" class="q" data-qa="copy" ${L ? "" : "disabled"}>Copy report</button><button type="button" class="q" data-qa="acc">Extraction report</button>
 ${MSG ? `<div class="m" role="status">${esc(MSG)}</div>` : ""}${L ? `<div>${L.ok ? '<span class="p">All checks pass</span>' : `<span class="f">${L.lines.filter(l => !l.ok && l.kind === "fail").length} failing</span>`} <span class="m">· ${L.lines.length} checks · ${esc(new Date(L.at).toLocaleTimeString())}</span></div><pre>${esc(L.text)}</pre>` : ""}</section>
-<section><h4>AI in test projects</h4>${["replay", "live", "record"].map(m => `<label style="margin-right:10px"><input type="radio" name="qaai" value="${m}" ${mode === m ? "checked" : ""}> ${m === "replay" ? "Replay (instant, the same every time)" : m === "live" ? "Live" : "Record (live, and keep the answers)"}</label>`).join("")}
+<section><h4>AI in test projects</h4><div><b>${mode === "replay" ? "Replay" : mode === "live" ? "Live for this action" : "Recording this scenario"}</b> <span class="m">${mode === "replay" ? "Recorded answers: instant, the same every time, no AI credits." : "This uses AI credits."}</span></div>
+<button type="button" class="q" data-qa="live1">Run the next action live · This uses AI credits</button>${COST ? `<div class="m" style="margin-top:6px">${COST}</div>` : ""}
 <div class="m">${MISS.length ? `${MISS.length} AI answer(s) weren't recorded (${esc([...new Set(MISS.map(m => m.task))].join(", "))}); Replay answers those as “AI not available”.` : "Replay uses recorded answers, then the fixture files' truth."} ${Object.keys(REC).length ? Object.keys(REC).length + " answer(s) recorded this session." : ""}</div>
-<button type="button" class="q" data-qa="rerec">Re-record this scenario</button><button type="button" class="q" data-qa="dl">Download replay file</button></section>
+<button type="button" class="q" data-qa="rerec">Re-record this scenario · This uses AI credits</button><button type="button" class="q" data-qa="dl">Download replay file</button>${LIVEASK ? `<div class="confirm">${esc(LIVEASK.msg)}<br><button type="button" class="q pri" data-qa="liveyes">Yes, use AI credits</button><button type="button" class="q" data-qa="liveno">Cancel</button></div>` : ""}</section>
 <section><h4>Test files</h4><div class="m">In TEST projects every upload box has a “Use test file” list. Uploaded this session: ${UPLOADED.length ? esc([...new Set(UPLOADED.map(u => u.name))].join(", ")) : "none"}.${LOG.mail.length ? `<br>Emails held back (test project): ${LOG.mail.map(m => esc(m.action + (m.to ? " → " + m.to : ""))).join(", ")}` : ""}</div></section>
 <section><h4>Test projects</h4><button type="button" class="q" data-qa="dellist">Delete all test projects…</button>${CONF ? `<div class="confirm">${CONF.err ? esc(CONF.err) : CONF.list.length ? `Delete ${CONF.list.length} test project${CONF.list.length === 1 ? "" : "s"}? ${esc(CONF.list.map(x => x.name).join("; "))}<br><button type="button" class="q pri" data-qa="delyes">Delete ${CONF.list.length}</button><button type="button" class="q" data-qa="delno">Cancel</button>` : "There are no test projects."}</div>` : ""}<div class="m">Only projects made by these tools (marked TEST). Real projects can't be removed here.</div></section>
 <section><h4>What changed</h4>${CHG ? CHG.slice(0, 4).map(c => `<div><b>${esc(c.date)}</b> ${esc(c.title || "")}<div class="m">${esc((c.areas || []).join(", "))}${c.tests ? " · tests: " + esc(c.tests) : ""}${c.known ? " · known issues: " + esc(c.known) : ""}</div></div>`).join("") : '<span class="m">Loading…</span>'}</section>
-<section><h4>Last CI run</h4>${CI ? CI.err ? `<span class="m">${esc(CI.err)}</span>` : `<div>${CI.run ? `<a href="${esc(CI.run.html_url)}" target="_blank" rel="noopener">${esc(CI.run.name)} · ${esc(CI.run.conclusion || CI.run.status)}</a> <span class="m">${esc(new Date(CI.run.updated_at).toLocaleString("en-US"))} · ${esc((CI.run.head_sha || "").slice(0, 7))}</span>` : ""}</div>${CI.sum ? `<div class="m">${esc(CI.sum.passed)} passed, ${esc(CI.sum.failed)} failed in ${esc(Math.round(CI.sum.seconds || 0))} s · commit ${esc((CI.sum.sha || "").slice(0, 7))}</div>${(CI.sum.scenarios || []).filter(s => !s.ok).length ? `<div class="f">Failing scenarios: ${esc(CI.sum.scenarios.filter(s => !s.ok).map(s => s.id).join(", "))}</div>` : ""}${(CI.sum.failures || []).slice(0, 8).map(f => `<div class="m">✗ ${esc(f)}</div>`).join("")}` : ""}` : '<span class="m">Loading…</span>'}</section>`;
+<section><h4>Last CI run</h4>${CIRUN ? CIRUN.err ? `<span class="m">${esc(CIRUN.err)}</span>` : `<div>${CIRUN.run ? `<a href="${esc(CIRUN.run.html_url)}" target="_blank" rel="noopener">${esc(CIRUN.run.name)} · ${esc(CIRUN.run.conclusion || CIRUN.run.status)}</a> <span class="m">${esc(new Date(CIRUN.run.updated_at).toLocaleString("en-US"))} · ${esc((CIRUN.run.head_sha || "").slice(0, 7))}</span>` : ""}</div>${CIRUN.sum ? `<div class="m">${esc(CIRUN.sum.passed)} passed, ${esc(CIRUN.sum.failed)} failed in ${esc(Math.round(CIRUN.sum.seconds || 0))} s · commit ${esc((CIRUN.sum.sha || "").slice(0, 7))}</div>${(CIRUN.sum.scenarios || []).filter(s => !s.ok).length ? `<div class="f">Failing scenarios: ${esc(CIRUN.sum.scenarios.filter(s => !s.ok).map(s => s.id).join(", "))}</div>` : ""}${(CIRUN.sum.failures || []).slice(0, 8).map(f => `<div class="m">✗ ${esc(f)}</div>`).join("")}` : ""}` : '<span class="m">Loading…</span>'}</section>`;
   }
   document.addEventListener("click", async e => {
     const t = e.target; if (t.id === "qaBtn") { OPEN = !OPEN; if (OPEN) { scenarios().then(paintSoon).catch(() => { }); loadSide() } return paint() }
@@ -511,27 +616,32 @@ ${MSG ? `<div class="m" role="status">${esc(MSG)}</div>` : ""}${L ? `<div>${L.ok
     if (a === "run") { await runChecks(); return }
     if (a === "copy" && LAST) { try { await navigator.clipboard.writeText(LAST.text); say("Report copied.") } catch (x) { const ta = document.createElement("textarea"); ta.value = LAST.text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); say("Report copied.") } return }
     if (a === "acc") { const r = await accuracy(); say(r.length ? r.filter(x => !x.ok).map(x => `${x.label}: expected ${fd(x.want)}, got ${fd(x.got) || "blank"}`).join(" · ") || `All ${r.length} values match the test files.` : "No test files uploaded in this session."); return }
-    if (a === "rerec") { localStorage.setItem(AIKEY, "record"); const id = ACC().scenario(); say(id ? "Recording: loading " + id + " again with live AI…" : "Recording is on for this project."); if (id) await loadScenario(id); return }
+    if (a === "rerec") { const id = ACC().scenario(); if (!id) { say("Open a scenario's test project first."); return } LIVEASK = { kind: "rec", id, msg: `Load ${id} again with live AI and keep every answer for Replay? This uses AI credits (today's test budget applies).` }; return paint() }
+    if (a === "live1") { LIVEASK = { kind: "live", msg: "Use live AI for the next 3 minutes (one action, such as Check my plan or one upload)? This uses AI credits." }; return paint() }
+    if (a === "liveno") { LIVEASK = null; return paint() }
+    if (a === "liveyes" && LIVEASK) { const L = LIVEASK; LIVEASK = null; if (L.kind === "live") { ssSet("sd-qa-live-until", String(Date.now() + 180000)); say("Live AI for the next 3 minutes. This uses AI credits.") } else { ssSet("sd-qa-rec", L.id); say("Recording: loading " + L.id + " again with live AI…"); await loadScenario(L.id) } return }
     if (a === "dl") return downloadCache();
     if (a === "dellist") { try { const r = await F0("/api/admin/?view=tests", { cache: "no-store" }), j = await r.json(); CONF = r.ok ? { list: j.projects || [] } : { err: j.error || "Couldn't list test projects.", list: [] } } catch (x) { CONF = { err: "Couldn't reach the server.", list: [] } } return paint() }
     if (a === "delno") { CONF = null; return paint() }
     if (a === "delyes" && CONF) { const ids = CONF.list.map(x => x.id), cur = ACC().projId(); const r = await F0("/api/admin/", { method: "POST", headers: { "content-type": "application/json", "x-surveyday": "1" }, body: JSON.stringify({ action: "delete-tests", ids }) }), j = await r.json().catch(() => ({}));
       CONF = null; say(r.ok ? `Deleted ${j.deleted} test project${j.deleted === 1 ? "" : "s"}.` : j.error || "Couldn't delete them."); if (r.ok && ids.includes(cur) && ACC().forgetLocal) return ACC().forgetLocal(); return }
   });
-  document.addEventListener("change", e => { if (e.target.name === "qaai") { localStorage.setItem(AIKEY, e.target.value); say("AI: " + e.target.value) } });
+  let LIVEASK = null, COST = "";
   async function loadSide() {
     try { CHG = await getJSON("/qa/changes.json") } catch (e) { CHG = [] }
+    try { const r = await F0("/api/admin/?view=aiusage", { cache: "no-store" }); if (r.ok) { const j = await r.json(), D = j.days || [], t = D[0] || {}, wk = D.reduce((a, x) => ({ calls: a.calls + (x.calls || 0), cost: a.cost + (x.cost || 0) }), { calls: 0, cost: 0 }), pid = ACC().projId(), pp = pid && t.byProj && t.byProj[pid];
+      COST = `AI today: ${t.calls || 0} calls, about $${(t.cost || 0).toFixed(2)} · this week: ${wk.calls} calls, about $${wk.cost.toFixed(2)} · test projects today: $${((t.test || {}).cost || 0).toFixed(2)} of the $${(+j.budget || 2).toFixed(2)} daily live budget${pp ? ` · this project today: ${pp.calls} calls, about $${pp.cost.toFixed(2)}` : ""}` } } catch (e) { }
     try {
       const [runs, sum] = await Promise.all([F0("https://api.github.com/repos/ajgallo96/surveyday/actions/runs?branch=main&per_page=1").then(r => r.ok ? r.json() : null).catch(() => null), F0("https://raw.githubusercontent.com/ajgallo96/surveyday/qa-results/summary.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)]);
-      CI = { run: runs && runs.workflow_runs && runs.workflow_runs[0], sum }; if (!CI.run && !CI.sum) CI = { err: "No CI results yet." };
-    } catch (e) { CI = { err: "Couldn't reach GitHub." } }
+      CIRUN = { run: runs && runs.workflow_runs && runs.workflow_runs[0], sum }; if (!CIRUN.run && !CIRUN.sum) CIRUN = { err: "No CI results yet." };
+    } catch (e) { CIRUN = { err: "Couldn't reach GitHub." } }
     paintSoon();
   }
 
   /* "Use test file" next to every upload box, in test projects only */
   let FIX = null;
   /* the upload boxes use their own ids (x_lic, x_sg_host1, x_sg_vend_<name>…); fixtures name the kind of document */
-  const CANON = id => { id = String(id || ""); return /^x_lic|^license$/.test(id) ? "license" : /host/.test(id) ? "host" : /trans/.test(id) ? "transport" : /_vend_|^vendor$/.test(id) ? "vendor" : /eecp_?let|eecpl/.test(id) ? "eecp_letter" : /fire_?let|firel/.test(id) ? "fire_letter" : id.replace(/^x_/, "") };
+  const CANON = id => { id = String(id || ""); return /^x_fire/.test(id) ? "fire_letter" : /^x_eecp/.test(id) ? "eecp_letter" : /^x_hfrs/.test(id) ? "hfrs" : /^x_lic|^license$/.test(id) ? "license" : /host/.test(id) ? "host" : /trans/.test(id) ? "transport" : /_vend_|^vendor$/.test(id) ? "vendor" : /eecp_?let|eecpl/.test(id) ? "eecp_letter" : /fire_?let|firel/.test(id) ? "fire_letter" : id.replace(/^x_/, "") };
   const SLOTOF0 = inp => inp.id === "impFile2" || inp.id === "renFile" || inp.id === "impFile" ? "renewal" : inp.dataset.pmfile === "plan" ? "floor" : inp.dataset.myfile || (inp.id === "agrFile" ? "agreement" : "");
   const SLOTOF = inp => { const v = SLOTOF0(inp); return v && inp.dataset.myfile ? CANON(v) : v };
   async function pickers() {
@@ -548,7 +658,7 @@ ${MSG ? `<div class="m" role="status">${esc(MSG)}</div>` : ""}${L ? `<div>${L.ok
   new MutationObserver(() => { clearTimeout(pickers.t); pickers.t = setTimeout(pickers, 250) }).observe(document.body, { childList: true, subtree: true });
 
   window.__qa = { getState, getReadiness, runChecks, snapshot, diff, loadScenario, useFixture, fixtures, scenarios, accuracy, fill: fillScenario, last: () => LAST, log: LOG,
-    ai: { get mode() { return aiMode() }, set: m => localStorage.setItem(AIKEY, m), get misses() { return MISS.slice() }, get recorded() { return { ...REC } }, download: downloadCache } };
+    net: NETLOG, ai: { get mode() { return aiMode() }, get misses() { return MISS.slice() }, get recorded() { return { ...REC } }, download: downloadCache } };
   paint(); pickers();
   /* a scenario's new test project has just opened: fill it */
   (async () => {

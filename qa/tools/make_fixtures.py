@@ -28,7 +28,8 @@ def save_truth(name, t):
 # ------------------------------------------------------------------ documents
 def pdf(name, title, lines):
     """a plain letter-size PDF: title, then lines (a line starting with two spaces is indented)"""
-    c = canvas.Canvas(os.path.join(OUT, name)); W, H = letter; y = H - 60
+    # uncompressed: date tokens like {DM120___} (10 characters) become real MM/DD/YYYY dates when the file is used
+    c = canvas.Canvas(os.path.join(OUT, name), pageCompression=0); W, H = letter; y = H - 60
     c.setFont("Helvetica", 7); c.drawString(50, H - 30, WATER)
     c.setFont("Helvetica-Bold", 14); c.drawString(50, y, title); y -= 28; c.setFont("Helvetica", 10.5)
     for l in lines:
@@ -39,15 +40,18 @@ def pdf(name, title, lines):
 
 def portal(name, title, items):
     """the county portal's "Download Plan Copy" layout: item number and question on the left, answers indented on the right"""
-    c = canvas.Canvas(os.path.join(OUT, name)); W, H = letter; y = H - 60; pg = 1
+    # uncompressed, so "{SOON_DT_}" (10 characters) can be swapped for a real MM/DD/YYYY date when the file is used
+    c = canvas.Canvas(os.path.join(OUT, name), pageCompression=0); W, H = letter; y = H - 60; pg = 1
     def foot():
         c.setFont("Helvetica", 7); c.drawString(50, H - 30, WATER); c.drawString(50, 30, f"Page {pg}")
     foot(); c.setFont("Helvetica-Bold", 13); c.drawString(50, y, title); y -= 30
     for n, q, ans in items:
-        need = 16 + 14 * max(1, len(ans))
+        need = 16 + 14 * max(1, sum(max(1, -(-len(a) // 58)) for a in (ans or [""])))
         if y - need < 60: c.showPage(); pg += 1; foot(); y = H - 60
         c.setFont("Helvetica-Bold", 10); c.drawString(50, y, f"{n} {q}"[:60]); y -= 15; c.setFont("Helvetica", 10)
-        for a in (ans or [""]): c.drawString(260, y, a[:62]); y -= 14
+        import textwrap
+        for a in (ans or [""]):
+            for part in (textwrap.wrap(a, 58) or [""]): c.drawString(260, y, part); y -= 14
         y -= 6
     c.save()
 
@@ -67,14 +71,15 @@ def license_doc():
 
 def letters():
     pdf("eecp-approval-letter.pdf", "PALM BEACH COUNTY DIVISION OF EMERGENCY MANAGEMENT", [
-        "October 6, 2025", "", f"RE: Environmental Emergency Control Plan - {FAC['name']}", "",
+        "{DM060___}", "", f"RE: Environmental Emergency Control Plan - {FAC['name']}", "",
         "Your Environmental Emergency Control Plan (EECP) has been reviewed and APPROVED.",
-        "Approval date: October 6, 2025", "This approval remains in effect until the next annual submission."])
-    save_truth("eecp-approval-letter.pdf", {"kind": "eecp_letter", "slot": "eecp_letter", "expect": {"eecp": "2025-10-06"}, "labels": {"eecp": "EECP approval date"}})
+        "Approval date: {DM060___}", "This approval remains in effect until the next annual submission."])
+    save_truth("eecp-approval-letter.pdf", {"kind": "eecp_letter", "slot": "eecp_letter", "expect": {"eecp": "{d-60}"}, "labels": {"eecp": "EECP approval date"},
+                                            "note": "Dates are printed as {DM060___} and become 60 days before the day the file is used, so the approval is always current."})
     pdf("fire-approval-letter.pdf", "PALM BEACH COUNTY FIRE RESCUE - FIRE MARSHAL", [
-        "Date: 09/18/2025", "", f"Facility: {FAC['name']}", "Subject: Fire Safety Plan review", "",
+        "Date: {DM120___}", "", f"Facility: {FAC['name']}", "Subject: Fire Safety Plan review", "",
         "The fire safety and evacuation plan for the above facility is APPROVED.", "Inspector: J. Morales, Fire Inspector II"])
-    save_truth("fire-approval-letter.pdf", {"kind": "fire_letter", "slot": "fire_letter", "expect": {"fireDate": "2025-09-18", "fireAHJ": "Palm Beach County Fire Rescue"},
+    save_truth("fire-approval-letter.pdf", {"kind": "fire_letter", "slot": "fire_letter", "expect": {"fireDate": "{d-120}", "fireAHJ": "Palm Beach County Fire Rescue"},
                                             "labels": {"fireDate": "Fire plan approved", "fireAHJ": "Fire authority"}})
     pdf("utility-bill.pdf", "FLORIDA POWER & LIGHT - MONTHLY STATEMENT", [
         "Account: 1234567890", f"Service address: {FAC['addr']}, {FAC['city']}, FL {FAC['zip']}", "Statement date: 11/02/2025",
@@ -112,6 +117,19 @@ def blurry():
     im.save(os.path.join(OUT, "blurry-scan.jpg"), quality=55)
     save_truth("blurry-scan.jpg", {"kind": "license", "slot": "license", "expect": {}, "labels": {},
                                    "note": "Too blurry to read reliably: the app should say it couldn't read it, never invent a license number or date."})
+
+
+def hfrs_shot():
+    """a plain picture standing in for the registration screenshot (Appendix H); clearly test data, no real branding"""
+    im = Image.new("RGB", (1200, 700), "white"); dr = ImageDraw.Draw(im)
+    try: f = ImageFont.truetype("DejaVuSans.ttf", 30); fb = ImageFont.truetype("DejaVuSans-Bold.ttf", 36)
+    except Exception: f = fb = ImageFont.load_default()
+    dr.rectangle([0, 0, 1200, 90], fill=(230, 236, 242)); dr.text((40, 26), "Emergency status database: registration (TEST DATA)", fill=(20, 30, 40), font=fb)
+    y = 150
+    for l in [f"Facility: {FAC['name']}", f"License: {FAC['lic']}", "Status: Registered", "Contact: Casey Lee, 561-555-0111", WATER]:
+        dr.text((60, y), l, fill="black", font=f); y += 70
+    im.save(os.path.join(OUT, "hfrs-screenshot.png"))
+    save_truth("hfrs-screenshot.png", {"kind": "hfrs", "slot": "hfrs", "expect": {}, "labels": {}, "note": "Stands in for the AHCA emergency status database registration screenshot (Form 3180-5006, 5.8.1, Appendix H)."})
 
 
 # ------------------------------------------------------------------ last year's plans (county portal layout)
@@ -154,11 +172,11 @@ def priors():
     # A: the plain renewal
     prior("prior-cemp-basic.pdf", "COMPREHENSIVE EMERGENCY MANAGEMENT PLAN - PLAN COPY", [
         ("3.3.1", "Emergency power", ["Generator fuel: diesel, 72 hours on site"]),
-        ("3.5.4.1", "Transportation", ["Contracted transport: Sunshine Medical Transport, 2 wheelchair vans, 8 seats each.", "Agreement signed 01/14/2026, expires 01/14/2028."]),
+        ("3.5.4.1", "Transportation", ["Contracted transport: Sunshine Medical Transport, a 10-seat Ford Transit and an", "8-seat Chevrolet Express. Agreement signed 01/14/2026, expires 01/14/2028."]),
     ], V, {"fields": {"name": FAC["name"], "beds": "16", "fuel": "Diesel", "fuelHrs": "72"}, "evidence": {"fuel": "Generator fuel: diesel, 72 hours on site"},
            "vend": [{"role": "Transportation", "org": "Sunshine Medical Transport", "phone": "561-555-0900", "signed": "2026-01-14", "expires": "2028-01-14"}],
-           "veh": [{"type": "van", "year": "2021", "make": "Ford", "model": "Transit", "seats": "8", "wheelchair": "Yes", "owner": "Contracted", "company": "Sunshine Medical Transport"},
-                   {"type": "van", "year": "2022", "make": "Ford", "model": "Transit", "seats": "8", "wheelchair": "Yes", "owner": "Contracted", "company": "Sunshine Medical Transport"}],
+           "veh": [{"type": "van", "year": "2021", "make": "Ford", "model": "Transit", "seats": "10", "wheelchair": "Yes", "owner": "Contracted company", "company": "Sunshine Medical Transport"},
+                   {"type": "van", "year": "2022", "make": "Chevrolet", "model": "Express", "seats": "8", "wheelchair": "No", "owner": "Contracted company", "company": "Sunshine Medical Transport"}],
            "notes": []},
           {"beds": 16, "fuel": "Diesel"}, {"beds": "Licensed beds", "fuel": "Fuel"})
     # S09: dates written three ways, and one agreement whose signed and expires dates are reversed in the source
@@ -170,21 +188,21 @@ def priors():
            "vend": [{"role": "Transportation", "org": "Sunshine Medical Transport", "phone": "561-555-0900", "signed": "2025-07-01", "expires": "2027-07-01"},
                     {"role": "Pharmacy", "org": "Burns Road Pharmacy", "phone": "561-555-0440", "signed": "2027-02-01", "expires": "2026-02-01"}],
            "notes": []},
-          {"transDate": "2025-07-01", "transExp": "2027-07-01", "host1": "Palm Haven Assisted Living", "pharmacySigned": "2026-02-01", "pharmacyExp": "2027-02-01"},
-          {"transDate": "Transport signed", "transExp": "Transport expires", "host1": "Receiving facility", "pharmacySigned": "Pharmacy signed", "pharmacyExp": "Pharmacy expires"},
-          "The pharmacy's dates are printed reversed (signed after it expires): the app should store the earlier date as signed and flag it, never keep signed after expires.")
+          {"transDate": "2025-07-01", "transExp": "2027-07-01", "host1": "Palm Haven Assisted Living", "host1Date": "2026-03-02", "host1Exp": "2027-03-01", "pharmacySigned": "2027-02-01", "pharmacyExp": "2026-02-01"},
+          {"transDate": "Transport signed", "transExp": "Transport expires", "host1": "Receiving facility", "host1Date": "Host signed", "host1Exp": "Host expires", "pharmacySigned": "Pharmacy signed", "pharmacyExp": "Pharmacy expires"},
+          "The pharmacy's dates are printed reversed (signed after it expires): the app keeps them exactly as printed and says they look reversed or mistyped.")
     # S10: one agreement already expired, one expiring within 60 days, HFRS registered
     prior("prior-cemp-expired.pdf", "COMPREHENSIVE EMERGENCY MANAGEMENT PLAN - PLAN COPY", [
         ("3.1.2", "AHCA Emergency Status System (HFRS)", ["Registered - Yes", "Casey Lee updates HFRS."]),
         ("3.5.4.1", "Transportation", ["Sunshine Medical Transport. Expires 07/01/2025."]),
-        ("5.4.3", "Vendor Agreements", ["Coastal Diesel Supply fuel agreement, expires {SOON}."]),
+        ("5.4.3", "Vendor Agreements", ["Coastal Diesel Supply fuel agreement, expires {SOON_DT_}."]),
     ], V, {"fields": {"name": FAC["name"], "hfrsProof": "Yes", "hfrs": "Casey Lee"}, "evidence": {"hfrsProof": "Registered - Yes"},
            "vend": [{"role": "Transportation", "org": "Sunshine Medical Transport", "phone": "561-555-0900", "signed": "", "expires": "2025-07-01"},
                     {"role": "Fuel supplier", "org": "Coastal Diesel Supply", "phone": "561-555-0420", "signed": "", "expires": "{SOON}"}],
            "notes": []},
           {"transExp": "2025-07-01", "hfrsProof": "Yes", "hfrs": "Casey Lee", "fuelExp": "{SOON}"},
           {"transExp": "Transport expires", "hfrsProof": "Registered in HFRS", "hfrs": "Updates HFRS", "fuelExp": "Fuel agreement expires"},
-          "{SOON} is filled in when the scenario loads: 30 days after the day the test runs, so it is always inside the 60-day window.")
+          "The fuel agreement's date is printed as {SOON_DT_} and filled in when the file is used: 30 days after that day, so it is always inside the 60-day window.")
 
 
 # ------------------------------------------------------------------ floor plans
@@ -269,7 +287,7 @@ def plans():
 
 
 if __name__ == "__main__":
-    license_doc(); letters(); agreements(); blurry(); priors(); plans()
+    license_doc(); letters(); agreements(); blurry(); hfrs_shot(); priors(); plans()
     names = sorted(f for f in os.listdir(OUT) if not f.endswith(".json"))
     idx = [{"name": n, **{k: v for k, v in json.load(open(os.path.join(OUT, n + ".truth.json"))).items() if k in ("kind", "slot", "note")}} for n in names]
     json.dump(idx, open(os.path.join(OUT, "index.json"), "w"), indent=1)

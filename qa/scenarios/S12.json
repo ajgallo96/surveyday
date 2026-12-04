@@ -5,6 +5,7 @@
  "expected": {
   "pct": 100,
   "needed": 0,
+  "neededAll": 0,
   "worth": 0,
   "reviewer": {
    "needed": 0,

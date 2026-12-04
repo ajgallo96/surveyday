@@ -46,19 +46,19 @@
       "year": "2021",
       "make": "Ford",
       "model": "Transit",
-      "seats": "8",
+      "seats": "10",
       "wheelchair": "Yes",
-      "owner": "Contracted",
+      "owner": "Contracted company",
       "company": "Sunshine Medical Transport"
      },
      {
       "type": "van",
       "year": "2022",
-      "make": "Ford",
-      "model": "Transit",
+      "make": "Chevrolet",
+      "model": "Express",
       "seats": "8",
-      "wheelchair": "Yes",
-      "owner": "Contracted",
+      "wheelchair": "No",
+      "owner": "Contracted company",
       "company": "Sunshine Medical Transport"
      }
     ],

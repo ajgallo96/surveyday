@@ -1,7 +1,7 @@
 [
  {
   "id": "S01",
-  "title": "New, 4 beds, natural gas, not receiving, typed only, floor plan skipped"
+  "title": "New, 4 beds, natural gas, not receiving, typed only, floor plan skipped (approved fire plan and EECP uploaded: nothing else needed)"
  },
  {
   "id": "S02",
@@ -13,7 +13,7 @@
  },
  {
   "id": "S04",
-  "title": "New, 24 beds, 2 floors, receiving 6, owned van + contracted bus, fewer seats than people"
+  "title": "New, 24 beds, 2 floors, receiving 6, owned van + contracted bus: 22 seats for 24 beds asks for trips and time"
  },
  {
   "id": "S05",
@@ -21,15 +21,15 @@
  },
  {
   "id": "S06",
-  "title": "New, one floor with a T-shaped corridor (3 zones at most, no route through a wall)"
+  "title": "New, one floor with a T-shaped corridor (3 zones at most, every hall routed, no route through a wall)"
  },
  {
   "id": "S07",
-  "title": "New, propane 72 hours, one owned car only (no signed transport agreement needed)"
+  "title": "New, facility-owned vehicles only (no agreement required anywhere)"
  },
  {
   "id": "S08",
-  "title": "New, contracted transport only, 18 seats for 26 people (must flag)"
+  "title": "New, contracted transport only: 18 seats for 26 beds asks for trips and time, no seat-count blocker"
  },
  {
   "id": "S09",
@@ -37,14 +37,18 @@
  },
  {
   "id": "S10",
-  "title": "Renewal: one agreement expired, one expiring within 60 days, HFRS registered"
+  "title": "Renewal: one agreement expired, one expiring within 60 days, HFRS registered without a screenshot"
  },
  {
   "id": "S11",
-  "title": "Renewal: 2 floors with Stair A and Stair B on one corridor, last year's floor plan uploaded"
+  "title": "Renewal: 2 floors with Stair A and Stair B on one corridor, last year's plan with two contracted vans (10 + 8)"
  },
  {
   "id": "S12",
   "title": "Built-in sample (Load test facility \u00b7 with uploads): 100%, 0 needed, 0 worth fixing"
+ },
+ {
+  "id": "S13",
+  "title": "New, staff-owned vehicles only: each staff vehicle agreement is needed until signed and dated, then nothing is needed"
  }
 ]

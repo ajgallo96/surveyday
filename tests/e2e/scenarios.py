@@ -3,10 +3,10 @@
 
 For every scenario:
   1. Load scenario (a fresh TEST project filled through the app's own answer/upload/import functions), within 20 s
-  2. runChecks(): every FAIL line is compared with qa/known-failures.json. A FAIL that isn't listed fails this test;
-     a listed one that now passes is reported so it can be taken off the list.
-  3. Walk every screen with the bottom bar's Continue, then back with Back: no page errors on the way
-  4. Reload twice: zero saved-state changes
+  2. runChecks(): every check passes (CI and the QA panel use the same checks; there is no list of tolerated failures),
+     with Replay only (any live AI call fails)
+  3. Walk every screen with the bottom bar's Continue, then back with Back: no page errors and no AI calls on the way
+  4. Reload twice: zero saved-state changes, no AI calls
   5. Load it a second time: the report is identical (Replay mode makes AI answers repeatable)
 Writes qa-out/scenarios-<name>.json (used for the CI summary and the admin QA panel).
 """
@@ -18,7 +18,6 @@ CHROME = os.environ.get("CHROME", "/usr/bin/google-chrome")
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 WORKER = next((p for p in ["/tmp/srvroot/pdfjs/pdf.worker.mjs", os.path.join(ROOT, "node_modules/pdfjs-dist/build/pdf.worker.mjs")] if os.path.exists(p)), None)
 J = lambda p: json.loads(urllib.request.urlopen(U + p).read())
-KNOWN = json.load(open(os.path.join(ROOT, "qa", "known-failures.json")))
 IDS = (sys.argv[1].split(",") if len(sys.argv) > 1 and sys.argv[1] else [x["id"] for x in json.load(open(os.path.join(ROOT, "qa", "scenarios", "index.json")))])
 OUT = os.path.join(ROOT, "qa-out"); os.makedirs(OUT, exist_ok=True)
 EMAIL = os.environ.get("QA_EMAIL", "e2e-manual@example.com")
@@ -39,6 +38,7 @@ def page(b):
         if "pdf.worker" in u and not u.startswith(U) and WORKER: return r.fulfill(status=200, content_type="text/javascript", body=open(WORKER).read())
         return r.continue_() if u.startswith(U) else r.abort()
     pg.route("**/*", rt)
+    pg.add_init_script("try{localStorage.setItem('sd-qa-ci','1')}catch(e){}")
     pg.add_init_script("import('/pdfjs/pdf.mjs').then(m=>{m.GlobalWorkerOptions.workerSrc='/pdfjs/pdf.worker.mjs';window.pdfjsLib=m}).catch(()=>{})")
     pg.goto(U + "/cemp/"); pg.wait_for_timeout(400)
     pg.click('[data-start="new"]'); pg.wait_for_timeout(250); pg.click('[data-intro="done"]'); pg.wait_for_timeout(250)
@@ -67,6 +67,9 @@ def norm(text):
     t = re.sub(r"\n(Performance|Network)\n(  .*\n?)*", "\n", t)
     t = re.sub(r"\b[a-f0-9]{24}\b", "<id>", t)
     t = re.sub(r"scenario loaded in [\d.]+ s", "scenario loaded", t)
+    t = re.sub(r"AI replay: .*", "AI replay", t)                                     # a second load reuses files already read
+    t = re.sub(r"longest main-thread block \d+ ms", "longest main-thread block", t)
+    t = re.sub(r"\b[a-z0-9]{7}\b vs [a-z0-9,]+", "<ids>", t)
     return t.strip()
 
 
@@ -84,16 +87,14 @@ with sync_playwright() as p:
             check(False, f"{sid}: loads and produces a report", e); RES["scenarios"].append({"id": sid, "ok": False, "error": str(e)[:200]}); pg.context.close(); pg = page(b); continue
         ms = L["perf"].get("scenarioLoadMs")
         check(ms is not None and ms <= 20000, f"{sid}: loads in 20 s or less ({(ms or 0) / 1000:.1f} s)")
-        F = fails(L); known = KNOWN.get(sid, [])
-        new = [f for f in F if not any(re.search(k, f) for k in known)]
-        gone = [k for k in known if not any(re.search(k, f) for f in F)]
-        check(not new, f"{sid}: no failing check beyond the known list ({len(F)} failing, {len(F) - len(new)} known)", " | ".join(new))
+        F = fails(L); new = F; gone = []
+        check(not F, f"{sid}: every check passes ({len(L['lines'])} checks)", " | ".join(F))
         if new:
             try: pg.screenshot(path=os.path.join(OUT, f"shot-{sid}.png"), full_page=False)
             except Exception: pass
         if gone: RES["fixed"] += [f"{sid}: {k}" for k in gone]; print("  NOTE now passing, take off qa/known-failures.json: " + " | ".join(gone))
         # walk forward with Continue, then back
-        pg.evaluate("APP.go('start')"); pg.wait_for_timeout(300); e0 = len(pg._errs); seen = []
+        pg.evaluate("APP.go('start')"); pg.wait_for_timeout(300); e0 = len(pg._errs); seen = []; ai0 = pg.evaluate("__qa.log.ai.length")
         def press(sel):
             for _ in range(3):
                 loc = pg.locator(sel).first
@@ -107,13 +108,16 @@ with sync_playwright() as p:
             if not (press('#gbar .gright .btn[data-gmove="1"]:not([disabled]):not([aria-disabled="true"])') or press('#gbar [data-skip="1"]')): break
         for _ in range(22):
             if pg.evaluate("location.hash.slice(1)") == "start" or not press('#gbar [data-gmove="-1"]'): break
-        check(len(pg._errs) == e0 and "submit" in seen, f"{sid}: Continue reaches Review & send and Back returns, with no page errors", json.dumps([seen, pg._errs[e0:][:3]]))
+        ai1 = pg.evaluate("__qa.log.ai.length")
+        check(len(pg._errs) == e0 and "submit" in seen and ai1 == ai0, f"{sid}: Continue reaches Review & send and Back returns, with no page errors and no AI calls", json.dumps([seen, pg._errs[e0:][:3], ai1 - ai0]))
         # reload twice: nothing saved changes
         a = pg.evaluate("__qa.snapshot()"); D = []
         for _ in range(2):
             pg.reload(); pg.wait_for_function("()=>window.__qa&&window.APP", timeout=20000); pg.wait_for_timeout(3500)
-            D += pg.evaluate("([a])=>__qa.diff(a,__qa.snapshot()).map(x=>x.path)", [a])
-        check(not D, f"{sid}: two reloads change nothing saved", ", ".join(D[:10]))
+            for i in range(0, 12): pg.evaluate(f"try{{guideGo({i})}}catch(e){{}}"); pg.wait_for_timeout(120)
+            pg.evaluate("APP.go('submit')"); pg.wait_for_timeout(800)
+            D += pg.evaluate("([a])=>__qa.diff(a,__qa.snapshot()).map(x=>x.path)", [a]); D += ["AI call after reload"] * pg.evaluate("__qa.log.ai.length")
+        check(not D, f"{sid}: two reloads (and visiting every step and Review & send) change nothing saved and call no AI", ", ".join(D[:10]))
         # load again: identical report
         L2 = load(pg, sid)
         same = norm(L["text"]) == norm(L2["text"])

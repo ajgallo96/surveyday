@@ -2,7 +2,7 @@
  "kind": "fire_letter",
  "slot": "fire_letter",
  "expect": {
-  "fireDate": "2025-09-18",
+  "fireDate": "{d-120}",
   "fireAHJ": "Palm Beach County Fire Rescue"
  },
  "labels": {

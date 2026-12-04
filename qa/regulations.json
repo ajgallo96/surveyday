@@ -1,0 +1,491 @@
+{
+ "note": "Every readiness item, Run checks line and reviewer finding carries one of these ids. Only REGULATION and COUNTY items may be needed; SITE POLICY items are 'Worth fixing' or tips, worded 'Recommended:'.",
+ "sources": {
+  "59A-36.019": "https://www.flrules.org/gateway/RuleNo.asp?ID=59A-36.019",
+  "59A-36.025": "https://www.flrules.org/gateway/RuleNo.asp?ID=59A-36.025",
+  "Form 3180-5006 (Sept 2023)": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+  "Palm Beach County OEM": "https://discover.pbc.gov/publicsafety/dem/Pages/Healthcare-CEMP.aspx"
+ },
+ "items": [
+  {
+   "id": "R019-1",
+   "class": "REGULATION",
+   "citation": "Rule 59A-36.019(1), F.A.C.",
+   "summary": "Each ALF prepares a written CEMP using AHCA Form 3180-5006 (September 2023).",
+   "source": "https://www.flrules.org/gateway/RuleNo.asp?ID=59A-36.019",
+   "effective": "2023-11-23"
+  },
+  {
+   "id": "R019-2a",
+   "class": "REGULATION",
+   "citation": "Rule 59A-36.019(2)(a), F.A.C.",
+   "summary": "Review and submit the plan annually; a significant modification is submitted within 30 days; staff and contact changes go with the annual submission.",
+   "source": "https://www.flrules.org/gateway/RuleNo.asp?ID=59A-36.019",
+   "effective": "2023-11-23"
+  },
+  {
+   "id": "R019-3",
+   "class": "REGULATION",
+   "citation": "Rule 59A-36.019(3), F.A.C.",
+   "summary": "All staff trained in their duties; new staff within 30 days of employment.",
+   "source": "https://www.flrules.org/gateway/RuleNo.asp?ID=59A-36.019",
+   "effective": "2023-11-23"
+  },
+  {
+   "id": "R019-4",
+   "class": "REGULATION",
+   "citation": "Rule 59A-36.019(4), F.A.C.",
+   "summary": "Evacuate when the county directs; report the evacuation to the county and AHCA within 6 hours of the order; a 24/7 contact for AHCA until reoccupation.",
+   "source": "https://www.flrules.org/gateway/RuleNo.asp?ID=59A-36.019",
+   "effective": "2023-11-23"
+  },
+  {
+   "id": "R019-5",
+   "class": "REGULATION",
+   "citation": "Rule 59A-36.019(5), F.A.C.; s. 408.821, F.S.",
+   "summary": "Sheltering above capacity in a declared emergency: report extra individuals to the AHCA Field Office within 48 hours; log name, usual address, arrival and departure dates.",
+   "source": "https://www.flrules.org/gateway/RuleNo.asp?ID=59A-36.019",
+   "effective": "2023-11-23"
+  },
+  {
+   "id": "R025-1a",
+   "class": "REGULATION",
+   "citation": "Rule 59A-36.025(1)(a), F.A.C.",
+   "summary": "Alternate power keeps ambient air at or below 81°F for at least 96 hours; at least 20 net sq ft per resident, residents may be counted as 80% of licensed beds; the plan identifies the cooled area.",
+   "source": "https://www.flrules.org/gateway/RuleNo.asp?ID=59A-36.025",
+   "effective": "2023-11-23"
+  },
+  {
+   "id": "R025-1b",
+   "class": "REGULATION",
+   "citation": "Rule 59A-36.025(1)(b), F.A.C.",
+   "summary": "Fuel on site: 48 hours (16 beds or fewer) or 72 hours (17 or more); 96 hours in a declared emergency (portable containers allowed); piped natural gas counts; if local rules cap storage, state the maximum and a resupply at least 24 hours before it runs out.",
+   "source": "https://www.flrules.org/gateway/RuleNo.asp?ID=59A-36.025",
+   "effective": "2023-11-23"
+  },
+  {
+   "id": "R025-1c",
+   "class": "REGULATION",
+   "citation": "Rule 59A-36.025(1)(c), F.A.C.",
+   "summary": "Arrangements to maintain and test the power equipment.",
+   "source": "https://www.flrules.org/gateway/RuleNo.asp?ID=59A-36.025",
+   "effective": "2023-11-23"
+  },
+  {
+   "id": "R025-1d",
+   "class": "REGULATION",
+   "citation": "Rule 59A-36.025(1)(d), F.A.C.",
+   "summary": "A carbon monoxide alarm.",
+   "source": "https://www.flrules.org/gateway/RuleNo.asp?ID=59A-36.025",
+   "effective": "2023-11-23"
+  },
+  {
+   "id": "R025-3b",
+   "class": "REGULATION",
+   "citation": "Rule 59A-36.025(3)(b), F.A.C.",
+   "summary": "Written proof of county approval to AHCA (assistedliving@ahca.myflorida.com) within 30 days.",
+   "source": "https://www.flrules.org/gateway/RuleNo.asp?ID=59A-36.025",
+   "effective": "2023-11-23"
+  },
+  {
+   "id": "R025-5",
+   "class": "REGULATION",
+   "citation": "Rule 59A-36.025(5), F.A.C.",
+   "summary": "Policies: cooling devices, refrigerated medications and ice, wellness checks for heat injury, emergency medical help.",
+   "source": "https://www.flrules.org/gateway/RuleNo.asp?ID=59A-36.025",
+   "effective": "2023-11-23"
+  },
+  {
+   "id": "R025-8",
+   "class": "REGULATION",
+   "citation": "Rule 59A-36.025(8), F.A.C.",
+   "summary": "Written notice to residents within 5 business days of the EECP's first submission, its implementation, or a significant modification (not every annual renewal).",
+   "source": "https://www.flrules.org/gateway/RuleNo.asp?ID=59A-36.025",
+   "effective": "2023-11-23"
+  },
+  {
+   "id": "F-1.2.1",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 1.2.1",
+   "summary": "Date of the last approved plan.",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-1.3",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 1.3",
+   "summary": "Facility name, address, phones, license number and licensed beds.",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-1.3.4",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 1.3.4",
+   "summary": "24-hour emergency phone.",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-1.3.5",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 1.3.5",
+   "summary": "AHCA license number.",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-1.8",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 1.8",
+   "summary": "Safety liaison and plan developer.",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-2.1",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 2.1",
+   "summary": "Hazard vulnerability analysis.",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-2.2.2",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 2.2.2",
+   "summary": "First finished floor elevation, or FEMA flood map elevation data.",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-2.2.5",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 2.2.5",
+   "summary": "Distance in miles to a railroad or major transportation artery.",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-2.3.2",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 2.3.2",
+   "summary": "Minimum staffing.",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-3.1.1",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 3.1.1",
+   "summary": "Chain of command.",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-3.1.2",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 3.1.2",
+   "summary": "Position responsible for updating the AHCA emergency status database, and the procedure (Appendix H screenshot).",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-3.3",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 3.3",
+   "summary": "Sheltering in place: supplies, food and water.",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-3.4.7",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 3.4.7",
+   "summary": "Registration with the county emergency notification system, if applicable.",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-3.5.2.1",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 3.5.2.1",
+   "summary": "Evacuation agreements, reviewed and updated annually (Appendix D).",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-3.5.2.2",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 3.5.2.2",
+   "summary": "Predetermined evacuation destinations.",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-3.5.2.3",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 3.5.2.3",
+   "summary": "Primary and secondary evacuation routes to each destination (Appendix E).",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-3.5.3.1",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 3.5.3.1",
+   "summary": "Time to evacuate all residents; hurricane moves finish before tropical-storm-force winds.",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-3.5.4.1",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 3.5.4.1",
+   "summary": "Transportation (facility-owned or contracted), reviewed annually (Appendix D).",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-3.6",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 3.6",
+   "summary": "Receiving evacuees: procedures, housing with floor plan, supplies, 24-hour operations, AHCA over-capacity notice.",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-4.5",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 4.5",
+   "summary": "Exercise schedule, at least twice a year.",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-4.6",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 4.6",
+   "summary": "After-action reports and lessons learned.",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-5.2.2",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 5.2.2",
+   "summary": "Staff roster with contact information (Appendix B).",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-5.2.3",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 5.2.3",
+   "summary": "Contacts: utilities, generator, fuel, transportation, police, fire, county emergency management (Appendix B).",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-5.4.2",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 5.4.2",
+   "summary": "Transportation agreements or contracts (Appendix D).",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-5.4.3",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 5.4.3",
+   "summary": "Agreements with vendors of essential supplies and services (Appendix D).",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-5.5.1",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 5.5.1",
+   "summary": "Street-level location map (Appendix E).",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-5.5.2",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 5.5.2",
+   "summary": "Primary and secondary evacuation routes with driving directions (Appendix E).",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-5.5.3",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 5.5.3",
+   "summary": "Floor plan, including evacuee areas if sheltering evacuees (Appendix E).",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-5.6",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 5.6",
+   "summary": "Current approved fire safety plan with the fire marshal's approval letter (Appendix F).",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-5.7",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 5.7",
+   "summary": "Emergency Environmental Control Plan and approval letter (Appendix G).",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-5.8.1",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 5.8.1",
+   "summary": "Screenshot of the AHCA emergency status database registration (Appendix H).",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "PBC-host",
+   "class": "COUNTY",
+   "citation": "Palm Beach County OEM",
+   "summary": "Two receiving-facility agreements with ALFs, each naming this facility and address.",
+   "source": "https://discover.pbc.gov/publicsafety/dem/Pages/Healthcare-CEMP.aspx",
+   "effective": ""
+  },
+  {
+   "id": "PBC-agree",
+   "class": "COUNTY",
+   "citation": "Palm Beach County OEM",
+   "summary": "Agreements must name this facility and its address.",
+   "source": "https://discover.pbc.gov/publicsafety/dem/Pages/Healthcare-CEMP.aspx",
+   "effective": ""
+  },
+  {
+   "id": "PBC-staffveh",
+   "class": "COUNTY",
+   "citation": "Palm Beach County OEM",
+   "summary": "Staff vehicles used for evacuation need a signed agreement per driver, renewed annually.",
+   "source": "https://discover.pbc.gov/publicsafety/dem/Pages/Healthcare-CEMP.aspx",
+   "effective": ""
+  },
+  {
+   "id": "PBC-chain",
+   "class": "COUNTY",
+   "citation": "Palm Beach County OEM",
+   "summary": "The chain of command lists people who work at the facility.",
+   "source": "https://discover.pbc.gov/publicsafety/dem/Pages/Healthcare-CEMP.aspx",
+   "effective": ""
+  },
+  {
+   "id": "PBC-supplies",
+   "class": "COUNTY",
+   "citation": "Palm Beach County OEM",
+   "summary": "Days of food and water on site per county guidance.",
+   "source": "https://discover.pbc.gov/publicsafety/dem/Pages/Healthcare-CEMP.aspx",
+   "effective": ""
+  },
+  {
+   "id": "PBC-fire",
+   "class": "COUNTY",
+   "citation": "PBC Fire Rescue fire plan review",
+   "summary": "Fire safety plan approved within the past year; letter from the fire marshal.",
+   "source": "https://discover.pbc.gov/publicsafety/dem/Pages/Healthcare-CEMP.aspx",
+   "effective": ""
+  },
+  {
+   "id": "PBC-gas",
+   "class": "COUNTY",
+   "citation": "Palm Beach County OEM guidance",
+   "summary": "Piped natural gas: what happens if gas service is interrupted.",
+   "source": "https://discover.pbc.gov/publicsafety/dem/Pages/Healthcare-CEMP.aspx",
+   "effective": ""
+  },
+  {
+   "id": "SP-expiring",
+   "class": "SITE POLICY",
+   "citation": "Surveyday recommendation",
+   "summary": "Renew agreements that run out within 60 days of submitting.",
+   "source": "",
+   "effective": ""
+  },
+  {
+   "id": "SP-submit60",
+   "class": "SITE POLICY",
+   "citation": "Surveyday recommendation",
+   "summary": "Submit at least 60 days before the plan expires.",
+   "source": "",
+   "effective": ""
+  },
+  {
+   "id": "SP-route2x",
+   "class": "SITE POLICY",
+   "citation": "Surveyday recommendation",
+   "summary": "An alternate route no more than twice the primary's length.",
+   "source": "",
+   "effective": ""
+  },
+  {
+   "id": "SP-bridge",
+   "class": "SITE POLICY",
+   "citation": "Surveyday recommendation",
+   "summary": "Avoid barrier-island crossings, since bridges close in high winds.",
+   "source": "",
+   "effective": ""
+  },
+  {
+   "id": "SP-address",
+   "class": "SITE POLICY",
+   "citation": "Surveyday recommendation",
+   "summary": "Full host addresses so routes can be drawn; home addresses for leaders.",
+   "source": "",
+   "effective": ""
+  },
+  {
+   "id": "SP-consistency",
+   "class": "SITE POLICY",
+   "citation": "Surveyday recommendation",
+   "summary": "Numbers match between the plan, the fire plan, the EECP and the maps.",
+   "source": "",
+   "effective": ""
+  },
+  {
+   "id": "SP-lookup",
+   "class": "SITE POLICY",
+   "citation": "Surveyday recommendation",
+   "summary": "Check building size and stories against public records.",
+   "source": "",
+   "effective": ""
+  },
+  {
+   "id": "SP-tips",
+   "class": "SITE POLICY",
+   "citation": "Surveyday recommendation",
+   "summary": "Good practice for specific residents and exercises.",
+   "source": "",
+   "effective": ""
+  },
+  {
+   "id": "SP-maps",
+   "class": "SITE POLICY",
+   "citation": "Surveyday recommendation",
+   "summary": "Drawn fire-evacuation, protected-space and family maps: the approved fire plan (Appendix F) and EECP (Appendix G) hold the official ones.",
+   "source": "",
+   "effective": ""
+  },
+  {
+   "id": "SP-zones",
+   "class": "SITE POLICY",
+   "citation": "Surveyday recommendation",
+   "summary": "Zones and routes on the drawn floor plan (interior evacuation is governed by the approved fire plan).",
+   "source": "",
+   "effective": ""
+  }
+ ]
+}

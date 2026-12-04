@@ -10,8 +10,10 @@
   "transDate": "2025-07-01",
   "transExp": "2027-07-01",
   "host1": "Palm Haven Assisted Living",
-  "pharmacySigned": "2026-02-01",
-  "pharmacyExp": "2027-02-01"
+  "host1Date": "2026-03-02",
+  "host1Exp": "2027-03-01",
+  "pharmacySigned": "2027-02-01",
+  "pharmacyExp": "2026-02-01"
  },
  "labels": {
   "name": "Facility name",
@@ -22,6 +24,8 @@
   "transDate": "Transport signed",
   "transExp": "Transport expires",
   "host1": "Receiving facility",
+  "host1Date": "Host signed",
+  "host1Exp": "Host expires",
   "pharmacySigned": "Pharmacy signed",
   "pharmacyExp": "Pharmacy expires"
  },
@@ -53,5 +57,5 @@
    }
   }
  },
- "note": "The pharmacy's dates are printed reversed (signed after it expires): the app should store the earlier date as signed and flag it, never keep signed after expires."
+ "note": "The pharmacy's dates are printed reversed (signed after it expires): the app keeps them exactly as printed and says they look reversed or mistyped."
 }

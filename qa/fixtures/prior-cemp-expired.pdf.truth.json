@@ -54,5 +54,5 @@
    }
   }
  },
- "note": "{SOON} is filled in when the scenario loads: 30 days after the day the test runs, so it is always inside the 60-day window."
+ "note": "The fuel agreement's date is printed as {SOON_DT_} and filled in when the file is used: 30 days after that day, so it is always inside the 60-day window."
 }

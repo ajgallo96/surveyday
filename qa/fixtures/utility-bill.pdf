@@ -32,7 +32,7 @@ endobj
 endobj
 6 0 obj
 <<
-/Author (anonymous) /CreationDate (D:20261203212057-05'00') /Creator (anonymous) /Keywords () /ModDate (D:20261203212057-05'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+/Author (anonymous) /CreationDate (D:20261203234007-05'00') /Creator (anonymous) /Keywords () /ModDate (D:20261203234007-05'00') /Producer (ReportLab PDF Library - \(opensource\)) 
   /Subject (unspecified) /Title (untitled) /Trapped /False
 >>
 endobj
@@ -43,10 +43,23 @@ endobj
 endobj
 8 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 397
+/Length 620
 >>
 stream
-GasK792EDi'F!DX^Z$f';$1BA3do@\#t7D-,P7GEjeNn_V-r#VM>uG>-&P1OAem<ckIYpt(`7MpAd'k8%&Y(MJ=aQQ,sa70lCI'D1\T.mr)DT.Gch#]\4OQV3fYlo71!B8;MY>`7g"HCX$-#`<YtU?DF#qK]<?M]/mHo7r4`9E"/bU'1S9>&YL7*:CW,iA).A'7C.Yc,&IF.*/YXQi(-":[SCS7;qmXCPCP5i6X:HWX(UeEjcQBEaD.aa<+*EA)o)1St:jHC4WbShu+jk%/W],o:IIrZeb$_@F"ia_W]0<)HCg43mj`[i^-o&m.k227NUB>I!A7?sSE%XYODR$EZDF%Up!*><kMgLdHZK!:>re?+)%jX4"Ti,)8_!XiJn=&dj!pG%6i=2!)~>endstream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 50 762 Tm (SAMPLE - TEST DATA - not a real document) Tj T* ET
+BT /F2 14 Tf 16.8 TL ET
+BT 1 0 0 1 50 732 Tm (FLORIDA POWER & LIGHT - MONTHLY STATEMENT) Tj T* ET
+BT /F1 10.5 Tf 12.6 TL ET
+BT 1 0 0 1 50 704 Tm (Account: 1234567890) Tj T* ET
+BT 1 0 0 1 50 689 Tm (Service address: 1200 Seagrape Way, West Palm Beach, FL 33409) Tj T* ET
+BT 1 0 0 1 50 674 Tm (Statement date: 11/02/2025) Tj T* ET
+BT 1 0 0 1 50 659 Tm (Amount due: $412.17) Tj T* ET
+BT 1 0 0 1 50 644 Tm (Due date: 11/23/2025) Tj T* ET
+BT 1 0 0 1 50 629 Tm (Usage: 3,412 kWh) Tj T* ET
+ 
+endstream
 endobj
 xref
 0 9
@@ -62,7 +75,7 @@ xref
 trailer
 <<
 /ID 
-[<e2d5d4fc6dca63cd4a6c907623a8771d><e2d5d4fc6dca63cd4a6c907623a8771d>]
+[<5002673cdb7c8d85d1c3e88375dbd642><5002673cdb7c8d85d1c3e88375dbd642>]
 % ReportLab generated PDF document -- digest (opensource)
 
 /Info 6 0 R
@@ -70,5 +83,5 @@ trailer
 /Size 9
 >>
 startxref
-1399
+1582
 %%EOF
