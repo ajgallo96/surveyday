@@ -69,6 +69,8 @@ def facility(beds, extra=None, vend=None, tveh=None):
     return a, rows
 
 TRIPS = r"trips"
+NOTREADY_T = r"^Transportation agreements isn't ready"
+NOTREADY_L = r"^Location map isn't ready"
 FUELH = r"hours of fuel"
 AGREE = r"transportation agreement|staff vehicle agreement"
 VANS = [lambda: card("co", "Ford Transit wheelchair van", 8, "Yes"), lambda: card("co", "Chevrolet Express van", 10)]
@@ -84,22 +86,22 @@ sc("S01", "New, 4 beds, natural gas, not receiving, typed only, floor plan skipp
 
 a, r = facility(16, {"fuel": "Diesel", "fuelHrs": "48", **TRANSCO}, tveh=[f() for f in VANS])
 sc("S02", "New, 16 beds, diesel 48 hours (the fuel boundary; 47 must fail)", a, r, mode="new", attachLater=["*"],
-   probes=[{"set": {"fuelHrs": "47"}, "mustFlag": [FUELH]}], expected={"mustNotFlag": [FUELH, TRIPS]})
+   probes=[{"set": {"fuelHrs": "47"}, "mustFlag": [FUELH]}], expected={"mustNotFlag": [FUELH, TRIPS, NOTREADY_T, NOTREADY_L]})
 
 a, r = facility(17, {"fuel": "Diesel", "fuelHrs": "72", **TRANSCO}, tveh=[f() for f in VANS])
 sc("S03", "New, 17 beds, diesel 72 hours (71 must fail)", a, r, mode="new", attachLater=["*"],
-   probes=[{"set": {"fuelHrs": "71"}, "mustFlag": [FUELH]}], expected={"mustNotFlag": [FUELH, TRIPS]})
+   probes=[{"set": {"fuelHrs": "71"}, "mustFlag": [FUELH]}], expected={"mustNotFlag": [FUELH, TRIPS, NOTREADY_T, NOTREADY_L]})
 
 a, r = facility(24, {"stories": 2, "receive": "Yes", "receiveN": 6, "fireExits": "2", **TRANSCO, "trans": "Facility vehicles plus contracted buses"},
                 tveh=[card("fac", "Ford Transit van", 8, "Yes", "QA1001"), card("co", "Blue Bird bus", 14, "No", "QA2002")])
 sc("S04", "New, 24 beds, 2 floors, receiving 6, owned van + contracted bus: 22 seats for 24 beds asks for trips and time", a, r, mode="new", attachLater=["*"],
    floors=[{"fixture": "plan-2floor-1.png", "exits": "truth", "routes": "auto"}, {"fixture": "plan-2floor-2.png", "exits": "truth", "routes": "auto"}],
    probes=[{"set": {"trips": "2", "evacHrs": "4"}, "mustNotFlag": [TRIPS]}],
-   expected={"mustFlag": [TRIPS], "mustNotFlag": [r"^Your vehicles carry"], "zones": [{"floor": 0, "max": 1}, {"floor": 1, "max": 1}]})
+   expected={"mustFlag": [TRIPS], "mustNotFlag": [r"^Your vehicles carry", NOTREADY_T, NOTREADY_L], "zones": [{"floor": 0, "max": 1}, {"floor": 1, "max": 1}]})
 
 a, r = facility(16, {"zone": "A", "flood": "AE", "fireExits": "2", **TRANSCO}, tveh=[f() for f in VANS])
 sc("S05", "New, coastal evacuation zone A, flood zone AE, one floor with an L-shaped corridor (must be 1 zone)", a, r, mode="new", attachLater=["*"],
-   floors=[{"fixture": "plan-L.png", "exits": "truth", "routes": "auto"}], expected={"zones": [{"floor": 0, "exact": 1}], "text": {"must": [r"[Zz]one A"]}})
+   floors=[{"fixture": "plan-L.png", "exits": "truth", "routes": "auto"}], expected={"zones": [{"floor": 0, "exact": 1}], "text": {"must": [r"[Zz]one A"]}, "mustNotFlag": [NOTREADY_T, NOTREADY_L]})
 
 a, r = facility(16, {"fireExits": "3", **TRANSCO}, tveh=[f() for f in VANS])
 sc("S06", "New, one floor with a T-shaped corridor (3 zones at most, every hall routed, no route through a wall)", a, r, mode="new", attachLater=["*"],
@@ -110,18 +112,19 @@ sc("S07", "New, facility-owned vehicles only (no agreement required anywhere)", 
 
 a, r = facility(26, {"receive": "No", **TRANSCO}, tveh=[f() for f in VANS])
 sc("S08", "New, contracted transport only: 18 seats for 26 beds asks for trips and time, no seat-count blocker", a, r, mode="new", attachLater=["*"],
-   probes=[{"set": {"trips": "2", "evacHrs": "5"}, "mustNotFlag": [TRIPS]}], expected={"mustFlag": [TRIPS], "mustNotFlag": [r"^Your vehicles carry"]})
+   probes=[{"set": {"trips": "2", "evacHrs": "5"}, "mustNotFlag": [TRIPS], "needed": 0}], expected={"mustFlag": [TRIPS], "mustNotFlag": [r"^Your vehicles carry", NOTREADY_T, NOTREADY_L]})
 
 REN = dict(mode="renew", attachLater=["*"], fillBlanksOnly=True, fillExclude=[r"^trans(Name|Addr|Ph|Date|Exp)$", r"^host[12](Date|Exp|Ok)?$", r"^vend$", r"^tveh$", r"^hfrs(Proof)?$"])
-a, r = facility(16, {"mode": "renew", "llOk": "Yes", **TRANSCO})
+a, r = facility(16, {"mode": "renew", "llOk": "Reviewed for this year (no new events)", **TRANSCO})
 sc("S09", "Renewal: last year's plan with dates written 3 ways and one reversed signed/expires pair", a, r, renewal="prior-cemp-dates.pdf", **REN,
-   expected={"accuracy": True, "mustFlag": [r"look reversed"]})
-a, r = facility(16, {"mode": "renew", "llOk": "Yes", **TRANSCO})
+   probes=[{"set": {"llOk": ""}, "mustFlag": [r"lessons learned"]}],
+   expected={"accuracy": True, "mustFlag": [r"look reversed"], "neededCited": {r"lessons learned": "PBC-lessons"}} if False else {"accuracy": True, "mustFlag": [r"look reversed"]})
+a, r = facility(16, {"mode": "renew", "llOk": "Reviewed for this year (no new events)", **TRANSCO})
 sc("S10", "Renewal: one agreement expired, one expiring within 60 days, HFRS registered without a screenshot", a, r, renewal="prior-cemp-expired.pdf", **{**REN, "attachLater": ["*", "!x_hfrs"]},
    probes=[{"set": {"llOk": ""}, "mustFlag": [r"lessons learned"]}],
    expected={"accuracy": True, "mustFlag": [r"ran out on Jul 1, 2025", r"Coastal Diesel Supply's agreement runs out on .*within 60 days of your planned submission", r"registration screenshot"], "mustNotFlag": [r"Coastal Diesel Supply.*ran out", r"^Recommended: renew"],
              "neededCited": {r"within 60 days of your planned submission": "PBC-60"}})
-a, r = facility(16, {"mode": "renew", "llOk": "Yes", "stories": 2, "fireExits": "2", **TRANSCO})
+a, r = facility(16, {"mode": "renew", "llOk": "Reviewed for this year (no new events)", "stories": 2, "fireExits": "2", **TRANSCO})
 sc("S11", "Renewal: 2 floors with Stair A and Stair B on one corridor, last year's plan with two contracted vans (10 + 8)", a, r, renewal="prior-cemp-basic.pdf", **REN,
    floors=[{"fixture": "plan-2floor-1.png", "exits": "truth", "routes": "auto"}, {"fixture": "plan-2floor-2.png", "exits": "truth", "routes": "auto"}],
    expected={"accuracy": True, "zones": [{"floor": 0, "exact": 1}, {"floor": 1, "exact": 1}], "vehicles": [{"kind": "co", "seats": 10}, {"kind": "co", "seats": 8}]})

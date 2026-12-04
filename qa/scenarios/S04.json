@@ -257,7 +257,9 @@
    "trips"
   ],
   "mustNotFlag": [
-   "^Your vehicles carry"
+   "^Your vehicles carry",
+   "^Transportation agreements isn't ready",
+   "^Location map isn't ready"
   ],
   "zones": [
    {

@@ -103,7 +103,9 @@ with sync_playwright() as p:
             p1 = prog(pg)
             pg.evaluate("APP.d.att.pm=JSON.parse(window.__fl);APP.d.licExp='';APP.refresh()")
             p2 = prog(pg)
-            check("progress", p1 < 100 and p2 < 100, f"progress stays under 100% without a floor plan ({p1}%) or with a date missing ({p2}%)")
+            # FIX PASS 4 (one count): 100% exactly when nothing is needed. The sample receives evacuees, so the floor plan is
+            # needed; a license expiration left blank is a reminder date, not a requirement
+            check("progress", p1 < 100 and p2 == 100, f"progress stays under 100% without the floor plan a receiving facility needs ({p1}%), and a blank reminder date doesn't hold it back ({p2}%)")
         check("modes", not pg._errs, f"{mode}: no page errors", "; ".join(pg._errs[:2]))
         pg.context.close()
 

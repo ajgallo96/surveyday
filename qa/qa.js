@@ -120,6 +120,8 @@
     if (/\/api\/remind\/?/.test(url) && o && o.method === "POST" && isTest()) {
       const r = await F0.apply(this, arguments); try { const j = await r.clone().json(); let b = {}; try { b = JSON.parse(o.body) } catch (e) { } LOG.mail.push({ at: new Date().toISOString(), action: b.action || "", to: j.wouldSend || "", test: !!j.test }); paintSoon() } catch (e) { } return r;
     }
+    /* "Simulate AI outage" (test projects only): every AI call fails the way a billing error does */
+    if (AIPATH.test(url) && isTest() && sessionStorage.getItem("sd-qa-outage") === "1") { LOG.ai.push({ task: "outage", status: 502, ms: 0 }); return json({ error: "AI service error; try again.", kind: "billing", upstream: "400 invalid_request_error: (simulated) Your credit balance is too low to access the Anthropic API." }, 502) }
     if (!AIPATH.test(url) || !isTest() || !o || o.method !== "POST") return F0.apply(this, arguments);
     const mode = aiMode(), bodyText = String(o.body || ""); let task = url.match(AIPATH)[1]; try { const b = JSON.parse(bodyText); if (b.task) task = b.task } catch (e) { }
     const key = await keyOf(task, bodyText), t0 = Date.now();
@@ -294,11 +296,14 @@
   /* ---------------------------------------------------------------- the readiness model, from the app itself */
   const open = () => A().checks().filter(c => !c.ok && !c.na);
   function getReadiness() {
-    const P = window.planProgress(), C = open(), needed = C.filter(c => c.lvl === "stop"), worth = C.filter(c => c.lvl === "fix");
+    /* ONE COUNT: the same list Review & send shows (plan items, documents, files and the reviewer's needed findings) */
+    const P = window.planProgress(), C = open(), SM = A().sendModel ? A().sendModel() : null, needed = C.filter(c => c.lvl === "stop"), worth = C.filter(c => c.lvl === "fix");
     const scr = A().qa.screens(), steps = {};
     scr.forEach((s, i) => { if (A().qa.skip(i)) return; (steps[s.gi] = steps[s.gi] || { screens: 0, done: 0 }).screens++; if (window.screenDone(i)) steps[s.gi].done++ });
     const byStep = {}; for (const c of needed) { const g = A().stepOfKey(c.k); (byStep[g] = byStep[g] || []).push(c.t) }
-    return { pct: P.pct, parts: P.parts, needed: needed.length, worth: worth.length, neededItems: needed.map(c => ({ k: c.k, t: c.t, step: A().stepOfKey(c.k), cite: c.cite || "", cls: c.cls || "" })), worthItems: worth.map(c => ({ k: c.k, t: c.t, cite: c.cite || "", cls: c.cls || "" })), steps, neededByStep: byStep };
+    const NL = SM ? SM.needList : needed.map(c => ({ go: c.k, t: c.t, id: c.cite, cls: c.cls })), WL = SM ? SM.worthList : worth.map(c => ({ go: c.k, t: c.t }));
+    const key = x => x.go || (x.open ? "doc:" + x.open : "");
+    return { pct: P.pct, parts: P.parts, needed: NL.length, worth: WL.length, neededItems: NL.map(x => ({ k: key(x), t: x.t, step: A().stepOfKey(key(x)), cite: x.id || "", cls: x.cls || "" })), worthItems: WL.map(x => ({ k: key(x), t: x.t, cite: x.cite || "" })), steps, neededByStep: byStep, planNeeded: needed.length };
   }
 
   /* ---------------------------------------------------------------- Run checks */
@@ -399,8 +404,13 @@
       if (x.e && x.e < td) { const f = open().filter(c => c.lvl === "stop" && /ran out|expired/i.test(c.t) && c.t.toLowerCase().includes((x.name.match(/\(([^)]+)\)/) || [, ""])[1].toLowerCase().slice(0, 12))); add("Dates", f.length > 0 && f.every(c => /ran out on/i.test(c.t)), `${x.name}: ran out ${fd(x.e)}, so it's needed and in the past tense`, f.map(c => c.t).join(" | ") || "no needed item found") }
       else if (x.e && x.e <= soon) { const pbc = /palm beach/i.test(d.county || "Palm Beach"), f = open().filter(c => (pbc ? c.lvl === "stop" && c.cite === "PBC-60" : c.lvl === "fix") && c.t.toLowerCase().includes((x.name.match(/\(([^)]+)\)/) || [, ""])[1].toLowerCase().slice(0, 12))); add("Dates", f.length > 0, `${x.name}: ${x.assumed ? "assumed to expire" : "expires"} ${fd(x.e)}, within 60 days of the planned submission (${fd(sub)}), so it's ${pbc ? "needed, citing the county's 60-day rule" : "recommended"}`, f.map(c => `${c.lvl} ${c.cite}: ${c.t}`).join(" | ") || "no matching item found") }
     }
-    const pairs = L.filter(x => x.s && x.e).map(x => x.s + "|" + x.e), dupP = pairs.filter((p, i) => pairs.indexOf(p) !== i);
-    add("Dates", !dupP.length, "no two agreements share the same signed and expiration dates", [...new Set(dupP)].join(", "), "warn");
+    /* shared dates are only suspicious when an import may have copied them between rows: dates typed by a person (or the
+       sample), or each read from its own line of the document, are what the source says */
+    const vsrc = {}; for (const v of d.vend || []) if (v && v.org) vsrc[`${v.role || "Vendor"} (${v.org})`] = v.dsrc || "";
+    const fromDoc = x => { const t = vsrc[x.name]; return !!(t && t !== "read by AI") };
+    const both = L.filter(x => x.s && x.e), pairs = both.map(x => x.s + "|" + x.e), dupI = both.filter((x, i) => pairs.indexOf(pairs[i]) !== i || pairs.lastIndexOf(pairs[i]) !== i);
+    const susp = d.importSum ? dupI.filter(x => !fromDoc(x)) : [];
+    add("Dates", !susp.length, "no two agreements share the same signed and expiration dates unless the source says so", [...new Set(susp.map(x => x.name + " " + x.s + "|" + x.e))].join(", "), "warn");
   }
   async function floorChecks(add, sc) {
     let F = []; try { F = PM().S().floors } catch (e) { }
@@ -514,7 +524,18 @@
     add("Readiness", !bad.length, "each step's “This step” count equals its list and the model", bad.join("; "));
     add("Readiness", !wrong.length, "“This step” lists hold only that step's items (later ones are under Coming up)", wrong.join("; "));
     A().go("submit"); await sleep(600);
-    const sub = (document.querySelector(".scheck") || {}).innerText || "", ms = sub.match(/(\d+) things? needed/), SM = window.__sendModel || null;
+    const sub = (document.querySelector(".scheck") || {}).innerText || "", ms = sub.match(/(\d+) things? needed/), SM = A().sendModel ? A().sendModel() : (window.__sendModel || null);
+    /* page matches model: the LIST on Review & send, not only its number; the step panels add up to it; the step bar agrees with the header */
+    if (SM) {
+      const pageL = [...document.querySelectorAll("#needList li")].map(li => (li.querySelector("span") || li).childNodes[0].textContent.trim()), modelL = SM.needList.map(x => x.t.trim());
+      const miss = modelL.filter(t => !pageL.includes(t)), extra = pageL.filter(t => !modelL.includes(t));
+      add("Readiness", pageL.length === modelL.length && !miss.length && !extra.length, `Review & send lists the same ${modelL.length} needed items as the model (page lists ${pageL.length})`, [...miss.map(t => "missing: " + t), ...extra.map(t => "extra: " + t)].slice(0, 6).join(" | "));
+      const per = {}; for (const x of SM.needList) { const g = A().stepOfKey(x.go || (x.open ? "doc:" + x.open : "")); per[g] = (per[g] || 0) + 1 }
+      const sum = Object.values(per).reduce((a, b) => a + b, 0); add("Readiness", sum === SM.need && Object.keys(per).every(g => +g >= 0 && +g <= 4), `the step panels add up to the needed count (${Object.entries(per).map(([g, n]) => `step ${+g + 1}: ${n}`).join(", ") || "none"} = ${SM.need})`);
+      const ticks = A().qa.screens().map((x, i) => A().screenDone(i)), allTicked = ticks.every(Boolean);
+      add("Readiness", (R.pct === 100) === allTicked, `the step bar agrees with the header (${R.pct}%, ${ticks.filter(Boolean).length} of ${ticks.length} screens ticked)`);
+      const unc = SM.needList.filter(x => x.cls !== "AI" && !["R", "C"].includes(x.cls)); add("Readiness", !unc.length, "every needed item cites a regulation or the county", unc.map(x => `${x.id || "no id"}: ${x.t}`).slice(0, 4).join(" | "));
+    }
     if (SM) { R.neededAll = SM.need; R.worthAll = SM.worth; R.sendList = SM.notReady; const aiOpen = SM.ai !== "ok"; /* FIX PASS 3: the AI check never decides readiness (it isn't a regulation) */ add("Readiness", (R.pct === 100) === (SM.need === 0), `100% ⇔ nothing needed (now ${R.pct}%, ${SM.need} needed: ${SM.rules} from answers, ${SM.reviewer} from the reviewer, ${SM.notReady.length} documents or maps${aiOpen ? "; the AI check hasn't run or couldn't run, which doesn't hold the plan back" : ""})`, SM.notReady.join(", "));
       /* the list on Review & send is the count: same items, each with its citation where it has one */
       if (SM.needList) add("Readiness", SM.needList.length === SM.need, `Review & send lists exactly the ${SM.need} needed items it counts (${SM.needList.length} listed)`, SM.needList.map(x => x.t).join(" | ")); add("Readiness", ms ? +ms[1] === SM.need : SM.need === 0, `Review & send shows ${ms ? ms[1] : 0} needed, the model ${SM.need}`) }
@@ -560,8 +581,11 @@
   let LAST = null, CHKT = [1e12, 1e12], REVW = [0, 0];
   async function runChecks(opts = {}) {
     const t0 = Date.now(), lines = [], perf = {}; CHKT = [performance.now(), 1e12]; REVW = [0, 0];
-    const OPEN0 = open(), citeOfLine = (t, dt) => { const h = (t + " " + (dt || "")).toLowerCase(); const c = OPEN0.find(c => c.t && h.includes(c.t.toLowerCase().slice(0, 40))); return c ? { cite: c.cite || "", cls: c.cls || "" } : { cite: "", cls: "" } };
-    const add = (group, ok, text, detail, kind) => lines.push({ group, ok: !!ok, text, detail: detail || "", kind: kind || (ok ? "pass" : "fail"), ...citeOfLine(text, detail) });
+    /* every line carries a citation id and class: the plan item it's about, else the rule its wording names, else the
+       group's own basis; checks of the QA tool itself (speed, network, replay) are class "QA" */
+    const GROUPCITE = { Dates: ["PBC-60", "C"], Scenario: ["R019-1", "R"], Text: ["R019-1", "R"], Citations: ["R019-1", "R"], Readiness: ["R019-1", "R"], Maps: ["F-5.5.3", "R"], Floor: ["F-5.5.3", "R"], Routes: ["F-3.5.2.3", "R"], Lookup: ["F-2.2.5", "R"], Accuracy: ["SP-consistency", "S"], Vehicles: ["F-3.5.4.1", "R"], Rules: ["R019-1", "R"] };
+    const OPEN0 = open(), citeOfLine = (g, t, dt) => { const h = (t + " " + (dt || "")).toLowerCase(); const c = OPEN0.find(c => c.t && h.includes(c.t.toLowerCase().slice(0, 40))); if (c) return { cite: c.cite || "", cls: c.cls || "" }; const w = A().citeText ? A().citeText(t) : null; if (w) return { cite: w.id, cls: w.cls }; const G0 = GROUPCITE[g]; return G0 ? { cite: G0[0], cls: G0[1] } : { cite: "QA-tool", cls: "QA" } };
+    const add = (group, ok, text, detail, kind) => lines.push({ group, ok: !!ok, text, detail: detail || "", kind: kind || (ok ? "pass" : "fail"), ...citeOfLine(group, text, detail) });
     const scId = opts.scenario || (ACC() && ACC().scenario && ACC().scenario()) || ""; let sc = null;
     if (scId) try { sc = await getJSON(`/qa/scenarios/${scId}.json`) } catch (e) { }
     say("Running checks…");
@@ -594,6 +618,7 @@
     const body = [...new Set(lines.map(l => l.group))].map(g => `\n${g}\n` + lines.filter(l => l.group === g).map(l => `  ${l.ok ? "PASS" : l.kind === "fail" ? "FAIL" : l.kind === "info" ? "INFO" : "WARN"}  ${l.text}${l.detail && !l.ok ? `\n        ${l.detail}` : l.kind === "info" && l.detail ? `\n        ${l.detail}` : ""}`).join("\n")).join("\n");
     const pf = `\nPerformance\n  page load ${perf.loadMs ?? "?"} ms · ${perf.requestsOnOpen} requests on open · saved state ${(perf.savedBytes / 1024).toFixed(0)} KB · reviewer ${perf.reviewerMs != null ? (perf.reviewerMs / 1000).toFixed(1) + " s" : "not run"} · autosave ${perf.autosavePosts} posts for ${perf.planWrites} plan writes${perf.scenarioLoadMs != null ? ` · scenario load ${(perf.scenarioLoadMs / 1000).toFixed(1)} s` : ""}`;
     const text = head + body + "\n" + pf + "\n";
+    FILLING = "";
     LAST = { ok: !fails.length, scenario: scId, lines, text, perf, readiness: R, accuracy: acc, ai, at: new Date().toISOString() };
     try { sessionStorage.setItem("sd-qa-report", JSON.stringify({ ok: LAST.ok, scenario: scId, text, perf, at: LAST.at })) } catch (e) { }
     paint(); return LAST;
@@ -624,7 +649,7 @@
 <section><h4>This project</h4><button type="button" class="q pri" data-qa="run">Run checks</button><button type="button" class="q" data-qa="copy" ${L ? "" : "disabled"}>Copy report</button><button type="button" class="q" data-qa="acc">Extraction report</button>
 ${MSG ? `<div class="m" role="status">${esc(MSG)}</div>` : ""}${L ? `<div>${L.ok ? '<span class="p">All checks pass</span>' : `<span class="f">${L.lines.filter(l => !l.ok && l.kind === "fail").length} failing</span>`} <span class="m">· ${L.lines.length} checks · ${esc(new Date(L.at).toLocaleTimeString())}</span></div><pre>${esc(L.text)}</pre>` : ""}</section>
 <section><h4>AI in test projects</h4><div><b>${mode === "replay" ? "Replay" : mode === "live" ? "Live for this action" : "Recording this scenario"}</b> <span class="m">${mode === "replay" ? "Recorded answers: instant, the same every time, no AI credits." : "This uses AI credits."}</span></div>
-<button type="button" class="q" data-qa="live1">Run the next action live · This uses AI credits</button>${COST ? `<div class="m" style="margin-top:6px">${COST}</div>` : ""}
+<button type="button" class="q" data-qa="live1">Run the next action live · This uses AI credits</button><button type="button" class="q" data-qa="outage" ${isTest() ? "" : "disabled"}>${sessionStorage.getItem("sd-qa-outage") === "1" ? "Stop simulating the AI outage" : "Simulate AI outage"}</button>${COST ? `<div class="m" style="margin-top:6px">${COST}</div>` : ""}
 <div class="m">${MISS.length ? `${MISS.length} AI answer(s) weren't recorded (${esc([...new Set(MISS.map(m => m.task))].join(", "))}); Replay answers those as “AI not available”.` : "Replay uses recorded answers, then the fixture files' truth."} ${Object.keys(REC).length ? Object.keys(REC).length + " answer(s) recorded this session." : ""}</div>
 <button type="button" class="q" data-qa="rerec">Re-record this scenario · This uses AI credits</button><button type="button" class="q" data-qa="dl">Download replay file</button>${LIVEASK ? `<div class="confirm">${esc(LIVEASK.msg)}<br><button type="button" class="q pri" data-qa="liveyes">Yes, use AI credits</button><button type="button" class="q" data-qa="liveno">Cancel</button></div>` : ""}</section>
 <section><h4>Test files</h4><div class="m">In TEST projects every upload box has a “Use test file” list. Uploaded this session: ${UPLOADED.length ? esc([...new Set(UPLOADED.map(u => u.name))].join(", ")) : "none"}.${LOG.mail.length ? `<br>Emails held back (test project): ${LOG.mail.map(m => esc(m.action + (m.to ? " → " + m.to : ""))).join(", ")}` : ""}</div></section>
@@ -641,6 +666,7 @@ ${MSG ? `<div class="m" role="status">${esc(MSG)}</div>` : ""}${L ? `<div>${L.ok
     if (a === "copy" && LAST) { try { await navigator.clipboard.writeText(LAST.text); say("Report copied.") } catch (x) { const ta = document.createElement("textarea"); ta.value = LAST.text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); say("Report copied.") } return }
     if (a === "acc") { const r = await accuracy(); say(r.length ? r.filter(x => !x.ok).map(x => `${x.label}: expected ${fd(x.want)}, got ${fd(x.got) || "blank"}`).join(" · ") || `All ${r.length} values match the test files.` : "No test files uploaded in this session."); return }
     if (a === "rerec") { const id = ACC().scenario(); if (!id) { say("Open a scenario's test project first."); return } LIVEASK = { kind: "rec", id, msg: `Load ${id} again with live AI and keep every answer for Replay? This uses AI credits (today's test budget applies).` }; return paint() }
+    if (a === "outage") { if (!isTest()) return; const on = sessionStorage.getItem("sd-qa-outage") !== "1"; if (on) { sessionStorage.setItem("sd-qa-outage", "1"); try { await F0("/api/admin/", { method: "POST", headers: { "content-type": "application/json", "x-surveyday": "1" }, body: JSON.stringify({ action: "simulate-ai-alert" }) }) } catch (x) { } window.__aiAlert = { text: "(simulated) Your credit balance is too low to access the Anthropic API.", at: Date.now() }; say("Simulating an AI outage in this tab: every AI call fails like a billing error. Try Check my plan or an import.") } else { sessionStorage.removeItem("sd-qa-outage"); window.__aiAlert = null; say("AI outage simulation off.") } loadSide(); return paint() }
     if (a === "live1") { LIVEASK = { kind: "live", msg: "Use live AI for the next 3 minutes (one action, such as Check my plan or one upload)? This uses AI credits." }; return paint() }
     if (a === "liveno") { LIVEASK = null; return paint() }
     if (a === "liveyes" && LIVEASK) { const L = LIVEASK; LIVEASK = null; if (L.kind === "live") { ssSet("sd-qa-live-until", String(Date.now() + 180000)); say("Live AI for the next 3 minutes. This uses AI credits.") } else { ssSet("sd-qa-rec", L.id); say("Recording: loading " + L.id + " again with live AI…"); await loadScenario(L.id) } return }
@@ -692,6 +718,6 @@ ${MSG ? `<div class="m" role="status">${esc(MSG)}</div>` : ""}${L ? `<div>${L.ok
   /* a scenario's new test project has just opened: fill it */
   (async () => {
     let after = null; try { after = JSON.parse(sessionStorage.getItem("sd-qa-after") || "null"); sessionStorage.removeItem("sd-qa-after") } catch (e) { }
-    if (after && after.scenario && isTest()) { FILLING = after.scenario; paint(); try { await fillScenario(after.scenario) } catch (e) { say("Loading the scenario stopped: " + e.message) } FILLING = ""; paint() }
+    if (after && after.scenario && isTest()) { FILLING = after.scenario; paint(); const tm = setTimeout(() => { FILLING = ""; paint() }, 180000); try { await fillScenario(after.scenario) } catch (e) { say("Loading the scenario stopped: " + e.message) } finally { clearTimeout(tm); FILLING = ""; paint(); setTimeout(paint, 500) } }
   })();
 })();

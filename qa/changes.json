@@ -1,6 +1,21 @@
 [
  {
   "date": "2026-12-04",
+  "title": "Fix pass 4",
+  "areas": [
+   "One count",
+   "Transport template",
+   "Location map",
+   "Renewal lessons learned",
+   "AI outage message and simulation",
+   "Citations",
+   "Small fixes"
+  ],
+  "tests": "tests/e2e/pass4.py; qa_tools outage; scenarios S01–S13 in Replay",
+  "known": "S12's reviewer answers are re-recorded live after each change to the sample's plan text."
+ },
+ {
+  "date": "2026-12-04",
   "title": "Fix pass 3",
   "areas": [
    "AI outage safety",

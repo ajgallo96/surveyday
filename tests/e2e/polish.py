@@ -220,7 +220,7 @@ with sync_playwright() as p:
     check("small", not pg.is_visible("#f-maps") and pg.evaluate("APP.checks().find(c=>c.k==='maps').ok"), "'Four maps titled by purpose?' is gone and met automatically once the maps exist")
     pg.evaluate("go('locmap')"); pg.wait_for_timeout(400)
     st_ = pg.inner_text("#pmLocSt")
-    check("small", "Everything the county asks for is marked" in st_, f"the location map shows the right count on arrival ('{st_}')")
+    check("small", "all marked" in st_, f"the location map shows the right count on arrival ('{st_}')")
     intro = pg.evaluate("document.documentElement.innerHTML.includes('we draw the escape routes')")
     check("small", not intro, "intro no longer says 'we draw the escape routes'")
     pg.context.close()

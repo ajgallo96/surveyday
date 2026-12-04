@@ -133,7 +133,7 @@ def county(b):
     pg.evaluate("()=>{const al=APP.d.team.find(p=>/^Alternate/.test(p.role));al.name=window.__alt;APP.save();APP.refresh()}")
     # works on site, names this facility: site policy, never needed
     pg.evaluate("()=>{APP.d.team[0].onsite='No';APP.d.host1Ok='No';APP.save();APP.refresh()}")
-    f = find(r"work at the facility|names this facility")
+    f = find(r"work at the facility|names this facility|this facility's name and address")
     check("county", f and all(c["lvl"] == "fix" and c["cls"] == "S" and c["t"].startswith("Recommended:") for c in f), "'works at the facility' and 'names this facility' are Recommended (site policy), not needed", json.dumps(f))
     pg.evaluate("()=>{APP.d.team[0].onsite='Yes';APP.d.host1Ok='Yes';APP.d.days=2;APP.save();APP.refresh()}")
     f = find(r"3 days of food")

@@ -2,6 +2,17 @@
 
 Each entry: what changed, why, and how it was verified.
 
+## Fix pass 4 (Dec 4, 2026): one count, transport template, location map, renewal prompt, citations
+- One count: every document that isn't ready and every file the plan still needs is a NEEDED item with its reason and citation, on the same list as the answers and the reviewer's needed findings. Review & send, the step panels (now including the reviewer's findings), the header, ring, step bar and getReadiness() all read it; 100% exactly when it's empty, and a complete plan ticks every step. A document whose only gap is already a needed item (a host not named, a staff driver's signature) isn't counted twice. The evacuation log's destination is written in during the event, so it never holds the log back.
+- QA: "page matches model" compares the Review & send LIST with the model's, checks the step panels add up to it, the step bar agrees with the header, and every needed item cites a regulation or the county. Every runChecks line carries a citation id and class.
+- Transport agreement is filled from the vehicle cards (company, address, dispatch phone, seats, vehicles): no "Still blank".
+- Location map is ready once the street map shows the facility; entrance, access road and parking are recommended; opening it never changes the count; it only says markers were placed for you when they were.
+- Renewal: lessons learned are needed until an event is edited this year or "Reviewed for this year (no new events)" is confirmed (dated).
+- AI outage: a failed check reads "The AI check couldn't run right now. Your plan is still complete. Try the check later." QA panel "Simulate AI outage" (test projects): AI calls fail like a billing error, the admin alert fires (badge, server alert, one email).
+- Citations: alternate administrator → Form 1.7; plan developer → Form 1.9; fire plan file → Form 5.6 with PBC Fire Rescue's procedure as the county citation; EECP file → Form 5.7; staff vehicle agreement labelled county reviewer practice (no published document), still needed.
+- Small: Review & send sections use the full width again (a stray closing tag had pushed Print & sign into a 44 px column); map counts follow the plan; site policy never says "must"; imported dates show their whole source line; the QA badge clears after a scenario loads; the shared-dates warning only fires when an import may have copied dates.
+- Tests: tests/e2e/pass4.py (onecount, locmap, lessons, transport, citations, small); qa_tools "Simulate AI outage"; scenario expectations for S02–S05, S08 (no transport or location map gaps) and S09 (lessons learned probe).
+
 ## Fix pass 3 (Dec 4, 2026): AI outages, county corrections, routes, polish
 - Check your plan: the needed and worth-fixing items are listed under the count (same model, same order); "Review them" and every "Go there" highlight the item they name (route findings highlight that host's route line; upload items their row).
 - AI outage never blocks a plan (site policy: the reviewer isn't a regulation): 0 needed reaches 100% whether the check ran, failed or is out of credit; "The AI check couldn't run right now. Your plan is still complete. Try the check later." Document and room reading fall back to typing with a clear message. Billing/credit errors are recognised on the server, kept for the admin (QA button turns "AI DOWN", banner with the provider's text) and emailed once every 6 hours.

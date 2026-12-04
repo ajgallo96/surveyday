@@ -240,7 +240,9 @@
  "expected": {
   "mustNotFlag": [
    "hours of fuel",
-   "trips"
+   "trips",
+   "^Transportation agreements isn't ready",
+   "^Location map isn't ready"
   ]
  }
 }

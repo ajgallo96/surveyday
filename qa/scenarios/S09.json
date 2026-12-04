@@ -102,7 +102,7 @@
   "spec": "None",
   "beds": 16,
   "avg": 15,
-  "llOk": "Yes",
+  "llOk": "Reviewed for this year (no new events)",
   "trans": "Contracted transport company",
   "transName": "Sunshine Medical Transport",
   "transAddr": "100 Main St, Lake Park, FL 33403",
@@ -216,6 +216,16 @@
   "^vend$",
   "^tveh$",
   "^hfrs(Proof)?$"
+ ],
+ "probes": [
+  {
+   "set": {
+    "llOk": ""
+   },
+   "mustFlag": [
+    "lessons learned"
+   ]
+  }
  ],
  "expected": {
   "accuracy": true,

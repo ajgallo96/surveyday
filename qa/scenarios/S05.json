@@ -245,6 +245,10 @@
    "must": [
     "[Zz]one A"
    ]
-  }
+  },
+  "mustNotFlag": [
+   "^Transportation agreements isn't ready",
+   "^Location map isn't ready"
+  ]
  }
 }

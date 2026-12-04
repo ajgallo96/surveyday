@@ -137,10 +137,42 @@
    "effective": "2023-11-21"
   },
   {
+   "id": "F-1.4",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 1.4",
+   "summary": "Licensee contact information.",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-1.6",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 1.6",
+   "summary": "Administrator contact information.",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-1.7",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 1.7",
+   "summary": "Alternate administrator contact information.",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
    "id": "F-1.8",
    "class": "REGULATION",
    "citation": "Form 3180-5006, 1.8",
-   "summary": "Safety liaison and plan developer.",
+   "summary": "Safety liaison.",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
+   "id": "F-1.9",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 1.9",
+   "summary": "Plan developer: name, position, phones and email.",
    "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
    "effective": "2023-11-21"
   },
@@ -411,7 +443,7 @@
   {
    "id": "PBC-staffveh",
    "class": "COUNTY",
-   "citation": "Palm Beach County OEM",
+   "citation": "Palm Beach County OEM, county reviewer practice (no published document)",
    "summary": "Staff vehicles used for evacuation need a signed agreement per driver, renewed annually.",
    "source": "https://discover.pbc.gov/publicsafety/dem/Pages/Healthcare-CEMP.aspx",
    "effective": ""
@@ -419,9 +451,9 @@
   {
    "id": "PBC-fire",
    "class": "COUNTY",
-   "citation": "PBC Fire Rescue fire plan review",
-   "summary": "Fire safety plan approved within the past year; letter from the fire marshal.",
-   "source": "https://discover.pbc.gov/publicsafety/dem/Pages/Healthcare-CEMP.aspx",
+   "citation": "PBC Fire Rescue CEMP/Fire Plan Review Procedure",
+   "summary": "Fire safety plan approved within the past year; letter from the fire marshal; submitted through the county's CEMP portal.",
+   "source": "https://discover.pbcgov.org/pbcfr/PDF/PBCFR%20CEMP%20Fire%20Plan%20Review%20Procedure%202.12.26%20-%20from%20PP.pdf",
    "effective": ""
   },
   {

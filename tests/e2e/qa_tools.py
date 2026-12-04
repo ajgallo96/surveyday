@@ -124,6 +124,23 @@ with sync_playwright() as p:
     clip = pg.evaluate("navigator.clipboard.readText().catch(()=>'')")
     check("report", clip.startswith("Surveyday QA report"), "Copy report puts the plain-text report on the clipboard")
 
+    # =================== Simulate AI outage (FIX PASS 4) ===================
+    print("\n== outage")
+    if not pg.query_selector("#qaP"): pg.click("#qaBtn"); pg.wait_for_timeout(400)
+    pct0 = pg.evaluate("planProgress().pct"); need0 = pg.evaluate("APP.sendModel().need")
+    pg.click('[data-qa="outage"]'); pg.wait_for_timeout(1200)
+    btn = pg.evaluate("document.querySelector('#qaBtn').textContent")
+    al = J("/__get?k=aialert")
+    check("outage", "AI DOWN" in btn and al and "simulated" in json.dumps(al), "Simulate AI outage raises the admin alert (QA badge and the server alert that emails the admin)", json.dumps([btn, al])[:300])
+    pg.evaluate("(async()=>{APP.d.aiReview=null;await APP.rev.run()})()"); pg.wait_for_function("()=>APP.rev.state()!=='running'", timeout=60000)
+    pg.evaluate("APP.go('submit')"); pg.wait_for_timeout(800)
+    rv = pg.evaluate("(document.querySelector('#revSec')||{}).innerText||''")
+    check("outage", "couldn't run right now. Your plan is still complete" in rv and "Last checked" not in rv and pg.evaluate("planProgress().pct") == pct0 and pg.evaluate("APP.sendModel().need") == need0, "with the AI down, the reviewer shows the couldn't-run message (not 'Last checked') and the plan's progress and needed count don't change", rv[:300])
+    imp = pg.evaluate("(async()=>{try{await APP.aiTask('import',{text:'x'});return 'answered'}catch(e){return APP.aiErr(e)}})()")
+    check("outage", "enter this yourself" in imp, "an import with the AI down falls back to typing, with a clear message", imp)
+    if not pg.query_selector("#qaP"): pg.click("#qaBtn"); pg.wait_for_timeout(300)
+    pg.click('[data-qa="outage"]'); pg.wait_for_timeout(500)
+
     # =================== Delete all test projects ===================
     print("\n== delete")
     bulk = api(pg, "/api/admin/", {"action": "cleanup", "enrollments": [], "projects": [{"owner": "e2e-manual@example.com", "id": real}, {"owner": "e2e-manual@example.com", "id": tp}]})
