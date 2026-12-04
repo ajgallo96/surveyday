@@ -149,8 +149,14 @@
 @media(max-width:560px){.contact form{grid-template-columns:1fr;padding:22px}}
 
 /* ---- layout options and inner pages ---- */
-.optbar{background:var(--sunt);color:var(--sund);font-size:13.5px;padding:9px 0}
-.optbar a{font-weight:600;margin-left:6px}
+.optbar{background:var(--sunt);color:var(--sund);font-size:13.5px;padding:8px 0}
+.optbar .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px}
+.optl{display:flex;gap:4px;align-items:center}.optl a{font-weight:600;color:var(--sund);text-decoration:none;padding:4px 10px;border-radius:99px}
+.optl a[aria-current=page]{background:var(--sund);color:#fff}.optl a:hover{background:color-mix(in srgb,var(--sun) 35%,transparent)}
+.optgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.optcard{display:block;padding:28px;text-decoration:none;color:var(--ink)}.optcard:hover{border-color:var(--g);color:var(--ink)}
+.optcard h2{font-size:24px;margin:14px 0 8px}.optcard p{color:var(--mut);font-size:15px;margin-bottom:16px}
+@media(max-width:900px){.optgrid{grid-template-columns:1fr}}
 .pagehead{padding:64px 0 8px}
 .pagehead h1{font-size:clamp(36px,4.6vw,52px)}
 .pagehead p{color:var(--mut);font-size:18.5px;margin-top:12px;max-width:620px}
