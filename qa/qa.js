@@ -518,7 +518,7 @@
     if (SM) { R.neededAll = SM.need; R.worthAll = SM.worth; R.sendList = SM.notReady; const aiOpen = SM.ai !== "ok"; /* FIX PASS 3: the AI check never decides readiness (it isn't a regulation) */ add("Readiness", (R.pct === 100) === (SM.need === 0), `100% ⇔ nothing needed (now ${R.pct}%, ${SM.need} needed: ${SM.rules} from answers, ${SM.reviewer} from the reviewer, ${SM.notReady.length} documents or maps${aiOpen ? "; the AI check hasn't run or couldn't run, which doesn't hold the plan back" : ""})`, SM.notReady.join(", "));
       /* the list on Review & send is the count: same items, each with its citation where it has one */
       if (SM.needList) add("Readiness", SM.needList.length === SM.need, `Review & send lists exactly the ${SM.need} needed items it counts (${SM.needList.length} listed)`, SM.needList.map(x => x.t).join(" | ")); add("Readiness", ms ? +ms[1] === SM.need : SM.need === 0, `Review & send shows ${ms ? ms[1] : 0} needed, the model ${SM.need}`) }
-    const W = sub.match(/(\d+) (?:things? )?worth fixing/); if (W) add("Readiness", +W[1] === R.worth, `Review & send worth fixing ${W[1]} = model ${R.worth}`);
+    const W = sub.match(/(\d+) (?:things? )?worth fixing/); if (W) { const mw = window.__sendModel ? window.__sendModel.worth : R.worth; add("Readiness", +W[1] === mw, `Review & send worth fixing ${W[1]} = model ${mw} (plan items and the reviewer's)`) }
     A().go(view0); await sleep(300);
     return R;
   }
