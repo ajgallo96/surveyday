@@ -254,7 +254,9 @@ export default async function handler(req, res) {
       console.log("ai error", task, out.status, JSON.stringify(out.j.error || out.j).slice(0, 400));
       const busy = out.status === 429 || out.status === 529 || /overloaded|rate/i.test(String(out.j.error && (out.j.error.type + " " + out.j.error.message)));
       if (busy) { res.setHeader("Retry-After", "20"); return res.status(503).json({ error: "AI is busy right now; try again in a minute." }) }
-      return res.status(502).json({ error: "AI service error; try again." })
+      const up = out.j.error || {};
+      // test projects (admin only) see the upstream reason, so an outage or a billing problem can be told apart from a bug
+      return res.status(502).json(req.headers["x-sd-test"] ? { error: "AI service error; try again.", upstream: `${out.status} ${String(up.type || "")}: ${String(up.message || "").slice(0, 200)}` } : { error: "AI service error; try again." })
     }
     // a written answer that ran out of room is cut mid-word ("...th"); never hand that back as the answer
     if (!P.json && out.j.stop_reason === "max_tokens") { console.log("cut off", task, P.max || MAX_TOKENS[task]); P.max = Math.min(6000, (P.max || MAX_TOKENS[task]) * 3); out = await call(MODEL_FOR[task]); if (out.j.stop_reason === "max_tokens") return res.status(502).json({ error: "The AI answer was too long and got cut off. Try again with a shorter note." }) }
