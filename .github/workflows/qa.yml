@@ -25,8 +25,8 @@ jobs:
             run: unit overhaul polish
           - lane: guided + trust + qa tools
             run: guided trust qa_tools
-          - lane: launch + integrity
-            run: launch integrity
+          - lane: launch + integrity + pass 3
+            run: launch integrity pass3
           - lane: scenarios S01–S04
             run: scenarios:S01,S02,S03,S04
           - lane: scenarios S05–S08, S13

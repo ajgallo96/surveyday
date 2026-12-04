@@ -74,8 +74,9 @@ with sync_playwright() as p:
         txt = pg.inner_text("#v-submit")
         retry = pg.is_visible('#revSec .aifail [data-rev="run"]')
         bad_url = [u for u in pg._calls if not re.search(r"/api/ai/(\?|$)", u)]
-        check("ai", ok and dt <= 45 and retry and "Nothing needed before you send" not in txt and "found nothing else" not in txt and "Last checked" not in pg.inner_text("#revSec"),
-              f"AI {code}: 'Couldn't finish checking your plan · Try again' after {dt:.0f}s (≤ 45), no 'Nothing needed', no stale 'Last checked'", json.dumps([ok, dt, retry, txt[:300]]))
+        # FIX PASS 3: an AI failure never blocks a finished plan; it says the check couldn't run and the plan is still complete
+        check("ai", ok and dt <= 45 and retry and "Nothing needed before you send" in txt and "couldn't run right now. Your plan is still complete" in txt and "found nothing else" not in txt and "Last checked" not in pg.inner_text("#revSec"),
+              f"AI {code}: 'Couldn't finish checking your plan · Try again' after {dt:.0f}s (≤ 45), the plan still reads 'Nothing needed' with the couldn't-run note, no stale 'Last checked'", json.dumps([ok, dt, retry, txt[:300]]))
         check("ai", not bad_url and len(pg._calls) >= 2, f"AI {code}: every call goes to /api/ai/ directly ({len(pg._calls)} calls, retried)", json.dumps(bad_url[:3]))
         pg.context.close()
     # the endpoint itself answers at the final URL without a redirect
@@ -89,7 +90,8 @@ with sync_playwright() as p:
     before = pg.inner_text(".scheck")
     review(pg); pg.evaluate("APP.go('submit')"); pg.wait_for_timeout(400)
     after = pg.inner_text(".scheck")
-    check("ai", "Nothing needed" not in before and "Check not finished" in before and "Nothing needed before you send" in after, "'Nothing needed' appears only after the check finishes for the current answers", json.dumps([before, after]))
+    # FIX PASS 3: the AI reviewer isn't a regulation, so a plan with nothing needed says so whether or not the check has run
+    check("ai", "Nothing needed before you send" in before and "Check not finished" not in before and "Nothing needed before you send" in after, "'Nothing needed' depends only on needed items, never on whether the AI check has run", json.dumps([before, after]))
     n0 = len(pg._calls)
     st2 = pg.evaluate("()=>{APP.d.genMake='Kohler 30RCL, 30 kW';APP.save();return APP.rev.state()}")
     pg.evaluate("APP.refresh()"); pg.evaluate("APP.go('submit')"); pg.wait_for_function("()=>APP.rev.state()==='ok'", timeout=30000)

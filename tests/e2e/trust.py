@@ -141,7 +141,8 @@ with sync_playwright() as p:
     pg.evaluate("()=>{const d=APP.d;d.alert='No';if(d.myFiles)delete d.myFiles.x_alert;if(d.upSkip)delete d.upSkip.x_alert;APP.save();APP.refresh()}")
     pg.evaluate("APP.go('submit')"); pg.wait_for_timeout(900)
     dc = pg.evaluate("docCount()"); txt = pg.inner_text(".scheck") if pg.query_selector(".scheck") else ""
-    check("ready", dc["ready"] < dc["total"] and "Nothing needed" not in txt and "Not ready yet" in txt, f"with documents at {dc['ready']} of {dc['total']}, Review & send lists what isn't ready instead of “Nothing needed”", txt)
+    lst = pg.inner_text("#needList") if pg.query_selector("#needList") else ""
+    check("ready", dc["ready"] < dc["total"] and "Nothing needed" not in txt and "registration" in lst, f"with documents at {dc['ready']} of {dc['total']}, Review & send lists what isn't ready instead of “Nothing needed”", txt)
     nums = pg.evaluate("""()=>{const n=s=>{const e=document.querySelector(s);return e?(e.textContent.match(/(\\d+)%/)||[])[1]:null};return {head:n('#tbReady'),bar:n('.gprog'),panel:n('#pct'),model:String(planProgress().pct)}}""")
     check("ready", len({v for v in nums.values() if v is not None}) == 1, "header, step bar, side panel and the readiness model show the same %", json.dumps(nums))
     pg.screenshot(path=f"{OUT}/review-send.png", full_page=False)
@@ -213,9 +214,11 @@ with sync_playwright() as p:
     pg.context.close()
     # no plan + Skip → the location map
     pg = page(b); fresh(pg); pg.evaluate("go('floor')"); pg.wait_for_timeout(400)
-    pg.click("#gbar .gskip"); pg.wait_for_timeout(700)
+    # FIX PASS 3: not receiving evacuees, the drawn maps are optional: Continue (marked Optional) skips past Mark up
+    opt = pg.inner_text("#gOptional") if pg.query_selector("#gOptional") else ""
+    pg.click('#gbar .gright .btn[data-gmove="1"]'); pg.wait_for_timeout(700)
     h = pg.evaluate("location.hash.slice(1)"); gm = pg.inner_text("#gmsg") if pg.is_visible("#gmsg") else ""
-    check("plan", h == "locmap" and "Mark the exits" not in gm, "no plan + Skip goes straight to the Location map, with no “Mark the exits first”", json.dumps([h, gm]))
+    check("plan", h == "locmap" and opt == "Optional" and "Mark the exits" not in gm, "no plan + Continue (Optional) goes straight to the Location map, with no “Mark the exits first”", json.dumps([h, opt, gm]))
     pg.context.close()
 
     # =================== readability ===================

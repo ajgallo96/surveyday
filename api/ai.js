@@ -2,7 +2,7 @@
 // page can only ask for Surveyday's own jobs, never arbitrary prompts.
 // POST /api/ai  { task, ...data }
 import crypto from "node:crypto";
-import { kv, storeReady } from "./_lib/core.js";
+import { kv, storeReady, sendMail, mailReady, ADMINS, env } from "./_lib/core.js";
 // Tasks: rewrite, lesson, import, agreement, review, ask, plandoc, sort, planread
 // Needs ANTHROPIC_API_KEY in the Vercel project settings.
 
@@ -23,9 +23,24 @@ async function usage(req, task, model, u) {
     v.byTask = v.byTask || {}; v.byTask[task] = v.byTask[task] || { calls: 0, cost: 0 }; v.byTask[task].calls++; v.byTask[task].cost += cost;
     v.byProj = v.byProj || {}; v.byProj[proj] = v.byProj[proj] || { calls: 0, cost: 0, test }; v.byProj[proj].calls++; v.byProj[proj].cost += cost;
     if (test) { v.test = v.test || { calls: 0, cost: 0 }; v.test.calls++; v.test.cost += cost }
-    await kv("SET", key, JSON.stringify(v), "EX", 40 * 86400) } catch (e) { }
+    await kv("SET", key, JSON.stringify(v), "EX", 40 * 86400); await kv("DEL", "aialert") } catch (e) { }
 }
 async function testBudgetLeft() { if (!storeReady()) return true; try { const v = JSON.parse((await kv("GET", "aiu:" + new Date().toISOString().slice(0, 10))) || "{}"); return !v.test || v.test.cost < QA_BUDGET } catch (e) { return true } }
+/* a billing or account problem at the AI provider stops AI for every customer: keep it for the admin's QA panel and
+   email the admin once every 6 hours while it lasts (ALERT_EMAIL, else the first admin) */
+const BILLING_RE = /credit balance|billing|payment|insufficient.{0,20}(funds|credit)|quota|spend limit|plans? ?& ?billing/i;
+async function aiAlert(kind, status, text) {
+  if (!storeReady()) return; const now = Date.now();
+  try {
+    const prev = JSON.parse((await kv("GET", "aialert")) || "null");
+    await kv("SET", "aialert", JSON.stringify({ kind, status, text: String(text).slice(0, 300), at: now, first: prev && prev.kind === kind ? prev.first : now }), "EX", 7 * 86400);
+    if (mailReady() && (await kv("SET", "aialert:mail:" + kind, "1", "NX", "EX", 6 * 3600))) {
+      const to = env("ALERT_EMAIL") || ADMINS()[0];
+      await sendMail(to, kind === "billing" ? "Surveyday AI is down: the AI provider's credit or billing" : "Surveyday AI is failing",
+        `AI calls on mysurveyday.com are failing for everyone.\n\nProvider said (${status}): ${text}\n\n${kind === "billing" ? "Top up credits or fix billing in the Anthropic Console; it works again right away, no deploy needed." : "Check the provider's status page."}\n\nPlans can still be finished and sent without AI.`)
+    }
+  } catch (e) { }
+}
 const KEY = String(process.env.ANTHROPIC_API_KEY || "").trim().replace(/^["'](.*)["']$/, "$1").trim();
 const PER_HOUR = { sort: 20, rewrite: 30, lesson: 20, import: 4, agreement: 10, review: 600, ask: 20, plandoc: 20, planread: 12 };
 const MAX_TOKENS = { sort: 2500, rewrite: 700, lesson: 450, import: 8000, agreement: 1000, review: 5000, ask: 600, plandoc: 1200, planread: 2000 };
@@ -254,7 +269,9 @@ export default async function handler(req, res) {
       console.log("ai error", task, out.status, JSON.stringify(out.j.error || out.j).slice(0, 400));
       const busy = out.status === 429 || out.status === 529 || /overloaded|rate/i.test(String(out.j.error && (out.j.error.type + " " + out.j.error.message)));
       if (busy) { res.setHeader("Retry-After", "20"); return res.status(503).json({ error: "AI is busy right now; try again in a minute." }) }
-      const up = out.j.error || {};
+      const up = out.j.error || {}, billing = BILLING_RE.test(String(up.message || "")) || out.status === 402;
+      if (billing || out.status === 401 || out.status === 403) await aiAlert(billing ? "billing" : "auth", out.status, `${String(up.type || "")}: ${String(up.message || "")}`);
+      if (billing) return res.status(502).json(req.headers["x-sd-test"] ? { error: "AI service error; try again.", kind: "billing", upstream: `${out.status} ${String(up.type || "")}: ${String(up.message || "").slice(0, 200)}` } : { error: "AI service error; try again.", kind: "billing" });
       // test projects (admin only) see the upstream reason, so an outage or a billing problem can be told apart from a bug
       return res.status(502).json(req.headers["x-sd-test"] ? { error: "AI service error; try again.", upstream: `${out.status} ${String(up.type || "")}: ${String(up.message || "").slice(0, 200)}` } : { error: "AI service error; try again." })
     }

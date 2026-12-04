@@ -99,9 +99,10 @@ with sync_playwright() as p:
     y = pg.evaluate("scrollY")
     check("nav", abs(y - 420) < 30 or y == pg.evaluate("document.documentElement.scrollHeight-innerHeight"), f"each screen comes back where it was scrolled ({y})")
     # a step opens its first unfinished screen
-    pg.evaluate("APP.d.vend=[];APP.refresh()"); pg.evaluate("go('start')"); pg.wait_for_timeout(300)
+    pg.evaluate("APP.d.vend=[];APP.d.fuelDist='';APP.refresh()"); pg.evaluate("go('start')"); pg.wait_for_timeout(300)
     pg.click('[data-gostep="1"]'); pg.wait_for_timeout(400)
-    check("nav", hash_(pg) == "vendors", "clicking a step opens its first unfinished screen", hash_(pg))
+    # with no vendors, Receiving (3.5.2.1 names the vendors) and Vendors are unfinished; Team is done
+    check("nav", hash_(pg) in ("receiving", "vendors"), "clicking a step opens its first unfinished screen, never a finished one", hash_(pg))
     pg.evaluate("go('residents')"); pg.wait_for_timeout(300); pg.click('#gbar .gright .btn[data-gmove="1"]'); pg.wait_for_timeout(300)
     check("nav", hash_(pg) == "team", "Continue into a step lands on the next screen, not the step's first screen", hash_(pg))
     pg.context.close()
@@ -152,8 +153,12 @@ with sync_playwright() as p:
     # =================== FLOOR PLAN: uploads ===================
     print("\n== floor plan: uploads")
     pg = page(b); fresh(pg); pg.evaluate("go('floor')"); pg.wait_for_timeout(500)
-    gate = pg.evaluate("(()=>{const c=document.querySelector('#gbar .gright [data-gmove=\"1\"]:not(.gskip)');return {dis:c.getAttribute('aria-disabled')==='true',skip:!!document.querySelector('#gbar .gskip')}})()")
-    check("floor", gate["dis"] and gate["skip"], "3a: Continue waits for a plan, with a quiet 'Skip for now'", json.dumps(gate))
+    G0 = "(()=>{const c=document.querySelector('#gbar .gright [data-gmove=\"1\"]:not(.gskip)');return {dis:c.getAttribute('aria-disabled')==='true',skip:!!document.querySelector('#gbar .gskip'),opt:!!document.querySelector('#gOptional')}})()"
+    gate = pg.evaluate(G0)
+    check("floor", not gate["dis"] and not gate["skip"] and gate["opt"], "3a, not receiving evacuees: the drawn maps are optional, so Continue is open and says Optional", json.dumps(gate))
+    pg.evaluate("()=>{APP.d.receive='Yes';APP.save();APP.refresh()}"); pg.wait_for_timeout(300)
+    gate = pg.evaluate(G0)
+    check("floor", gate["dis"] and gate["skip"], "3a, receiving evacuees with nothing showing where they'll stay: Continue waits, with a quiet 'Skip for now'", json.dumps(gate))
     want = {"plan-photo.jpg": -6, "hand-sketch.jpg": 4}
     for fn in ["plan-photo.jpg", "hand-sketch.jpg"]:
         pg.set_input_files('#v-floor input[data-pmfile="plan"] >> nth=0', FX + fn); pg.wait_for_function("()=>!document.querySelector('#v-floor .pmbusy')", timeout=90000); pg.wait_for_timeout(400)
@@ -193,7 +198,7 @@ with sync_playwright() as p:
     pg.click('#gbar .gright .btn[data-gmove="1"]'); pg.wait_for_timeout(500)
     check("mark", hash_(pg) == "markup", "Continue goes from 3a to 3b")
     prim = pg.inner_text('#gbar .gright .btn[data-gmove="1"]')
-    check("mark", prim.strip() == "Continue: Location map" and pg.is_visible("#gbar .gskip") and len(pg.evaluate(PRIMARY)) == 1, "3b: primary reads 'Continue: Location map' with a quiet 'Skip for now', never a second green button", prim)
+    check("mark", prim.strip() == "Continue: Location map" and not pg.is_visible("#gbar .gskip") and pg.is_visible("#gOptional") and len(pg.evaluate(PRIMARY)) == 1, "3b: primary reads 'Continue: Location map' marked Optional (the drawn maps aren't required), never a second green button", prim)
     # the plan's coordinates: fractions of the cleaned picture
     fw, fh = pg.evaluate("[ATT.PM.S().floors[0].iw,ATT.PM.S().floors[0].ih]")
     def tap(fx, fy):

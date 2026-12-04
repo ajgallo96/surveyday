@@ -79,30 +79,43 @@
   const NETLOG = [];
   const hsh = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 };
   const json = (j, st = 200) => new Response(JSON.stringify(j), { status: st, headers: { "content-type": "application/json" } });
+  /* map services in test projects: the same answers every run, but each address gets its own point and each
+     destination its own roads, so a route to Boynton Beach never reads like one across town */
+  const GEO = { "1200 seagrape way": [-80.0912, 26.7468, "Seagrape Way"], "4500 okeechobee blvd": [-80.1335, 26.7085, "Okeechobee Blvd"], "2240 w woolbright rd": [-80.0921, 26.5262, "Woolbright Rd"] };
+  const ZIPC = { "33401": [-80.058, 26.713], "33403": [-80.073, 26.806], "33404": [-80.067, 26.782], "33405": [-80.058, 26.669], "33407": [-80.073, 26.749], "33409": [-80.094, 26.711], "33410": [-80.088, 26.84], "33411": [-80.2, 26.718], "33412": [-80.23, 26.81], "33413": [-80.16, 26.665], "33415": [-80.125, 26.66], "33417": [-80.124, 26.718], "33418": [-80.12, 26.85], "33426": [-80.09, 26.53], "33435": [-80.06, 26.52], "33436": [-80.105, 26.52], "33458": [-80.11, 26.93], "33460": [-80.06, 26.62], "33461": [-80.09, 26.62], "33463": [-80.125, 26.6], "33480": [-80.04, 26.7], "33483": [-80.07, 26.46], "33484": [-80.13, 26.46] };
+  const STREET = new Map();
   function netReplay(url, o) {
     if (/findAddressCandidates/.test(url)) {
       if (!/[?&]SingleLine=/i.test(url)) return json({ candidates: [] });
       const q = decodeURIComponent((url.match(/[?&](?:SingleLine|singleLine)=([^&]*)/) || [, ""])[1]).replace(/\+/g, " "), zip = (q.match(/\b(\d{5})\b/) || [, "33409"])[1], city = ((q.split(",")[1] || "West Palm Beach").trim()), h = hsh(q.toLowerCase());
-      const lat = 26.55 + (h % 4000) / 10000, lon = -80.25 + ((h >> 12) % 2000) / 10000;
-      NETLOG.push("geocode " + q); return json({ candidates: [{ address: q, score: 100, location: { x: lon, y: lat }, attributes: { Postal: zip, City: city, StAddr: q.split(",")[0] } }] });
+      const st0 = q.split(",")[0].trim(), known = GEO[st0.toLowerCase()], c = ZIPC[zip] || [-80.1, 26.7];
+      const lon = known ? known[0] : +(c[0] + ((h % 200) - 100) / 10000).toFixed(5), lat = known ? known[1] : +(c[1] + (((h >> 8) % 200) - 100) / 10000).toFixed(5);
+      STREET.set(lon.toFixed(4) + "," + lat.toFixed(4), known ? known[2] : st0.replace(/^\d+\s+/, ""));
+      NETLOG.push("geocode " + q); return json({ candidates: [{ address: q, score: 100, location: { x: lon, y: lat }, attributes: { Postal: zip, City: city, StAddr: st0 } }] });
     }
     if (/router\.project-osrm\.org\/route/.test(url)) {
       const pts = (url.match(/driving\/([^?]+)/) || [, ""])[1].split(";").map(p => p.split(",").map(Number)), a = pts[0], b = pts[pts.length - 1];
-      const mi = Math.max(2, Math.hypot((b[0] - a[0]) * 99.5, (b[1] - a[1]) * 111) * 0.621 * 1.3), mk = (k, via) => {
-        const m = mi * k, steps = via.map((nm, i) => ({ name: nm, ref: "", distance: m * 1609.34 / via.length, duration: m * 90 / via.length, maneuver: { type: i ? "turn" : "depart", modifier: i ? (i % 2 ? "left" : "right") : "", bearing_after: 180 } }));
+      const nm = p => STREET.get(p[0].toFixed(4) + "," + p[1].toFixed(4)) || "the access road";
+      const line = Math.hypot((b[0] - a[0]) * 69.17 * Math.cos(b[1] * Math.PI / 180), (b[1] - a[1]) * 69.05), south = b[1] < a[1], west = b[0] < a[0] - 0.02;
+      const far = line > 8, main = far ? (south ? "I-95 S" : "I-95 N") : west ? "Okeechobee Blvd" : south ? "Dixie Hwy" : "Military Trail", other = far ? (south ? "Military Trail" : "Florida's Turnpike") : west ? "Belvedere Rd" : "Australian Ave";
+      const mk = (k, via) => {
+        const m = Math.max(1, line * k), steps = via.map((n2, i) => ({ name: n2, ref: "", distance: m * 1609.34 / via.length, duration: m * 90 / via.length, maneuver: { type: i ? "turn" : "depart", modifier: i ? (i % 2 ? "left" : "right") : "", bearing_after: 180 } }));
         steps.push({ name: "", ref: "", distance: 0, duration: 0, maneuver: { type: "arrive", modifier: "right" } });
-        const mid = [(a[0] + b[0]) / 2 + (k > 1 ? -0.04 : 0.02), (a[1] + b[1]) / 2];
-        return { distance: m * 1609.34, duration: m * 90, geometry: { coordinates: [a, [a[0], a[1] - 0.01], mid, [b[0], b[1] + 0.01], b] }, legs: [{ steps }] };
+        const off = k > 1.35 ? 0.02 : -0.006, mid = [(a[0] + b[0]) / 2 + off, (a[1] + b[1]) / 2];
+        return { distance: m * 1609.34, duration: m * 90, geometry: { coordinates: [a, [a[0] + off / 2, a[1] + (b[1] - a[1]) * 0.25], mid, [b[0] + off / 2, a[1] + (b[1] - a[1]) * 0.75], b] }, legs: [{ steps }] };
       };
-      NETLOG.push("route " + pts.length + " points"); return json({ code: "Ok", routes: [mk(1, ["Seagrape Way", "Okeechobee Blvd", "I-95 S", "Palm Beach Lakes Blvd", "Haverhill Rd"]), mk(1.35, ["Seagrape Way", "Military Trail", "Southern Blvd", "Jog Rd", "Haverhill Rd"])] });
+      NETLOG.push("route " + pts.length + " points"); return json({ code: "Ok", routes: [mk(1.3, [nm(a), main, nm(b)]), mk(1.5, [nm(a), other, nm(b)])] });
     }
     if (/overpass|interpreter/.test(url)) { NETLOG.push("map data"); return json({ elements: [] }) }
+    /* the other public map services (FEMA flood, county layers, elevation): answered "unavailable" at once, as in CI, so a
+       test project never waits on a slow public server and never has its typed answers replaced */
+    if (/hazards\.fema\.gov|open-meteo\.com|arcgis\.com\/.*\/(FeatureServer|MapServer)\/\d+\/query|arcgis\/rest\/services\/.*\/query/.test(url)) { NETLOG.push("map service (unavailable in test projects)"); return Promise.resolve(new Response("{}", { status: 503, headers: { "content-type": "application/json" } })) }
     if (/\/api\/ahca\//.test(url)) { NETLOG.push("ahca"); return json({ found: false, results: [] }) }
     return null;
   }
   window.fetch = async function (u, o) {
     const url = String(u && u.url || u);
-    if (isTest() && /arcgis\.com|router\.project-osrm\.org|overpass|\/interpreter|\/api\/ahca\//.test(url)) { const r = netReplay(url, o); if (r) return r }
+    if (isTest() && /arcgis\.com|router\.project-osrm\.org|overpass|\/interpreter|\/api\/ahca\/|hazards\.fema\.gov|open-meteo\.com/.test(url)) { const r = netReplay(url, o); if (r) return r }
     /* reminders from a test project: the server never enrolls or emails it; keep a record of what would have gone out */
     if (/\/api\/remind\/?/.test(url) && o && o.method === "POST" && isTest()) {
       const r = await F0.apply(this, arguments); try { const j = await r.clone().json(); let b = {}; try { b = JSON.parse(o.body) } catch (e) { } LOG.mail.push({ at: new Date().toISOString(), action: b.action || "", to: j.wouldSend || "", test: !!j.test }); paintSoon() } catch (e) { } return r;
@@ -246,7 +259,8 @@
       for (const [k, v] of Object.entries(s.rows || {})) { if (s.fillExclude && s.fillExclude.some(re => new RegExp(re).test(k))) continue; if (s.fillBlanksOnly && !blank(k)) continue; A().rows(k, v) }
       for (const k of Object.keys(s.answers || {})) if (s.answers[k] === null && A().d[k] !== undefined) A().answer(k, "");
       for (const u of s.uploads || []) { step("upload " + u.fixture); await useFixture(u.slot, u.fixture) }
-      for (const sl of s.attachLater || []) { const dd = A().d; dd.upSkip = dd.upSkip || {}; dd.upSkip[sl] = 1; A().save() }
+      /* "*": every file slot that got no upload is marked "I'll attach it in the county portal" (the person's own choice in the app) */
+      for (const sl of s.attachLater || []) { const dd = A().d; dd.upSkip = dd.upSkip || {}; if (sl === "*") { const MF = dd.myFiles || {}, not = (s.attachLater || []).filter(x => x[0] === "!").map(x => x.slice(1)); for (const [id] of A().myUploads()) if (!(MF[id] || []).length && !not.includes(id)) dd.upSkip[id] = 1 } else if (sl[0] !== "!") dd.upSkip[sl] = 1; A().save() }
       if (s.routes) { step("routes to the receiving facilities"); await T().buildRoutes() }
       if (s.locmap) { step("location map pins"); await T().placePins() }
       if (s.floors === "skip") {
@@ -284,7 +298,7 @@
     const scr = A().qa.screens(), steps = {};
     scr.forEach((s, i) => { if (A().qa.skip(i)) return; (steps[s.gi] = steps[s.gi] || { screens: 0, done: 0 }).screens++; if (window.screenDone(i)) steps[s.gi].done++ });
     const byStep = {}; for (const c of needed) { const g = A().stepOfKey(c.k); (byStep[g] = byStep[g] || []).push(c.t) }
-    return { pct: P.pct, parts: P.parts, needed: needed.length, worth: worth.length, neededItems: needed.map(c => ({ k: c.k, t: c.t, step: A().stepOfKey(c.k) })), worthItems: worth.map(c => ({ k: c.k, t: c.t })), steps, neededByStep: byStep };
+    return { pct: P.pct, parts: P.parts, needed: needed.length, worth: worth.length, neededItems: needed.map(c => ({ k: c.k, t: c.t, step: A().stepOfKey(c.k), cite: c.cite || "", cls: c.cls || "" })), worthItems: worth.map(c => ({ k: c.k, t: c.t, cite: c.cite || "", cls: c.cls || "" })), steps, neededByStep: byStep };
   }
 
   /* ---------------------------------------------------------------- Run checks */
@@ -367,18 +381,23 @@
     const R = A().d.aiReview, F2 = (R && R.findings || []).filter(f => !f.done && f.level === "stop" && !/^\d+(\.\d+)+$/.test(String(f.n || ""))); add("Citations", !F2.length, "every reviewer finding that's needed names its form item", F2.map(f => f.issue).slice(0, 3).join(" | "));
   }
   function dates(add) {
-    const d = A().d, td = today(), soon = addDays(td, 60), L = [];
+    /* the app's own rule (Palm Beach County: contracts can't expire within 60 days of the planned submission); an agreement
+       with no expiration is taken to last a year from signing */
+    const d = A().d, td = today(), sub = /^\d{4}-\d\d-\d\d$/.test(d.submit || "") ? d.submit : td, soon = addDays(sub, 60), L = [];
+    const yr1 = s => s ? `${+s.slice(0, 4) + 1}${s.slice(4)}` : "";
     const put = (name, s, e) => { if (s || e) L.push({ name, s: s || "", e: e || "" }) };
     put("Receiving facility 1" + (d.host1 ? ` (${d.host1})` : ""), d.host1Date, d.host1Exp); put("Receiving facility 2" + (d.host2 ? ` (${d.host2})` : ""), d.host2Date, d.host2Exp);
     put("Transportation" + (d.transName ? ` (${d.transName})` : ""), d.transDate, d.transExp);
-    for (const v of d.vend || []) if (v && v.org) put(`${v.role || "Vendor"} (${v.org})`, v.date, v.exp);
+    for (const v of d.vend || []) if (v && v.org && !/^(electric|power|water|phone|gas) (utility|company)$/i.test(v.role || "")) put(`${v.role || "Vendor"} (${v.org})`, v.date, v.exp);
+    for (const v of d.tveh || []) if (v && /staff|personal/i.test(v.src || "") && v.owner) put(`Staff vehicle (${v.owner})`, v.sdate, "");
+    for (const x of L) if (!x.e && x.s) { x.e = yr1(x.s); x.assumed = 1 }
     const yr = x => +String(x).slice(0, 4), okY = x => !x || (yr(x) >= 2000 && yr(x) <= +td.slice(0, 4) + 10);
     for (const x of L) {
       const order = !(x.s && x.e) || x.s < x.e, yrs = okY(x.s) && okY(x.e);
       add("Dates", (order || open().some(c => /look reversed or mistyped/i.test(c.t))) && yrs, `${x.name}: ${x.s ? "signed " + fd(x.s) : "no signing date"}${x.e ? ", expires " + fd(x.e) : ""}${order ? "" : " (signed after it expires)"}${yrs ? "" : " (implausible year)"}`);
       if (x.s && x.e && x.e < x.s) { const f = open().filter(c => c.lvl === "stop" && /look reversed or mistyped/i.test(c.t) && c.t.toLowerCase().includes((x.name.match(/\(([^)]+)\)/) || [, ""])[1].toLowerCase().slice(0, 12))); add("Dates", f.length > 0, `${x.name}: signed after it expires, so it's flagged as reversed or mistyped (not "ran out")`, f.map(c => c.t).join(" | ") || "no item found"); continue }
       if (x.e && x.e < td) { const f = open().filter(c => c.lvl === "stop" && /ran out|expired/i.test(c.t) && c.t.toLowerCase().includes((x.name.match(/\(([^)]+)\)/) || [, ""])[1].toLowerCase().slice(0, 12))); add("Dates", f.length > 0 && f.every(c => /ran out on/i.test(c.t)), `${x.name}: ran out ${fd(x.e)}, so it's needed and in the past tense`, f.map(c => c.t).join(" | ") || "no needed item found") }
-      else if (x.e && x.e <= soon) { const f = open().filter(c => c.lvl === "stop" && c.t.toLowerCase().includes((x.name.match(/\(([^)]+)\)/) || [, ""])[1].toLowerCase().slice(0, 12))); add("Dates", f.length > 0, `${x.name}: expires ${fd(x.e)}, within 60 days, so it's needed`, f.map(c => c.t).join(" | ") || "no needed item found") }
+      else if (x.e && x.e <= soon) { const pbc = /palm beach/i.test(d.county || "Palm Beach"), f = open().filter(c => (pbc ? c.lvl === "stop" && c.cite === "PBC-60" : c.lvl === "fix") && c.t.toLowerCase().includes((x.name.match(/\(([^)]+)\)/) || [, ""])[1].toLowerCase().slice(0, 12))); add("Dates", f.length > 0, `${x.name}: ${x.assumed ? "assumed to expire" : "expires"} ${fd(x.e)}, within 60 days of the planned submission (${fd(sub)}), so it's ${pbc ? "needed, citing the county's 60-day rule" : "recommended"}`, f.map(c => `${c.lvl} ${c.cite}: ${c.t}`).join(" | ") || "no matching item found") }
     }
     const pairs = L.filter(x => x.s && x.e).map(x => x.s + "|" + x.e), dupP = pairs.filter((p, i) => pairs.indexOf(p) !== i);
     add("Dates", !dupP.length, "no two agreements share the same signed and expiration dates", [...new Set(dupP)].join(", "), "warn");
@@ -496,7 +515,9 @@
     add("Readiness", !wrong.length, "“This step” lists hold only that step's items (later ones are under Coming up)", wrong.join("; "));
     A().go("submit"); await sleep(600);
     const sub = (document.querySelector(".scheck") || {}).innerText || "", ms = sub.match(/(\d+) things? needed/), SM = window.__sendModel || null;
-    if (SM) { R.neededAll = SM.need; R.worthAll = SM.worth; R.sendList = SM.notReady; const aiOpen = SM.ai !== "ok"; add("Readiness", (R.pct === 100) === (SM.need === 0 && !aiOpen), `100% ⇔ nothing needed (now ${R.pct}%, ${SM.need} needed: ${SM.rules} from answers, ${SM.reviewer} from the reviewer, ${SM.notReady.length} documents or maps${aiOpen ? "; reviewer check not finished" : ""})`, SM.notReady.join(", ")); add("Readiness", ms ? +ms[1] === SM.need : SM.need === 0, `Review & send shows ${ms ? ms[1] : 0} needed, the model ${SM.need}`) }
+    if (SM) { R.neededAll = SM.need; R.worthAll = SM.worth; R.sendList = SM.notReady; const aiOpen = SM.ai !== "ok"; /* FIX PASS 3: the AI check never decides readiness (it isn't a regulation) */ add("Readiness", (R.pct === 100) === (SM.need === 0), `100% ⇔ nothing needed (now ${R.pct}%, ${SM.need} needed: ${SM.rules} from answers, ${SM.reviewer} from the reviewer, ${SM.notReady.length} documents or maps${aiOpen ? "; the AI check hasn't run or couldn't run, which doesn't hold the plan back" : ""})`, SM.notReady.join(", "));
+      /* the list on Review & send is the count: same items, each with its citation where it has one */
+      if (SM.needList) add("Readiness", SM.needList.length === SM.need, `Review & send lists exactly the ${SM.need} needed items it counts (${SM.needList.length} listed)`, SM.needList.map(x => x.t).join(" | ")); add("Readiness", ms ? +ms[1] === SM.need : SM.need === 0, `Review & send shows ${ms ? ms[1] : 0} needed, the model ${SM.need}`) }
     const W = sub.match(/(\d+) (?:things? )?worth fixing/); if (W) add("Readiness", +W[1] === R.worth, `Review & send worth fixing ${W[1]} = model ${R.worth}`);
     A().go(view0); await sleep(300);
     return R;
@@ -514,6 +535,8 @@
     const O = open().map(c => c.t);
     for (const re of E.mustFlag || []) add("Scenario", O.some(t => new RegExp(re, "i").test(t)), `${sc.id}: an open item matches /${re}/`, O.slice(0, 6).join(" | "));
     for (const re of E.mustNotFlag || []) { const m = O.filter(t => new RegExp(re, "i").test(t)); add("Scenario", !m.length, `${sc.id}: no open item matches /${re}/`, m.join(" | ")) }
+    /* the item that matches is NEEDED and carries this citation id */
+    for (const [re, id] of Object.entries(E.neededCited || {})) { const m = open().filter(c => new RegExp(re, "i").test(c.t)); add("Scenario", m.length && m.every(c => c.lvl === "stop" && c.cite === id), `${sc.id}: /${re}/ is needed and cites ${id}`, m.map(c => `${c.lvl} ${c.cite}: ${c.t}`).join(" | ") || "no open item matches") }
     const all = T0.map(x => x.text).join("\n");
     for (const re of (E.text || {}).must || []) add("Scenario", new RegExp(re).test(all), `${sc.id}: the plan text has /${re}/`);
     for (const re of (E.text || {}).mustNot || []) { const m = all.match(new RegExp(re, "i")); add("Scenario", !m, `${sc.id}: the plan text has no /${re}/`, m ? m[0] : "") }
@@ -537,7 +560,8 @@
   let LAST = null, CHKT = [1e12, 1e12], REVW = [0, 0];
   async function runChecks(opts = {}) {
     const t0 = Date.now(), lines = [], perf = {}; CHKT = [performance.now(), 1e12]; REVW = [0, 0];
-    const add = (group, ok, text, detail, kind) => lines.push({ group, ok: !!ok, text, detail: detail || "", kind: kind || (ok ? "pass" : "fail") });
+    const OPEN0 = open(), citeOfLine = (t, dt) => { const h = (t + " " + (dt || "")).toLowerCase(); const c = OPEN0.find(c => c.t && h.includes(c.t.toLowerCase().slice(0, 40))); return c ? { cite: c.cite || "", cls: c.cls || "" } : { cite: "", cls: "" } };
+    const add = (group, ok, text, detail, kind) => lines.push({ group, ok: !!ok, text, detail: detail || "", kind: kind || (ok ? "pass" : "fail"), ...citeOfLine(text, detail) });
     const scId = opts.scenario || (ACC() && ACC().scenario && ACC().scenario()) || ""; let sc = null;
     if (scId) try { sc = await getJSON(`/qa/scenarios/${scId}.json`) } catch (e) { }
     say("Running checks…");
@@ -585,16 +609,16 @@
 #qaP pre{white-space:pre-wrap;font:11.5px/1.45 ui-monospace,Menlo,monospace;background:#fff;border:1px solid #eee3c8;border-radius:8px;padding:8px;max-height:44vh;overflow:auto;margin:6px 0 0}
 #qaP .m{color:#6e6e73;font-size:12px}#qaP .f{color:#b42318;font-weight:600}#qaP .p{color:#0a7c59;font-weight:600}#qaP .confirm{background:#fff4e5;border:1px solid #f0c27a;border-radius:8px;padding:8px;margin-top:6px}
 .qa-pick{font:12px system-ui,sans-serif;margin:4px 0 0 6px;padding:3px;border-radius:6px;border:1px dashed #b98b2e;background:#fffaf0;color:#78350f;max-width:220px}`;
-  let OPEN = false, MSG = "", CONF = null, CHG = null, CIRUN = null;
+  let OPEN = false, MSG = "", CONF = null, CHG = null, CIRUN = null, FILLING = "";
   const say = m => { MSG = m; paintSoon() };
   let pT = 0; const paintSoon = () => { clearTimeout(pT); pT = setTimeout(paint, 60) };
   function paint() {
     let b = document.querySelector("#qaBtn"); if (!b) { const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); b = document.createElement("button"); b.id = "qaBtn"; b.type = "button"; b.textContent = "QA"; b.title = "QA tools (admins only)"; document.body.appendChild(b) }
-    b.textContent = isTest() ? "QA · TEST" : "QA";
+    const AL = alertNow(); b.textContent = (isTest() ? "QA · TEST" : "QA") + (FILLING ? ` · loading ${FILLING}…` : "") + (AL ? " · AI DOWN" : ""); b.style.background = AL ? "#b42318" : "";
     let p = document.querySelector("#qaP"); if (!OPEN) { if (p) p.remove(); return }
     if (!p) { p = document.createElement("div"); p.id = "qaP"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "QA tools"); document.body.appendChild(p) }
     const L = LAST, mode = aiMode(), scs = J["/qa/scenarios/index.json"] || [];
-    p.innerHTML = `<header><b>QA tools ${isTest() ? '<i class="qatag">TEST</i>' : ""}</b><button type="button" class="q" data-qa="close" aria-label="Close QA tools">Close</button></header>
+    p.innerHTML = `<header><b>QA tools ${isTest() ? '<i class="qatag">TEST</i>' : ""}</b><button type="button" class="q" data-qa="close" aria-label="Close QA tools">Close</button></header>${AL ? `<section class="qaalert" role="alert" style="background:#fdecea;border-left:4px solid #b42318"><h4 style="color:#b42318">AI is failing on the site${AL.kind === "billing" ? ": AI provider credit or billing" : ""}</h4><div>${esc(AL.text || "")}</div><div class="m">Last seen ${new Date(AL.at).toLocaleString()}. ${AL.kind === "billing" ? "Top up credits in the Anthropic Console; it works again right away. " : ""}Plans can still be finished without AI. The admin is emailed once every 6 hours while it lasts.</div></section>` : ""}
 <section><h4>Load scenario</h4><select id="qaScn" aria-label="Scenario">${scs.map(s => `<option value="${s.id}">${s.id} · ${esc(s.title)}</option>`).join("") || "<option>Loading…</option>"}</select> <button type="button" class="q pri" data-qa="load">Load</button>
 <div class="m">Makes a new TEST project and fills it through the app's own answer, upload and import steps, then runs the checks.</div></section>
 <section><h4>This project</h4><button type="button" class="q pri" data-qa="run">Run checks</button><button type="button" class="q" data-qa="copy" ${L ? "" : "disabled"}>Copy report</button><button type="button" class="q" data-qa="acc">Extraction report</button>
@@ -621,20 +645,25 @@ ${MSG ? `<div class="m" role="status">${esc(MSG)}</div>` : ""}${L ? `<div>${L.ok
     if (a === "liveno") { LIVEASK = null; return paint() }
     if (a === "liveyes" && LIVEASK) { const L = LIVEASK; LIVEASK = null; if (L.kind === "live") { ssSet("sd-qa-live-until", String(Date.now() + 180000)); say("Live AI for the next 3 minutes. This uses AI credits.") } else { ssSet("sd-qa-rec", L.id); say("Recording: loading " + L.id + " again with live AI…"); await loadScenario(L.id) } return }
     if (a === "dl") return downloadCache();
-    if (a === "dellist") { try { const r = await F0("/api/admin/?view=tests", { cache: "no-store" }), j = await r.json(); CONF = r.ok ? { list: j.projects || [] } : { err: j.error || "Couldn't list test projects.", list: [] } } catch (x) { CONF = { err: "Couldn't reach the server.", list: [] } } return paint() }
+    if (a === "dellist") { try { const r = await F0("/api/admin/?view=tests", { cache: "no-store" }), j = await r.json(); CONF = r.ok ? { list: j.projects || [] } : { err: j.error || "Couldn't list test projects.", list: [] } } catch (x) { CONF = { err: "Couldn't reach the server.", list: [] } } paint(); /* the Delete / Cancel choice is in view, not below the fold */ const cf = document.querySelector("#qaP .confirm"); if (cf) cf.scrollIntoView({ block: "nearest" }); return }
     if (a === "delno") { CONF = null; return paint() }
     if (a === "delyes" && CONF) { const ids = CONF.list.map(x => x.id), cur = ACC().projId(); const r = await F0("/api/admin/", { method: "POST", headers: { "content-type": "application/json", "x-surveyday": "1" }, body: JSON.stringify({ action: "delete-tests", ids }) }), j = await r.json().catch(() => ({}));
       CONF = null; say(r.ok ? `Deleted ${j.deleted} test project${j.deleted === 1 ? "" : "s"}.` : j.error || "Couldn't delete them."); if (r.ok && ids.includes(cur) && ACC().forgetLocal) return ACC().forgetLocal(); return }
   });
-  let LIVEASK = null, COST = "";
+  let LIVEASK = null, COST = "", ALERT = null;
+  /* a billing or account problem at the AI provider: the server keeps it (and emails the admin); this page also catches it live */
+  const alertNow = () => { const w = window.__aiAlert; if (w && (!ALERT || w.at > ALERT.at)) return { kind: "billing", text: w.text, at: w.at }; return ALERT && Date.now() - ALERT.at < 48 * 3600e3 ? ALERT : null };
+  window.addEventListener("sd-ai-alert", () => paintSoon());
   async function loadSide() {
-    try { CHG = await getJSON("/qa/changes.json") } catch (e) { CHG = [] }
-    try { const r = await F0("/api/admin/?view=aiusage", { cache: "no-store" }); if (r.ok) { const j = await r.json(), D = j.days || [], t = D[0] || {}, wk = D.reduce((a, x) => ({ calls: a.calls + (x.calls || 0), cost: a.cost + (x.cost || 0) }), { calls: 0, cost: 0 }), pid = ACC().projId(), pp = pid && t.byProj && t.byProj[pid];
+    /* each part paints as soon as it arrives, and nothing waits forever */
+    const TO = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
+    try { CHG = await TO(getJSON("/qa/changes.json"), 8000) } catch (e) { CHG = [] } paintSoon();
+    try { const r = await F0("/api/admin/?view=aiusage", { cache: "no-store" }); if (r.ok) { const j = await r.json(); ALERT = j.alert || null; const D = j.days || [], t = D[0] || {}, wk = D.reduce((a, x) => ({ calls: a.calls + (x.calls || 0), cost: a.cost + (x.cost || 0) }), { calls: 0, cost: 0 }), pid = ACC().projId(), pp = pid && t.byProj && t.byProj[pid];
       COST = `AI today: ${t.calls || 0} calls, about $${(t.cost || 0).toFixed(2)} · this week: ${wk.calls} calls, about $${wk.cost.toFixed(2)} · test projects today: $${((t.test || {}).cost || 0).toFixed(2)} of the $${(+j.budget || 2).toFixed(2)} daily live budget${pp ? ` · this project today: ${pp.calls} calls, about $${pp.cost.toFixed(2)}` : ""}` } } catch (e) { }
     try {
-      const [runs, sum] = await Promise.all([F0("https://api.github.com/repos/ajgallo96/surveyday/actions/runs?branch=main&per_page=1").then(r => r.ok ? r.json() : null).catch(() => null), F0("https://raw.githubusercontent.com/ajgallo96/surveyday/qa-results/summary.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)]);
+      const [runs, sum] = await TO(Promise.all([F0("https://api.github.com/repos/ajgallo96/surveyday/actions/runs?branch=main&per_page=1").then(r => r.ok ? r.json() : null).catch(() => null), F0("https://raw.githubusercontent.com/ajgallo96/surveyday/qa-results/summary.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)]), 10000);
       CIRUN = { run: runs && runs.workflow_runs && runs.workflow_runs[0], sum }; if (!CIRUN.run && !CIRUN.sum) CIRUN = { err: "No CI results yet." };
-    } catch (e) { CIRUN = { err: "Couldn't reach GitHub." } }
+    } catch (e) { CIRUN = { err: e && e.message === "timeout" ? "GitHub didn't answer in 10 s." : "Couldn't reach GitHub." } }
     paintSoon();
   }
 
@@ -659,10 +688,10 @@ ${MSG ? `<div class="m" role="status">${esc(MSG)}</div>` : ""}${L ? `<div>${L.ok
 
   window.__qa = { getState, getReadiness, runChecks, snapshot, diff, loadScenario, useFixture, fixtures, scenarios, accuracy, fill: fillScenario, last: () => LAST, log: LOG,
     net: NETLOG, ai: { get mode() { return aiMode() }, get misses() { return MISS.slice() }, get recorded() { return { ...REC } }, download: downloadCache } };
-  paint(); pickers();
+  paint(); pickers(); loadSide();
   /* a scenario's new test project has just opened: fill it */
   (async () => {
     let after = null; try { after = JSON.parse(sessionStorage.getItem("sd-qa-after") || "null"); sessionStorage.removeItem("sd-qa-after") } catch (e) { }
-    if (after && after.scenario && isTest()) { OPEN = true; paint(); try { await fillScenario(after.scenario) } catch (e) { say("Loading the scenario stopped: " + e.message) } }
+    if (after && after.scenario && isTest()) { FILLING = after.scenario; paint(); try { await fillScenario(after.scenario) } catch (e) { say("Loading the scenario stopped: " + e.message) } FILLING = ""; paint() }
   })();
 })();

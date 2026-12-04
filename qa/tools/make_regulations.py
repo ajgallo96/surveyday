@@ -11,11 +11,14 @@ R019 = "https://www.flrules.org/gateway/RuleNo.asp?ID=59A-36.019"
 R025 = "https://www.flrules.org/gateway/RuleNo.asp?ID=59A-36.025"
 FORM = "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964"
 PBC = "https://discover.pbc.gov/publicsafety/dem/Pages/Healthcare-CEMP.aspx"
+# "Palm Beach County Expectations" in PBC OEM's Online CEMP Portal New User Guide (Rev. Jul 2025; Rev. Jan 2026 adds the routes line)
+UG = "https://discover.pbcgov.org/publicsafety/dem/HCEMP/Online%20CEMP%20Portal%20New%20User%20Guide.pdf"
+UGC = "PBC OEM Online CEMP Portal New User Guide, Palm Beach County Expectations"
 E019, E025, EFORM = "2023-11-23", "2023-11-23", "2023-11-21"
 
 def F(item, summary, eff=EFORM): return {"id": "F-" + item, "class": "REGULATION", "citation": f"Form 3180-5006, {item}", "summary": summary, "source": FORM, "effective": eff}
 def R(id, cit, summary, src, eff): return {"id": id, "class": "REGULATION", "citation": cit, "summary": summary, "source": src, "effective": eff}
-def C(id, cit, summary): return {"id": id, "class": "COUNTY", "citation": cit, "summary": summary, "source": PBC, "effective": ""}
+def C(id, cit, summary, src=PBC): return {"id": id, "class": "COUNTY", "citation": cit, "summary": summary, "source": src, "effective": ""}
 def S(id, summary): return {"id": id, "class": "SITE POLICY", "citation": "Surveyday recommendation", "summary": summary, "source": "", "effective": ""}
 
 REGS = [
@@ -43,6 +46,7 @@ REGS = [
  F("3.1.1", "Chain of command."),
  F("3.1.2", "Position responsible for updating the AHCA emergency status database, and the procedure (Appendix H screenshot)."),
  F("3.3", "Sheltering in place: supplies, food and water."),
+ F("3.3.2", "Food, water and supplies: at least a 3-day supply on site."),
  F("3.4.7", "Registration with the county emergency notification system, if applicable."),
  F("3.5.2.1", "Evacuation agreements, reviewed and updated annually (Appendix D)."),
  F("3.5.2.2", "Predetermined evacuation destinations."),
@@ -62,14 +66,20 @@ REGS = [
  F("5.6", "Current approved fire safety plan with the fire marshal's approval letter (Appendix F)."),
  F("5.7", "Emergency Environmental Control Plan and approval letter (Appendix G)."),
  F("5.8.1", "Screenshot of the AHCA emergency status database registration (Appendix H)."),
- C("PBC-host", "Palm Beach County OEM", "Two receiving-facility agreements with ALFs, each naming this facility and address."),
- C("PBC-agree", "Palm Beach County OEM", "Agreements must name this facility and its address."),
+ C("PBC-60", UGC, "Contracts cannot expire within 60 days (of submission): receiving-facility, transport, vendor and staff vehicle agreements, and the fire plan approval.", UG),
+ C("PBC-mutual", UGC, "Two mutual aid (receiving-facility) agreements of the same license type; ALF mutual aid agreements are renewed annually, so an undated one is taken to last a year from signing.", UG),
+ C("PBC-routes", UGC, "Primary and alternate routes to each receiving facility; alternate routes must be distinct and not overlap more than absolutely required (Rev. Jan 2026).", UG),
+ C("PBC-lessons", UGC, "Lessons learned must be updated annually; on renewal, past history and lessons learned are updated (PBC OEM Healthcare CEMP page, Renewing my CEMP Annually).", UG),
+ C("PBC-uploads", "PBC OEM Healthcare CEMP page, Renewing my CEMP Annually", "Upload all contracts, agreements and fire plans associated with the facility."),
+ C("PBC-chain", UGC, "Chain of command / hierarchy of authority must show a clear vertical succession of authority.", UG),
  C("PBC-staffveh", "Palm Beach County OEM", "Staff vehicles used for evacuation need a signed agreement per driver, renewed annually."),
- C("PBC-chain", "Palm Beach County OEM", "The chain of command lists people who work at the facility."),
- C("PBC-supplies", "Palm Beach County OEM", "Days of food and water on site per county guidance."),
  C("PBC-fire", "PBC Fire Rescue fire plan review", "Fire safety plan approved within the past year; letter from the fire marshal."),
  C("PBC-gas", "Palm Beach County OEM guidance", "Piped natural gas: what happens if gas service is interrupted."),
- S("SP-expiring", "Renew agreements that run out within 60 days of submitting."),
+ S("SP-agree", "Each agreement names this facility and its address (no county source on file yet)."),
+ S("SP-onsite", "The chain of command lists people who work at the facility (no county source on file yet)."),
+ S("SP-supplies", "A county-specific amount of food and water beyond the 3-day minimum in Form 3180-5006, 3.3.2 (no county source on file yet)."),
+ S("SP-locmarkers", "Entrance, access road and parking marked on the location map."),
+ S("SP-expiring", "Outside Palm Beach County: renew agreements that run out within 60 days of submitting."),
  S("SP-submit60", "Submit at least 60 days before the plan expires."),
  S("SP-route2x", "An alternate route no more than twice the primary's length."),
  S("SP-bridge", "Avoid barrier-island crossings, since bridges close in high winds."),
@@ -81,7 +91,7 @@ REGS = [
  S("SP-zones", "Zones and routes on the drawn floor plan (interior evacuation is governed by the approved fire plan)."),
 ]
 out = {"note": "Every readiness item, Run checks line and reviewer finding carries one of these ids. Only REGULATION and COUNTY items may be needed; SITE POLICY items are 'Worth fixing' or tips, worded 'Recommended:'.",
-       "sources": {"59A-36.019": R019, "59A-36.025": R025, "Form 3180-5006 (Sept 2023)": FORM, "Palm Beach County OEM": PBC}, "items": REGS}
+       "sources": {"59A-36.019": R019, "59A-36.025": R025, "Form 3180-5006 (Sept 2023)": FORM, "Palm Beach County OEM": PBC, UGC: UG}, "items": REGS}
 p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "regulations.json")
 json.dump(out, open(p, "w"), indent=1, ensure_ascii=False)
 # the compact table embedded in the app

@@ -69,7 +69,7 @@ export default async function handler(req, res) {
   const view = String((req.query || {}).view || new URL(req.url, "http://x").searchParams.get("view") || "");
   if (view === "tests") return res.status(200).json({ projects: await testProjects() });
   /* AI calls and estimated cost: today, the last 7 days, per project (QA panel) */
-  if (view === "aiusage") { const days = []; for (let i = 0; i < 7; i++) { const dt = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); const v = await kvJSON("aiu:" + dt); days.push({ day: dt, ...(v || {}) }) } return res.status(200).json({ days, budget: +process.env.QA_DAILY_BUDGET || 2 }) }
+  if (view === "aiusage") { const alert = await kvJSON("aialert"); const days = []; for (let i = 0; i < 7; i++) { const dt = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); const v = await kvJSON("aiu:" + dt); days.push({ day: dt, ...(v || {}) }) } return res.status(200).json({ alert, days, budget: +process.env.QA_DAILY_BUDGET || 2 }) }
   if (view === "replay") { const out = {}; for (const k of ((await kv("SMEMBERS", "qa:ai")) || [])) { const v = await kvJSON("qa:ai:" + k); if (v) out[k] = v } return res.status(200).json({ entries: out }) }
   if (view === "cleanup") {
     const enrollments = [], projects = [];

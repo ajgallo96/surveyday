@@ -91,12 +91,13 @@ with sync_playwright() as p:
     ck = pg.evaluate("ATT.PM.check().find(c=>c.k==='routes').t")
     check("routes", 1 <= len(Z) <= 4, f"the 8-bed plan needs {len(Z)} zone routes (≤ 4): " + ", ".join(z["n"] for z in Z), json.dumps(Z))
     check("routes", ck == f"Routes: 0 of {len(Z)} zones done", f"checklist reads '{ck}', not a list of every room")
-    # the faded Continue says what's missing
+    # the faded Continue says what's missing (FIX PASS 3: only a plan that receives evacuees waits on Mark up)
+    pg.evaluate("()=>{APP.d.receive='Yes';APP.save();APP.refresh()}"); pg.wait_for_timeout(400)
     pg.hover('#gbar .gright .btn[data-gmove="1"]'); title = pg.get_attribute('#gbar .gright .btn[data-gmove="1"]', "title")
     pg.click('#gbar .gright .btn[data-gmove="1"]', force=True); pg.wait_for_timeout(700)
     msg = pg.inner_text("#gmsg") if pg.is_visible("#gmsg") else ""
     inview = pg.evaluate("(()=>{const r=document.querySelector('.pmcheck').getBoundingClientRect();return r.top<innerHeight&&r.bottom>0})()")
-    want = f"Trace routes for {len(Z)} more zones, or use Skip for now."
+    want = "You receive evacuees: paint the area where they'll stay (Additional residents), or use Skip for now."
     check("routes", msg == want and title == want and inview and hash_(pg) == "markup", f"the faded Continue explains itself on hover and click ('{msg}') and shows the checklist", json.dumps([msg, title, inview]))
     # trace: every zone, primary and secondary, counting every tap
     taps = 1; pg.click('[data-pmtool="routes"]')
@@ -200,8 +201,9 @@ with sync_playwright() as p:
     pg.evaluate("go('power')"); pg.wait_for_timeout(300); pg.fill("#f-genMake", "Kohler 30RCL, 30 kW"); pg.wait_for_timeout(200)
     pg.evaluate("go('submit')"); pg.wait_for_timeout(700)
     c1 = counts(pg)
-    check("review", len(c1["need"]) == 1 and (c1["need"][0].startswith("1 thing") or c1["need"][0] == "Check not finished") and c1["checking"] and not c1["clean"] and not c1["finding"],
-          "while updating (or when the AI can't answer): no stale finding, never 'Nothing needed' or 'found nothing else'", json.dumps(c1))
+    # FIX PASS 3: a finding on an answer that has since changed no longer counts; the count shows only current items
+    check("review", len(c1["need"]) == 1 and c1["need"][0] == "Nothing needed before you send" and c1["checking"] and not c1["clean"] and not c1["finding"],
+          "while updating (or when the AI can't answer): no stale finding counted or shown, one count, never 'found nothing else'", json.dumps(c1))
     pg._ai["review"] = {"json": {"findings": []}}
     pg.click('[data-rev="run"]'); pg.wait_for_function("()=>!/Checking your latest changes/.test((document.querySelector('#revSec')||{}).innerText||'')", timeout=20000); pg.wait_for_timeout(400)
     c2 = counts(pg)

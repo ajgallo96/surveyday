@@ -31,7 +31,7 @@ IDENT = {"name": "Seagrape Gardens ALF", "short": "Seagrape Gardens", "addr": "1
 COMMON = {
  "mode": "new", "started": True, "ack": True,
  "zone": "None", "flood": "X", "epz": "Within the 50-mile emergency planning zone", "built": 1999, "constr": "Concrete block (CBS)", "reno": "No", "dial": 0, "noElec": "No",
- "roadN": "Northlake Blvd, 1.2", "roadS": "Okeechobee Blvd, 0.6", "roadE": "Australian Ave, 1.4", "roadW": "Military Trail, 0.8", "hwy": "I-95, 1.6", "railFEC": "2.4", "railTri": "1.6",
+ "roadN": "45th St, 0.6", "roadS": "Palm Beach Lakes Blvd, 1.7", "roadE": "Australian Ave, 1.6", "roadW": "Military Trail, 1.5", "hwy": "I-95, 0.9 mi east", "railFEC": "2.2", "railFECDir": "east", "railTri": "0.9", "railTriDir": "east",
  "police": "West Palm Beach Police Department", "policePh": "561-822-1600", "hospital": "St. Mary's Medical Center", "fireStn": "West Palm Beach Fire Rescue Station 3",
  "wc": 1, "dem": 1, "oxy": 0, "mh": 0, "selfSuf": 1, "interp": "No",
  "minStaff": 2, "days": 7, "water": 2, "storage": "Locked supply room; administrator and alternate have keys",
@@ -78,48 +78,50 @@ def sc(id, title, a, rows, **kw): S[id] = {"id": id, "title": title, "answers": 
 a, r = facility(4, {"fuel": "Piped natural gas", "fuelHrs": "", "gasBackup": "Evacuate residents under this plan", "genCover": "Cooled area and essential circuits", "cooled": "80", "trans": "Facility-owned vehicle", **NOTRANS,
                     "fireDate": "", "fireAHJ": "", "fireStatus": "", "fireInsp": "", "eecp": "", "eecpStatus": ""},
                 vend=[x for x in VEND if x["role"] != "Fuel supplier"], tveh=[card("fac", "Toyota Sienna minivan", 6)])
-sc("S01", "New, 4 beds, natural gas, not receiving, typed only, floor plan skipped (approved fire plan and EECP uploaded: nothing else needed)", a, r, mode="new", floors="skip", routes=True, locmap=True,
+sc("S01", "New, 4 beds, natural gas, not receiving, typed only, floor plan skipped (approved fire plan and EECP uploaded: nothing else needed)", a, r, mode="new", floors="skip", routes=True, locmap=True, attachLater=["*"],
    uploads=[{"slot": "fire_letter", "fixture": "fire-approval-letter.pdf"}, {"slot": "eecp_letter", "fixture": "eecp-approval-letter.pdf"}, {"slot": "hfrs", "fixture": "hfrs-screenshot.png"}],
    expected={"needed": 0, "neededAll": 0, "mustNotFlag": [FUELH, r"floor plan|maps"], "text": {"mustNot": [r"Additional Residents", r"\ba 8\b"]}})
 
 a, r = facility(16, {"fuel": "Diesel", "fuelHrs": "48", **TRANSCO}, tveh=[f() for f in VANS])
-sc("S02", "New, 16 beds, diesel 48 hours (the fuel boundary; 47 must fail)", a, r, mode="new", attachLater=["x_hfrs"],
+sc("S02", "New, 16 beds, diesel 48 hours (the fuel boundary; 47 must fail)", a, r, mode="new", attachLater=["*"],
    probes=[{"set": {"fuelHrs": "47"}, "mustFlag": [FUELH]}], expected={"mustNotFlag": [FUELH, TRIPS]})
 
 a, r = facility(17, {"fuel": "Diesel", "fuelHrs": "72", **TRANSCO}, tveh=[f() for f in VANS])
-sc("S03", "New, 17 beds, diesel 72 hours (71 must fail)", a, r, mode="new", attachLater=["x_hfrs"],
+sc("S03", "New, 17 beds, diesel 72 hours (71 must fail)", a, r, mode="new", attachLater=["*"],
    probes=[{"set": {"fuelHrs": "71"}, "mustFlag": [FUELH]}], expected={"mustNotFlag": [FUELH, TRIPS]})
 
 a, r = facility(24, {"stories": 2, "receive": "Yes", "receiveN": 6, "fireExits": "2", **TRANSCO, "trans": "Facility vehicles plus contracted buses"},
                 tveh=[card("fac", "Ford Transit van", 8, "Yes", "QA1001"), card("co", "Blue Bird bus", 14, "No", "QA2002")])
-sc("S04", "New, 24 beds, 2 floors, receiving 6, owned van + contracted bus: 22 seats for 24 beds asks for trips and time", a, r, mode="new", attachLater=["x_hfrs"],
+sc("S04", "New, 24 beds, 2 floors, receiving 6, owned van + contracted bus: 22 seats for 24 beds asks for trips and time", a, r, mode="new", attachLater=["*"],
    floors=[{"fixture": "plan-2floor-1.png", "exits": "truth", "routes": "auto"}, {"fixture": "plan-2floor-2.png", "exits": "truth", "routes": "auto"}],
    probes=[{"set": {"trips": "2", "evacHrs": "4"}, "mustNotFlag": [TRIPS]}],
    expected={"mustFlag": [TRIPS], "mustNotFlag": [r"^Your vehicles carry"], "zones": [{"floor": 0, "max": 1}, {"floor": 1, "max": 1}]})
 
 a, r = facility(16, {"zone": "A", "flood": "AE", "fireExits": "2", **TRANSCO}, tveh=[f() for f in VANS])
-sc("S05", "New, coastal evacuation zone A, flood zone AE, one floor with an L-shaped corridor (must be 1 zone)", a, r, mode="new", attachLater=["x_hfrs"],
+sc("S05", "New, coastal evacuation zone A, flood zone AE, one floor with an L-shaped corridor (must be 1 zone)", a, r, mode="new", attachLater=["*"],
    floors=[{"fixture": "plan-L.png", "exits": "truth", "routes": "auto"}], expected={"zones": [{"floor": 0, "exact": 1}], "text": {"must": [r"[Zz]one A"]}})
 
 a, r = facility(16, {"fireExits": "3", **TRANSCO}, tveh=[f() for f in VANS])
-sc("S06", "New, one floor with a T-shaped corridor (3 zones at most, every hall routed, no route through a wall)", a, r, mode="new", attachLater=["x_hfrs"],
+sc("S06", "New, one floor with a T-shaped corridor (3 zones at most, every hall routed, no route through a wall)", a, r, mode="new", attachLater=["*"],
    floors=[{"fixture": "plan-T.png", "exits": "truth", "routes": "auto"}], expected={"zones": [{"floor": 0, "max": 3}]})
 
 a, r = facility(6, {"fuel": "Propane", "fuelHrs": "72", "trans": "Facility-owned vehicle", **NOTRANS}, tveh=[card("fac", "Ford Transit van", 8, "Yes")])
 sc("S07", "New, facility-owned vehicles only (no agreement required anywhere)", a, r, mode="new", attachLater=["x_hfrs"], expected={"mustNotFlag": [FUELH, AGREE, TRIPS]})
 
 a, r = facility(26, {"receive": "No", **TRANSCO}, tveh=[f() for f in VANS])
-sc("S08", "New, contracted transport only: 18 seats for 26 beds asks for trips and time, no seat-count blocker", a, r, mode="new", attachLater=["x_hfrs"],
+sc("S08", "New, contracted transport only: 18 seats for 26 beds asks for trips and time, no seat-count blocker", a, r, mode="new", attachLater=["*"],
    probes=[{"set": {"trips": "2", "evacHrs": "5"}, "mustNotFlag": [TRIPS]}], expected={"mustFlag": [TRIPS], "mustNotFlag": [r"^Your vehicles carry"]})
 
-REN = dict(mode="renew", fillBlanksOnly=True, fillExclude=[r"^trans(Name|Addr|Ph|Date|Exp)$", r"^host[12](Date|Exp|Ok)?$", r"^vend$", r"^tveh$", r"^hfrs(Proof)?$"])
-a, r = facility(16, {"mode": "renew", **TRANSCO})
+REN = dict(mode="renew", attachLater=["*"], fillBlanksOnly=True, fillExclude=[r"^trans(Name|Addr|Ph|Date|Exp)$", r"^host[12](Date|Exp|Ok)?$", r"^vend$", r"^tveh$", r"^hfrs(Proof)?$"])
+a, r = facility(16, {"mode": "renew", "llOk": "Yes", **TRANSCO})
 sc("S09", "Renewal: last year's plan with dates written 3 ways and one reversed signed/expires pair", a, r, renewal="prior-cemp-dates.pdf", **REN,
    expected={"accuracy": True, "mustFlag": [r"look reversed"]})
-a, r = facility(16, {"mode": "renew", **TRANSCO})
-sc("S10", "Renewal: one agreement expired, one expiring within 60 days, HFRS registered without a screenshot", a, r, renewal="prior-cemp-expired.pdf", **REN,
-   expected={"accuracy": True, "mustFlag": [r"ran out on Jul 1, 2025", r"Recommended: renew .*Coastal Diesel Supply", r"registration screenshot"], "mustNotFlag": [r"Coastal Diesel Supply.*ran out"]})
-a, r = facility(16, {"mode": "renew", "stories": 2, "fireExits": "2", **TRANSCO})
+a, r = facility(16, {"mode": "renew", "llOk": "Yes", **TRANSCO})
+sc("S10", "Renewal: one agreement expired, one expiring within 60 days, HFRS registered without a screenshot", a, r, renewal="prior-cemp-expired.pdf", **{**REN, "attachLater": ["*", "!x_hfrs"]},
+   probes=[{"set": {"llOk": ""}, "mustFlag": [r"lessons learned"]}],
+   expected={"accuracy": True, "mustFlag": [r"ran out on Jul 1, 2025", r"Coastal Diesel Supply's agreement runs out on .*within 60 days of your planned submission", r"registration screenshot"], "mustNotFlag": [r"Coastal Diesel Supply.*ran out", r"^Recommended: renew"],
+             "neededCited": {r"within 60 days of your planned submission": "PBC-60"}})
+a, r = facility(16, {"mode": "renew", "llOk": "Yes", "stories": 2, "fireExits": "2", **TRANSCO})
 sc("S11", "Renewal: 2 floors with Stair A and Stair B on one corridor, last year's plan with two contracted vans (10 + 8)", a, r, renewal="prior-cemp-basic.pdf", **REN,
    floors=[{"fixture": "plan-2floor-1.png", "exits": "truth", "routes": "auto"}, {"fixture": "plan-2floor-2.png", "exits": "truth", "routes": "auto"}],
    expected={"accuracy": True, "zones": [{"floor": 0, "exact": 1}, {"floor": 1, "exact": 1}], "vehicles": [{"kind": "co", "seats": 10}, {"kind": "co", "seats": 8}]})
@@ -130,7 +132,7 @@ S["S12"] = {"id": "S12", "title": "Built-in sample (Load test facility · with u
 a, r = facility(6, {"trans": "Staff-owned vehicles under signed agreements", **NOTRANS},
                 tveh=[card("staff", "Honda Odyssey minivan", 6, "No", "QA5005", owner="Morgan Diaz", oaddr="9 Palm Ct, Riviera Beach, FL 33404", oph="561-555-0103"),
                       card("staff", "Toyota Highlander", 4, "No", "QA5006", owner="Casey Lee", oaddr="40 Pine Ave, Lake Park, FL 33403", oph="561-555-0102")])
-sc("S13", "New, staff-owned vehicles only: each staff vehicle agreement is needed until signed and dated, then nothing is needed", a, r, mode="new", attachLater=["x_hfrs"], routes=True, locmap=True,
+sc("S13", "New, staff-owned vehicles only: each staff vehicle agreement is needed until signed and dated, then nothing is needed", a, r, mode="new", attachLater=["*"], routes=True, locmap=True,
    probes=[{"set": {"tveh[0].sdate": "{d-5}", "tveh[1].sdate": "{d-5}"}, "mustNotFlag": [r"staff vehicle agreement"], "needed": 0}],
    expected={"mustFlag": [r"staff vehicle agreement for Morgan Diaz", r"staff vehicle agreement for Casey Lee"], "mustNotFlag": [r"transportation agreement", TRIPS]})
 
