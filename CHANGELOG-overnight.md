@@ -165,3 +165,10 @@ Every change traces to Rule 59A-36.019 / Form 3180-5006, Rule 59A-36.025, Palm B
 - Tests: tests/e2e/redesign.py (home, snapshot, funnel, paywall, multi, mobile), tests/billing.test.mjs.
 - Homepage is layout C (A's order + priced steps + founder quote + "Example" result in the hero). Source sections live in qa/tools/home-src.html; `python3 qa/tools/make_layouts.py` builds index.html, /pricing/, /about/, /how-it-works/. Layout review pages removed.
 - Site structure: the CEMP landing page is /emergency-plan/ (/ shows the same page for now, canonical to /emergency-plan/). Coming-soon pages with "Email me when it's ready" for /eecp/, /fire-plan/, /generator-checklists/, /licensing/; requests are stored as leads. Tools menu and "Free snapshot" buttons point to the CEMP page.
+
+## Redesign fix pass 1
+- Test copy keeps its own data (keys prefixed "pv:" on Vercel preview), links to itself, shows "Test mode: no charge" and its build. CI fix: the state-records lookup skips FloridaHealthFinder details in tests (and caps them at 8 s live).
+- Accuracy: Okeechobee (tabbed binder or one emailed document, no fee), Broward (CEMP Portal Workshop; EECP listed once), transportation and receiving-facility wording, EECP 20 sq ft / 80% of beds, fire plan wording (PBC-fire corrected to the county's procedure; 60-day rule), cited send-back reasons, maps wording. Every snapshot document/send-back line cites regulations.json or says "Site recommendation".
+- Trust: no personal Gmail on site or legal pages (contact form instead); non-refundable line beside prices; snapshot and sign-up emails from hello@; sign-up confirmations; About page story.
+- Phones: walkthrough fits with 12px+ text; 44px tap targets. Snapshot: matched-city note, name casing, fire station addresses, nearest railroad/interstate distances (Form 2.2.5), abbreviations spelled out. How it works has its own content.
+- Builder: lessons learned on the Facility step; undated agreements NEEDED with the one-year note; contacts 1.6-1.9 under Team; plural "aren't ready"; signed-agreement uploads cite Form 5.4 (+PBC-uploads); PBC-gas → SP-gas; QA outage simulation stays in the tab.

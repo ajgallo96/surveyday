@@ -131,7 +131,7 @@ with sync_playwright() as p:
     pg.click('[data-qa="outage"]'); pg.wait_for_timeout(1200)
     btn = pg.evaluate("document.querySelector('#qaBtn').textContent")
     al = J("/__get?k=aialert")
-    check("outage", "AI DOWN" in btn and al and "simulated" in json.dumps(al), "Simulate AI outage raises the admin alert (QA badge and the server alert that emails the admin)", json.dumps([btn, al])[:300])
+    check("outage", "AI DOWN" in btn and not al, "Simulate AI outage shows the AI DOWN badge in this tab only: nothing in the real alert log", json.dumps([btn, al])[:300])
     pg.evaluate("(async()=>{APP.d.aiReview=null;await APP.rev.run()})()"); pg.wait_for_function("()=>APP.rev.state()!=='running'", timeout=60000)
     pg.evaluate("APP.go('submit')"); pg.wait_for_timeout(800)
     rv = pg.evaluate("(document.querySelector('#revSec')||{}).innerText||''")
@@ -140,6 +140,8 @@ with sync_playwright() as p:
     check("outage", "enter this yourself" in imp, "an import with the AI down falls back to typing, with a clear message", imp)
     if not pg.query_selector("#qaP"): pg.click("#qaBtn"); pg.wait_for_timeout(300)
     pg.click('[data-qa="outage"]'); pg.wait_for_timeout(500)
+    btn2 = pg.evaluate("document.querySelector('#qaBtn').textContent")
+    check("outage", "AI DOWN" not in btn2 and not J("/__get?k=aialert") and not [m for m in J("/__mails") if "Simulated" in m.get("subject", "")], "turning it off clears the badge; no alert is stored and no email is sent", btn2)
 
     # =================== Delete all test projects ===================
     print("\n== delete")

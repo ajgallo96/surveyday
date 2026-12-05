@@ -35,12 +35,17 @@ def net(route):
         return route.continue_()
     if "findAddressCandidates" in u and "category=" in u:
         if "Fire" in u:
-            return js({"candidates": [{"attributes": {"PlaceName": "Test County Fire And Rescue Station 31", "Place_addr": "4115 S Test Trl, Lake Worth, Florida, 33463"}, "location": {"x": -80.112, "y": 26.611}}]})
+            return js({"candidates": [{"attributes": {"PlaceName": "Test County Fire And Rescue Station 31", "Place_addr": ""}, "location": {"x": -80.112, "y": 26.611}}]})
         return js({"candidates": [{"attributes": {"PlaceName": "Lake Worth Police", "Place_addr": "120 N Test St, Lake Worth, Florida, 33460", "Phone": "(561) 555-0100"}, "location": {"x": -80.0605, "y": 26.6162}}]})
     if "findAddressCandidates" in u:
         if "Nowhere" in u:
             return js({"candidates": []})
+        for county, city, z in [("Okeechobee", "Okeechobee", "34972"), ("Broward", "Fort Lauderdale", "33301"), ("Lee", "Fort Myers", "33901"), ("Hillsborough", "Tampa", "33602")]:
+            if county + "Test" in u:
+                return js({"candidates": [{"score": 100, "location": {"x": -80.83, "y": 27.24}, "attributes": {"Match_addr": f"1 Test St, {city}, Florida, {z}", "StAddr": "1 Test St", "City": city, "Subregion": county + " County", "Region": "Florida", "Postal": z}}]})
         return js({"candidates": [{"score": 100, "location": {"x": -80.0684, "y": 26.6168}, "attributes": {"Match_addr": ADDR, "StAddr": "100 Test Palm Way", "City": "Lake Worth", "Subregion": "Palm Beach County", "Region": "Florida", "Postal": "33460"}}]})
+    if "reverseGeocode" in u:
+        return js({"address": {"Address": "4115 S TEST TRL", "City": "Lake Worth"}})
     if "suggest" in u:
         return js({"suggestions": [{"text": "100 Test Palm Way, Lake Worth, FL, 33460, USA", "magicKey": "mk1", "isCollection": False}]})
     if "Evacuation_Zones" in u:
@@ -48,11 +53,11 @@ def net(route):
     if "NFHL" in u:
         return js({"features": [{"attributes": {"FLD_ZONE": "AE", "ZONE_SUBTY": "", "SFHA_TF": "T"}}]})
     if "Rail_System" in u:
-        return js({"features": [{"attributes": {"RRCO": "FEC"}}]})
+        return js({"features": [{"attributes": {"RRCO": "FEC"}, "geometry": {"paths": [[[-80.0784, 26.55], [-80.0784, 26.70]]]}}]})
     if "RCI_Layers" in u:
         return js({"features": []})
     if "Hospitals_hifld" in u:
-        return js({"features": [{"attributes": {"NAME": "TEST REGIONAL MEDICAL CENTER", "ADDRESS": "2201 TEST ST", "CITY": "LAKE WORTH", "TYPE": "GENERAL ACUTE CARE", "STATUS": "OPEN"}, "geometry": {"x": -80.0739, "y": 26.6370}}]})
+        return js({"features": [{"attributes": {"NAME": "ST. JOSEPH'S TEST HOSPITAL", "ADDRESS": "2201 TEST ST", "CITY": "LAKE WORTH", "TYPE": "GENERAL ACUTE CARE", "STATUS": "OPEN"}, "geometry": {"x": -80.0739, "y": 26.6370}}]})
     if "tigerweb" in u:
         return js({"features": [{"attributes": {"NAME": "Lake Worth city", "FUNCSTAT": "A"}}]})
     if "osrm" in u:
@@ -136,16 +141,16 @@ def snapshot(b):
     t = lambda s: p.inner_text(s)
     check("snapshot", "Zone B" in t("#t-zone") and "AE" in t("#t-flood") and "high risk" in t("#t-flood"), "evacuation and flood zones", t("#t-zone") + " | " + t("#t-flood"))
     check("snapshot", "St. Lucie" in t("#t-nuke") and "miles away" in t("#t-nuke"), "nearest nuclear plant and its zone", t("#t-nuke"))
-    check("snapshot", "Florida East Coast Railway" in t("#t-trans"), "rail within a mile", t("#t-trans"))
+    check("snapshot", re.search(r"Florida East Coast Railway rail line 0\.\d mi", t("#t-trans")) and "Within 1 mile" in t("#t-trans"), "nearest railroad with its distance (Form 2.2.5)", t("#t-trans"))
     h = t("#help")
-    check("snapshot", "Test Regional Medical Center" in h and "Fire and Rescue Station 31" in h and "Lake Worth Police Department" in h and "min drive" in h, "nearest hospital, fire station and police with drive times", h[:300])
+    check("snapshot", "St. Joseph's Test Hospital" in h and "Fire and Rescue Station 31" in h and "Lake Worth Police Department" in h and "min drive" in h, "nearest hospital, fire station and police with drive times", h[:300])
     co = t("#county")
     check("snapshot", "Palm Beach County Office of Emergency Management" in co and "CEMP Portal" in co and "$93.75" in co, "who reviews the plan, how to submit and the county fee", co[:300])
     check("snapshot", "Fire plan approved" in co, "county-specific requirements", co[:400])
     d = t("#docs")
     check("snapshot", all(x in d for x in ["AHCA license", "Fire safety plan", "EECP", "Two receiving-facility agreements", "AlertPBC", "Staff vehicle agreements"]), "documents this plan will need, with the county's", d[:400])
     bk = t("#back")
-    check("snapshot", "60 days" in bk and "Source: Palm Beach County CEMP Portal user guide" in bk, "common send-back reasons, each with its source", bk[:300])
+    check("snapshot", "60 days" in bk and "Source: PBC OEM Online CEMP Portal New User Guide" in bk, "common send-back reasons, each with its source", bk[:300])
     p.wait_for_function("()=>document.querySelector('#buyGo')", timeout=8000)
     buy_t = t("#buy")
     check("snapshot", "Build this plan" in buy_t and "$199" in buy_t and "Limited to the first 100 facilities" in buy_t and "20% off" in buy_t, "the price is up front: founding price, spots left, multi-facility discount", buy_t[:400])
@@ -177,7 +182,7 @@ def funnel(b):
     em = f"e2e-pay-funnel-{T}@example.com"
     c = ctx(b); p = pg_of(c)
     p.goto(U + "/snapshot/?addr=" + urllib.request.quote(ADDR) + "&mk=mk1")
-    p.wait_for_selector("#buyGo", timeout=10000); p.click("#buyGo"); p.wait_for_url("**/checkout/**")
+    p.wait_for_function("()=>/license=90001/.test((document.querySelector('#buyGo')||{}).href||'')", timeout=15000); p.click("#buyGo"); p.wait_for_url("**/checkout/**")
     check("funnel", "license=90001" in p.url and "addr=" in p.url, "Build this plan opens checkout with the address and license", p.url)
     p.wait_for_selector("#siEmail"); p.fill("#siEmail", em); p.click(".si button[type=submit]")
     p.wait_for_selector("#siCode", state="visible"); p.wait_for_timeout(300); p.fill("#siCode", code_for(em)); p.click(".si2 button[type=submit]")
@@ -358,7 +363,74 @@ def structure(b):
     c.close()
 
 
-SUITES = {"structure": structure, "layouts": layouts, "home": home, "snapshot": snapshot, "funnel": funnel, "paywall": paywall, "multi": multi, "mobile": mobile, "counter": counter}
+def snap(p, addr):
+    p.goto(U + "/snapshot/?addr=" + urllib.request.quote(addr)); p.wait_for_function("()=>document.getElementById('status').hidden", timeout=15000); p.wait_for_timeout(300)
+    return {k: p.inner_text(sel) for k, sel in [("county", "#county"), ("docs", "#docs"), ("back", "#back"), ("main", "main")]}
+
+
+def fixpass(b):
+    """REDESIGN FIX PASS 1: accuracy, citations, trust, phone"""
+    c = ctx(b); p = pg_of(c)
+    # B4 Okeechobee: in person (tabbed binder) or one emailed document; no review fee
+    o = snap(p, "1 OkeechobeeTest St, Okeechobee, FL 34972")
+    check("fixpass", "In person (tabbed binder) or one emailed document" in o["county"] and "None (no plan review fee)" in o["county"], "Okeechobee: tabbed binder or one emailed document; no review fee", o["county"][:400])
+    # B5 / B6 / B9 outside Palm Beach: transport wording, receiving-facility wording, real citations
+    check("fixpass", "facility-owned vehicles need none" in o["docs"] and "tropical-storm-force winds" in o["docs"] and "seating for every resident" not in o["main"], "transportation: contracted or staff-owned vehicles; seats or trips before tropical-storm-force winds (Form 3.5.3.1, 3.5.4.1)")
+    check("fixpass", "Receiving-facility agreement(s)" in o["docs"] and "Two receiving-facility agreements" not in o["docs"] and "same license type" not in o["main"], "outside Palm Beach: 'Receiving-facility agreement(s)', no Palm Beach-only rule")
+    lines = p.eval_on_selector_all("#docs li, #back li", "ls=>ls.map(l=>l.innerText)")
+    bad = [l[:60] for l in lines if not re.search(r"Source: |Site recommendation", l)]
+    check("fixpass", not bad and "Common across Florida counties" not in o["main"] and "Form 3180-5006, 3.3.2" in o["back"], "every document and send-back line cites a source or says 'Site recommendation' (food and water: Form 3.3.2)", bad)
+    # B10 Broward: the workshop step; the EECP listed once
+    br = snap(p, "1 BrowardTest St, Fort Lauderdale, FL 33301")
+    check("fixpass", "CEMP Portal Workshop" in br["county"] and len(re.findall(r"Environmental Control Plan|EECP", br["docs"])) <= 2 and br["docs"].count("Emergency Environmental Control Plan") == 1, "Broward: the required CEMP Portal Workshop; the EECP listed once", br["docs"][:500])
+    for nm in ["Lee", "Hillsborough"]:
+        x = snap(p, f"1 {nm}Test St, Tampa, FL 33602")
+        check("fixpass", f"{nm} County" in x["county"] and "same license type" not in x["main"] and "within the past year" not in x["main"], f"{nm}: county details, no Palm Beach-only rules")
+    # B8 / B11 / C12 / C13 across pages
+    pages = {}
+    for path in ["/", "/pricing/", "/how-it-works/", "/about/", "/eecp/", "/terms/", "/privacy/", "/snapshot/?addr=" + urllib.request.quote(ADDR)]:
+        p.goto(U + path); p.wait_for_timeout(1200 if "snapshot" in path else 500); pages[path] = p.inner_text("body")
+    hits = [(k, w) for k, t in pages.items() for w in ["approved within the past year", "Four maps", "four maps", "seating for every resident", "andrewjgallo96", "gmail.com"] if w in t]
+    check("fixpass", not hits, "no page says 'approved within the past year', 'Four maps', 'seating for every resident' or shows a personal Gmail", hits)
+    check("fixpass", "20 net square feet" in pages["/eecp/"] and "80% of licensed beds" in pages["/eecp/"] and "59A-36.025(1)(a)" in pages["/eecp/"], "EECP page: at least 20 net sq ft per resident, 80% of licensed beds (Rule 59A-36.025(1)(a))")
+    nr = [k for k in ["/", "/pricing/", "/snapshot/?addr=" + urllib.request.quote(ADDR)] if "Payments are non-refundable; cancelling stops the next renewal." not in pages[k]]
+    check("fixpass", not nr, "the non-refundable line appears next to prices (home, pricing, snapshot)", nr)
+    check("fixpass", "privacy policy" not in " ".join(pages.values()).lower(), "one name everywhere: privacy statement")
+    check("fixpass", "Before you start" in pages["/how-it-works/"] and "After you submit" in pages["/how-it-works/"] and "Rule 59A-36.025(3)(b)" in pages["/how-it-works/"], "How it works has its own content (before you start, the five steps, after you submit, with citations)")
+    check("fixpass", "Why Surveyday exists" in pages["/about/"] and p.locator(".mono").count() == 0 if p.goto(U + "/about/") else True, "About: a short story, no 'SD' placeholder")
+    # C14 snapshot email from a general address; C15 notify confirmation
+    p.goto(U + "/snapshot/?addr=" + urllib.request.quote(ADDR)); p.wait_for_function("()=>document.getElementById('status').hidden", timeout=15000)
+    n0 = len(J("/__mails")); p.click("#keepOpen"); p.fill("#keepEmail", f"from-{T}@example.com"); p.click("#keepForm button[type=submit]")
+    p.wait_for_function("()=>/Sent to/.test(document.querySelector('#keepForm .kmsg').textContent)", timeout=8000)
+    m = J("/__mails")[n0:]
+    check("fixpass", m and "hello@" in m[-1].get("from", "") and "reminders@" not in m[-1].get("from", ""), "the snapshot email comes from hello@, not the reminders address", m[-1].get("from") if m else None)
+    p.goto(U + "/eecp/"); em = f"conf-{T}@example.com"; n0 = len(J("/__mails"))
+    for _ in range(2):
+        p.fill("form.notify input", em); p.click("form.notify button"); p.wait_for_function("()=>/Thanks/.test(document.querySelector('.nmsg').textContent)", timeout=5000); p.wait_for_timeout(300)
+    conf = [x for x in J("/__mails")[n0:] if em in json.dumps(x.get("to"))]
+    check("fixpass", len(conf) == 1 and "on the list" in conf[0].get("subject", ""), "a coming-soon signup gets one short confirmation email (not one per click)", [x.get("subject") for x in conf])
+    # A2 test copy: test-mode banner and the build in the footer
+    p.goto(U + "/checkout/"); p.wait_for_timeout(1200)
+    check("fixpass", "Test mode: no charge." in p.inner_text("main") and "build " in p.inner_text("#foot"), "checkout shows 'Test mode: no charge' and the footer shows the build", p.inner_text("#foot")[-200:])
+    # D19: matched city, casing, fire station address
+    p.goto(U + "/snapshot/?addr=" + urllib.request.quote("100 Test Palm Way, Typo Town, FL 33460")); p.wait_for_function("()=>document.getElementById('status').hidden", timeout=15000)
+    check("fixpass", "Matched: Lake Worth, FL 33460" in p.inner_text(".shead"), "when the matched city differs from what was typed, the snapshot says so")
+    h = p.inner_text("#help")
+    check("fixpass", "St. Joseph's Test Hospital" in h and "4115 S Test Trl" in h, "place names cased properly and fire stations show a street address", h[:300])
+    p.goto(U + "/account/"); p.wait_for_timeout(600)
+    check("fixpass", p.title().startswith("Sign in") and p.locator("main").count() == 1, "the sign-in page is titled 'Sign in' and has a main landmark", p.title())
+    c.close()
+    # D17 / D18 phones
+    c = ctx(b, 390, 844, True); p = pg_of(c); p.goto(U + "/"); p.wait_for_timeout(800)
+    r = p.evaluate("""()=>{const W=e=>e.scrollWidth<=e.clientWidth+1;const fs=[...document.querySelectorAll('.walk *')].filter(e=>!e.closest('.pdfi')&&e.getClientRects().length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize));
+      const links=[...document.querySelectorAll('#foot a')].filter(a=>a.offsetParent).map(a=>Math.round(a.getBoundingClientRect().height));
+      return {steps:W(document.querySelector('.steps3')),bar:W(document.querySelector('.bsteps')),minFont:Math.min(...fs),minLink:Math.min(...links)}}""")
+    check("fixpass", r["steps"] and r["bar"] and r["minFont"] >= 12, "phones: walkthrough step buttons and the builder step bar fit, and its text is 12px or more", r)
+    check("fixpass", r["minLink"] >= 44, "phones: every footer link is at least 44px tall", r)
+    c.close()
+
+
+SUITES = {"fixpass": fixpass, "structure": structure, "layouts": layouts, "home": home, "snapshot": snapshot, "funnel": funnel, "paywall": paywall, "multi": multi, "mobile": mobile, "counter": counter}
 if __name__ == "__main__":
     want = sys.argv[1:] or list(SUITES)
     with sync_playwright() as pw:

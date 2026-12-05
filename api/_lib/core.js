@@ -6,21 +6,27 @@ export const env = k => String(process.env[k] || "").trim().replace(/^["'](.*)["
 export const KV_URL = env("KV_REST_API_URL") || env("UPSTASH_REDIS_REST_URL");
 export const KV_TOKEN = env("KV_REST_API_TOKEN") || env("UPSTASH_REDIS_REST_TOKEN");
 export const FROM = env("REMIND_FROM") || "Surveyday <reminders@mysurveyday.com>";
-export const SITE = env("SITE_URL") || "https://www.mysurveyday.com";
+/* the test copy (Vercel preview) links to itself and keeps its data apart from the live site's */
+export const IS_PREVIEW = env("VERCEL_ENV") === "preview";
+export const SITE = (IS_PREVIEW && env("VERCEL_BRANCH_URL") ? "https://" + env("VERCEL_BRANCH_URL") : "") || env("SITE_URL") || "https://www.mysurveyday.com";
+const KEY_PREFIX = IS_PREVIEW ? "pv:" : "";
 export const storeReady = () => !!(KV_URL && KV_TOKEN);
 export const mailReady = () => !!env("RESEND_API_KEY");
 
 export async function kv(...cmd) {
+  /* every command here takes one key, right after the command name; on the test copy it gets the "pv:" prefix, so a
+     test purchase, account or license there never touches live data */
+  if (KEY_PREFIX && cmd.length > 1 && typeof cmd[1] === "string") cmd = [cmd[0], KEY_PREFIX + cmd[1], ...cmd.slice(2)];
   const r = await fetch(KV_URL, { method: "POST", headers: { authorization: `Bearer ${KV_TOKEN}`, "content-type": "application/json" }, body: JSON.stringify(cmd) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || j.error) throw new Error("storage: " + (j.error || r.status));
   return j.result;
 }
 export const kvJSON = async k => { const v = await kv("GET", k); try { return v ? JSON.parse(v) : null } catch (e) { return null } };
-export async function sendMail(to, subject, text, html, attachments, replyTo) {
+export async function sendMail(to, subject, text, html, attachments, replyTo, from) {
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST", headers: { authorization: `Bearer ${env("RESEND_API_KEY")}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: FROM, to: [to], subject, text, html, ...(attachments ? { attachments } : {}), ...(replyTo ? { reply_to: replyTo } : {}) })
+    body: JSON.stringify({ from: from || FROM, to: [to], subject, text, html, ...(attachments ? { attachments } : {}), ...(replyTo ? { reply_to: replyTo } : {}) })
   });
   if (!r.ok) throw new Error("email: HTTP " + r.status + " " + (await r.text()).slice(0, 200));
 }

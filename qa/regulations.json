@@ -329,6 +329,14 @@
    "effective": "2023-11-21"
   },
   {
+   "id": "F-5.4",
+   "class": "REGULATION",
+   "citation": "Form 3180-5006, 5.4",
+   "summary": "Signed agreements: receiving facilities, transportation and vendors (Appendix D).",
+   "source": "https://www.flrules.org/Gateway/reference.asp?No=Ref-15964",
+   "effective": "2023-11-21"
+  },
+  {
    "id": "F-5.4.2",
    "class": "REGULATION",
    "citation": "Form 3180-5006, 5.4.2",
@@ -452,16 +460,16 @@
    "id": "PBC-fire",
    "class": "COUNTY",
    "citation": "PBC Fire Rescue CEMP/Fire Plan Review Procedure",
-   "summary": "Fire safety plan approved within the past year; letter from the fire marshal; submitted through the county's CEMP portal.",
+   "summary": "A copy of the fire safety plan approved by the local or county fire department, uploaded through the county's CEMP portal (electronic submissions only).",
    "source": "https://discover.pbcgov.org/pbcfr/PDF/PBCFR%20CEMP%20Fire%20Plan%20Review%20Procedure%202.12.26%20-%20from%20PP.pdf",
    "effective": ""
   },
   {
-   "id": "PBC-gas",
-   "class": "COUNTY",
-   "citation": "Palm Beach County OEM guidance",
-   "summary": "Piped natural gas: what happens if gas service is interrupted.",
-   "source": "https://discover.pbc.gov/publicsafety/dem/Pages/Healthcare-CEMP.aspx",
+   "id": "SP-gas",
+   "class": "SITE POLICY",
+   "citation": "Surveyday recommendation",
+   "summary": "Piped natural gas: say what happens if gas service is interrupted (no county document on file).",
+   "source": "",
    "effective": ""
   },
   {

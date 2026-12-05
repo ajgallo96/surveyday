@@ -33,7 +33,7 @@ pstrip = f'''<section class="sec paper" id="pricing"><div class="wrap"><div clas
   <div><span class="pill sun">Founding member</span><p class="pp"><b class="num">$199</b> per facility, per year</p><p class="mut">Locked for as long as you stay subscribed. <span data-spots>Limited to the first 100 facilities</span>.</p></div>
   <ul><li>{TICK}Everything included, no tiers</li><li>{TICK}20% off each with 3 or more facilities</li><li>{TICK}$299 after the first 100 facilities</li></ul>
   <div class="pcta"><a class="btn" href="#start" data-start-h>Start with a free snapshot</a><a class="link" href="/pricing/">See full pricing</a></div>
-  <p class="pfine">One plan per licensed facility. Renews yearly; cancel any time. Approval is decided by your county's reviewers; Surveyday helps you meet the published requirements. See our <a href="/privacy/">privacy statement</a>.</p></div></div></section>'''
+  <p class="pfine">One plan per licensed facility. Renews yearly. Payments are non-refundable; cancelling stops the next renewal. Approval is decided by your county's reviewers; Surveyday helps you meet the published requirements. See our <a href="/privacy/">privacy statement</a>.</p></div></div></section>'''
 fnote = '''<section class="sec" id="about"><div class="wrap"><div class="fnote">
   <div class="portrait sm" id="portrait" aria-hidden="true"><span class="mono">SD</span></div>
   <div><p class="fq">“Built by an assisted living owner and administrator who files CEMPs in Palm Beach County every year.”</p><p class="who" id="who"><b>Founder of Surveyday</b></p></div>
@@ -67,8 +67,10 @@ DATES = [("Dec 24", "CEMP annual renewal", ""), ("Jan 15", "Transportation agree
 STEPS = ["Your facility", "People & partners", "Building & maps", "Approvals & dates", "Review & send"]
 IMP = [("Team and chain of command", "6 people"), ("Receiving facilities", "2 agreements"), ("Generator and fuel", "22 kW · 72 hours"), ("Transportation", "2 vehicles"), ("Drills and training", "4 dates")]
 imp = "".join(f'<li style="--d:{1.7 + i * .42}s">{TK}<span>{a}</span><b>{v}</b></li>' for i, (a, v) in enumerate(IMP))
-DONE = ["Written plan in AHCA's order", "Crosswalk filled in", "Four maps drawn", "Agreements and letters attached"]
+DONE = ["Written plan in AHCA's order", "Crosswalk filled in", "Location map, evacuation routes and floor plan", "Agreements and letters attached"]
 done = "".join(f'<li style="--d:{1.2 + i * .45}s">{TK}{x}</li>' for i, x in enumerate(DONE))
+RV = [("Facility and hazards", "Reviewed"), ("Team and chain of command", "Reviewed"), ("Evacuation and transportation", "1 fixed"), ("Power, fuel and supplies", "Reviewed")]
+rv = "".join(f'<li style="--d:{5.2 + i * .3}s">{TK}<span>{a}</span><b>{v}</b></li>' for i, (a, v) in enumerate(RV))
 look = "".join(f'<li style="--d:{1.9 + i * .38}s">{TK}<span>{a}</span><b>{v}</b></li>' for i, (a, v) in enumerate(LOOK))
 fields = "".join(f'<div class="bf" style="--d:{.5 + i * 1.25}s"><label>{a}</label><div class="bi"><span class="ty" style="--n:{len(v)}">{v}</span></div><span class="auto">Saved</span></div>' for i, (a, v) in enumerate(FIELDS))
 dates = "".join(f'<li class="{c}" style="--d:{.4 + i * .45}s"><span class="dd">{d}</span><span class="dt">{t}</span>{"<span class=dw>Renew before you submit</span>" if c else ""}</li>' for i, (d, t, c) in enumerate(DATES))
@@ -99,6 +101,7 @@ DEMO = f'''<figure class="walk live" aria-label="Example walkthrough of the CEMP
         <div class="brev"><span class="bbtn big">Check my plan</span><span class="bspin"><i></i>Reading your plan the way a reviewer does…</span></div>
         <div class="bfind"><span class="pill sun">Fix</span><span>Fuel covers 48 hours; 72 hours is required for your bed count.</span><span class="bbtn sm">Apply fix</span></div>
         <div class="bok">{TK}<b>Nothing needed before you send</b></div>
+        <ul class="blook brv">{rv}</ul>
       </div>
       <div class="scene" data-s="4" data-dur="6200" data-pct="100" data-st="4">
         <p class="wlab">Your finished plan</p>
@@ -127,7 +130,7 @@ CEMP = heroC + shows + howC + proof + about + pstrip
 # the CEMP landing page lives at /emergency-plan/; until there's a Surveyday homepage for every tool, / shows the same page
 page("emergency-plan", "Emergency plans (CEMP) for Florida assisted living · Surveyday", CEMP)
 page("", "Surveyday · Emergency plans for Florida assisted living", CEMP, canonical="/emergency-plan/")
-SOON = [("eecp", "EECP", "Your Emergency Environmental Control Plan", "The generator and cooling plan your county approves, written from the same facility details as your CEMP: generator size, fuel on hand, the cooled area for your bed count and the county's criteria.", ["Cooled area sized at 20 square feet per resident for your licensed beds", "Fuel on hand for your bed count, with the supplier agreement", "The county's EECP criteria answered item by item"]),
+SOON = [("eecp", "EECP", "Your Emergency Environmental Control Plan", "The generator and cooling plan your county approves, written from the same facility details as your CEMP: generator size, fuel on hand, the cooled area for your bed count and the county's criteria.", ["At least 20 net square feet of cooled space per resident; you may count 80% of licensed beds (Rule 59A-36.025(1)(a), F.A.C.)", "Fuel on site for your bed count: 48 hours for 16 beds or fewer, 72 hours for 17 or more (Rule 59A-36.025(1)(b), F.A.C.)", "The county's EECP criteria answered item by item"]),
         ("fire-plan", "Fire safety plan", "A fire safety plan ready for your fire authority", "The yearly fire safety plan your local fire authority approves, with evacuation routes from your floor plan and the drills it expects.", ["Evacuation routes and exits drawn from your floor plan", "Staff duties by shift, and the drill schedule", "Ready to send for your fire authority's annual approval"]),
         ("generator-checklists", "Generator checklists", "Generator testing logs, without the clipboard", "Weekly and monthly generator checks with reminders, kept with your plan so the logs are ready when a surveyor or reviewer asks.", ["Weekly and monthly checks with reminders", "Logs you can print or attach to your EECP", "Fuel levels and service dates in one place"]),
         ("licensing", "Licensing tools", "Opening or renewing an assisted living license", "A step-by-step path through the license application or renewal: the forms, the documents and the deadlines, organized for your facility.", ["The forms and documents for your license type", "Deadlines and renewal reminders", "A checklist of what the state reviews"])]
@@ -140,6 +143,33 @@ for slug, name, h1, lede, pts in SOON:
   <p class="soonnow">Available now: <a href="/emergency-plan/">the emergency plan (CEMP) builder</a> and a <a href="/emergency-plan/#start">free facility snapshot</a>.</p></div></section>''', noindex=True)
 
 page("pricing", "Pricing · Surveyday", ph("Pricing", "One plan for each licensed facility, billed once a year, with everything included.") + pricing.replace('<div class="lead"><h2>Simple pricing, per facility</h2><p>One plan for each licensed facility, billed once a year. Every plan includes everything.</p></div>', "") + soon + faq)
-page("about", "About · Surveyday", ph("About Surveyday", "An independent company, built by an assisted living owner and administrator in Palm Beach County.") + about + voices)
-page("how-it-works", "How it works · Surveyday", ph("How it works", "From your facility's address to a plan you can submit.") + shows + how + proof + cta)
+STORY = '''<section class="sec paper" id="story"><div class="wrap narrow story">
+  <h2>Why Surveyday exists</h2>
+  <p>Surveyday started in Palm Beach County with an assisted living owner and administrator who files emergency plans for their own facilities every year. Every renewal meant rebuilding the same plan, chasing the same expiring agreements and answering the same county checklist again.</p>
+  <p>Surveyday turns that work into a guided process. It fills in what public records already know, keeps every document and date current, and checks the plan the way a county reviewer would, citing the rule or county guide behind each check.</p>
+  <p>The goal is simple: less time on paperwork and upkeep, and more time with residents.</p>
+  <ul class="facts"><li><b>Built by</b> an assisted living owner and administrator</li><li><b>Based in</b> Palm Beach County, Florida</li><li><b>Covers</b> all 67 Florida counties</li><li><b>Independent</b> not affiliated with AHCA or any county emergency management office</li></ul>
+  </div></section>'''
+page("about", "About · Surveyday", ph("About Surveyday", "An independent company, built by an assisted living owner and administrator in Palm Beach County.") + STORY + voices)
+HOW_STEPS = [("Your facility", "Confirm what public records found: zones, building, nearest help and your county's reviewer. Add your licensed beds and residents' needs (never names or health records).", "Looks up your address, the state's license list and county requirements."),
+  ("People & partners", "Your team and chain of command, receiving facilities, transportation and suppliers.", "Reads signed agreements you upload and tracks their expiration dates."),
+  ("Building & maps", "Upload any floor plan, even a phone photo, and mark exits and protected areas once.", "Draws the location map, evacuation routes to each receiving facility and the floor plan."),
+  ("Approvals & dates", "Your fire safety plan and EECP approvals, drills and training dates.", "Builds your Expiration Radar and emails reminders before anything runs out."),
+  ("Review & send", "Run the reviewer check, fix anything flagged, then download, print and sign.", "Writes the plan in your county's order, with portal-ready answers and every attachment.")]
+BEFORE = [("Your AHCA license number", "Matches your plan to the state's list."), ("Last year's plan, if you have one", "PDF, Word file or phone photos. Optional, but it saves the most time."),
+  ("Signed agreements", "Receiving facilities, transportation and suppliers."), ("Approval letters", "Your fire safety plan and EECP approvals."), ("Your staff list with phone numbers", "For the chain of command and call-down list.")]
+AFTER = [("Submit the way your county asks", "Portal, email or in person. Your snapshot and the builder show your county's method and fee.", ""),
+  ("Answer any review comments", "Reviewers may ask for changes. Update the plan in the builder and send the new version.", ""),
+  ("Send AHCA proof of your EECP approval", "Written proof of the county's approval goes to AHCA within 30 days.", "R025-3b"),
+  ("Train your staff on the plan", "All staff are trained in their duties, and new staff within 30 days of starting.", "R019-3"),
+  ("Review it every year", "The plan is reviewed and submitted every year, and significant changes within 30 days.", "R019-2a")]
+_R = {i["id"]: i for i in __import__("json").load(open(os.path.join(ROOT, "qa/regulations.json")))["items"]}
+howsteps = "".join(f'<li><h3>{t}</h3><p><b>You:</b> {y}</p><p><b>Surveyday:</b> {s}</p></li>' for t, y, s in HOW_STEPS)
+before = "".join(f'<li>{TICK}<span><b>{t}</b>{d}</span></li>' for t, d in BEFORE)
+after = "".join(f'<li><h3>{t}</h3><p>{d}</p>{("<small>Source: " + _R[c]["citation"] + "</small>") if c else ""}</li>' for t, d, c in AFTER)
+HOWPAGE = f'''<section class="sec" id="before"><div class="wrap"><div class="lead"><h2>Before you start</h2><p>Have these nearby. You can add any of them later.</p></div><ul class="beforel">{before}</ul></div></section>
+<section class="sec paper" id="steps"><div class="wrap"><div class="lead"><h2>The five steps in the builder</h2><p>What you do, and what Surveyday does for you, at each step.</p></div><ol class="how how5">{howsteps}</ol></div></section>
+<section class="sec" id="after"><div class="wrap"><div class="lead"><h2>After you submit</h2><p>What comes next, and what Florida's rules ask of you.</p></div><ol class="afterl">{after}</ol></div></section>'''
+
+page("how-it-works", "How it works · Surveyday", ph("How it works", "From your facility's address to a plan you can submit, and what happens after.") + HOWPAGE + cta)
 print("built the homepage, /emergency-plan/, pricing, about, how-it-works and the coming-soon tool pages")

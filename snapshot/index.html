@@ -65,7 +65,7 @@
 .back li::before{content:"";position:absolute;left:4px;top:17px;width:18px;height:18px;border-radius:50%;background:var(--sunt);box-shadow:inset 0 0 0 5px var(--sunt),inset 0 0 0 9px var(--sun)}
 .back li:first-child::before{top:5px}
 .back b{font-weight:600}.back p{color:var(--mut);font-size:14.5px}
-.back small{display:block;color:var(--soft);font-size:12.5px;margin-top:4px}
+.back small,.dsrc{display:block;color:var(--soft);font-size:12.5px;margin-top:4px}
 .aside{position:sticky;top:92px}
 .buy{padding:28px;border:1.5px solid var(--g);box-shadow:var(--sh2)}
 .buy h2{font-size:25px}
@@ -81,6 +81,7 @@
 .buy .small{margin-top:14px;font-size:13px;color:var(--mut);text-align:center}
 .buy .lic{margin:0 0 18px;padding:12px 14px;border-radius:12px;background:var(--gt);font-size:14px}
 .ok{color:var(--g)}
+.match{margin-top:12px;font-size:14.5px;max-width:640px}
 .keep{padding:24px 26px;margin-top:18px}.keep h2{font-size:20px}.keep>p{color:var(--mut);font-size:14.5px;margin:6px 0 16px}
 .optin{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mut);margin:2px 0 16px}.optin input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--g)}
 .kmsg{margin-top:10px;font-size:14px}.kmsg.ok{color:var(--g)}.kmsg.err{color:var(--red)}.kfine{margin-top:10px;font-size:12.5px;color:var(--soft)}
@@ -125,9 +126,9 @@ const getJ=async(url,ms=12000,opt)=>{const c=new AbortController(),t=setTimeout(
 const ptQ=(p,f)=>`geometry=${encodeURIComponent(JSON.stringify({x:p.x,y:p.y,spatialReference:{wkid:4326}}))}&geometryType=esriGeometryPoint&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&outFields=${f}`;
 const near=(p,mi,where,f)=>`geometry=${p.x},${p.y}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=${mi}&units=esriSRUnit_StatuteMile&where=${encodeURIComponent(where)}&outFields=${f}&returnGeometry=false&f=json`;
 const miles=(a,b)=>{const r=t=>t*Math.PI/180,dy=r(b.y-a.y),dx=r(b.x-a.x)*Math.cos(r((a.y+b.y)/2));return 3958.8*Math.hypot(dx,dy)};
-const title=s=>String(s||"").replace(/\b([B-DF-HJ-NP-TV-Z]{2,4})\b/g,(m,w)=>/^(ST|RD|DR|LN|CT|PL|BLVD|HWY|PKWY|TRL|CIR|TER|TPKE|SQ|STS)$/.test(w)?w:"\u0001"+w).toLowerCase().replace(/\u0001([a-z]+)/g,(m,w)=>w.toUpperCase()).replace(/\b[a-z]/g,c=>c.toUpperCase()).replace(/\b(Us|Sr|Cr|Nw|Ne|Sw|Se|Fl)\b/g,m=>m.toUpperCase()).replace(/\bMc([a-z])/g,(m,c)=>"Mc"+c.toUpperCase());
+const title=s=>String(s||"").replace(/\b([B-DF-HJ-NP-TV-Z]{2,4})\b/g,(m,w)=>/^(ST|RD|DR|LN|CT|PL|BLVD|HWY|PKWY|TRL|CIR|TER|TPKE|SQ|STS)$/.test(w)?w:"\u0001"+w).toLowerCase().replace(/\u0001([a-z]+)/g,(m,w)=>w.toUpperCase()).replace(/(^|[^A-Za-z'’])([a-z])/g,(m,a,c)=>a+c.toUpperCase()).replace(/\b(Us|Sr|Cr|Nw|Ne|Sw|Se|Fl)\b/g,m=>m.toUpperCase()).replace(/\bMc([a-z])/g,(m,c)=>"Mc"+c.toUpperCase());
 /* place names as the public sources give them, tidied: small words lower-case ("Fire and Rescue") */
-const nice=n=>String(n||"").replace(/\s+/g," ").trim().replace(/(?!^)\b(And|Of|The|At|For|In|On|By)\b/g,w=>w.toLowerCase()).replace(/\s*-\s*(?=Sheriff)/," ");
+const nice=n=>String(n||"").replace(/\s+/g," ").trim().replace(/(['’])S\b/g,"$1s").replace(/(?!^)\b(And|Of|The|At|For|In|On|By)\b/g,w=>w.toLowerCase()).replace(/\s*-\s*(?=Sheriff)/," ");
 const NUKES=[{n:"St. Lucie Nuclear Power Plant",y:27.3487,x:-80.2464},{n:"Turkey Point Nuclear Generating Station",y:25.4352,x:-80.3311},{n:"Joseph M. Farley Nuclear Plant (Alabama)",y:31.2228,x:-85.1125}];
 const kyz=a=>"https://floridadisaster.maps.arcgis.com/apps/instant/lookup/index.html?appid=aa18a2d8737c4d66bb6434a09e17203a&find="+encodeURIComponent(a||"");
 const esriCat=(p,cat,n)=>getJ(`https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&category=${encodeURIComponent(cat)}&location=${p.x},${p.y}&maxLocations=${n}&outFields=PlaceName,Place_addr,Phone,Distance`).then(j=>(j.candidates||[]).map(c=>({n:String(c.attributes.PlaceName||"").trim(),a:String(c.attributes.Place_addr||"").replace(/, Florida(, \d{5}(-\d{4})?)?$/,""),ph:c.attributes.Phone||"",x:c.location.x,y:c.location.y})).filter(c=>c.n));
@@ -143,7 +144,7 @@ app.innerHTML=`
  <p class="status" id="status" role="status"><span class="spin"></span>Checking public maps and county records<span class="bar"><i id="sbar"></i></span></p>
  <div class="cols"><div>
   <section class="card blk" aria-labelledby="h-risk"><h2 id="h-risk">Location risks</h2><p class="why">What the plan's hazard section has to address for this address.</p>
-   <div class="tiles"><div class="tile" id="t-zone"><small>Hurricane evacuation zone</small>${sk}</div><div class="tile" id="t-flood"><small>FEMA flood zone</small>${sk}</div><div class="tile" id="t-nuke"><small>Nearest nuclear plant</small>${sk}</div><div class="tile" id="t-trans"><small>Rail and interstates within 1 mile</small>${sk}</div></div>
+   <div class="tiles"><div class="tile" id="t-zone"><small>Hurricane evacuation zone</small>${sk}</div><div class="tile" id="t-flood"><small>FEMA flood zone</small>${sk}</div><div class="tile" id="t-nuke"><small>Nearest nuclear plant</small>${sk}</div><div class="tile" id="t-trans"><small>Nearest railroad and interstate</small>${sk}</div></div>
    <div class="map" id="map" aria-label="Map of the address"></div></section>
   <section class="card blk" aria-labelledby="h-help"><h2 id="h-help">Nearest help</h2><p class="why">The closest emergency services, with drive times. Your plan lists each one.</p><div class="rows" id="help">${["Hospital emergency department","Fire station","Law enforcement"].map(x=>`<div class="row"><span class="ic"></span><div><small>${x}</small><span class="sk" style="width:70%;margin-top:6px"></span></div><span></span></div>`).join("")}</div></section>
   <section class="card blk" aria-labelledby="h-co"><h2 id="h-co">Who reviews your plan</h2><p class="why" id="co-why">The county office that approves assisted living emergency plans here.</p><div id="county">${sk}</div></section>
@@ -189,7 +190,9 @@ const setTile=(id,label,val,txt,src,hi)=>{const t=$("#"+id);t.className="tile"+(
  if(A.Region&&!/florida/i.test(A.Region)){app.innerHTML=`<div class="empty"><h1>That address isn't in Florida</h1><p>Surveyday covers Florida assisted living facilities. Enter a Florida address.</p>${findHTML("","Look up")}</div>`;SD.find($("#find"));return}
  const CO=coBy(String(A.Subregion||"").replace(/ County$/i,"")),pbc=CO&&CO.n==="Palm Beach";
  S={addr:`${A.StAddr}, ${A.City}, FL ${A.Postal}`,street:A.StAddr,city:A.City,zip:A.Postal,county:CO?CO.n:"",x:p.x,y:p.y,lic:null};
- $("#title").textContent=title(A.StAddr).replace(/\b(Nw|Ne|Sw|Se)\b/g,m=>m.toUpperCase());$("#sub").textContent=`${A.City}, FL ${A.Postal}`;document.title=`${$("#title").textContent} · Facility snapshot · Surveyday`;
+ {const typed=ADDR.split(",").map(x=>x.trim()),tc=(typed[1]||"").replace(/\s+FL.*$/i,"").toLowerCase(),tz=(ADDR.match(/\b\d{5}\b/)||[""])[0];
+  if((tc&&tc!==String(A.City||"").toLowerCase())||(tz&&tz!==A.Postal))S.matchNote=`Matched: ${A.City}, FL ${A.Postal}`}
+ $("#title").textContent=title(A.StAddr).replace(/\b(Nw|Ne|Sw|Se)\b/g,m=>m.toUpperCase());$("#sub").textContent=`${A.City}, FL ${A.Postal}`;if(S.matchNote)$("#sub").insertAdjacentHTML("afterend",`<p class="note warn match" role="note">${esc(S.matchNote)}. That's the closest match to what you typed (${esc(ADDR)}). If it's not your facility, look up the address again.</p>`);document.title=`${$("#title").textContent} · Facility snapshot · Surveyday`;
  if(CO){const cp=$("#cpill");cp.textContent=CO.n+" County";cp.hidden=false}
  const dx=.012,dy=.009;$("#map").innerHTML=`<iframe title="Map of ${esc(S.addr)}" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${p.x-dx},${p.y-dy},${p.x+dx},${p.y+dy}&layer=mapnik&marker=${p.y},${p.x}"></iframe>`;
  tick();
@@ -212,15 +215,20 @@ const setTile=(id,label,val,txt,src,hi)=>{const t=$("#"+id);t.className="tile"+(
  /* nuclear plant */
  {const nk=NUKES.map(z=>({...z,m:miles(p,z)})).sort((a,b)=>a.m-b.m)[0],in10=nk.m<=10,in50=nk.m<=50;
   setTile("t-nuke","Nearest nuclear plant",`${nk.m.toFixed(0)} miles away`,`${nk.n}. ${in10?"Inside the 10-mile emergency planning zone: the plan covers evacuation and protective actions for a radiological emergency.":in50?"Inside the 50-mile ingestion zone: the plan covers food and water protection after a release.":"Outside the 50-mile planning zone."}`,"Straight-line distance",in50);tick()}
- /* rail and interstates within a mile */
+ /* nearest railroad and interstate/expressway: Form 3180-5006, 2.2.5 asks for the distance to each */
+ const RAILCO={FEC:"Florida East Coast Railway",CSX:"CSX",CSXT:"CSX",SCXF:"South Central Florida Express",FCEN:"Florida Central Railroad",FNOR:"Florida Northern Railroad",FMID:"Florida Midland Railroad",SFRC:"South Florida Rail Corridor (Tri-Rail)",SFRV:"South Florida Rail Corridor (Tri-Rail)",SR:"SunRail",CFRC:"SunRail",FGLK:"Florida Gulf & Atlantic",FGA:"Florida Gulf & Atlantic",AN:"AN Railway",BAYL:"Bay Line Railroad",TCRY:"Tampa Port railroad",NS:"Norfolk Southern",GC:"Georgia Central",SGLR:"Seminole Gulf Railway",FWCR:"Florida West Coast Railroad",ATN:"Alabama and Gulf Coast",AGR:"Alabama and Gulf Coast",FCRD:"First Coast Railroad",TR:"Tri-Rail"};
+ const geomQ=(mi,where,f)=>`geometry=${p.x},${p.y}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=${mi}&units=esriSRUnit_StatuteMile&where=${encodeURIComponent(where)}&outFields=${f}&returnGeometry=true&outSR=4326&maxAllowableOffset=0.0002&f=json`;
+ const segMi=paths=>{let mn=1e9;const k=Math.cos(p.y*Math.PI/180);for(const path of paths||[])for(let i=1;i<path.length;i++){const ax=(path[i-1][0]-p.x)*k,ay=path[i-1][1]-p.y,bx=(path[i][0]-p.x)*k,by=path[i][1]-p.y,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let t=L?-(ax*dx+ay*dy)/L:0;t=Math.max(0,Math.min(1,t));mn=Math.min(mn,Math.hypot(ax+t*dx,ay+t*dy)*69.05)}return mn};
  Promise.allSettled([
-   getJ("https://services1.arcgis.com/O1JpcwDW8sjYuddV/ArcGIS/rest/services/Rail_System_Map/FeatureServer/12/query?"+near(p,1,"LINETYPE='MAINLINE'","RRCO"),12000),
-   getJ("https://gis.fdot.gov/arcgis/rest/services/RCI_Layers/MapServer/3/query?"+near(p,1,"FUNCLASS IN ('01','11','12')","ROADWAY,FUNCLASS"),12000)])
-  .then(([r,h])=>{const RAIL={FEC:"Florida East Coast Railway",CSX:"CSX",CSXT:"CSX",SFRC:"Tri-Rail corridor",SFRV:"Tri-Rail corridor",SR:"SunRail",CFRC:"SunRail"};
-    const rails=r.status==="fulfilled"&&!r.value.error?[...new Set((r.value.features||[]).map(f=>RAIL[f.attributes.RRCO]||f.attributes.RRCO).filter(Boolean))]:null,hw=h.status==="fulfilled"&&!h.value.error?(h.value.features||[]).length:null;
-    if(rails===null&&hw===null)return setTile("t-trans","Rail and interstates within 1 mile","Not checked","The state's road and rail maps didn't answer. The builder checks again when you build the plan.","");
-    const parts=[rails&&rails.length?rails.join(" and ")+" rail line":"",hw?"an interstate or expressway":""].filter(Boolean);
-    setTile("t-trans","Rail and interstates within 1 mile",parts.length?(rails&&rails.length&&hw?"Rail and highway":rails&&rails.length?"Rail line nearby":"Expressway nearby"):"None found",parts.length?`${parts.join(" and ").replace(/^./,c=>c.toUpperCase())} within a mile. Hazardous materials travel these routes, so the plan covers a spill or release nearby.`:"No mainline railroad or interstate within a mile. The plan still covers hazardous materials on local roads.","Florida Department of Transportation",parts.length>0)})
+   getJ("https://services1.arcgis.com/O1JpcwDW8sjYuddV/ArcGIS/rest/services/Rail_System_Map/FeatureServer/12/query?"+geomQ(5,"LINETYPE='MAINLINE'","RRCO"),14000),
+   getJ("https://gis.fdot.gov/arcgis/rest/services/RCI_Layers/MapServer/3/query?"+geomQ(5,"FUNCLASS IN ('01','11','12')","ROADWAY,FUNCLASS"),14000)])
+  .then(([r,h])=>{
+    const rail=r.status==="fulfilled"&&!r.value.error?(r.value.features||[]).map(f=>({n:RAILCO[f.attributes.RRCO]||f.attributes.RRCO,m:segMi(f.geometry&&f.geometry.paths)})).sort((a,b)=>a.m-b.m)[0]||null:undefined;
+    const hw=h.status==="fulfilled"&&!h.value.error?(h.value.features||[]).map(f=>segMi(f.geometry&&f.geometry.paths)).sort((a,b)=>a-b)[0]:undefined;
+    if(rail===undefined&&hw===undefined)return setTile("t-trans","Railroad and interstate","Not checked","The state's road and rail maps didn't answer. The builder checks again when you build the plan.","");
+    const near=(rail&&rail.m<=1)||(hw!=null&&hw<=1);
+    const parts=[rail===undefined?"Railroad: not checked":rail?`${rail.n} rail line ${rail.m.toFixed(1)} mi`:"No mainline railroad within 5 mi",hw===undefined?"Interstate: not checked":hw!=null?`interstate or expressway ${hw.toFixed(1)} mi`:"no interstate within 5 mi"];
+    setTile("t-trans","Nearest railroad and interstate",near?"Within 1 mile":"Over 1 mile away",parts.join(" · ").replace(/^./,c=>c.toUpperCase())+(near?". Hazardous materials travel these routes, so the plan covers a spill or release nearby.":". The plan lists each distance (Form 3180-5006, 2.2.5)."),"Florida Department of Transportation; straight-line distance",near)})
   .finally(tick);
  /* nearest help */
  nearest(p,CO).finally(()=>{tick();tick()});
@@ -244,6 +252,7 @@ async function nearest(p,CO){
  if(po)po.n=`${city} Police Department`;if(sh&&CO)sh.n=`${CO.n} County Sheriff's Office`+dist(sh.n);
  const H=pick(hs),F=pick(fs),P=po?{...po,m:miles(p,po),note:`Inside ${city} city limits`}:sh?{...sh,m:miles(p,sh),note:city?`No ${city} police department found nearby; confirm who patrols your address`:"Unincorporated area"}:CO?{n:CO.n+" County Sheriff's Office",a:"",x:null,note:city?`Inside ${city} city limits: confirm whether the city police or the sheriff patrols your address`:"Unincorporated area: the sheriff patrols"}:null;
  const list=[["hosp","Hospital emergency department",H],["fire","Fire station",F],["shield","Law enforcement",P]];
+ await Promise.all(list.map(async([,,x])=>{if(!x||x.a||x.x==null)return;try{const j=await getJ(`https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/reverseGeocode?f=json&location=${x.x},${x.y}`,6000);const a=j.address||{};if(a.Address)x.a=[title(a.Address),a.City].filter(Boolean).join(", ")}catch(e){}}));
  let dr=[];const pts=list.map(x=>x[2]).filter(x=>x&&x.x!=null);
  if(pts.length){try{const j=await getJ(`https://router.project-osrm.org/table/v1/driving/${[p,...pts].map(q=>(+q.x).toFixed(6)+","+(+q.y).toFixed(6)).join(";")}?sources=0&annotations=duration,distance`,9000);dr=pts.map((q,i)=>j.distances[0][i+1]!=null?{mi:j.distances[0][i+1]/1609.34,min:j.durations[0][i+1]/60}:null)}catch(e){}}
  let k=0;$("#help").innerHTML=list.map(([ic,lab,x])=>{if(!x)return `<div class="row"><span class="ic">${ico(ic)}</span><div><small>${lab}</small><b>Not found nearby</b><p>The builder helps you find and enter it.</p></div><span></span></div>`;
@@ -252,53 +261,63 @@ async function nearest(p,CO){
 
 function county(CO){
  const el=$("#county");if(!CO){el.innerHTML=`<p class="note warn">We couldn't tell which county this address is in. The builder asks you to choose it.</p>`;return}
- const cx=CO.cx,M={portal:"Online portal",email:"By email",form:"Online form",invite:"Portal, by invitation",mail:"In person or by mail",ask:"Ask the county"};
+ const cx=CO.cx,M={portal:"Online portal",email:"By email",form:"Online form",invite:"Portal, by invitation",mail:"In person or by mail",inperson:"In person (tabbed binder) or one emailed document",ask:"Ask the county"};
  const office=CO.n==="Palm Beach"?"Palm Beach County Office of Emergency Management":CO.n+" County Emergency Management";
  const reqs=[...(cx&&cx.uploads||CO.extras||[])];
  const form=!cx||cx.partial?"AHCA's standard criteria (Form 3180-5006). We haven't confirmed a county version yet; the builder writes an email asking the county for its current crosswalk.":cx.form==="own"?`${CO.n} County uses its own layout. The builder maps every answer to it.`:cx.form==="ahca+"?`AHCA's criteria plus ${CO.n} County's own additions.`:"AHCA's standard criteria (Form 3180-5006), with the crosswalk filled in.";
  el.innerHTML=`<dl class="kv">
   <dt>Reviewing office</dt><dd><b>${esc(office)}</b>${CO.ph?`<br><a href="tel:${esc(CO.ph.replace(/\D/g,""))}">${esc(CO.ph)}</a>`:""}${CO.addr?`<br><span class="mut">${esc(CO.addr.join(", "))}</span>`:""}${CO.em?`<br><a href="${esc(CO.em)}" target="_blank" rel="noopener">County healthcare planning page</a>`:""}</dd>
-  <dt>How to submit</dt><dd>${CO.m?`<b>${esc(M[CO.m]||"")}</b>${CO.what?`: ${CO.link?`<a href="${esc(CO.link)}" target="_blank" rel="noopener">${esc(CO.what)}</a>`:esc(CO.what)}`:""}${CO.email?`<br><a href="mailto:${esc(CO.email)}">${esc(CO.email)}</a>`:""}${(CO.steps||[]).length?`<ul>${CO.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}`:`Ask ${esc(office)} how it accepts plans. The builder drafts that email for you.`}</dd>
+  <dt>How to submit</dt><dd>${CO.m?`<b>${esc(M[CO.m]||"")}</b>${CO.what?`: ${CO.link?`<a href="${esc(CO.link)}" target="_blank" rel="noopener">${esc(CO.what)}</a>`:esc(CO.what)}`:""}${CO.email?`<br><a href="mailto:${esc(CO.email)}">${esc(CO.email)}</a>`:""}${(CO.steps||[]).length?`<ul>${CO.steps.map(s=>`<li>${esc(expand(s))}</li>`).join("")}</ul>`:""}`:`Ask ${esc(office)} how it accepts plans. The builder drafts that email for you.`}</dd>
   <dt>Review fee</dt><dd>${esc((cx&&cx.fee)||CO.fee||"Not published. Ask the county when you confirm how to submit.")}</dd>
   <dt>Plan format</dt><dd>${esc(form)}${cx&&cx.crit?`<br><a href="${esc(cx.crit)}" target="_blank" rel="noopener">${esc(CO.n)} County criteria</a>`:""}</dd>
-  ${reqs.length||(cx&&cx.note)?`<dt>County-specific</dt><dd>${reqs.length?`<ul style="margin-top:0">${reqs.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}${cx&&cx.note?`<p class="mut" style="margin-top:8px">${esc(cx.note)}</p>`:""}</dd>`:""}
+  ${reqs.length||(cx&&cx.note)?`<dt>County-specific</dt><dd>${reqs.length?`<ul style="margin-top:0">${reqs.map(s=>`<li>${esc(expand(s))}</li>`).join("")}</ul>`:""}${cx&&cx.note?`<p class="mut" style="margin-top:8px">${esc(expand(cx.note))}</p>`:""}</dd>`:""}
   ${CO.ahca?`<dt>AHCA field office</dt><dd>Area ${CO.ahca.no}, ${esc(CO.ahca.city)}${CO.ahca.ph?` · ${esc(CO.ahca.ph)}`:""}<br><span class="mut">Send AHCA proof of the county's approval within 30 days.</span></dd>`:""}
  </dl>${cx&&cx.verified&&!cx.partial?`<p class="fine">Checked against ${esc(CO.n)} County's published pages, ${esc(cx.verified)}.</p>`:""}`;
 }
 
+/* every line cites its source from qa/regulations.json (or the county's own page); anything without a source is a
+   "Site recommendation", never "required" */
+const SRC=ids=>{const R=window.SD_REGS||{},L=[].concat(ids).map(i=>R[i]).filter(Boolean);if(!L.length)return "";const sp=L.every(x=>x[1]==="SITE POLICY");return sp?"Site recommendation":"Source: "+L.map(x=>x[0]).join("; ")};
+const SITEREC="Site recommendation";
 function docs(CO){
- const cx=CO&&CO.cx,alert=(cx&&cx.alert)||(CO&&CO.alert)||"",pbc=CO&&CO.n==="Palm Beach";
- const L=[["AHCA license","A copy of the current license.",""],
-  ["Fire safety plan and its approval letter",pbc?"Approved by your fire department within the past year (Appendix F).":"Approved by your local fire authority (Appendix F).",""],
-  ["Emergency Environmental Control Plan (EECP) and approval letter","Generator power and cooling, approved by the county (Appendix G).",""],
-  ["Two receiving-facility agreements",pbc?"Signed, current, with facilities of the same license type.":"Signed and current, with the facilities that take your residents.",""],
-  ["Transportation agreement","Signed, with seating for every resident you'd move.",""],
-  ["Food, water, pharmacy and fuel supplier agreements","Signed and current.",""],
-  [alert?`${alert} registration`:"County emergency alert registration","A screenshot of the confirmation.",""],
-  ["Health Facility Reporting System (HFRS) registration","A screenshot of the facility's page.",""]];
- if(pbc)L.push(["Staff vehicle agreements","A signed agreement for each staff member whose car is used to evacuate, renewed every year.","Palm Beach County"]);
- for(const e of (cx&&cx.uploads)||(CO&&CO.extras)||[])if(!/fire (safety )?plan|fire plan approv|approved fire plan|fire marshal|HFRS|alert|registration screenshot|AHCA license|power plan|EECP/i.test(e))L.push([e,"",(CO?CO.n+" County":"County")]);
- $("#docs").innerHTML=L.map(([t,w,c])=>`<li><span class="bx" aria-hidden="true"></span><div><b>${esc(t)}</b>${w?`<p>${esc(w)}</p>`:""}</div>${c?`<span class="pill">${esc(c)}</span>`:"<span></span>"}</li>`).join("");
+ const cx=CO&&CO.cx,alert=(cx&&cx.alert)||(CO&&CO.alert)||"",pbc=CO&&CO.n==="Palm Beach",cn=CO?CO.n+" County":"County";
+ const L=[["AHCA license","Keep a copy of the current license with the plan.","",SITEREC],
+  ["Fire safety plan and its approval letter",pbc?"Approved by your fire department. The approval can't expire within 60 days of submitting (Appendix F).":"The current approved plan with the fire marshal's approval letter (Appendix F).","",SRC(pbc?["F-5.6","PBC-60"]:"F-5.6")],
+  ["Emergency Environmental Control Plan (EECP) and approval letter","Generator power and cooling, approved by the county (Appendix G).","",SRC("F-5.7")],
+  pbc?["Two receiving-facility agreements","Signed and current, with facilities of the same license type.","Palm Beach County",SRC(["F-3.5.2.1","PBC-mutual"])]
+     :["Receiving-facility agreement(s)","Signed and current, with the facilities that take your residents, reviewed every year (Appendix D).","",SRC("F-3.5.2.1")],
+  ["Transportation agreement","A signed agreement for contracted or staff-owned vehicles (facility-owned vehicles need none), with enough seats or trips to finish before tropical-storm-force winds.","",SRC(["F-3.5.3.1","F-3.5.4.1"])],
+  ["Food, water, pharmacy and fuel supplier agreements","Signed and current (Appendix D).","",SRC("F-5.4.3")],
+  [alert?`${alert} registration`:"County emergency alert registration","A screenshot of the confirmation.","",SRC("F-3.4.7")],
+  ["Health Facility Reporting System (HFRS) registration","A screenshot of the facility's page (Appendix H).","",SRC("F-5.8.1")]];
+ if(pbc)L.push(["Staff vehicle agreements","A signed agreement for each staff member whose car is used to evacuate, renewed every year.","Palm Beach County","Source: Palm Beach County reviewer practice (not published)"]);
+ for(const e of (cx&&cx.uploads)||(CO&&CO.extras)||[])if(!/fire (safety )?plan|fire plan approv|approved fire plan|fire marshal|HFRS|alert|registration screenshot|AHCA license|power plan|EECP|Environmental Control/i.test(e))
+   L.push([expand(e),"",cn,`Source: ${cn}'s published requirements`]);
+ $("#docs").innerHTML=L.map(([t,w,c,s])=>`<li><span class="bx" aria-hidden="true"></span><div><b>${esc(t)}</b>${w?`<p>${esc(w)}</p>`:""}${s?`<small class="dsrc">${esc(s)}</small>`:""}</div>${c?`<span class="pill">${esc(c)}</span>`:"<span></span>"}</li>`).join("");
 }
 
 function back(CO){
  const pbc=CO&&CO.n==="Palm Beach",cx=CO&&CO.cx;
- const P=[["An agreement expires within 60 days of submitting","Receiving-facility, transportation, vendor and staff vehicle agreements, and the fire plan approval, can't expire within 60 days of submission.","Palm Beach County CEMP Portal user guide"],
-  ["Only one receiving facility, or the wrong license type","The county expects two mutual aid agreements with facilities of the same license type, renewed every year.","Palm Beach County CEMP Portal user guide"],
-  ["Alternate routes that repeat the primary route","Each receiving facility needs a primary and an alternate route that don't overlap more than they must.","Palm Beach County CEMP Portal user guide"],
-  ["Lessons learned not updated","Past events and lessons learned are updated every year at renewal.","Palm Beach County CEMP Portal user guide"],
-  ["Unclear chain of command","The plan shows a clear vertical succession of authority.","Palm Beach County CEMP Portal user guide"],
-  ["Fire plan approval missing or out of date","The fire plan must be approved within the past year, with the fire marshal's letter.","Palm Beach County Fire Rescue review procedure"],
-  ["No agreements for staff vehicles","Staff cars used to evacuate need a signed agreement per driver, renewed every year.","Palm Beach County reviewer practice"]];
- const G=[["An agreement has expired or names a different facility","Every agreement in the plan has to be attached, signed and current, and name this facility.","Common across Florida counties"],
-  ["Missing attachments","Fire plan approval, EECP approval and the signed agreements the plan refers to.","Common across Florida counties"],
-  ["Crosswalk without page numbers","Most counties want AHCA's criteria form with the page where each item is answered.","AHCA Form 3180-5006 and county criteria"],
-  ["Supplies not sized to the facility","Food, water and generator fuel have to cover your licensed beds and staff for the required days.","Rule 59A-36.025, F.A.C."],
-  ["Numbers that don't match","Bed counts, cooled area and staffing should match across the CEMP, EECP and fire plan.","Common across Florida counties"]];
- const L=pbc?P:[...(cx&&cx.note&&/common plan errors/i.test(cx.note)?[[`${CO.n} County's published list`,cx.note,`${CO.n} County`]]:[]),...G];
- $("#back").innerHTML=L.map(([t,w,s])=>`<li><b>${esc(t)}</b><p>${esc(w)}</p><small>Source: ${esc(s)}</small></li>`).join("");
- $("#back-why").textContent=pbc?"From Palm Beach County's published expectations and its reviewers' practice. The builder checks each one before you submit.":"Each one costs time, and in some counties another review fee. The builder checks for them before you submit.";
+ const P=[["An agreement expires within 60 days of submitting","Receiving-facility, transportation, vendor and staff vehicle agreements, and the fire plan approval, can't expire within 60 days of submission.",SRC("PBC-60")],
+  ["Only one receiving facility, or the wrong license type","The county expects two mutual aid agreements with facilities of the same license type, renewed every year.",SRC("PBC-mutual")],
+  ["Alternate routes that repeat the primary route","Each receiving facility needs a primary and an alternate route that don't overlap more than they must.",SRC("PBC-routes")],
+  ["Lessons learned not updated","Past events and lessons learned are updated every year at renewal.",SRC("PBC-lessons")],
+  ["Unclear chain of command","The plan shows a clear vertical succession of authority.",SRC("PBC-chain")],
+  ["Fire plan approval missing or about to expire","Upload the approved fire safety plan; its approval can't expire within 60 days of submitting.",SRC(["PBC-fire","PBC-60"])],
+  ["No agreements for staff vehicles","Staff cars used to evacuate need a signed agreement per driver, renewed every year.","Source: Palm Beach County reviewer practice (not published)"]];
+ const G=[["An agreement hasn't been reviewed this year","Receiving-facility and transportation agreements are reviewed and updated every year.",SRC(["F-3.5.2.1","F-3.5.4.1"])],
+  ["Missing attachments","The approved fire safety plan and letter, the EECP and its approval letter, and the agreements the plan refers to.",SRC(["F-5.4.2","F-5.6","F-5.7"])],
+  ["Food and water below a 3-day supply","At least three days of food, water and supplies on site.",SRC("F-3.3.2")],
+  ["Generator fuel short for your bed count","48 hours of fuel on site for 16 beds or fewer, 72 hours for 17 or more.",SRC("R025-1b")],
+  ["Cooled area too small","At least 20 net square feet per resident; you may count 80% of licensed beds.",SRC("R025-1a")],
+  ["An agreement names a different facility","Each agreement should name this facility and its address.",SITEREC],
+  ["Numbers that don't match","Bed counts, cooled area and staffing should match across the CEMP, EECP and fire plan.",SITEREC]];
+ const L=pbc?P:[...(cx&&cx.note&&/common plan errors/i.test(cx.note)?[[`${CO.n} County's published list`,cx.note,`Source: ${CO.n} County's healthcare plans page`]]:[]),...G];
+ $("#back").innerHTML=L.map(([t,w,s])=>`<li><b>${esc(t)}</b><p>${esc(w)}</p><small>${esc(s)}</small></li>`).join("");
+ $("#back-why").textContent=pbc?"From Palm Beach County's published expectations and its reviewers' practice. The builder checks each one before you submit.":"From AHCA's criteria and Florida's rule. Each one costs time, and in some counties another review fee. The builder checks for them before you submit.";
 }
+/* abbreviations spelled out the first time they appear */
+const expand=t=>String(t||"").replace(/\bEPP\b/,"Emergency Power Plan (EPP)").replace(/\bHFRS\b(?! \()/,"Health Facility Reporting System (HFRS)");
 
 async function buy(){
  const [q,me]=await Promise.all([SD.quote(),SD.me()]);const el=$("#buy .buy");const P=SD.priceCopy(q)||{f:true,live:false,price:19900,left:null,limit:100,spots:"Limited to the first 100 facilities"};
@@ -313,7 +332,7 @@ async function buy(){
   ${P.f?`<div class="meter">${P.live?`<div class="bar"><i style="width:${Math.max(4,100*P.left/P.limit)}%"></i></div>`:""}<p>${esc(P.spots)}</p></div>`:""}
   <ul><li>${ico("check",16,2.6)}Written plan and portal answers</li><li>${ico("check",16,2.6)}Every attachment and map</li><li>${ico("check",16,2.6)}AI document reading and plan check</li><li>${ico("check",16,2.6)}Expiration Radar and reminders</li><li>${ico("check",16,2.6)}${q?q.multiPct:20}% off each with 3 or more facilities</li></ul>
   <a class="btn block" href="${go}" id="buyGo">Build this plan</a>
-  <p class="small">Billed yearly. We email you before it renews; cancel any time.<br>Approval is decided by your county's reviewers.</p>`;
+  <p class="small">Billed yearly. We email you before it renews. Payments are non-refundable; cancelling stops the next renewal.<br>Approval is decided by your county's reviewers.</p>`;
  const mb=$("#mbar");$("#mbarPrice").textContent=SD.money(price);$("#mbarGo").href=go;mb.hidden=false;
 }
 })();

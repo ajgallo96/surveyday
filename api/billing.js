@@ -33,6 +33,9 @@ async function welcome(f) {
     mailWrap(`<p style="font-size:17px;margin:0 0 12px"><b>${f.name} is ready to build</b></p><p>Your plan for AHCA license ${f.license} is active until ${f.renews}. It renews automatically each year at ${dollars(f.price)}. We'll email you before it renews, and you can cancel any time from your account.</p><p><a href="${SITE}/cemp/" style="display:inline-block;background:#0a6b4f;color:#fff;padding:11px 20px;border-radius:10px;text-decoration:none">Open the CEMP Builder</a></p>`)) } catch (e) { }
 }
 
+/* snapshot and sign-up emails come from a general address, not the reminders one */
+const SNAP_FROM = () => env("SNAPSHOT_FROM") || "Surveyday <hello@mysurveyday.com>";
+
 export default async function handler(req, res) {
   res.setHeader("cache-control", "no-store");
   if (!storeReady()) return res.status(503).json({ error: "Accounts aren't switched on yet." });
@@ -84,7 +87,11 @@ export default async function handler(req, res) {
     if (!okEmail(to) || !tool) return res.status(400).json({ error: "Enter a valid email address, like you@example.com." });
     if (limited(req, "notify", 10, 3600e3)) return res.status(429).json({ error: "Too many tries. Try again in an hour." });
     const id = "n-" + tool + "-" + to.replace(/[^a-z0-9]/g, "").slice(0, 60);
+    const fresh = !(await kvJSON("lead:" + id));
     await kv("SET", "lead:" + id, JSON.stringify({ email: to, tool, addr: "", county: "", optIn: true, consent: `Asked to be emailed when ${tool} is ready`, at: new Date().toISOString(), kind: "notify" }), "EX", 730 * 86400); await kv("SADD", "leads", id);
+    /* a short confirmation, once per email and tool */
+    const NAMES = { eecp: "the EECP builder", "fire-plan": "the fire safety plan builder", "generator-checklists": "generator checklists", licensing: "the licensing tools", plans: "online checkout for facility plans" };
+    if (fresh && mailReady()) { const what = NAMES[tool] || "this Surveyday tool"; try { await sendMail(to, `You're on the list for ${what}`, `Thanks. We'll email you once, the day ${what} opens. Nothing else.\n\nSurveyday is an independent company, not affiliated with AHCA or any county emergency management office.`, mailWrap(`<p style="font-size:17px;margin:0 0 12px"><b>You're on the list</b></p><p>We'll email you once, the day ${esc(what)} opens. Nothing else.</p>`), null, null, SNAP_FROM()) } catch (e) { } }
     return res.status(200).json({ ok: true });
   }
   /* "Email me this snapshot": the PDF made in the browser, emailed; the lead is kept with the consent given */
@@ -101,7 +108,7 @@ export default async function handler(req, res) {
     try {
       await sendMail(to, `Your facility snapshot: ${addr.split(",")[0] || "your facility"}`, `Here's the facility snapshot for ${addr}, as a PDF.\n\nWhen you're ready to build the plan: ${SITE}/snapshot/?addr=${encodeURIComponent(addr)}\n\nApproval is decided by your county's reviewers. Surveyday is an independent company, not affiliated with AHCA or any county emergency management office.`,
         mailWrap(`<p style="font-size:17px;margin:0 0 12px"><b>Your facility snapshot</b></p><p>The snapshot for ${esc(addr)} is attached as a PDF.</p><p><a href="${SITE}/snapshot/?addr=${encodeURIComponent(addr)}" style="display:inline-block;background:#0b5a43;color:#fff;padding:11px 20px;border-radius:10px;text-decoration:none">Open it online</a></p><p style="color:#666;font-size:13px">Approval is decided by your county's reviewers. Surveyday is an independent company, not affiliated with AHCA or any county emergency management office.</p>`),
-        [{ filename: file, content: pdf }]);
+        [{ filename: file, content: pdf }], null, SNAP_FROM());
       lead.emailed = true;
     } catch (e) { await kv("SET", "lead:" + id, JSON.stringify(lead), "EX", 730 * 86400); await kv("SADD", "leads", id); return res.status(502).json({ error: "We couldn't send the email. Check the address and try again." }) }
     await kv("SET", "lead:" + id, JSON.stringify(lead), "EX", 730 * 86400); await kv("SADD", "leads", id);

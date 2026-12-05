@@ -86,7 +86,8 @@ export default async function handler(req, res) {
     res.setHeader("Cache-Control", "public, s-maxage=43200, stale-while-revalidate=86400");
     if (!ranked.length) return res.status(200).json({ match: null, count: list.length });
     const best = ranked[0].f;
-    const more = await details(best.lid).catch(() => null);
+    /* tests use a fixed list and never call the state's site; live details are capped at 8 seconds */
+    const more = process.env.AHCA_LIST_FILE ? null : await Promise.race([details(best.lid), new Promise(ok => setTimeout(() => ok(null), 8000))]).catch(() => null);
     return res.status(200).json({ match: { ...best, ...(more || {}) }, count: list.length, source: "AHCA FloridaHealthFinder" });
   } catch (e) {
     return res.status(502).json({ error: String(e.message || e) });

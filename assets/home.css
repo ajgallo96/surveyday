@@ -351,3 +351,32 @@
 .scene.on .bready{animation:rise .4s ease 4.6s forwards}
 @media(max-width:560px){.walk .bstage{height:340px}.bdoc{grid-template-columns:130px 1fr;gap:10px}.pg{width:104px;height:140px}.pages{height:158px}.bsteps span{font-size:10px;padding:4px 6px}}
 @media(prefers-reduced-motion:reduce){.walk.live .scene *{animation:none!important;opacity:1!important;transform:none!important;max-width:none!important}.walk.live .bspin,.walk.live .bfind{display:none}}
+.nonref{margin:14px 2px 0;font-size:14px;color:var(--mut)}
+.story h2{margin-bottom:18px}.story p{font-size:18px;line-height:1.65;margin:0 0 16px;color:var(--ink)}.story p.mut{color:var(--mut);font-size:15px}
+.story .facts{list-style:none;margin:26px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}.story .facts li{padding:16px 18px;border-radius:14px;background:var(--bg);font-size:15px}.story .facts b{display:block;font-size:13px;color:var(--g);margin-bottom:2px}
+@media(max-width:600px){.story .facts{grid-template-columns:1fr}}
+/* phones: every word of the walkthrough at 12px or more, step buttons that wrap, and a simpler finished-plan view */
+@media(max-width:560px){
+  .hero{padding-bottom:36px}
+  .walk .steps3{flex-wrap:wrap;justify-content:center;gap:4px}
+  .walk .steps3 button{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;font-size:14px}
+  .bsteps{flex-wrap:wrap;row-gap:4px}
+  .bsteps span,.bname small,.bnote,.bdrop small,.bdates .dw,.bportal small,.bready span:last-child,.bans p,.bfind,.bspin,.btoast,.blook li,.bdates li,.bdone li,.bhint,.bpct,.wtitle,.bbtn,.bbtn.sm,.bdrop b,.bah b,.bportal .bi,.baddr,.bf label,.walk .exlab{font-size:12px!important}
+  .bname b{font-size:13px}
+  .bdoc{grid-template-columns:1fr}.bdoc .pages{display:none}
+  .walk .bstage{height:372px}
+  .walk .demo-cap{margin-top:8px}
+}
+/* scenes share one grid cell, so the frame is as tall as its tallest scene, with no fixed height */
+.walk.live .bstage{height:auto!important;display:grid;grid-template-columns:minmax(0,1fr)}
+.walk.live .bstage>.scene{position:relative;inset:auto;grid-area:1/1;min-width:0}
+.brv{margin-top:10px}
+/* how it works page */
+.beforel{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.beforel li{display:flex;gap:12px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line)}.beforel svg{flex:none;margin-top:4px;color:var(--g)}
+.beforel b{display:block}.beforel span{color:var(--mut);font-size:15px}.beforel b{color:var(--ink)}
+.how.how5{grid-template-columns:repeat(5,minmax(0,1fr))}.how5 p{margin-top:8px;font-size:15px}.how5 p b{color:var(--ink)}
+@media(max-width:1000px){.how.how5{grid-template-columns:1fr 1fr}}@media(max-width:560px){.how.how5{grid-template-columns:1fr}}
+.afterl{list-style:none;margin:0;padding:0;counter-reset:a;display:grid;gap:0}
+.afterl li{position:relative;padding:20px 0 20px 56px;border-top:1px solid var(--line)}.afterl li::before{counter-increment:a;content:counter(a);position:absolute;left:0;top:20px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--gt);color:var(--g);font:600 16px var(--serif)}
+.afterl h3{font-size:19px}.afterl p{color:var(--mut);margin-top:4px}.afterl small{display:block;color:var(--soft);font-size:13px;margin-top:6px}
