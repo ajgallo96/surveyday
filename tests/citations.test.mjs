@@ -16,6 +16,7 @@ const ALLOW = new Map([
   ["Chapter 27P-20", "County plan review fee schedule (F.A.C.)"],
   ["59A-36.004", "License requirements: annual fire and sanitation inspection copies to AHCA (F.A.C.)"],
   ["59A-36.005", "Inspection responsibilities: the local fire authority inspects fire safety (F.A.C.)"],
+  ["Chapter 69A-40", "Uniform Firesafety Standards for Assisted Living Facilities (F.A.C.)"],
   ["69A-40.036", "State Fire Marshal: drills in legacy ALFs (F.A.C.)"],
   ["69A-40.038", "State Fire Marshal: drills in non-legacy ALFs, per NFPA 101 (F.A.C.)"],
   ["69A-60.004", "Florida Fire Prevention Code: NFPA 101, Florida 2021 edition (F.A.C.)"],

@@ -26,7 +26,7 @@ jobs:
           - lane: guided + trust + qa tools
             run: guided trust qa_tools
           - lane: launch + integrity + pass 3 + pass 4
-            run: launch integrity pass3 pass4 pass5 redesign live seo
+            run: launch integrity pass3 pass4 pass5 redesign live seo companion
           - lane: motion (Chrome, Firefox, Safari) + Lighthouse
             run: motion lighthouse
             browsers: true
