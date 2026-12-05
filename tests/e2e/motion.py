@@ -55,7 +55,7 @@ def reveal(b):
     check("reveal", secs[0] == ["start", False] and all(r for _, r in secs[1:] if _ != "stats" or True), "every section after the hero is a reveal block", secs)
     anim = p.evaluate("[...document.querySelectorAll('.rv-hero>*')].filter(e=>e.offsetParent).map(e=>e.getAnimations().length)")
     check("reveal", len(anim) >= 3 and all(a >= 1 for a in anim), "the hero animates on page load, not on scroll", anim)
-    p.wait_for_timeout(1400)
+    p.wait_for_function("()=>[...document.querySelectorAll('.rv-hero>*')].every(e=>getComputedStyle(e).opacity==='1')", timeout=4000)
     check("reveal", min(p.evaluate(OP, ".rv-hero>*")) == 1, "the hero is fully visible after its entrance")
     low = p.evaluate("()=>{const s=document.querySelector('#proof');return [+getComputedStyle(s).opacity,getComputedStyle(s).transform,s.classList.contains('in')]}")
     check("reveal", low[0] == 0 and low[1] != "none" and not low[2], "a section further down starts hidden, lowered", low)
@@ -141,7 +141,9 @@ def moments(b):
     # the step line draws itself
     p.evaluate("scrollTo({top:0,behavior:'instant'})"); p.wait_for_timeout(200)
     t0 = p.evaluate("getComputedStyle(document.querySelector('#how .how'),'::before').transform")
-    p.evaluate("document.querySelector('#how').scrollIntoView({block:'center',behavior:'instant'})"); p.wait_for_timeout(2000)
+    p.evaluate("document.querySelector('#how').scrollIntoView({block:'center',behavior:'instant'})")
+    try: p.wait_for_function("()=>['none','matrix(1, 0, 0, 1, 0, 0)'].includes(getComputedStyle(document.querySelector('#how .how'),'::before').transform)", timeout=4000)
+    except Exception: pass
     t1 = p.evaluate("getComputedStyle(document.querySelector('#how .how'),'::before').transform")
     check("moments", t0.startswith("matrix(0") and t1 in ("none", "matrix(1, 0, 0, 1, 0, 0)"), "the line joining the steps draws itself as the section scrolls in", [t0, t1])
     d = p.eval_on_selector_all("#how .how>li", "a=>a.map(e=>parseFloat(getComputedStyle(e).transitionDelay))")
