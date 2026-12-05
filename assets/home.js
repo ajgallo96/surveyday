@@ -21,11 +21,16 @@ SD.quote().then(q=>{const p=SD.priceCopy(q);if(!p)return;document.querySelectorA
 /* the example walkthrough: address → snapshot → documents, looping like a short video with a progress bar.
    Pause stops it; a step button jumps there. Reduced motion: still on the snapshot. */
 (()=>{if(!document.querySelector(".scene"))return;const S=[...document.querySelectorAll(".scene")],B=[...document.querySelectorAll(".steps3 button")],L=[...document.querySelectorAll(".s-list li")],P=document.querySelector(".wplay"),bar=document.getElementById("wprog");
-  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,DUR=S.map(()=>4300);let i=-1,t=0,lt=[],paused=reduce;
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,DUR=S.map(s=>+s.dataset.dur||4500);let i=-1,t=0,lt=[],paused=reduce;
   const prog=n=>{if(!bar)return;const done=DUR.slice(0,n).reduce((a,b)=>a+b,0),all=DUR.reduce((a,b)=>a+b,0);bar.style.transition="none";bar.style.width=(100*done/all)+"%";
     if(!paused){bar.offsetWidth;bar.style.transition=`width ${DUR[n]}ms linear`;bar.style.width=(100*(done+DUR[n])/all)+"%"}};
   const show=n=>{i=n;S.forEach((s,k)=>s.classList.toggle("on",k===n));B.forEach((b,k)=>b.setAttribute("aria-current",String(k===n)));lt.forEach(clearTimeout);lt=[];L.forEach(l=>l.classList.remove("ok"));
-    if(n===2)L.forEach((l,k)=>lt.push(setTimeout(()=>l.classList.add("ok"),paused?0:350+k*420)));prog(n)};
+    if(n===2)L.forEach((l,k)=>lt.push(setTimeout(()=>l.classList.add("ok"),paused?0:350+k*420)));prog(n);chrome(n)};
+  /* the builder chrome follows the scene: active step, and plan progress counting up */
+  const pctEl=document.getElementById("bpct"),ring=document.querySelector(".bpct .ring"),pills=[...document.querySelectorAll(".bsteps span")];let cur=0;
+  const chrome=n=>{const sc=S[n];if(!pctEl||!sc.dataset.pct)return;const to=+sc.dataset.pct,from=n===0?0:cur,st=+sc.dataset.st;
+    pills.forEach((p,k)=>{p.classList.toggle("on",k===st);p.classList.toggle("done",k<st)});
+    const t0=performance.now(),dur=paused?0:1400;const step=now=>{const f=dur?Math.min(1,(now-t0)/dur):1,v=Math.round(from+(to-from)*f);pctEl.textContent=v+"%";ring.style.setProperty("--p",v);if(f<1)requestAnimationFrame(step);else cur=to};requestAnimationFrame(step)};
   const loop=()=>{show((i+1)%S.length);t=setTimeout(loop,DUR[i])};
   const setPause=v=>{paused=v;if(P){P.setAttribute("aria-pressed",String(v));P.setAttribute("aria-label",v?"Play the walkthrough":"Pause the walkthrough")}clearTimeout(t);if(v){show(i<0?0:i)}else{t=setTimeout(loop,0);i=i<0?-1:i-1}};
   P&&P.addEventListener("click",()=>setPause(!paused));
