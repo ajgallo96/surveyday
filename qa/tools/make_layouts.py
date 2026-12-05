@@ -65,6 +65,10 @@ LOOK = [("County and reviewer", "Palm Beach County"), ("Evacuation zone", "Zone 
 FIELDS = [("Licensed beds", "16"), ("Generator", "Generac 22 kW, propane"), ("Primary receiving facility", "Sample Harbor ALF")]
 DATES = [("Dec 24", "CEMP annual renewal", ""), ("Jan 15", "Transportation agreement expires", "warn"), ("Mar 9", "Fire plan approval expires", ""), ("May 1", "Annual staff emergency training", "")]
 STEPS = ["Your facility", "People & partners", "Building & maps", "Approvals & dates", "Review & send"]
+IMP = [("Team and chain of command", "6 people"), ("Receiving facilities", "2 agreements"), ("Generator and fuel", "22 kW · 72 hours"), ("Transportation", "2 vehicles"), ("Drills and training", "4 dates")]
+imp = "".join(f'<li style="--d:{1.7 + i * .42}s">{TK}<span>{a}</span><b>{v}</b></li>' for i, (a, v) in enumerate(IMP))
+DONE = ["Written plan in AHCA's order", "Crosswalk filled in", "Four maps drawn", "Agreements and letters attached"]
+done = "".join(f'<li style="--d:{1.2 + i * .45}s">{TK}{x}</li>' for i, x in enumerate(DONE))
 look = "".join(f'<li style="--d:{1.9 + i * .38}s">{TK}<span>{a}</span><b>{v}</b></li>' for i, (a, v) in enumerate(LOOK))
 fields = "".join(f'<div class="bf" style="--d:{.5 + i * 1.25}s"><label>{a}</label><div class="bi"><span class="ty" style="--n:{len(v)}">{v}</span></div><span class="auto">Saved</span></div>' for i, (a, v) in enumerate(FIELDS))
 dates = "".join(f'<li class="{c}" style="--d:{.4 + i * .45}s"><span class="dd">{d}</span><span class="dt">{t}</span>{"<span class=dw>Renew before you submit</span>" if c else ""}</li>' for i, (d, t, c) in enumerate(DATES))
@@ -79,27 +83,42 @@ DEMO = f'''<figure class="walk live" aria-label="Example walkthrough of the CEMP
         <div class="baddr">{PIN}<span class="ty" style="--n:38">410 Sample Palm Way, Lake Worth Beach</span><span class="bbtn">Look up</span></div>
         <p class="bnote">Filled in from public records</p><ul class="blook">{look}</ul>
       </div>
-      <div class="scene" data-s="1" data-dur="5200" data-pct="71" data-st="1">
-        <p class="wlab">Answer only what's specific to you</p>
-        <div class="bform">{fields}</div>
-        <div class="bhint"><b>Tip</b> Residents with dementia: plan one-to-one escorts during evacuation.</div>
+      <div class="scene" data-s="1" data-dur="5200" data-pct="64" data-st="1">
+        <p class="wlab">Or bring last year's plan</p>
+        <div class="bdrop"><span class="pdfi">PDF</span><span class="bdrop-w"><b>2025 CEMP - Sample Palms.pdf</b><small class="s1">Reading your plan…</small><small class="s2">Done: 5 sections filled in for you to check</small></span><span class="bbar"><i></i></span></div>
+        <ul class="blook bimp">{imp}</ul>
+        <div class="bhint"><b>You check, we fill</b> Every answer is marked so you can confirm it in seconds.</div>
       </div>
       <div class="scene" data-s="2" data-dur="5000" data-pct="86" data-st="3">
         <p class="wlab">Every date and expiration, tracked</p>
         <ul class="bdates">{dates}</ul>
         <div class="btoast">{TK}Reminder set: we'll email you 30 days before</div>
       </div>
-      <div class="scene" data-s="3" data-dur="7800" data-pct="100" data-st="4">
+      <div class="scene" data-s="3" data-dur="5600" data-pct="100" data-st="4">
         <p class="wlab">Checked like a county reviewer</p>
         <div class="brev"><span class="bbtn big">Check my plan</span><span class="bspin"><i></i>Reading your plan the way a reviewer does…</span></div>
         <div class="bfind"><span class="pill sun">Fix</span><span>Fuel covers 48 hours; 72 hours is required for your bed count.</span><span class="bbtn sm">Apply fix</span></div>
         <div class="bok">{TK}<b>Nothing needed before you send</b></div>
-        <div class="bpdf"><span class="pdfi">PDF</span><span><b>Sample Palms CEMP 2026.pdf</b><small>Prepared for Sample Palms Assisted Living · AHCA license 12345</small></span></div>
+      </div>
+      <div class="scene" data-s="4" data-dur="6200" data-pct="100" data-st="4">
+        <p class="wlab">Your finished plan</p>
+        <div class="bdoc">
+          <div class="pages"><div class="pg p3"><i></i><i></i><i class="map"></i></div><div class="pg p2"><b>AHCA criteria crosswalk</b><i></i><i></i><i></i><i></i></div>
+            <div class="pg p1"><small>Comprehensive Emergency Management Plan</small><b>Sample Palms Assisted Living</b><span>410 Sample Palm Way · AHCA license 12345</span><i></i><i></i><i></i></div></div>
+          <ul class="bdone">{done}</ul>
+        </div>
+        <div class="bdl"><span class="bbtn">Download PDF</span><span class="bbtn ghost">Word file</span><span class="bbtn ghost">Print &amp; sign</span></div>
+      </div>
+      <div class="scene" data-s="5" data-dur="6400" data-pct="100" data-st="4">
+        <p class="wlab">Paste into the county portal</p>
+        <div class="bans"><div class="bah"><b>3.5.1 Evacuation</b><span class="bbtn sm copy"><span class="c1">Copy</span><span class="c2">Copied</span></span></div><p>Residents are moved to Sample Harbor ALF by contracted transport when Zone B is ordered to evacuate…</p></div>
+        <div class="bportal"><small>County CEMP portal · Question 3.5.1</small><div class="bi"><span class="ty" style="--n:60;--d:1.6s">Residents are moved to Sample Harbor ALF by contracted transport…</span></div></div>
+        <div class="bready">{TK}<b>Ready to submit</b><span>Every answer, attachment and signature page in order</span></div>
       </div>
     </div>
     <div class="wprog"><i id="wprog"></i></div>
   </div>
-  <div class="wctl"><div class="steps3" role="group" aria-label="Walkthrough steps"><button type="button" data-go="0" aria-current="false">Address</button><button type="button" data-go="1" aria-current="false">Answers</button><button type="button" data-go="2" aria-current="false">Dates</button><button type="button" data-go="3" aria-current="false">Review</button></div></div>
+  <div class="wctl"><div class="steps3" role="group" aria-label="Walkthrough steps"><button type="button" data-go="0" aria-current="false">Address</button><button type="button" data-go="1" aria-current="false">Import</button><button type="button" data-go="2" aria-current="false">Dates</button><button type="button" data-go="3" aria-current="false">Check</button><button type="button" data-go="4" aria-current="false">Plan</button><button type="button" data-go="5" aria-current="false">Submit</button></div></div>
   <figcaption class="demo-cap">Example of the paid CEMP Builder, with a made-up sample facility.</figcaption></figure>'''
 heroC = hero[:hero.index('<figure class="demo"')] + DEMO + hero[hero.index("</figure>") + 9:]
 howC = how.replace('<li><h3>Add your facility</h3><p>Enter your AHCA license number. We match it to the state\'s list, so the plan is tied to your facility.</p></li>', '<li><h3>Add your facility</h3><p>Enter your AHCA license number. We match it to the state\'s list, so the plan is tied to your facility.</p><span class="pill sun tag" data-price-tag>$199/year per facility</span></li>')
