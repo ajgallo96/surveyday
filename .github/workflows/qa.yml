@@ -15,7 +15,7 @@ concurrency:
 jobs:
   suite:
     name: ${{ matrix.lane }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os || 'ubuntu-latest' }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -27,6 +27,10 @@ jobs:
             run: guided trust qa_tools
           - lane: launch + integrity + pass 3 + pass 4
             run: launch integrity pass3 pass4 pass5 redesign live
+          - lane: motion (Chrome, Firefox, Safari) + Lighthouse
+            run: motion lighthouse
+            browsers: true
+            os: ubuntu-24.04   # Playwright 1.49's Firefox and WebKit system packages are for Ubuntu 24.04
           - lane: scenarios S01–S04
             run: scenarios:S01,S02,S03,S04
           - lane: scenarios S05–S08, S13
@@ -44,6 +48,11 @@ jobs:
           pip install playwright==1.49.1
           npm install --no-save --no-package-lock pdfjs-dist@6.2.108 || npm install --no-save --no-package-lock pdfjs-dist
           echo "CHROME=$(which google-chrome || which chromium)" >> "$GITHUB_ENV"
+      - name: Firefox and Safari (WebKit) for the motion tests
+        if: matrix.browsers
+        run: |
+          python -m playwright install --with-deps firefox webkit
+          echo "MOTION_BROWSERS=chromium,firefox,webkit" >> "$GITHUB_ENV"
       - name: Run
         run: python3 tests/run_suite.py ${{ matrix.run }}
       - if: always()

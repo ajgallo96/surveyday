@@ -160,6 +160,8 @@ app.innerHTML=`
     <button class="btn block" type="submit">Send the PDF</button><p class="kmsg" role="status" aria-live="polite"></p>
     <p class="kfine">We keep your email, this address and your choice above so we can send it. See the <a href="/privacy/">privacy statement</a>.</p></form></div></aside></div>`;
 SD.find($("#find"));
+/* the result cards ease in one after another (the shared Reveal component); the address bar never moves */
+document.querySelectorAll(".cols>div>.blk,.aside>.card").forEach((b,i)=>{b.setAttribute("data-reveal","");if(i<6)b.style.transitionDelay=i*90+"ms"});SD.reveal(app);
 $("#keepOpen").addEventListener("click",()=>{$("#keepOpen").hidden=true;$("#keepForm").hidden=false;$("#keepEmail").focus()});
 $("#keepForm").addEventListener("submit",async e=>{e.preventDefault();const out=$("#keepForm .kmsg"),em=$("#keepEmail").value.trim(),btn=$("#keepForm button[type=submit]");out.className="kmsg";
   if(!/^\S+@\S+\.\S+$/.test(em)){out.className="kmsg err";out.textContent="Enter a valid email address, like you@example.com.";$("#keepEmail").focus();return}
