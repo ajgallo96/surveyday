@@ -50,7 +50,8 @@ export async function quote(email) {
   const n = mine.length + 1, multi = n >= PLAN.multiMin, base = left > 0 ? PLAN.founding : PLAN.standard;
   const price = multi ? Math.round(base * (100 - PLAN.multiPct) / 100) : base;
   return { foundingLeft: left, foundingLimit: PLAN.foundingLimit, founding: PLAN.founding, standard: PLAN.standard, multiMin: PLAN.multiMin, multiPct: PLAN.multiPct,
-    yours: mine.length, next: { plan: left > 0 ? "founding" : "standard", base, multi, price }, mode: billingMode(), open: checkoutOpen(email) };
+    yours: mine.length, next: { plan: left > 0 ? "founding" : "standard", base, multi, price }, mode: billingMode(), open: checkoutOpen(email),
+    site: isLive() ? "live" : env("VERCEL_ENV") === "preview" ? "test" : "dev", build: isLive() ? "" : String(env("VERCEL_GIT_COMMIT_SHA") || "local").slice(0, 7) };
 }
 
 /* after any change to an account's paid facilities, every facility's price follows the 20% rule */

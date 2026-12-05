@@ -81,7 +81,7 @@ function summary(n,q){const disc=n.multi?n.base-n.price:0;
    <div class="line"><span>${n.plan==="founding"?"Founding member":"Standard"} plan, 1 facility</span><span>${SD.money(n.base)}/yr</span></div>
    ${disc?`<div class="line disc"><span>3 or more facilities, ${q?q.multiPct:20}% off</span><span>−${SD.money(disc)}</span></div>`:""}
    <div class="line tot"><span>Due today</span><span>${SD.money(n.price)}</span></div>
-   <div class="meta"><span>Renews yearly at ${SD.money(n.price)}${n.plan==="founding"?", locked while you stay subscribed":""}.</span><span>We email you before it renews. Cancel any time from your account.</span>${disc?`<span>Every facility on your account is 20% off while you have 3 or more.</span>`:""}</div>`}
+   <div class="meta"><span>Renews yearly at ${SD.money(n.price)}${n.plan==="founding"?", locked while you stay subscribed":""}.</span><span>We email you before it renews. Payments are non-refundable; cancelling stops the next renewal.</span>${disc?`<span>Every facility on your account is 20% off while you have 3 or more.</span>`:""}</div>`}
 
 /* ---- three steps: account, facility, pay ---- */
 let ME=null,Q=null,FAC=null;
@@ -102,6 +102,7 @@ async function start(){
     const f=app.querySelector("form.notify"),out=f.querySelector(".nmsg");f.addEventListener("submit",async e=>{e.preventDefault();const em=f.querySelector("input").value.trim();
       if(!/^\S+@\S+\.\S+$/.test(em)){out.style.color="var(--red)";out.textContent="Enter a valid email address, like you@example.com.";return}
       try{await SD.api("/api/billing/",{action:"notify",email:em,tool:"plans"});out.style.color="var(--g)";out.textContent="Thanks. We'll email you the day plans open."}catch(x){out.style.color="var(--red)";out.textContent=x.message}});return}
+  if(Q&&Q.mode==="test")app.querySelector(".intro").insertAdjacentHTML("afterend",`<p class="testmode" role="note"><b>Test mode: no charge.</b> No card is collected${Q.site!=="live"?` · build ${SD.esc(Q.build)}`:""}.</p>`);
   if(Q)$("#sum").innerHTML=summary(Q.next,Q)+(()=>{const P=SD.priceCopy(Q);return P&&P.f?`<div class="meter" style="margin-top:18px">${P.live?`<div style="height:7px;border-radius:9px;background:var(--sunt);overflow:hidden"><i style="display:block;height:100%;width:${Math.max(4,100*P.left/P.limit)}%;background:var(--sun)"></i></div>`:""}<p style="margin-top:8px;font-weight:600;font-size:14px;color:var(--sund)">${P.spots}</p></div>`:""})();
   if(!ME.user){st("s1","cur","");st("s2","wait");st("s3","wait");
     SD.signin($("#s1 .body"),{next:location.pathname+location.search,onDone:()=>{SD.quote&&(window.__q=null);location.reload()}});return}

@@ -197,3 +197,14 @@ body.noscroll{overflow:hidden}
   .drawer .dsol .sic{background:var(--gt);box-shadow:none}
   .drawer .btn{margin-top:22px;border:0;justify-content:center;color:#fff}
 }
+
+.buildline{font-size:12.5px;color:var(--sund);background:var(--sunt);border-radius:8px;padding:6px 10px;justify-self:start}
+.testmode{display:flex;gap:10px;align-items:center;padding:12px 16px;border-radius:12px;background:var(--sunt);color:var(--sund);font-size:14.5px;margin:0 0 22px}.testmode b{color:var(--ink)}
+
+/* phones: every link is at least 44px tall to tap (inline links get invisible vertical padding, so lines don't move) */
+@media(max-width:700px){
+  .fgrid a,.legal a,.drawer a{display:inline-flex;align-items:center;min-height:44px}
+  .fgrid ul{gap:0}
+  .link,.pcta .link{display:inline-flex;align-items:center;min-height:44px}
+  main p a,main li a,main dd a,main small a,.foot p a{padding:12px 0;margin:-12px 0}
+}

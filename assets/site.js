@@ -3,7 +3,6 @@
 const SD=window.SD={};
 const esc=SD.esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 SD.money=c=>"$"+(c/100).toFixed(c%100?2:0);
-SD.CONTACT="andrewjgallo96@gmail.com";
 const MARK='<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0b5a43"/><path d="M16 6.5l7.5 2.8v5.9c0 4.8-3.3 7.9-7.5 8.8-4.2-.9-7.5-4-7.5-8.8V9.3z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M12.6 15.4l2.4 2.4 4.4-4.4" fill="none" stroke="#efb047" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 SD.MARK=MARK;
 
@@ -70,7 +69,9 @@ SD.chrome=()=>{
         <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn" type="submit">Send</button><p class="fcm" role="status" aria-live="polite"></p></div></form>
       <div class="legal"><p class="ind">Independent company, not affiliated with AHCA or any county emergency management office.</p>
       <p>Approval is decided by your county's reviewers. Surveyday helps you meet the published requirements; you review, adopt and carry out your plan. © ${y} Surveyday.</p></div></div>`;
-    SD.contactForm(ft.querySelector("#contact"),ft.querySelector(".fcm"))}
+    SD.contactForm(ft.querySelector("#contact"),ft.querySelector(".fcm"));
+    /* the test copy says so, with the build it runs */
+    SD.quote().then(q=>{if(q&&q.site&&q.site!=="live"){const b=document.createElement("p");b.className="buildline";b.textContent=`${q.site==="test"?"Test copy, not the live site":"Local build"} · build ${q.build} · checkout is in test mode, no charge`;ft.querySelector(".legal").appendChild(b)}})}
 };
 
 /* the address search: Esri suggestions limited to Florida; picking one opens the free snapshot */

@@ -26,14 +26,9 @@ export default async function handler(req, res) {
     if (!sameSite(req)) return res.status(403).json({ error: "Missing header." });
     const b = body(req), email = normEmail(b.email);
     /* test projects made by the QA tools; real projects are never removed here */
-    /* QA "Simulate AI outage": the same admin alert a real billing error raises (banner + one email), marked simulated */
-    if (b.action === "simulate-ai-alert") {
-      const text = "(simulated) invalid_request_error: Your credit balance is too low to access the Anthropic API.";
-      await kv("SET", "aialert", JSON.stringify({ kind: "billing", status: 400, text, at: Date.now(), first: Date.now(), simulated: true }), "EX", 3600);
-      let mailed = false;
-      if (mailReady() && (await kv("SET", "aialert:mail:sim", "1", "NX", "EX", 3600))) { try { await sendMail(env("ALERT_EMAIL") || ADMINS()[0], "[Simulated] Surveyday AI is down: the AI provider's credit or billing", `This is a test from the QA panel's "Simulate AI outage".\n\nProvider said (400): ${text}\n\nA real outage sends this email once every 6 hours while it lasts.`); mailed = true } catch (e) { } }
-      return res.status(200).json({ ok: true, mailed });
-    }
+    /* "Simulate AI outage" runs only in the QA panel's own tab; the server keeps no simulated alerts. Any left from
+       earlier versions are cleared here. */
+    if (b.action === "simulate-ai-alert") { const a = await kvJSON("aialert"); if (a && a.simulated) await kv("DEL", "aialert"); return res.status(410).json({ error: "Simulated outages stay in the QA panel's tab." }) }
     if (b.action === "delete-tests") {
       const want = new Set((Array.isArray(b.ids) ? b.ids : []).map(String)); let n = 0; const names = [];
       for (const p of await testProjects()) { if (want.size && !want.has(p.id)) continue; const m = await kvJSON("proj:" + p.id); if (!m || !m.test) continue;
