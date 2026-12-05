@@ -127,6 +127,12 @@ def pricing():
     check("pricing", want in open(os.path.join(ROOT, "snapshot/index.html")).read(), "the snapshot's price card uses the same line")
 
 
+def privacy():
+    sys.path.insert(0, os.path.dirname(__file__)); from privacy_terms import scan
+    hits = scan(ROOT)
+    check("privacy", not hits, "no facility name, address, phone or person from the founder's own plans appears in the code or the site", hits[:10])
+
+
 def fresh():
     st = lambda: "\n".join(l for l in subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines() if "__pycache__" not in l)
     before = st()
@@ -136,7 +142,7 @@ def fresh():
 
 
 if __name__ == "__main__":
-    want = sys.argv[1:] or ["files", "heads", "counties", "guides", "pricing", "fresh"]
+    want = sys.argv[1:] or ["files", "heads", "counties", "guides", "pricing", "privacy", "fresh"]
     with sync_playwright() as pw:
         b = pw.chromium.launch(executable_path=CHROME)
         for n in want:
