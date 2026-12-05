@@ -36,14 +36,14 @@ pstrip = f'''<section class="sec paper" id="pricing"><div class="wrap"><div clas
   <p class="pfine">One plan per licensed facility. Renews yearly. Payments are non-refundable; cancelling stops the next renewal. Approval is decided by your county's reviewers; Surveyday helps you meet the published requirements. See our <a href="/privacy/">privacy statement</a>.</p></div></div></section>'''
 fnote = '''<section class="sec" id="about"><div class="wrap"><div class="fnote">
   <div class="portrait sm" id="portrait" aria-hidden="true"><span class="mono">SD</span></div>
-  <div><p class="fq">“Built by an assisted living owner and administrator who files CEMPs in Palm Beach County every year.”</p><p class="who" id="who"><b>Founder of Surveyday</b></p></div>
+  <div><p class="fq">“Built by an assisted living owner and administrator who files Florida CEMPs every year.”</p><p class="who" id="who"><b>Founder of Surveyday</b></p></div>
   <a class="btn quiet" href="/about/">Our story</a></div></div></section>'''
 faqt = f'''<section class="sec" id="faq"><div class="wrap faq"><div><h2>Common questions</h2><p class="mut" style="margin-top:14px"><a href="/pricing/#faq">See all questions</a></p></div><div>{"".join(details[i] for i in (0, 1, 3))}</div></div></section>'''
 heroB = f'''<section class="hero heroB" id="start">{contours}<div class="wrap">
   <h1>Your emergency plan, written for your county.</h1>
   <p class="lede">Start with your facility's address. See your zones, the nearest help, who reviews your plan and what they'll ask for. Then build the complete CEMP in one place.</p>
   {find}<p class="resume" id="resume" hidden></p>{demo}</div></section>'''
-tabs = [("snapshot", "The free snapshot", showlist), ("how", "How it works", howlist), ("checks", "What we check", '<p class="tl">Built from county-approved Palm Beach plans, the county\'s published guide and AHCA\'s criteria.</p>' + checks.replace('class="checks"', 'class="checks lt"')), ("price", "Pricing", plans)]
+tabs = [("snapshot", "The free snapshot", showlist), ("how", "How it works", howlist), ("checks", "What we check", '<p class="tl">Built from county-approved plans, the counties\' published guides and AHCA\'s criteria.</p>' + checks.replace('class="checks"', 'class="checks lt"')), ("price", "Pricing", plans)]
 explore = '<section class="sec paper" id="explore"><div class="wrap"><div class="lead"><h2>Everything in one place</h2><p>Pick a topic. Nothing here needs an account.</p></div><div class="tabs" role="tablist" aria-label="Explore Surveyday">' + "".join(f'<button type="button" role="tab" id="tab-{k}" aria-controls="tp-{k}" aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}">{t}</button>' for i, (k, t, _) in enumerate(tabs)) + "</div>" + "".join(f'<div class="tp" role="tabpanel" id="tp-{k}" aria-labelledby="tab-{k}"{"" if i == 0 else " hidden"}>{c}</div>' for i, (k, t, c) in enumerate(tabs)) + "</div></section>"
 soon = '''<section class="sec" id="soon"><div class="wrap"><div class="lead"><h2>New tools, included in every plan</h2><p>As each one is released it joins every facility plan at no extra cost.</p></div><div class="soonlist">
   <div class="card"><b>EECP</b><p>Generator power and cooling plan, with the county's criteria.</p></div><div class="card"><b>Fire safety plan</b><p>Written for your fire authority's yearly approval.</p></div>
@@ -203,12 +203,12 @@ for slug, name, h1, lede, pts in SOON:
 page("pricing", "Pricing · Surveyday", ph("Pricing", "One plan for each licensed facility, billed once a year, with everything included.") + pricing.replace('<div class="lead"><h2>Simple pricing, per facility</h2><p>One plan for each licensed facility, billed once a year. Every plan includes everything.</p></div>', "") + brow(soon, "Coming soon") + brow(faq, "Questions"))
 STORY = '''<section class="sec paper" id="story"><div class="wrap narrow story">
   <h2>Why Surveyday exists</h2>
-  <p>Surveyday started in Palm Beach County with an assisted living owner and administrator who files emergency plans for their own facilities every year. Every renewal meant rebuilding the same plan, chasing the same expiring agreements and answering the same county checklist again.</p>
+  <p>Surveyday started with an assisted living owner and administrator who has filed emergency plans for their own facilities every year since 2014. Every renewal meant rebuilding the same plan, chasing the same expiring agreements and answering the same county checklist again.</p>
   <p>Surveyday turns that work into a guided process. It fills in what public records already know, keeps every document and date current, and checks the plan the way a county reviewer would, citing the rule or county guide behind each check.</p>
   <p>The goal is simple: less time on paperwork and upkeep, and more time with residents.</p>
-  <ul class="facts"><li><b>Built by</b> an assisted living owner and administrator</li><li><b>Based in</b> Palm Beach County, Florida</li><li><b>Covers</b> all 67 Florida counties</li><li><b>Independent</b> not affiliated with AHCA or any county emergency management office</li></ul>
+  <ul class="facts"><li><b>Built by</b> an assisted living owner and administrator</li><li><b>Based in</b> Florida</li><li><b>Covers</b> all 67 Florida counties</li><li><b>Independent</b> not affiliated with AHCA or any county emergency management office</li></ul>
   </div></section>'''
-page("about", "About · Surveyday", ph("About Surveyday", "An independent company, built by an assisted living owner and administrator in Palm Beach County.") + brow(STORY, "Our story") + voices)
+page("about", "About · Surveyday", ph("About Surveyday", "An independent company, built by a Florida assisted living owner and administrator.") + brow(STORY, "Our story") + voices)
 HOW_STEPS = [("Your facility", "Confirm what public records found: zones, building, nearest help and your county's reviewer. Add your licensed beds and residents' needs (never names or health records).", "Looks up your address, the state's license list and county requirements."),
   ("People & partners", "Your team and chain of command, receiving facilities, transportation and suppliers.", "Reads signed agreements you upload and tracks their expiration dates."),
   ("Building & maps", "Upload any floor plan, even a phone photo, and mark exits and protected areas once.", "Draws the location map, evacuation routes to each receiving facility and the floor plan."),

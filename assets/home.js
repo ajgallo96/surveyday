@@ -9,7 +9,7 @@ const $id=x=>document.getElementById(x);
 if(/^\d{4}$/.test(FOUNDER.since)&&$id("sinceStat")){const y=new Date().getFullYear()-+FOUNDER.since;$id("sinceYr").textContent=y;$id("sinceYr").dataset.count=y;$id("sinceStat").hidden=false}
 if($id("find"))SD.find($id("find"));
 if(FOUNDER.photo&&$id("portrait"))document.getElementById("portrait").innerHTML=`<img src="${SD.esc(FOUNDER.photo)}" alt="${SD.esc(FOUNDER.name||"Founder of Surveyday")}">`;
-if(FOUNDER.name&&$id("who"))document.getElementById("who").innerHTML=`<b>${SD.esc(FOUNDER.name)}, founder of Surveyday</b>, assisted living owner and administrator in Palm Beach County`;
+if(FOUNDER.name&&$id("who"))document.getElementById("who").innerHTML=`<b>${SD.esc(FOUNDER.name)}, founder of Surveyday</b>, assisted living owner and administrator in Florida`;
 if(QUOTES.length&&$id("voices")){document.getElementById("voiceList").innerHTML=QUOTES.map(x=>`<figure><blockquote>“${SD.esc(x.q)}”</blockquote><figcaption>${SD.esc(x.who)}</figcaption></figure>`).join("");document.getElementById("voices").hidden=false}
 document.addEventListener("click",e=>{if(e.target.closest("[data-start-h]")&&$id("start")){e.preventDefault();document.getElementById("start").scrollIntoView({behavior:"smooth"});setTimeout(()=>document.getElementById("addr").focus({preventScroll:true}),400)}});
 

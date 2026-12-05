@@ -224,7 +224,7 @@ def phone(b):
     p.evaluate("document.querySelector('#compare').scrollIntoView({behavior:'instant'})"); p.wait_for_timeout(700)
     r = p.evaluate("()=>{const a=document.querySelector('.ctapill').getBoundingClientRect();return [a.width,a.height,innerWidth]}")
     check("phone", r[0] >= r[2] - 26 and r[1] >= 44, "the floating call to action is full width and at least 44 px tall", r)
-    ov = p.evaluate("document.documentElement.scrollWidth>innerWidth+1")
+    ov = p.evaluate("document.documentElement.scrollWidth>391")
     check("phone", not ov, "no sideways scrolling")
     if B == "chromium":
         cls = page(c, "/", 300).evaluate(CLS)
