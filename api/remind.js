@@ -226,8 +226,8 @@ async function main(req, res) {
 async function tokenFor(email) { const owner = (await kv("GET", "r2:addr:" + normEmail(email))) || email, r = await kvJSON(ukey(owner)); return r && r.tok ? r.tok : "test" }
 function sample() {
   const t = new Date(), iso = n => new Date(t.getTime() + n * 864e5).toISOString().slice(0, 10);
-  return { fac: "Amazing Grace Assisted Living Home I", county: "Palm Beach", items: [
-    { id: "vend:beeline", type: "agreements", label: "Beeline Distributors fuel agreement", due: iso(90), doc: true },
+  return { fac: "Sample Palms Assisted Living", county: "Palm Beach", items: [
+    { id: "vend:fuel", type: "agreements", label: "Sample Fuel Co. fuel agreement", due: iso(90), doc: true },
     { id: "fire", type: "fire", label: "Fire safety plan approval letter", due: iso(60) },
     { id: "eecp", type: "eecp", label: "EECP approval check", due: iso(30) },
     { id: "license", type: "license", label: "AHCA license", due: iso(60) },
