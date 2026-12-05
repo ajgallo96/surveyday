@@ -146,7 +146,10 @@ def county(b):
     bad = [c for c in allc if c["lvl"] == "stop" and c["cls"] not in ("R", "C")]
     check("county", not bad, "no site-policy item is ever needed", json.dumps(bad[:3]))
     cty = [x for x in regs["items"] if x["class"] == "COUNTY"]
-    check("county", all("pbc" in x["source"].lower() for x in cty) and any("User Guide" in x["citation"] for x in cty), "every county item in regulations.json cites a Palm Beach County source (the portal user guide or the county's CEMP page)", json.dumps([x["id"] for x in cty if "pbc" not in x["source"].lower()]))
+    GOV = ("pbc.gov", "pbcgov.org", "miamidade.gov", "leegov.com", "santarosa.fl.gov", "myokaloosa.gov", "pinellas.gov", "ocfl.net")
+    srcbad = [x["id"] for x in cty if not any(g in x["source"].lower() for g in GOV) or not x["source"].startswith("https://")]
+    pfx = [x["id"] for x in cty if x["id"].startswith("PBC-") and not any(g in x["source"].lower() for g in ("pbc.gov", "pbcgov.org"))]
+    check("county", not srcbad and not pfx and any("User Guide" in x["citation"] for x in cty), "every county item in regulations.json cites that county's own government page (Palm Beach items a Palm Beach source)", json.dumps(srcbad + pfx))
     # signed agreements need their file here or "I'll attach it in the county portal" (county)
     pg.evaluate("()=>{const d=APP.d;for(const id of Object.keys(d.upSkip||{}))if(id.startsWith('x_sg_'))delete d.upSkip[id];APP.save();APP.refresh();APP.go('submit')}"); pg.wait_for_timeout(700)
     nl = pg.evaluate("window.__sendModel.needList")

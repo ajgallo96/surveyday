@@ -128,9 +128,10 @@ def pricing():
 
 
 def fresh():
-    before = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout
+    st = lambda: "\n".join(l for l in subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines() if "__pycache__" not in l)
+    before = st()
     r = subprocess.run([sys.executable, "qa/tools/make_layouts.py"], cwd=ROOT, capture_output=True, text=True)
-    after = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout
+    after = st()
     check("fresh", r.returncode == 0 and before == after, "the generated pages, sitemap and county pages match their sources", (r.stderr or "")[-300:] + " " + str(set(after.splitlines()) ^ set(before.splitlines())))
 
 
