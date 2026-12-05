@@ -40,6 +40,8 @@ def net(route):
     if "findAddressCandidates" in u:
         if "Nowhere" in u:
             return js({"candidates": []})
+        if "Ordinal" in u:
+            return js({"candidates": [{"score": 100, "location": {"x": -80.0684, "y": 26.6168}, "attributes": {"Match_addr": "1100 SW 2ND AVE", "StAddr": "1100 SW 2ND AVE", "City": "Lake Worth", "Subregion": "Palm Beach County", "Region": "Florida", "Postal": "33460"}}]})
         for county, city, z in [("Okeechobee", "Okeechobee", "34972"), ("Broward", "Fort Lauderdale", "33301"), ("Lee", "Fort Myers", "33901"), ("Hillsborough", "Tampa", "33602")]:
             if county + "Test" in u:
                 return js({"candidates": [{"score": 100, "location": {"x": -80.83, "y": 27.24}, "attributes": {"Match_addr": f"1 Test St, {city}, Florida, {z}", "StAddr": "1 Test St", "City": city, "Subregion": county + " County", "Region": "Florida", "Postal": z}}]})
@@ -415,6 +417,9 @@ def fixpass(b):
     # D19: matched city, casing, fire station address
     p.goto(U + "/snapshot/?addr=" + urllib.request.quote("100 Test Palm Way, Typo Town, FL 33460")); p.wait_for_function("()=>document.getElementById('status').hidden", timeout=15000)
     check("fixpass", "Matched: Lake Worth, FL 33460" in p.inner_text(".shead"), "when the matched city differs from what was typed, the snapshot says so")
+    check("fixpass", "no interstate within 5 mi" in p.inner_text("#t-trans") and "not checked" not in p.inner_text("#t-trans"), "no interstate nearby reads as 'none within 5 mi', not 'not checked'", p.inner_text("#t-trans"))
+    p.goto(U + "/snapshot/?addr=" + urllib.request.quote("1 Ordinal Test, Lake Worth, FL 33460")); p.wait_for_timeout(1500)
+    check("fixpass", p.inner_text("#title") == "1100 SW 2nd Ave", "ordinal street names keep lower case (2nd, not 2Nd)", p.inner_text("#title"))
     h = p.inner_text("#help")
     check("fixpass", "St. Joseph's Test Hospital" in h and "4115 S Test Trl" in h, "place names cased properly and fire stations show a street address", h[:300])
     p.goto(U + "/account/"); p.wait_for_timeout(600)
