@@ -21,7 +21,7 @@ const IC={
   gen:'<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M7 7V5h4v2M9 11v4M7 13h4M15 12h3"/>',
   lic:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M6 16c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4M14 10h4M14 13h3"/>'};
 const ico=(k,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
-const SOL=[["/emergency-plan/","cemp","Emergency plan (CEMP)","Your county-ready plan, every attachment and map, with a free facility snapshot to start",1],
+const SOL=[["/","cemp","Emergency plan (CEMP)","Your county-ready plan, every attachment and map, with a free facility snapshot to start",1],
   ["/eecp/","eecp","EECP","Generator power and cooling plan"],["/fire-plan/","fire","Fire safety plan","Ready for your fire authority's yearly approval"],
   ["/generator-checklists/","gen","Generator checklists","Weekly and monthly testing logs"],["/licensing/","lic","Licensing","Opening and renewing an assisted living license"]];
 const here=h=>location.pathname===h?' aria-current="page"':"";
@@ -37,11 +37,11 @@ SD.chrome=()=>{
         <div class="ddp" id="ddp" hidden><div class="ddl">${live.map(([h,k,t,d])=>`<a href="${h}" class="feat"><span class="sic">${ico(k,24)}</span><b>${t}</b><span>${d}</span><em>Available now</em></a>`).join("")}</div>
           <div class="ddr"><p class="ddh">Coming soon, included in every plan</p>${soon.map(([h,k,t,d])=>`<a href="${h}"><span class="sic sm">${ico(k,18)}</span><span><b>${t}</b><span>${d}</span></span></a>`).join("")}</div></div></div>
         ${NAV.map(([h,t])=>`<a href="${h}"${here(h)}>${t}</a>`).join("")}</nav>
-      <div class="acts"><a class="btn sm" href="/emergency-plan/#start" data-start>Get a free snapshot</a>
+      <div class="acts"><a class="btn sm" href="/#start" data-start>Get a free snapshot</a>
       <button type="button" class="menu" aria-expanded="false" aria-controls="drawer" aria-label="Menu"><span></span><span></span></button></div></div></div>
       <nav class="drawer" id="drawer" aria-label="Menu" hidden><div class="wrap"><p class="dh">Solutions</p>${SOL.map(([h,k,t,d,l])=>`<a href="${h}" class="dsol"><span class="sic sm">${ico(k,18)}</span>${t}${l?"":' <span class="soon">Coming soon</span>'}</a>`).join("")}
         <p class="dh">Surveyday</p>${NAV.map(([h,t])=>`<a href="${h}">${t}</a>`).join("")}<a href="#contact">Contact</a><a href="/account/" id="acctLink2">Sign in</a>
-        <a class="btn block" href="/emergency-plan/#start" data-start>Get a free snapshot</a></div></nav>`;
+        <a class="btn block" href="/#start" data-start>Get a free snapshot</a></div></nav>`;
     {const b=top.querySelector(".ddb"),pn=top.querySelector("#ddp"),dd=top.querySelector(".dd"),set=o=>{if(o&&pn.hidden)opened=Date.now();pn.hidden=!o;b.setAttribute("aria-expanded",String(o))};let t=0,opened=0;
      /* a click right after hover opened it keeps it open, instead of closing it again */
      b.addEventListener("click",e=>{e.stopPropagation();if(pn.hidden)set(true);else if(Date.now()-opened>450)set(false)});document.addEventListener("click",e=>{if(!e.target.closest(".dd"))set(false)});
@@ -61,7 +61,7 @@ SD.chrome=()=>{
   if(ft&&!ft.dataset.done){ft.dataset.done=1;ft.className="foot";const y=new Date().getFullYear();
     ft.innerHTML=`<div class="wrap"><div class="fgrid">
       <div><a class="mark" href="/">${MARK}Surveyday</a><p>Emergency plans for Florida assisted living, written from your address and checked against your county's requirements.</p></div>
-      <div><h2 class="fh">Product</h2><ul><li><a href="/emergency-plan/">Emergency plan (CEMP)</a></li><li><a href="/emergency-plan/#start">Free facility snapshot</a></li><li><a href="/how-it-works/">How it works</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/account/">My account</a></li></ul></div>
+      <div><h2 class="fh">Product</h2><ul><li><a href="/">Emergency plan (CEMP)</a></li><li><a href="/#start">Free facility snapshot</a></li><li><a href="/counties/">Requirements by county</a></li><li><a href="/how-it-works/">How it works</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/account/">My account</a></li></ul></div>
       <div><h2 class="fh">Company</h2><ul><li><a href="/about/">About</a></li><li><a href="/pricing/#faq">FAQ</a></li><li><a href="#contact">Contact</a></li></ul></div>
       <div><h2 class="fh">Legal</h2><ul><li><a href="/privacy/">Privacy statement</a></li><li><a href="/terms/">Terms of use</a></li></ul></div></div>
       <form class="fcontact" id="contact" novalidate aria-labelledby="fcH"><div><h2 class="fh" id="fcH">Questions? Write to us</h2><p>The founder answers every message by email. Please leave out resident names and health information.</p></div>
@@ -181,7 +181,7 @@ SD.priceCopy=q=>{if(!q)return null;const f=q.foundingLeft>0,sold=q.foundingLimit
    anyone is typing in a form. Pages opt in with <main data-cta>. ---- */
 SD.cta=()=>{const m=document.querySelector("main[data-cta]");if(!m||document.querySelector(".ctapill")||!("IntersectionObserver" in window))return;
   const home=!!document.getElementById("start")&&!!document.getElementById("addr"),f=SD.founder||{};
-  const a=document.createElement("a");a.className="ctapill";a.href=home?"#start":"/emergency-plan/#start";if(home)a.setAttribute("data-start-h","");
+  const a=document.createElement("a");a.className="ctapill";a.href=home?"#start":"/#start";if(home)a.setAttribute("data-start-h","");
   a.innerHTML=(f.photo?`<img class="cav" src="${esc(f.photo)}" alt="">`:"")+`<span>Run a free snapshot</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
   a.setAttribute("aria-hidden","true");a.tabIndex=-1;document.body.appendChild(a);
   let past=false,foot=false,typing=false;

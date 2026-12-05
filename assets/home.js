@@ -50,3 +50,6 @@ document.querySelectorAll("form.notify").forEach(f=>{const inp=f.querySelector("
     if(!/^\S+@\S+\.\S+$/.test(em)){out.className="nmsg err";out.textContent="Enter a valid email address, like you@example.com.";inp.focus();return}
     btn.disabled=true;try{await SD.api("/api/billing/",{action:"notify",email:em,tool:f.dataset.tool});out.className="nmsg ok";out.textContent="Thanks. We'll email you when it's ready.";f.reset()}
     catch(x){out.className="nmsg err";out.textContent=x.message}btn.disabled=false})});
+/* county list: type to filter */
+(()=>{const f=document.querySelector("[data-cfilter]");if(!f)return;const L=[...document.querySelectorAll("#clist li")];
+  f.addEventListener("input",()=>{const q=f.value.trim().toLowerCase().replace(/\s*county$/,"");L.forEach(li=>li.hidden=!!q&&!li.dataset.n.includes(q))})})();

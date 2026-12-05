@@ -347,21 +347,23 @@ def counter(b):
 
 def structure(b):
     c = ctx(b); p = pg_of(c)
-    p.goto(U + "/emergency-plan/"); p.wait_for_timeout(800)
-    check("structure", p.locator("#start #addr").count() == 1 and p.locator("main > section").count() == 8 and not p._errs, "the CEMP landing page lives at /emergency-plan/")
+    p.goto(U + "/"); p.wait_for_timeout(800)
+    check("structure", p.locator("#start #addr").count() == 1 and p.locator("main > section").count() == 8 and not p._errs, "the CEMP landing page is the homepage")
+    rd = json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "vercel.json"))).get("redirects", [])
+    check("structure", {"source": "/emergency-plan/", "destination": "/", "statusCode": 301} in rd and not os.path.exists(os.path.join(os.path.dirname(__file__), "..", "..", "emergency-plan")), "/emergency-plan/ redirects to the homepage (301), so there's no duplicate page", rd)
     p.goto(U + "/"); p.wait_for_timeout(500)
-    check("structure", p.get_attribute("link[rel=canonical]", "href") == "https://mysurveyday.com/emergency-plan/", "the homepage shows the CEMP page for now and points search engines to /emergency-plan/")
+    check("structure", p.get_attribute("link[rel=canonical]", "href") == "https://www.mysurveyday.com/", "the homepage is its own canonical (www, trailing slash)")
     p.click(".ddb"); hrefs = p.eval_on_selector_all("#ddp a", "a=>a.map(x=>x.getAttribute('href'))")
-    check("structure", hrefs == ["/emergency-plan/", "/eecp/", "/fire-plan/", "/generator-checklists/", "/licensing/"], "the Solutions menu has a page for every tool", hrefs)
+    check("structure", hrefs == ["/", "/eecp/", "/fire-plan/", "/generator-checklists/", "/licensing/"], "the Solutions menu has a page for every tool", hrefs)
     for h in hrefs[1:]:
         p.goto(U + h); p.wait_for_timeout(300)
-        check("structure", "Coming soon" in p.inner_text("main") and p.locator("form.notify").count() == 1 and p.locator("meta[name=robots][content=noindex]").count() == 1 and not p._errs, f"{h} is a coming-soon page with a notify form")
+        check("structure", "coming to surveyday" in p.inner_text("main").lower() and p.locator("form.notify").count() == 1 and p.locator("meta[name=robots][content=noindex]").count() == 0 and p.locator("#steps li").count() >= 4 and not p._errs, f"{h} is a full guide that ends with the waitlist form, and is indexable")
     p.goto(U + "/licensing/"); em = f"notify-{T}@example.com"; p.fill("form.notify input", em); p.click("form.notify button")
     p.wait_for_function("()=>/Thanks/.test(document.querySelector('.nmsg').textContent)", timeout=5000)
     ld = J("/__get?k=lead:n-licensing-" + re.sub(r"[^a-z0-9]", "", em))
     check("structure", ld and ld["tool"] == "licensing" and ld["kind"] == "notify", "a notify request is kept as a lead for that tool", ld)
-    p.goto(U + "/pricing/"); p.click("[data-start]"); p.wait_for_url("**/emergency-plan/**", timeout=5000)
-    check("structure", p.url.endswith("/emergency-plan/#start"), "Free snapshot from another page goes to the CEMP page's address bar", p.url)
+    p.goto(U + "/pricing/"); p.click("[data-start]"); p.wait_for_url("**/#start", timeout=5000)
+    check("structure", p.url.endswith("/#start"), "Free snapshot from another page goes to the homepage's address bar", p.url)
     c.close()
 
 
@@ -395,8 +397,8 @@ def fixpass(b):
     hits = [(k, w) for k, t in pages.items() for w in ["approved within the past year", "Four maps", "four maps", "seating for every resident", "andrewjgallo96", "gmail.com"] if w in t]
     check("fixpass", not hits, "no page says 'approved within the past year', 'Four maps', 'seating for every resident' or shows a personal Gmail", hits)
     check("fixpass", "20 net square feet" in pages["/eecp/"] and "80% of licensed beds" in pages["/eecp/"] and "59A-36.025(1)(a)" in pages["/eecp/"], "EECP page: at least 20 net sq ft per resident, 80% of licensed beds (Rule 59A-36.025(1)(a))")
-    nr = [k for k in ["/", "/pricing/", "/snapshot/?addr=" + urllib.request.quote(ADDR)] if "Payments are non-refundable; cancelling stops the next renewal." not in pages[k]]
-    check("fixpass", not nr, "the non-refundable line appears next to prices (home, pricing, snapshot)", nr)
+    nr = [k for k in ["/", "/pricing/", "/snapshot/?addr=" + urllib.request.quote(ADDR)] if "Billed yearly. Cancel anytime before your renewal date." not in pages[k] or "Payments are non-refundable; cancelling" in pages[k]]
+    check("fixpass", not nr, "the price fine print reads 'Billed yearly. Cancel anytime before your renewal date.' (home, pricing, snapshot)", nr)
     check("fixpass", "privacy policy" not in " ".join(pages.values()).lower(), "one name everywhere: privacy statement")
     check("fixpass", "Before you start" in pages["/how-it-works/"] and "After you submit" in pages["/how-it-works/"] and "Rule 59A-36.025(3)(b)" in pages["/how-it-works/"], "How it works has its own content (before you start, the five steps, after you submit, with citations)")
     check("fixpass", "Why Surveyday exists" in pages["/about/"] and p.locator(".mono").count() == 0 if p.goto(U + "/about/") else True, "About: a short story, no 'SD' placeholder")

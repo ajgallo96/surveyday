@@ -181,20 +181,20 @@ def moments(b):
     check("moments", p.evaluate("document.activeElement&&document.activeElement.id") == "addr", "it takes you to the address bar")
     # accuracy rules kept
     t = p.inner_text("main")
-    check("moments", "Payments are non-refundable" in t and not p._errs, "'Payments are non-refundable' stays beside the price; no errors", p._errs)
+    check("moments", "Billed yearly. Cancel anytime before your renewal date." in t and not p._errs, "the price fine print stays beside the price; no errors", p._errs)
     c.close()
 
 
 def pages(b):
     c = ctx(b)
-    for path in ["/how-it-works/", "/pricing/", "/about/", "/eecp/", "/fire-plan/", "/generator-checklists/", "/licensing/", "/emergency-plan/"]:
+    for path in ["/how-it-works/", "/pricing/", "/about/", "/eecp/", "/fire-plan/", "/generator-checklists/", "/licensing/", "/counties/", "/counties/palm-beach-county/"]:
         p = page(c, path, 300)
         hero = p.evaluate("document.querySelectorAll('.rv-hero').length")
         n = p.evaluate("document.querySelectorAll('[data-reveal]').length")
         p.evaluate(SCROLL_ALL); p.wait_for_timeout(1300)
         left = p.evaluate("[...document.querySelectorAll('[data-reveal]:not([hidden])')].filter(e=>!e.classList.contains('in')).length")
         cta = p.locator(".ctapill").count()
-        soon = path in ["/eecp/", "/fire-plan/", "/generator-checklists/", "/licensing/"]
+        soon = False
         check("pages", hero == 1 and (n >= 1 or soon) and left == 0 and cta == 1 and not p._errs, f"{path} plays its header on load, reveals its sections and offers the snapshot", [hero, n, left, cta, p._errs])
     p = page(c, "/pricing/", 300)
     eb = p.eval_on_selector_all("main>section:not([hidden])", "a=>a.map(s=>!!s.querySelector('.eyebrow')||s.id==='pricing')")
