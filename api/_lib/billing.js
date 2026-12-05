@@ -31,6 +31,11 @@ export async function facilitiesOf(email) {
   return out.sort((a, b) => String(a.started).localeCompare(String(b.started)));
 }
 export const isActive = f => !!f && (f.status === "active" || f.status === "canceling") && (!f.renews || f.renews >= new Date().toISOString().slice(0, 10));
+/* On the live site, checkout opens only with Stripe set up; until then only admins can run the test checkout,
+   and their test purchases don't use up founding spots. Preview deployments and local tests keep the test checkout. */
+export const isLive = () => env("VERCEL_ENV") === "production";
+export const checkoutOpen = email => !!stripeKey() || !isLive() || (!!email && ADMINS().includes(normEmail(email)));
+
 /* the account may use the builder, AI, sync and reminders: an admin, or anyone with an active paid facility */
 export async function entitled(email) {
   if (!email) return false; if (ADMINS().includes(normEmail(email))) return true;
@@ -45,7 +50,7 @@ export async function quote(email) {
   const n = mine.length + 1, multi = n >= PLAN.multiMin, base = left > 0 ? PLAN.founding : PLAN.standard;
   const price = multi ? Math.round(base * (100 - PLAN.multiPct) / 100) : base;
   return { foundingLeft: left, foundingLimit: PLAN.foundingLimit, founding: PLAN.founding, standard: PLAN.standard, multiMin: PLAN.multiMin, multiPct: PLAN.multiPct,
-    yours: mine.length, next: { plan: left > 0 ? "founding" : "standard", base, multi, price }, mode: billingMode() };
+    yours: mine.length, next: { plan: left > 0 ? "founding" : "standard", base, multi, price }, mode: billingMode(), open: checkoutOpen(email) };
 }
 
 /* after any change to an account's paid facilities, every facility's price follows the 20% rule */
@@ -59,7 +64,7 @@ export async function reprice(email) {
 export async function activate({ email, lic, plan, base, mode, stripeCustomer, stripeSub }) {
   email = normEmail(email); const now = new Date(), cur = await kvJSON("fac:" + lic.license);
   if (cur && isActive(cur) && cur.owner !== email) throw new Error("This license already has a paid plan on another account.");
-  if (plan === "founding") await kv("SADD", "founding:lics", lic.license);
+  if (plan === "founding" && !(mode === "test" && isLive())) await kv("SADD", "founding:lics", lic.license);
   const renews = new Date(now.getTime() + 365 * 864e5).toISOString().slice(0, 10);
   const f = { license: lic.license, name: lic.name, addr: lic.addr, city: lic.city, zip: lic.zip, county: lic.county || "", beds: lic.beds || null,
     owner: email, plan, base, price: base, multi: false, status: "active", started: (cur && cur.owner === email && cur.started) || now.toISOString(), renews,

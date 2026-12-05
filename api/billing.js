@@ -9,7 +9,7 @@
 // Live payments stay off until the owner sets BILLING_LIVE=1 with a live Stripe key.
 import crypto from "node:crypto";
 import { kv, kvJSON, body, sessionEmail, sameSite, storeReady, env, rand, sendMail, mailReady, mailWrap, SITE, ADMINS, limited, okEmail, normEmail, esc } from "./_lib/core.js";
-import { PLAN, quote, facilitiesOf, entitled, activate, verifyLicense, normLic, isActive, stripeKey, billingMode, dollars, reprice } from "./_lib/billing.js";
+import { PLAN, quote, facilitiesOf, entitled, activate, verifyLicense, normLic, isActive, stripeKey, billingMode, dollars, reprice, checkoutOpen } from "./_lib/billing.js";
 import { getList, norm, score } from "./ahca.js";
 
 /* the webhook signature is over the exact bytes, so that request is read from the stream before anything parses it */
@@ -109,6 +109,8 @@ export default async function handler(req, res) {
   }
   if (!email) return res.status(401).json({ error: "Sign in first." });
 
+  if (a === "checkout" && !checkoutOpen(email)) return res.status(503).json({ error: "Online checkout opens soon. Leave your email and we'll tell you the day it opens.", kind: "soon" });
+  if (a === "testpay" && !checkoutOpen(email)) return res.status(503).json({ error: "Online checkout opens soon.", kind: "soon" });
   if (a === "verify" || a === "checkout") {
     const lic = await verifyLicense(b.license, getList);
     if (lic.error) return res.status(400).json(lic);

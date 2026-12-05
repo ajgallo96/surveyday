@@ -26,7 +26,7 @@ jobs:
           - lane: guided + trust + qa tools
             run: guided trust qa_tools
           - lane: launch + integrity + pass 3 + pass 4
-            run: launch integrity pass3 pass4 redesign
+            run: launch integrity pass3 pass4 redesign live
           - lane: scenarios S01–S04
             run: scenarios:S01,S02,S03,S04
           - lane: scenarios S05–S08, S13

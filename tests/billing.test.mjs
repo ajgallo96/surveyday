@@ -42,3 +42,12 @@ test("the snapshot's county data matches the CEMP Builder's", async () => {
   const { execFileSync } = await import("node:child_process");
   assert.match(execFileSync("node", ["qa/tools/make_snapshot_data.mjs", "--check"], { encoding: "utf8" }), /up to date/);
 });
+test("live site: checkout waits for Stripe (admins excepted); test purchases there don't use founding spots", async () => {
+  process.env.VERCEL_ENV = "production"; process.env.ADMIN_EMAILS = "boss@x.com";
+  assert.equal(B.checkoutOpen("someone@x.com"), false); assert.equal(B.checkoutOpen(""), false); assert.equal(B.checkoutOpen("boss@x.com"), true);
+  const before = (await B.quote("boss@x.com")).foundingLeft;
+  await B.activate({ email: "boss@x.com", lic: lic(77), plan: "founding", base: 19900, mode: "test" });
+  assert.equal((await B.quote("boss@x.com")).foundingLeft, before);
+  process.env.STRIPE_SECRET_KEY = "sk_test_x"; assert.equal(B.checkoutOpen("someone@x.com"), true);
+  delete process.env.STRIPE_SECRET_KEY; delete process.env.VERCEL_ENV; assert.equal(B.checkoutOpen("someone@x.com"), true);
+});
