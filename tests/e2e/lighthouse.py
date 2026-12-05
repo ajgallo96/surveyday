@@ -21,13 +21,14 @@ for path in PAGES:
         s = {"perf": round(j["categories"]["performance"]["score"] * 100), "a11y": round(j["categories"]["accessibility"]["score"] * 100),
              "cls": j["audits"]["cumulative-layout-shift"]["numericValue"], "lcp": round(j["audits"]["largest-contentful-paint"]["numericValue"]),
              "fails": [a["id"] for a in j["audits"].values() if a.get("score") == 0 and a["id"] in {x["id"] for x in j["categories"]["accessibility"]["auditRefs"]}]}
+        s["where"] = [(i, [(it.get("node") or {}).get("snippet", "")[:120] for it in (j["audits"][i].get("details") or {}).get("items", [])[:4]]) for i in s["fails"]]
         if best is None or s["perf"] > best["perf"]: best = s
         if best["perf"] >= 90: break
     if best is None:
         bad += 1; continue
     rows.append((path, best))
     for name, good, val in [("Performance", best["perf"] >= 90, best["perf"]), ("Accessibility", best["a11y"] >= 95, best["a11y"]), ("CLS", best["cls"] < .1, round(best["cls"], 3))]:
-        print(("  PASS" if good else "  FAIL") + f" [lighthouse] {path} {name} {val}" + ("" if good else f"  (LCP {best['lcp']} ms; failing a11y audits: {best['fails']})"))
+        print(("  PASS" if good else "  FAIL") + f" [lighthouse] {path} {name} {val}" + ("" if good else f"  (LCP {best['lcp']} ms; failing a11y audits: {best['where']})"))
         ok += good; bad += not good
 json.dump(rows, open(os.path.join(OUT, "lighthouse.json"), "w"), indent=1)
 print(f"\nResults: lighthouse {ok} passed/{bad} failed")

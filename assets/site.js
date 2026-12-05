@@ -61,10 +61,10 @@ SD.chrome=()=>{
   if(ft&&!ft.dataset.done){ft.dataset.done=1;ft.className="foot";const y=new Date().getFullYear();
     ft.innerHTML=`<div class="wrap"><div class="fgrid">
       <div><a class="mark" href="/">${MARK}Surveyday</a><p>Emergency plans for Florida assisted living, written from your address and checked against your county's requirements.</p></div>
-      <div><h4>Product</h4><ul><li><a href="/emergency-plan/">Emergency plan (CEMP)</a></li><li><a href="/emergency-plan/#start">Free facility snapshot</a></li><li><a href="/how-it-works/">How it works</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/account/">My account</a></li></ul></div>
-      <div><h4>Company</h4><ul><li><a href="/about/">About</a></li><li><a href="/pricing/#faq">FAQ</a></li><li><a href="#contact">Contact</a></li></ul></div>
-      <div><h4>Legal</h4><ul><li><a href="/privacy/">Privacy statement</a></li><li><a href="/terms/">Terms of use</a></li></ul></div></div>
-      <form class="fcontact" id="contact" novalidate aria-labelledby="fcH"><div><h4 id="fcH">Questions? Write to us</h4><p>The founder answers every message by email. Please leave out resident names and health information.</p></div>
+      <div><h2 class="fh">Product</h2><ul><li><a href="/emergency-plan/">Emergency plan (CEMP)</a></li><li><a href="/emergency-plan/#start">Free facility snapshot</a></li><li><a href="/how-it-works/">How it works</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/account/">My account</a></li></ul></div>
+      <div><h2 class="fh">Company</h2><ul><li><a href="/about/">About</a></li><li><a href="/pricing/#faq">FAQ</a></li><li><a href="#contact">Contact</a></li></ul></div>
+      <div><h2 class="fh">Legal</h2><ul><li><a href="/privacy/">Privacy statement</a></li><li><a href="/terms/">Terms of use</a></li></ul></div></div>
+      <form class="fcontact" id="contact" novalidate aria-labelledby="fcH"><div><h2 class="fh" id="fcH">Questions? Write to us</h2><p>The founder answers every message by email. Please leave out resident names and health information.</p></div>
         <div class="fcf"><label class="sr" for="fcName">Your name</label><input class="inp" id="fcName" name="name" autocomplete="name" placeholder="Your name">
         <label class="sr" for="fcEmail">Email</label><input class="inp" id="fcEmail" name="email" type="email" autocomplete="email" placeholder="Email">
         <label class="sr" for="fcMsg">Your question</label><textarea class="inp" id="fcMsg" name="message" rows="2" placeholder="Your question"></textarea>

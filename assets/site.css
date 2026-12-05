@@ -2,7 +2,7 @@
 @font-face{font-family:"Gelasio";src:url(/fonts/gelasio.woff) format("woff");font-weight:400 700;font-style:normal;font-display:swap}
 @font-face{font-family:"DM Sans";src:url(/fonts/dmsans.woff) format("woff");font-weight:300 700;font-style:normal;font-display:swap}
 :root{
-  --bg:#f6f7f4;--paper:#fff;--ink:#1a2420;--mut:#59675f;--soft:#8a968f;--line:#e2e7e1;--line2:#d3dbd4;
+  --bg:#f6f7f4;--paper:#fff;--ink:#1a2420;--mut:#59675f;--soft:#626e66;--line:#e2e7e1;--line2:#d3dbd4;
   --g:#0b5a43;--g2:#0e6e52;--gt:#e7f0ea;--gt2:#d6e7dc;
   --sun:#efb047;--sunt:#fbf0da;--sund:#7a4e05;
   --red:#b3261e;--redt:#fbeae8;
@@ -116,7 +116,7 @@ p{margin:0}
 .foot a{color:var(--mut);text-decoration:none}.foot a:hover{color:var(--ink)}
 .foot .mark,.foot .mark:hover{color:var(--ink)}
 .fgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:32px}
-.fgrid h4{margin:0 0 12px;color:var(--ink);font-size:14.5px;font-weight:600}
+.fgrid h4,.fgrid .fh{margin:0 0 12px;color:var(--ink);font-size:14.5px;font-weight:600}
 .fgrid ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
 .fgrid p{margin-top:12px;max-width:34ch}
 .legal{border-top:1px solid var(--line);margin-top:44px;padding-top:22px;display:grid;gap:8px;font-size:13.5px}
@@ -138,7 +138,7 @@ p{margin:0}
 
 /* footer contact form */
 .fcontact{margin-top:40px;padding:26px 28px;border-radius:var(--r3);background:var(--bg);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:24px;align-items:start}
-.fcontact h4{margin:0 0 6px;color:var(--ink);font-size:16px}.fcontact p{margin:0;font-size:14px}
+.fcontact h4,.fcontact .fh{margin:0 0 6px;color:var(--ink);font-size:16px}.fcontact p{margin:0;font-size:14px}
 .fcf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fcf textarea{grid-column:1/-1;min-height:74px;resize:vertical}
 .fcf .btn{grid-column:1/-1;justify-self:start;min-height:44px}
@@ -256,3 +256,4 @@ html.js-reveal main:not(.snap)>:first-child:not(:has(.rv-hero)){animation:rvin v
 /* the free snapshot: result cards ease in, and each value fades in as its lookup answers */
 @keyframes rvfade{from{opacity:0}}
 html.js-reveal .snap .tile>b,html.js-reveal .snap .row b,html.js-reveal .snap #county>*,html.js-reveal .snap #docs>li,html.js-reveal .snap #back>li{animation:rvfade .6s var(--rv-e) backwards}
+.foot .fh{font-family:var(--sans);letter-spacing:0;text-wrap:initial;line-height:1.4}
