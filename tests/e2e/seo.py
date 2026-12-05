@@ -128,15 +128,8 @@ def pricing():
 
 
 def privacy():
-    """no name, address, phone or person from the founder's own facilities, anywhere in the code or the site"""
-    terms = ["Amazing Grace", "Beeline Distributors", "Carambola", "Staimford", "Gallo", "818-5790", "371-4350", "Greenview Shores", "Gunshefski"]
-    files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split()
-    hits = []
-    for f in files:
-        if f in ("tests/e2e/seo.py", "tests/e2e/companion.py") or f.endswith((".png", ".woff", ".pdf", ".jpg")): continue
-        try: t = open(os.path.join(ROOT, f), errors="ignore").read()
-        except Exception: continue
-        hits += [f"{f}: {x}" for x in terms if re.search(r"(?<![A-Za-z])" + re.escape(x) + r"(?![A-Za-z])", t, re.I)]
+    sys.path.insert(0, os.path.dirname(__file__)); from privacy_terms import scan
+    hits = scan(ROOT)
     check("privacy", not hits, "no facility name, address, phone or person from the founder's own plans appears in the code or the site", hits[:10])
 
 
