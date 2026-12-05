@@ -32,7 +32,7 @@ SD.chrome=()=>{
   if(top&&!top.dataset.done){top.dataset.done=1;top.className="top";
     const live=SOL.filter(x=>x[4]),soon=SOL.filter(x=>!x[4]);
     top.innerHTML=`<div class="util"><div class="wrap"><p><span class="dot" aria-hidden="true"></span>For Florida assisted living facilities, in all 67 counties</p>
-        <p class="ur"><a href="/pricing/" class="uprice">Founding pricing: <b>$199</b> per facility a year</a><a href="#contact">Contact</a><a href="/account/" id="acctLink">Sign in</a></p></div></div>
+        <p class="ur"><a href="#contact">Contact</a><a href="/account/" id="acctLink">Sign in</a></p></div></div>
       <div class="mainbar"><div class="wrap"><a class="mark" href="/" aria-label="Surveyday home">${MARK}<span>Surveyday</span></a>
       <nav class="main-nav" aria-label="Main"><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-controls="ddp">Solutions${CHEV}</button>
         <div class="ddp" id="ddp" hidden><div class="ddl">${live.map(([h,k,t,d])=>`<a href="${h}" class="feat"><span class="sic">${ico(k,24)}</span><b>${t}</b><span>${d}</span><em>Available now</em></a>`).join("")}</div>

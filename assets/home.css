@@ -215,3 +215,24 @@
 .nmsg{margin-top:10px;font-size:14px}.nmsg.ok{color:var(--g)}.nmsg.err{color:var(--red)}.nfine{margin-top:10px;font-size:13px;color:var(--soft)}
 .soonnow{margin-top:26px;color:var(--mut)}
 @media(max-width:560px){.nrow{flex-direction:column}}
+/* the example walkthrough: plays like a short video, clearly an example, never an input */
+.walk{position:relative;justify-self:end;width:100%;max-width:540px;margin:0}
+.wwin{background:var(--paper);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 2px 4px rgba(26,36,32,.04),0 40px 80px -24px rgba(26,36,32,.28);user-select:none;pointer-events:none}
+.wbar{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+.wdots{display:flex;gap:6px}.wdots i{width:9px;height:9px;border-radius:50%;background:var(--line2)}
+.wtitle{font-size:13px;font-weight:600;color:var(--mut)}.wbar .exlab{margin-left:auto}
+.walk .stage{position:relative;height:338px}
+.walk .scene{padding:22px 24px}
+.wlab{font-size:12.5px;font-weight:700;color:var(--g);margin-bottom:14px}
+.walk .s-field{border:1.5px dashed color-mix(in srgb,var(--g) 55%,var(--line2));box-shadow:none;background:var(--bg);border-radius:12px}
+.s-cursor{position:absolute;left:150px;top:224px;width:18px;height:18px;opacity:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3l14 8-6 1.5L10 19z' fill='%231a2420' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat center/contain}
+.scene.on .s-cursor{animation:cur 1s ease 2.4s forwards}
+@keyframes cur{0%{opacity:0;transform:translate(40px,30px)}60%{opacity:1;transform:none}80%{transform:scale(.85)}100%{opacity:1;transform:none}}
+.wprog{height:4px;background:var(--line)}.wprog i{display:block;height:100%;width:0;background:var(--sun)}
+.wctl{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px}
+.wplay{all:unset;cursor:pointer;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--paper);color:var(--g);box-shadow:var(--sh1)}
+.wplay:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 55%,transparent)}
+.wplay .i-play{display:none}.wplay[aria-pressed=true] .i-play{display:block}.wplay[aria-pressed=true] .i-pause{display:none}
+.walk .steps3{margin-top:0}
+@media(max-width:980px){.walk{justify-self:stretch;max-width:none}}
+@media(max-width:560px){.walk .stage{height:372px}.walk .scene{padding:18px}.walk .s-tile.wide{flex-direction:column;align-items:flex-start}.s-cursor{top:240px}}

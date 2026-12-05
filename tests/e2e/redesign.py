@@ -298,7 +298,12 @@ def mobile(b):
 def layouts(b):
     c = ctx(b); p = pg_of(c)
     p.goto(U + "/"); p.wait_for_timeout(1200)
-    check("layouts", p.locator(".hero figure input, .hero figure .s-field, .hero .demo").count() == 0 and "Example" in p.inner_text(".hero figure"), "the homepage hero shows a labeled example result, with no second input")
+    check("layouts", p.locator(".hero figure input").count() == 0 and "Example" in p.inner_text(".hero .wbar") and p.get_attribute(".wwin", "aria-hidden") == "true", "the walkthrough is a labeled example with no real input in it")
+    seen = set()
+    for _ in range(14):
+        seen.add(p.evaluate("[...document.querySelectorAll('.scene')].findIndex(s=>s.classList.contains('on'))")); p.wait_for_timeout(1000)
+    check("layouts", seen >= {0, 1, 2} and p.locator(".wplay").count() == 0, "the walkthrough loops address -> snapshot -> documents on its own, no pause button", sorted(seen))
+    check("layouts", "$199" not in p.inner_text(".util"), "the top strip carries no price")
     check("layouts", p.locator(".hero input").count() == 1, "the only input in the hero is the real address bar")
     order = p.evaluate("[...document.querySelectorAll('main > section')].map(s=>s.id)")
     check("layouts", order == ["start", "snapshot", "how", "proof", "about", "pricing"], "homepage order: hero, snapshot, steps, proof, founder quote, price", order)
