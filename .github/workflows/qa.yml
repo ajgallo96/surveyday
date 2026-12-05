@@ -15,7 +15,7 @@ concurrency:
 jobs:
   suite:
     name: ${{ matrix.lane }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os || 'ubuntu-latest' }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -30,6 +30,7 @@ jobs:
           - lane: motion (Chrome, Firefox, Safari) + Lighthouse
             run: motion lighthouse
             browsers: true
+            os: ubuntu-24.04   # Playwright 1.49's Firefox and WebKit system packages are for Ubuntu 24.04
           - lane: scenarios S01–S04
             run: scenarios:S01,S02,S03,S04
           - lane: scenarios S05–S08, S13
