@@ -187,7 +187,7 @@ def funnel(b):
     check("funnel", p.is_disabled("#go"), "checkout waits for the terms box")
     s = p.inner_text("#sum")
     check("funnel", "Founding member" in s and "$199" in s, "order summary: founding plan at $199", s)
-    p.check("#ok"); p.click("#go"); p.wait_for_url("**/checkout/?test=**", timeout=8000)
+    p.check("#ok"); p.click("#go"); p.wait_for_url("**/checkout/?test=**", timeout=8000); p.wait_for_selector("#pay", timeout=8000)
     check("funnel", "No card is collected and nothing is charged" in p.inner_text("main"), "test mode: no card, no charge")
     p.click("#pay"); p.wait_for_url("**/account/**", timeout=8000); p.wait_for_selector(".fc")
     a = p.inner_text("main")
@@ -316,7 +316,7 @@ def layouts(b):
         t = p.inner_text("body")
         check("layouts", "Independent company, not affiliated with AHCA" in t and not p._errs, f"{path} loads with the footer and no script errors", p._errs)
     p.click(".ddb"); p.wait_for_timeout(200)
-    check("layouts", p.locator("#ddp").is_visible() and "CEMP Builder" in p.inner_text("#ddp") and p.inner_text("#ddp").count("Coming soon") == 4, "the Tools dropdown lists the builder and the four coming tools")
+    check("layouts", p.locator("#ddp").is_visible() and "Emergency plan (CEMP)" in p.inner_text("#ddp") and p.inner_text("#ddp").count("Coming soon") == 4, "the Tools dropdown lists the builder and the four coming tools")
     p.keyboard.press("Escape"); p.wait_for_timeout(100)
     check("layouts", p.locator("#ddp").is_hidden(), "Escape closes the dropdown")
     c.close()
@@ -333,7 +333,27 @@ def counter(b):
     c.close()
 
 
-SUITES = {"layouts": layouts, "home": home, "snapshot": snapshot, "funnel": funnel, "paywall": paywall, "multi": multi, "mobile": mobile, "counter": counter}
+def structure(b):
+    c = ctx(b); p = pg_of(c)
+    p.goto(U + "/emergency-plan/"); p.wait_for_timeout(800)
+    check("structure", p.locator("#start #addr").count() == 1 and p.locator("main > section").count() == 6 and not p._errs, "the CEMP landing page lives at /emergency-plan/")
+    p.goto(U + "/"); p.wait_for_timeout(500)
+    check("structure", p.get_attribute("link[rel=canonical]", "href") == "https://mysurveyday.com/emergency-plan/", "the homepage shows the CEMP page for now and points search engines to /emergency-plan/")
+    p.click(".ddb"); hrefs = p.eval_on_selector_all("#ddp a", "a=>a.map(x=>x.getAttribute('href'))")
+    check("structure", hrefs == ["/emergency-plan/", "/eecp/", "/fire-plan/", "/generator-checklists/", "/licensing/"], "the Tools menu has a page for every tool", hrefs)
+    for h in hrefs[1:]:
+        p.goto(U + h); p.wait_for_timeout(300)
+        check("structure", "Coming soon" in p.inner_text("main") and p.locator("form.notify").count() == 1 and p.locator("meta[name=robots][content=noindex]").count() == 1 and not p._errs, f"{h} is a coming-soon page with a notify form")
+    p.goto(U + "/licensing/"); em = f"notify-{T}@example.com"; p.fill("form.notify input", em); p.click("form.notify button")
+    p.wait_for_function("()=>/Thanks/.test(document.querySelector('.nmsg').textContent)", timeout=5000)
+    ld = J("/__get?k=lead:n-licensing-" + re.sub(r"[^a-z0-9]", "", em))
+    check("structure", ld and ld["tool"] == "licensing" and ld["kind"] == "notify", "a notify request is kept as a lead for that tool", ld)
+    p.goto(U + "/pricing/"); p.click("[data-start]"); p.wait_for_url("**/emergency-plan/**", timeout=5000)
+    check("structure", p.url.endswith("/emergency-plan/#start"), "Free snapshot from another page goes to the CEMP page's address bar", p.url)
+    c.close()
+
+
+SUITES = {"structure": structure, "layouts": layouts, "home": home, "snapshot": snapshot, "funnel": funnel, "paywall": paywall, "multi": multi, "mobile": mobile, "counter": counter}
 if __name__ == "__main__":
     want = sys.argv[1:] or list(SUITES)
     with sync_playwright() as pw:

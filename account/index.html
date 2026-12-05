@@ -59,7 +59,7 @@ async function boot(){
 
 function signin(msg){
   app.innerHTML=`<div class="card signin"><h1>Sign in</h1><p class="intro">${NEXT&&/^\/cemp/.test(NEXT)?"Sign in to open the CEMP Builder.":/^\/checkout/.test(NEXT)?"Sign in to add your facility.":"We'll email you a code. No password to remember."}</p>${msg?`<p class="note bad" style="margin-bottom:18px">${esc(msg)}</p>`:""}<div id="si"></div>
-   <p style="margin-top:22px;font-size:14.5px;color:var(--mut)">New to Surveyday? <a href="/#start">Start with a free facility snapshot</a>.</p></div>`;
+   <p style="margin-top:22px;font-size:14.5px;color:var(--mut)">New to Surveyday? <a href="/emergency-plan/#start">Start with a free facility snapshot</a>.</p></div>`;
   SD.signin($("#si"),{next:NEXT||"/account/",onDone:()=>{if(NEXT)location.replace(NEXT);else location.reload()}});
 }
 
@@ -78,7 +78,7 @@ function render(me){
       <span>${f.status==="canceling"?`Active through <b>${fmtD(f.renews)}</b>, then ends`:f.active?`Renews <b>${fmtD(f.renews)}</b>; we'll email you before`:`Ended ${fmtD(f.renews)}`}</span></div></article>`};
   const nextP=q.next?SD.money(q.next.price):"";
   const add=`<div class="card add"><div><h2>${act.length?"Add another facility":"Add your facility"}</h2><p>${act.length===2?`A third facility makes every facility on your account 20% off.`:act.length>=3?`Your multi-facility discount applies to each new facility.`:`Each licensed facility gets its own plan${nextP?`, ${nextP} a year`:""}.`}</p></div>
-    <a class="btn ${act.length?"quiet":""}" href="/checkout/">Add a facility</a> <a class="btn quiet" href="/#start">Free snapshot first</a></div>`;
+    <a class="btn ${act.length?"quiet":""}" href="/checkout/">Add a facility</a> <a class="btn quiet" href="/emergency-plan/#start">Free snapshot first</a></div>`;
   app.innerHTML=`<div class="ac-head"><div><h1>${fs.length===1?"Your facility":"Your facilities"}</h1><p>Plans, renewals and the builder for each licensed facility.</p></div>
     <div class="who">${esc(me.user.email)}<button class="btn sm quiet" id="so">Sign out</button></div></div>${ban}
     <div class="facs">${fs.map(card).join("")||(me.user.admin?"":`<div class="card empty"><h2>No facilities yet</h2><p>Start with the free snapshot for your address, or add your facility with its AHCA license number.</p><a class="btn" href="/checkout/">Add your facility</a></div>`)}

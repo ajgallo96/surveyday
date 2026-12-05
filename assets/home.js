@@ -32,3 +32,9 @@ SD.quote().then(q=>{const p=SD.priceCopy(q);if(!p)return;document.querySelectorA
 (()=>{const T=[...document.querySelectorAll('.tabs [role=tab]')];if(!T.length)return;
   const sel=t=>{T.forEach(x=>{const on=x===t;x.setAttribute("aria-selected",String(on));x.tabIndex=on?0:-1;document.getElementById(x.getAttribute("aria-controls")).hidden=!on})};
   T.forEach((t,i)=>{t.addEventListener("click",()=>sel(t));t.addEventListener("keydown",e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d){e.preventDefault();const n=T[(i+d+T.length)%T.length];sel(n);n.focus()}})})})();
+/* "Email me when it's ready" on the coming-soon tool pages */
+document.querySelectorAll("form.notify").forEach(f=>{const inp=f.querySelector("input"),out=f.querySelector(".nmsg"),btn=f.querySelector("button");
+  f.addEventListener("submit",async e=>{e.preventDefault();const em=inp.value.trim();out.className="nmsg";
+    if(!/^\S+@\S+\.\S+$/.test(em)){out.className="nmsg err";out.textContent="Enter a valid email address, like you@example.com.";inp.focus();return}
+    btn.disabled=true;try{await SD.api("/api/billing/",{action:"notify",email:em,tool:f.dataset.tool});out.className="nmsg ok";out.textContent="Thanks. We'll email you when it's ready.";f.reset()}
+    catch(x){out.className="nmsg err";out.textContent=x.message}btn.disabled=false})});

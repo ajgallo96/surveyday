@@ -78,6 +78,15 @@ export default async function handler(req, res) {
     catch (e) { return res.status(502).json({ error: "That didn't go through. Try again in a minute." }) }
     return res.status(200).json({ ok: true });
   }
+  /* "Email me when it's ready" on a coming-soon tool page: kept as a lead, one per email and tool */
+  if (a === "notify") {
+    const to = normEmail(b.email), tool = String(b.tool || "").replace(/[^a-z-]/g, "").slice(0, 30);
+    if (!okEmail(to) || !tool) return res.status(400).json({ error: "Enter a valid email address, like you@example.com." });
+    if (limited(req, "notify", 10, 3600e3)) return res.status(429).json({ error: "Too many tries. Try again in an hour." });
+    const id = "n-" + tool + "-" + to.replace(/[^a-z0-9]/g, "").slice(0, 60);
+    await kv("SET", "lead:" + id, JSON.stringify({ email: to, tool, addr: "", county: "", optIn: true, consent: `Asked to be emailed when ${tool} is ready`, at: new Date().toISOString(), kind: "notify" }), "EX", 730 * 86400); await kv("SADD", "leads", id);
+    return res.status(200).json({ ok: true });
+  }
   /* "Email me this snapshot": the PDF made in the browser, emailed; the lead is kept with the consent given */
   if (a === "snapmail") {
     const to = normEmail(b.email), pdf = String(b.pdf || "");

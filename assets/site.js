@@ -15,7 +15,7 @@ let QP=null;SD.quote=()=>{if(!QP)QP=SD.api("/api/billing/?view=quote").catch(()=
 
 /* header and footer */
 const NAV=[["/how-it-works/","How it works"],["/pricing/","Pricing"],["/about/","About"]];
-const TOOLS=[["/account/","CEMP Builder","Your county-ready emergency plan, every attachment and map",1],["/pricing/#soon","EECP","Generator power and cooling plan"],["/pricing/#soon","Fire safety plan","For your fire authority's yearly approval"],["/pricing/#soon","Generator checklists","Weekly and monthly testing logs"],["/pricing/#soon","Licensing tools","Opening and renewing an ALF license"]];
+const TOOLS=[["/emergency-plan/","Emergency plan (CEMP)","Your county-ready CEMP, every attachment and map",1],["/eecp/","EECP","Generator power and cooling plan"],["/fire-plan/","Fire safety plan","For your fire authority's yearly approval"],["/generator-checklists/","Generator checklists","Weekly and monthly testing logs"],["/licensing/","Licensing tools","Opening and renewing an ALF license"]];
 const here=h=>location.pathname===h?' aria-current="page"':"";
 SD.chrome=()=>{
   const top=document.getElementById("top");
@@ -24,7 +24,7 @@ SD.chrome=()=>{
       <nav class="main-nav" aria-label="Main"><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-controls="ddp">Tools<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg></button>
         <div class="ddp" id="ddp" hidden>${TOOLS.map(([h,t,d,live])=>`<a href="${h}" class="${live?"live":""}"><b>${t}${live?"":' <span class="soon">Coming soon</span>'}</b><span>${d}</span></a>`).join("")}</div></div>
         ${NAV.map(([h,t])=>`<a href="${h}"${here(h)}>${t}</a>`).join("")}</nav>
-      <div class="acts"><a class="btn sm quiet hide-m" href="/account/" id="acctLink">Sign in</a><a class="btn sm" href="/#start" data-start>Free snapshot</a>
+      <div class="acts"><a class="btn sm quiet hide-m" href="/account/" id="acctLink">Sign in</a><a class="btn sm" href="/emergency-plan/#start" data-start>Free snapshot</a>
       <button type="button" class="menu" aria-expanded="false" aria-controls="drawer" aria-label="Menu"><span></span><span></span></button></div></div>
       <nav class="drawer" id="drawer" aria-label="Menu" hidden><p class="dh">Tools</p>${TOOLS.map(([h,t,d,live])=>`<a href="${h}" class="tl">${t}${live?"":' <span class="soon">Coming soon</span>'}</a>`).join("")}<p class="dh">Surveyday</p>${NAV.map(([h,t])=>`<a href="${h}">${t}</a>`).join("")}<a href="/account/" id="acctLink2">Sign in</a></nav>`;
     {const b=top.querySelector(".ddb"),pn=top.querySelector("#ddp"),set=o=>{pn.hidden=!o;b.setAttribute("aria-expanded",String(o))};
@@ -41,7 +41,7 @@ SD.chrome=()=>{
   if(ft&&!ft.dataset.done){ft.dataset.done=1;ft.className="foot";const y=new Date().getFullYear();
     ft.innerHTML=`<div class="wrap"><div class="fgrid">
       <div><a class="mark" href="/">${MARK}Surveyday</a><p>Emergency plans for Florida assisted living, written from your address and checked against your county's requirements.</p></div>
-      <div><h4>Product</h4><ul><li><a href="/#start">Free facility snapshot</a></li><li><a href="/how-it-works/">How it works</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/account/">My account</a></li></ul></div>
+      <div><h4>Product</h4><ul><li><a href="/emergency-plan/">Emergency plan (CEMP)</a></li><li><a href="/emergency-plan/#start">Free facility snapshot</a></li><li><a href="/how-it-works/">How it works</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/account/">My account</a></li></ul></div>
       <div><h4>Company</h4><ul><li><a href="/about/">About</a></li><li><a href="/pricing/#faq">FAQ</a></li><li><a href="#contact">Contact</a></li></ul></div>
       <div><h4>Legal</h4><ul><li><a href="/privacy/">Privacy statement</a></li><li><a href="/terms/">Terms of use</a></li></ul></div></div>
       <form class="fcontact" id="contact" novalidate aria-labelledby="fcH"><div><h4 id="fcH">Questions? Write to us</h4><p>The founder answers every message by email. Please leave out resident names and health information.</p></div>
