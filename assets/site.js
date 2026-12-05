@@ -15,25 +15,44 @@ let QP=null;SD.quote=()=>{if(!QP)QP=SD.api("/api/billing/?view=quote").catch(()=
 
 /* header and footer */
 const NAV=[["/how-it-works/","How it works"],["/pricing/","Pricing"],["/about/","About"]];
-const TOOLS=[["/emergency-plan/","Emergency plan (CEMP)","Your county-ready CEMP, every attachment and map",1],["/eecp/","EECP","Generator power and cooling plan"],["/fire-plan/","Fire safety plan","For your fire authority's yearly approval"],["/generator-checklists/","Generator checklists","Weekly and monthly testing logs"],["/licensing/","Licensing tools","Opening and renewing an ALF license"]];
+const IC={
+  cemp:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M12.5 10v6M9.5 13h6"/>',
+  eecp:'<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>',
+  fire:'<path d="M12 21c-4 0-7-2.7-7-6.5 0-3 2-5 3.5-6.5.3 2 1.3 3 2.5 3.5C11 8 12 5 14.5 3c.5 3 4.5 5.5 4.5 11 0 3.8-3 7-7 7z"/>',
+  gen:'<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M7 7V5h4v2M9 11v4M7 13h4M15 12h3"/>',
+  lic:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M6 16c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4M14 10h4M14 13h3"/>'};
+const ico=(k,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const SOL=[["/emergency-plan/","cemp","Emergency plan (CEMP)","Your county-ready plan, every attachment and map, with a free facility snapshot to start",1],
+  ["/eecp/","eecp","EECP","Generator power and cooling plan"],["/fire-plan/","fire","Fire safety plan","Ready for your fire authority's yearly approval"],
+  ["/generator-checklists/","gen","Generator checklists","Weekly and monthly testing logs"],["/licensing/","lic","Licensing","Opening and renewing an assisted living license"]];
 const here=h=>location.pathname===h?' aria-current="page"':"";
+const CHEV='<svg class="chev" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg>';
 SD.chrome=()=>{
   const top=document.getElementById("top");
   if(top&&!top.dataset.done){top.dataset.done=1;top.className="top";
-    top.innerHTML=`<div class="wrap"><a class="mark" href="/" aria-label="Surveyday home">${MARK}Surveyday</a>
-      <nav class="main-nav" aria-label="Main"><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-controls="ddp">Tools<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg></button>
-        <div class="ddp" id="ddp" hidden>${TOOLS.map(([h,t,d,live])=>`<a href="${h}" class="${live?"live":""}"><b>${t}${live?"":' <span class="soon">Coming soon</span>'}</b><span>${d}</span></a>`).join("")}</div></div>
+    const live=SOL.filter(x=>x[4]),soon=SOL.filter(x=>!x[4]);
+    top.innerHTML=`<div class="util"><div class="wrap"><p><span class="dot" aria-hidden="true"></span>For Florida assisted living facilities, in all 67 counties</p>
+        <p class="ur"><a href="/pricing/" class="uprice">Founding pricing: <b>$199</b> per facility a year</a><a href="#contact">Contact</a><a href="/account/" id="acctLink">Sign in</a></p></div></div>
+      <div class="mainbar"><div class="wrap"><a class="mark" href="/" aria-label="Surveyday home">${MARK}<span>Surveyday</span></a>
+      <nav class="main-nav" aria-label="Main"><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-controls="ddp">Solutions${CHEV}</button>
+        <div class="ddp" id="ddp" hidden><div class="ddl">${live.map(([h,k,t,d])=>`<a href="${h}" class="feat"><span class="sic">${ico(k,24)}</span><b>${t}</b><span>${d}</span><em>Available now</em></a>`).join("")}</div>
+          <div class="ddr"><p class="ddh">Coming soon, included in every plan</p>${soon.map(([h,k,t,d])=>`<a href="${h}"><span class="sic sm">${ico(k,18)}</span><span><b>${t}</b><span>${d}</span></span></a>`).join("")}</div></div></div>
         ${NAV.map(([h,t])=>`<a href="${h}"${here(h)}>${t}</a>`).join("")}</nav>
-      <div class="acts"><a class="btn sm quiet hide-m" href="/account/" id="acctLink">Sign in</a><a class="btn sm" href="/emergency-plan/#start" data-start>Free snapshot</a>
-      <button type="button" class="menu" aria-expanded="false" aria-controls="drawer" aria-label="Menu"><span></span><span></span></button></div></div>
-      <nav class="drawer" id="drawer" aria-label="Menu" hidden><p class="dh">Tools</p>${TOOLS.map(([h,t,d,live])=>`<a href="${h}" class="tl">${t}${live?"":' <span class="soon">Coming soon</span>'}</a>`).join("")}<p class="dh">Surveyday</p>${NAV.map(([h,t])=>`<a href="${h}">${t}</a>`).join("")}<a href="/account/" id="acctLink2">Sign in</a></nav>`;
-    {const b=top.querySelector(".ddb"),pn=top.querySelector("#ddp"),set=o=>{pn.hidden=!o;b.setAttribute("aria-expanded",String(o))};
-     b.addEventListener("click",e=>{e.stopPropagation();set(pn.hidden)});document.addEventListener("click",e=>{if(!e.target.closest(".dd"))set(false)});
+      <div class="acts"><a class="btn sm" href="/emergency-plan/#start" data-start>Get a free snapshot</a>
+      <button type="button" class="menu" aria-expanded="false" aria-controls="drawer" aria-label="Menu"><span></span><span></span></button></div></div></div>
+      <nav class="drawer" id="drawer" aria-label="Menu" hidden><div class="wrap"><p class="dh">Solutions</p>${SOL.map(([h,k,t,d,l])=>`<a href="${h}" class="dsol"><span class="sic sm">${ico(k,18)}</span>${t}${l?"":' <span class="soon">Coming soon</span>'}</a>`).join("")}
+        <p class="dh">Surveyday</p>${NAV.map(([h,t])=>`<a href="${h}">${t}</a>`).join("")}<a href="#contact">Contact</a><a href="/account/" id="acctLink2">Sign in</a>
+        <a class="btn block" href="/emergency-plan/#start" data-start>Get a free snapshot</a></div></nav>`;
+    {const b=top.querySelector(".ddb"),pn=top.querySelector("#ddp"),dd=top.querySelector(".dd"),set=o=>{if(o&&pn.hidden)opened=Date.now();pn.hidden=!o;b.setAttribute("aria-expanded",String(o))};let t=0,opened=0;
+     /* a click right after hover opened it keeps it open, instead of closing it again */
+     b.addEventListener("click",e=>{e.stopPropagation();if(pn.hidden)set(true);else if(Date.now()-opened>450)set(false)});document.addEventListener("click",e=>{if(!e.target.closest(".dd"))set(false)});
+     /* opens on hover with a mouse, closes when the pointer leaves for a moment */
+     dd.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){clearTimeout(t);set(true)}});dd.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")t=setTimeout(()=>set(false),180)});
      document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!pn.hidden){set(false);b.focus()}})}
     const m=top.querySelector(".menu"),dr=top.querySelector("#drawer");
-    m.addEventListener("click",()=>{const o=dr.hidden;dr.hidden=!o;m.setAttribute("aria-expanded",String(o))});
-    dr.addEventListener("click",e=>{if(e.target.closest("a")){dr.hidden=true;m.setAttribute("aria-expanded","false")}});
-    addEventListener("scroll",()=>top.classList.toggle("s",scrollY>6),{passive:true});
+    m.addEventListener("click",()=>{const o=dr.hidden;dr.hidden=!o;m.setAttribute("aria-expanded",String(o));document.body.classList.toggle("noscroll",o)});
+    dr.addEventListener("click",e=>{if(e.target.closest("a")){dr.hidden=true;m.setAttribute("aria-expanded","false");document.body.classList.remove("noscroll")}});
+    addEventListener("scroll",()=>top.classList.toggle("s",scrollY>34),{passive:true});
     top.addEventListener("click",e=>{const a=e.target.closest("[data-start]");const inp=document.getElementById("addr");if(a&&inp&&document.getElementById("start")){e.preventDefault();document.getElementById("start").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>inp.focus({preventScroll:true}),350)}});
     SD.me().then(j=>{if(j&&j.user)for(const id of ["acctLink","acctLink2"]){const a=document.getElementById(id);if(a)a.textContent="My account"}});
   }

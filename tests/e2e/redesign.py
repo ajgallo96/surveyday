@@ -316,7 +316,7 @@ def layouts(b):
         t = p.inner_text("body")
         check("layouts", "Independent company, not affiliated with AHCA" in t and not p._errs, f"{path} loads with the footer and no script errors", p._errs)
     p.click(".ddb"); p.wait_for_timeout(200)
-    check("layouts", p.locator("#ddp").is_visible() and "Emergency plan (CEMP)" in p.inner_text("#ddp") and p.inner_text("#ddp").count("Coming soon") == 4, "the Tools dropdown lists the builder and the four coming tools")
+    check("layouts", p.locator("#ddp").is_visible() and "Emergency plan (CEMP)" in p.inner_text("#ddp .feat") and p.locator("#ddp .ddr a").count() == 4 and "Coming soon" in p.inner_text("#ddp"), "the Solutions menu shows the CEMP as available and the four coming tools")
     p.keyboard.press("Escape"); p.wait_for_timeout(100)
     check("layouts", p.locator("#ddp").is_hidden(), "Escape closes the dropdown")
     c.close()
@@ -340,7 +340,7 @@ def structure(b):
     p.goto(U + "/"); p.wait_for_timeout(500)
     check("structure", p.get_attribute("link[rel=canonical]", "href") == "https://mysurveyday.com/emergency-plan/", "the homepage shows the CEMP page for now and points search engines to /emergency-plan/")
     p.click(".ddb"); hrefs = p.eval_on_selector_all("#ddp a", "a=>a.map(x=>x.getAttribute('href'))")
-    check("structure", hrefs == ["/emergency-plan/", "/eecp/", "/fire-plan/", "/generator-checklists/", "/licensing/"], "the Tools menu has a page for every tool", hrefs)
+    check("structure", hrefs == ["/emergency-plan/", "/eecp/", "/fire-plan/", "/generator-checklists/", "/licensing/"], "the Solutions menu has a page for every tool", hrefs)
     for h in hrefs[1:]:
         p.goto(U + h); p.wait_for_timeout(300)
         check("structure", "Coming soon" in p.inner_text("main") and p.locator("form.notify").count() == 1 and p.locator("meta[name=robots][content=noindex]").count() == 1 and not p._errs, f"{h} is a coming-soon page with a notify form")
