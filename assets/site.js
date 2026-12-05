@@ -51,7 +51,9 @@ SD.chrome=()=>{
     const m=top.querySelector(".menu"),dr=top.querySelector("#drawer");
     m.addEventListener("click",()=>{const o=dr.hidden;dr.hidden=!o;m.setAttribute("aria-expanded",String(o));document.body.classList.toggle("noscroll",o)});
     dr.addEventListener("click",e=>{if(e.target.closest("a")){dr.hidden=true;m.setAttribute("aria-expanded","false");document.body.classList.remove("noscroll")}});
-    addEventListener("scroll",()=>top.classList.toggle("s",scrollY>34),{passive:true});
+    /* floating header: after ~80px of scroll it gets a soft shadow and compacts (a sentinel, not a scroll listener) */
+    {const sn=document.createElement("div");sn.className="hsent";sn.setAttribute("aria-hidden","true");document.body.prepend(sn);
+     if("IntersectionObserver" in window)new IntersectionObserver(([e])=>{const past=!e.isIntersecting&&e.boundingClientRect.top<0;top.classList.toggle("s",past);top.classList.toggle("c",past&&SD.motion)}).observe(sn)}
     top.addEventListener("click",e=>{const a=e.target.closest("[data-start]");const inp=document.getElementById("addr");if(a&&inp&&document.getElementById("start")){e.preventDefault();document.getElementById("start").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>inp.focus({preventScroll:true}),350)}});
     SD.me().then(j=>{if(j&&j.user)for(const id of ["acctLink","acctLink2"]){const a=document.getElementById(id);if(a)a.textContent="My account"}});
   }
@@ -130,6 +132,67 @@ SD.contactForm=(f,out)=>{if(!f)return;const btn=f.querySelector("button[type=sub
 SD.SHOW_COUNT_AFTER=20;
 SD.priceCopy=q=>{if(!q)return null;const f=q.foundingLeft>0,sold=q.foundingLimit-q.foundingLeft,live=f&&sold>=SD.SHOW_COUNT_AFTER;return {f,live,price:f?q.founding:q.standard,left:q.foundingLeft,limit:q.foundingLimit,
   spots:!f?"Founding spots are all taken":live?`${q.foundingLeft} of ${q.foundingLimit} founding spots left`:`Limited to the first ${q.foundingLimit} facilities`,multi:`${q.multiPct}% off each facility when you have ${q.multiMin} or more`}};
+
+/* ---- Reveal: the shared motion component for every marketing page ----
+   Sections ease into view once as they scroll in; groups of cards, steps and list items follow 90 ms apart.
+   Progressive enhancement: the HTML is fully visible. This script adds html.js-reveal, which turns on the hidden
+   starting state; reduced motion, a missing IntersectionObserver or the excluded pages never get it.
+   A page opts a block in with data-reveal (pages built by make_layouts tag every section); any later section in
+   <main> is tagged automatically, so new pages get it without changes. Never on the builder, checkout, account or admin. */
+(()=>{
+  const d=document.documentElement;
+  const off=/^\/(cemp|checkout|account|admin)(\/|$)/.test(location.pathname)||d.hasAttribute("data-no-reveal");
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  SD.motion=!off&&!reduce&&"IntersectionObserver" in window;
+  if(!SD.motion){SD.reveal=()=>{};return}
+  d.classList.add("js-reveal");
+  /* groups whose children appear in turn; new components can add data-stagger */
+  const GROUPS=".shows,.showl,.how,.checks,.plans,.incl ul,.fine,.soonlist,.soonpts,.beforel,.afterl,.stats,.vs ol,.voices,.story .facts,.faq details,.pstrip ul,.sp,[data-stagger]";
+  let fired=false;
+  const show=(el,now)=>{if(el.classList.contains("in"))return;if(now)el.classList.add("now");el.classList.add("in");el.dispatchEvent(new CustomEvent("sd:reveal"))};
+  const io=new IntersectionObserver(es=>{fired=true;for(const e of es){const vh=e.rootBounds?e.rootBounds.height:innerHeight;
+    /* 15% of the block, or a block taller than the screen filling 15% of it */
+    if(e.isIntersecting&&(e.intersectionRatio>=.15||e.intersectionRect.height>=vh*.15)){io.unobserve(e.target);show(e.target)}}},{threshold:[0,.15,.3],rootMargin:"0px 0px -10% 0px"});
+  /* fallback: if the observer never answers within 2 seconds, show everything */
+  setTimeout(()=>{if(!fired)document.querySelectorAll("[data-reveal]").forEach(el=>show(el,1))},2000);
+  const prep=el=>{if(el.dataset.rvp)return;el.dataset.rvp="1";el.setAttribute("data-reveal","");
+    const gs=[...el.querySelectorAll(GROUPS)];if(el.matches(GROUPS))gs.push(el);
+    gs.forEach(g=>{g.classList.add("rv-g");[...g.children].forEach((c,i)=>c.style.setProperty("--i",Math.min(i,5)))});
+    io.observe(el)};
+  /* the Reveal component: SD.reveal(root) prepares tagged blocks under root (pages that render later call it) */
+  SD.reveal=(root=document,sel)=>{
+    (sel?root.querySelectorAll(sel):root.querySelectorAll("[data-reveal]")).forEach(prep);
+    /* images fade in once loaded */
+    root.querySelectorAll("main img:not([data-rvi])").forEach(img=>{img.dataset.rvi="1";if(img.complete&&img.naturalWidth)return;img.classList.add("rv-img");const ok=()=>img.classList.add("ld");img.addEventListener("load",ok,{once:true});img.addEventListener("error",ok,{once:true})})};
+  const boot=()=>{const m=document.querySelector("main");if(!m)return;
+    /* untagged sections after the first: tag only those still below the fold, so nothing on screen blinks */
+    [...m.children].slice(1).forEach(s=>{if(!s.hasAttribute("data-reveal")&&/^(SECTION|ARTICLE|ASIDE)$/.test(s.tagName)&&s.getBoundingClientRect().top>innerHeight)s.setAttribute("data-reveal","")});
+    SD.reveal(m)};
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+  /* keyboard focus, printing and in-page search never land on hidden content */
+  document.addEventListener("focusin",e=>{const b=e.target.closest&&e.target.closest("[data-reveal]:not(.in)");if(b)show(b,1)});
+  addEventListener("beforeprint",()=>document.querySelectorAll("[data-reveal]").forEach(el=>show(el,1)));
+  /* numbers count up once, from 0 to the value already written in the page */
+  document.addEventListener("sd:reveal",e=>{e.target.querySelectorAll("[data-count]").forEach(n=>{const to=+n.dataset.count,t0=performance.now(),D=1300;
+    const f=now=>{const k=Math.min(1,(now-t0)/D),v=Math.round(to*(1-Math.pow(1-k,3)));n.textContent=v.toLocaleString("en-US");if(k<1)requestAnimationFrame(f)};n.textContent="0";requestAnimationFrame(f)})},true);
+})();
+
+/* ---- Sticky call to action: "Run a free snapshot" appears after the hero, hides near the footer and while
+   anyone is typing in a form. Pages opt in with <main data-cta>. ---- */
+SD.cta=()=>{const m=document.querySelector("main[data-cta]");if(!m||document.querySelector(".ctapill")||!("IntersectionObserver" in window))return;
+  const home=!!document.getElementById("start")&&!!document.getElementById("addr"),f=SD.founder||{};
+  const a=document.createElement("a");a.className="ctapill";a.href=home?"#start":"/emergency-plan/#start";if(home)a.setAttribute("data-start-h","");
+  a.innerHTML=(f.photo?`<img class="cav" src="${esc(f.photo)}" alt="">`:"")+`<span>Run a free snapshot</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+  a.setAttribute("aria-hidden","true");a.tabIndex=-1;document.body.appendChild(a);
+  let past=false,foot=false,typing=false;
+  const set=()=>{const on=past&&!foot&&!typing;a.classList.toggle("on",on);a.setAttribute("aria-hidden",String(!on));a.tabIndex=on?0:-1};
+  const hero=m.firstElementChild,ft=document.getElementById("foot");
+  if(hero)new IntersectionObserver(([e])=>{past=!e.isIntersecting&&e.boundingClientRect.top<0;set()}).observe(hero);
+  if(ft)new IntersectionObserver(([e])=>{foot=e.isIntersecting;set()},{rootMargin:"0px 0px 160px 0px"}).observe(ft);
+  const FIELD="input,textarea,select,[contenteditable]";
+  document.addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches(FIELD)){typing=true;set()}});
+  document.addEventListener("focusout",e=>{if(e.target.matches&&e.target.matches(FIELD)){typing=false;set()}})};
+document.addEventListener("DOMContentLoaded",()=>SD.cta());if(document.readyState!=="loading")SD.cta();
 
 document.addEventListener("DOMContentLoaded",SD.chrome);if(document.readyState!=="loading")SD.chrome();
 })();

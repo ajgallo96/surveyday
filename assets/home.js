@@ -1,9 +1,11 @@
 /* Founder details: fill in to show a photo and first name. Never name, picture or link a facility here. */
-const FOUNDER={name:"",photo:""};
+const FOUNDER={name:"",photo:"",since:""}; /* since: the year the founder started filing CEMPs, e.g. "2019"; shows a stat under the hero once confirmed */
+SD.founder=FOUNDER; /* the floating "Run a free snapshot" shows the photo too, once there is one */
 /* Administrator quotes: the section stays hidden until at least one is added, e.g. {q:"…",who:"Administrator, 6-bed ALF, Broward County"} */
 const QUOTES=[];
 
 const $id=x=>document.getElementById(x);
+if(/^\d{4}$/.test(FOUNDER.since)&&$id("sinceStat")){$id("sinceYr").textContent="Since "+FOUNDER.since;$id("sinceStat").hidden=false}
 if($id("find"))SD.find($id("find"));
 if(FOUNDER.photo&&$id("portrait"))document.getElementById("portrait").innerHTML=`<img src="${SD.esc(FOUNDER.photo)}" alt="${SD.esc(FOUNDER.name||"Founder of Surveyday")}">`;
 if(FOUNDER.name&&$id("who"))document.getElementById("who").innerHTML=`<b>${SD.esc(FOUNDER.name)}, founder of Surveyday</b>, assisted living owner and administrator in Palm Beach County`;

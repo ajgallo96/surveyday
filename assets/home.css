@@ -380,3 +380,113 @@
 .afterl{list-style:none;margin:0;padding:0;counter-reset:a;display:grid;gap:0}
 .afterl li{position:relative;padding:20px 0 20px 56px;border-top:1px solid var(--line)}.afterl li::before{counter-increment:a;content:counter(a);position:absolute;left:0;top:20px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--gt);color:var(--g);font:600 16px var(--serif)}
 .afterl h3{font-size:19px}.afterl p{color:var(--mut);margin-top:4px}.afterl small{display:block;color:var(--soft);font-size:13px;margin-top:6px}
+
+/* ================= scroll-reveal design (motion lives in site.css; these are the shapes it moves) ================= */
+/* sections read as distinct pages: soft tinted, rounded panels inset from the edges, alternating with the page */
+:root{--tint:#edf3ee;--inset:clamp(8px,1.4vw,18px);--pr:clamp(22px,3vw,40px)}
+.sec.paper,.sec.tint,.sec.green{margin:0 var(--inset);border-radius:var(--pr)}
+.sec.tint{background:var(--tint)}
+.sec:is(.paper,.tint,.green)+.sec:is(.paper,.tint,.green){margin-top:var(--inset)}
+.sec.paper{box-shadow:0 1px 2px rgba(26,36,32,.04)}
+@media(max-width:700px){.sec.paper,.sec.tint,.sec.green{border-radius:24px}}
+
+/* eyebrow: a small pill above a section heading */
+.eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;padding:6px 13px 6px 11px;border-radius:999px;background:var(--gt);color:var(--g);
+  font:700 12px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--sun)}
+.sec.tint .eyebrow{background:var(--paper)}
+.sec.green .eyebrow{background:rgba(255,255,255,.1);color:#eaf3ee}
+.pstrip .eyebrow{margin:0 10px 0 0}
+.faq .eyebrow{margin-bottom:16px}
+.founder .eyebrow{margin-bottom:20px}
+html.js-reveal .rv-late{animation:rvin 1.1s var(--rv-e) .3s backwards}
+
+/* stats strip under the hero */
+.statsband{position:relative;margin:-36px 0 0;padding:0 0 88px}
+.stats{list-style:none;margin:0;padding:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--paper);border:1px solid var(--line);border-radius:26px;box-shadow:var(--sh2)}
+.stats:has(#sinceStat:not([hidden])){grid-template-columns:repeat(5,minmax(0,1fr))}
+.stats li{padding:22px 22px 20px;display:grid;align-content:start;gap:8px}
+.stats li+li{border-left:1px solid var(--line)}
+.stats b{font:600 clamp(36px,3.6vw,46px)/1 var(--serif);color:var(--g);letter-spacing:-.02em;min-width:2.2ch}
+.stats b.code{font-size:clamp(24px,2.3vw,30px);line-height:1.5}
+.stats span{font-size:14.5px;line-height:1.45;color:var(--mut);max-width:24ch}
+.statsrc{margin:14px 6px 0;font-size:13px;color:var(--soft);max-width:none}
+@media(max-width:980px){.stats{grid-template-columns:1fr 1fr}.stats li:nth-child(3){border-left:0}.stats li:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:560px){.statsband{margin-top:-24px;padding-bottom:64px}.stats li{padding:18px 16px}.stats span{font-size:13.5px}}
+
+/* free snapshot: the list on the left, a sample snapshot that assembles itself on the right */
+.snapgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:64px;align-items:center}
+.snapgrid .lead{margin-bottom:30px}
+.showl{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.showl li{display:flex;gap:18px;padding:16px 0;border-top:1px solid var(--line)}
+.showl .ic{flex:none;margin:0}
+.showl h3{font-size:19px;margin-bottom:4px}.showl p{color:var(--mut);font-size:15.5px}
+.snapgrid .after{margin-top:26px}
+.sprev{margin:0;position:relative}
+.sprev::before{content:"";position:absolute;inset:8% -5% 9% 12%;border-radius:40px;background:var(--tint);z-index:0}
+.sp{position:relative;z-index:1;padding:22px;display:grid;gap:12px;box-shadow:0 2px 4px rgba(26,36,32,.04),0 40px 80px -24px rgba(26,36,32,.26);user-select:none}
+.sprev figcaption{position:relative;text-align:center;font-size:12.5px;color:var(--soft);margin-top:14px}
+.sp-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:4px}
+.sp-h b{display:block;font:600 19px var(--serif)}.sp-h small{color:var(--mut);font-size:13px}
+.sp-p{border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.sp-p>small{display:block;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:8px}
+.sp-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sp-tiles span{background:var(--bg);border-radius:10px;padding:8px 10px}.sp-tiles i{display:block;font-style:normal;font-size:12px;color:var(--mut)}.sp-tiles b{font-size:15px}
+.sp-rows{display:grid;gap:6px}.sp-rows span{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut)}.sp-rows b{color:var(--ink);font-weight:600;white-space:nowrap}
+.sp-co{background:var(--gt);border-color:transparent}.sp-co div{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.sp-co b{font-size:15px}.sp-co .pill{background:var(--paper)}.sp-co p{font-size:13.5px;color:var(--mut);margin-top:4px}
+.sp-docs{display:flex;flex-wrap:wrap;gap:6px}.sp-docs span{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}.sp-docs .more{color:var(--g);font-weight:600;background:var(--gt);border-color:transparent}
+/* the pieces assemble one after another */
+html.js-reveal [data-reveal] .sp.rv-g>*{transform:translateY(14px) scale(.985);transition-delay:calc(var(--i,0)*150ms + 250ms)}
+html.js-reveal [data-reveal].in .sp.rv-g>*{transform:none}
+@media(max-width:980px){.snapgrid{grid-template-columns:1fr;gap:48px}}
+@media(max-width:560px){.sp{padding:16px}.sp-tiles{grid-template-columns:1fr 1fr}.sp-rows span{font-size:13px}.sprev::before{inset:6% -3% -4% 6%}}
+
+/* how it works: numbered step cards joined by a line that draws itself */
+.how{position:relative;gap:18px}
+.how::before{content:"";position:absolute;top:20px;left:20px;right:calc(25% - 18px);height:2px;border-radius:2px;background:linear-gradient(90deg,var(--g),color-mix(in srgb,var(--g) 40%,var(--gt2)));transform-origin:left center}
+.how li{padding:84px 24px 26px;isolation:isolate}
+.how li::before{z-index:2;box-shadow:0 0 0 6px var(--tint)}
+.sec:not(.tint) .how li::before{box-shadow:0 0 0 6px var(--bg)}
+.how li:not(:last-child)::after,.how li::after{content:"";display:block;position:absolute;inset:60px 0 0 0;right:0;top:60px;left:0;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh1);z-index:-1}
+.how h3,.how p,.how .pill{position:relative}
+.how.how5::before{right:calc(20% - 14px)}
+html.js-reveal [data-reveal] .how::before{transform:scaleX(0);transition:transform 1.4s var(--rv-e) .25s}
+html.js-reveal [data-reveal].in .how::before{transform:none}
+@media(max-width:1000px){.how.how5::before{display:none}}
+@media(max-width:900px){.how:not(.how5)::before{display:none}}
+@media(max-width:560px){
+  .how,.how.how5{gap:14px}
+  .how:not(.x)::before,.how.how5::before{display:block;top:20px;bottom:40px;left:19px;right:auto;width:2px;height:auto;transform-origin:center top;background:linear-gradient(180deg,var(--g),color-mix(in srgb,var(--g) 40%,var(--gt2)))}
+  html.js-reveal [data-reveal] .how::before{transform:scaleY(0)}
+  .how li{padding:20px 20px 22px 76px}.how li::after{inset:0 0 0 56px!important;top:0!important;left:56px!important}
+}
+
+/* the old way vs Surveyday */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:18px;position:relative}
+.vs>div{border-radius:28px;padding:30px 30px 18px}
+.vs-old{background:#efefeb;color:var(--mut)}
+.vs-new{background:var(--g);color:#d7e8de}
+.vs-h{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.vs-h svg{flex:none;width:48px;height:48px;padding:4px}
+.vs-old .vs-h svg{color:#8f978f}.vs-new .vs-h svg{color:var(--sun)}
+.vs-h h3{font-size:22px}.vs-h small{font-size:14px}
+.vs-old h3{color:#4b554f}.vs-new h3{color:#fff}
+.vs ol{list-style:none;margin:0;padding:0}
+.vs li{display:grid;gap:3px;padding:16px 0 16px 34px;position:relative;border-top:1px solid rgba(26,36,32,.08)}
+.vs-new li{border-color:rgba(255,255,255,.14)}
+.vs li b{font-weight:600;font-size:16.5px}.vs-old li b{color:#4b554f;text-decoration:line-through;text-decoration-color:rgba(75,85,79,.35);text-decoration-thickness:1.5px}.vs-new li b{color:#fff}
+.vs li span{font-size:15px}
+.vs li::before{content:"";position:absolute;left:2px;top:21px;width:16px;height:16px;border-radius:50%}
+.vs-old li::before{border:1.5px solid #b5bbb5}
+.vs-new li::before{background:var(--sun) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b5a43' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8.5'/%3E%3C/svg%3E") center/11px no-repeat}
+.vsfine{margin-top:16px;font-size:13.5px;color:var(--soft)}
+/* revealed in sequence: the old way first, then Surveyday */
+html.js-reveal [data-reveal] .vs-new ol.rv-g>*{transition-delay:calc(var(--i,0)*90ms + 620ms)}
+html.js-reveal [data-reveal] .vs-new{opacity:.001;transform:translateX(18px);transition:opacity .9s var(--rv-e) .45s,transform .9s var(--rv-e) .45s}
+html.js-reveal [data-reveal].in .vs-new{opacity:1;transform:none}
+@media(max-width:860px){.vs{grid-template-columns:1fr}html.js-reveal [data-reveal] .vs-new{transform:translateY(16px)}.vs>div{padding:24px 22px 12px}}
+
+/* founder and pricing strip pick up the panel look */
+#about .founder{position:relative}
+.pstrip .pill.sun{vertical-align:middle}
+.pagehead+.sec:is(.paper,.tint,.green){margin-top:36px}

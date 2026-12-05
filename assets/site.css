@@ -208,3 +208,51 @@ body.noscroll{overflow:hidden}
   .link,.pcta .link{display:inline-flex;align-items:center;min-height:44px}
   main p a,main li a,main dd a,main small a,.foot p a{padding:12px 0;margin:-12px 0}
 }
+
+/* ---- Reveal (see SD.reveal in site.js): only with html.js-reveal, so without JavaScript or with reduced motion
+   everything is simply visible. Only opacity and transform move, so nothing shifts the layout. ---- */
+:root{--rv-y:22px;--rv-t:.9s;--rv-e:cubic-bezier(.2,.7,.2,1)}
+@media(max-width:700px){:root{--rv-y:16px;--rv-t:.7s}}
+html.js-reveal [data-reveal]{opacity:0;transform:translateY(var(--rv-y));transition:opacity var(--rv-t) var(--rv-e),transform var(--rv-t) var(--rv-e)}
+html.js-reveal [data-reveal].in{opacity:1;transform:none}
+html.js-reveal [data-reveal] .rv-g>*,html.js-reveal .rv-g[data-reveal]>*{opacity:0;transform:translateY(calc(var(--rv-y)*.75));transition:opacity var(--rv-t) var(--rv-e),transform var(--rv-t) var(--rv-e);transition-delay:calc(var(--i,0)*90ms + 140ms)}
+html.js-reveal [data-reveal].in .rv-g>*,html.js-reveal .rv-g[data-reveal].in>*{opacity:1;transform:none}
+html.js-reveal [data-reveal].now,html.js-reveal [data-reveal].now *{transition:none!important}
+html.js-reveal img.rv-img{opacity:0;transition:opacity .7s var(--rv-e)}html.js-reveal img.rv-img.ld{opacity:1}
+/* the first block of a page plays on load, not on scroll, so the top is never blank */
+@keyframes rvin{from{opacity:0;transform:translateY(var(--rv-y))}}
+html.js-reveal .rv-hero>*{animation:rvin var(--rv-t) var(--rv-e) backwards;animation-delay:calc(var(--i,0)*90ms + 40ms)}
+.rv-hero>:nth-child(2){--i:1}.rv-hero>:nth-child(3){--i:2}.rv-hero>:nth-child(4){--i:3}.rv-hero>:nth-child(5){--i:4}.rv-hero>:nth-child(n+6){--i:5}
+html.js-reveal main:not(.snap)>:first-child:not(:has(.rv-hero)){animation:rvin var(--rv-t) var(--rv-e) backwards}
+
+/* ---- floating header: a rounded bar inset from the edges; it compacts with a soft shadow after ~80px ---- */
+.hsent{position:absolute;top:80px;left:0;width:1px;height:1px;pointer-events:none}
+.mainbar{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;padding:10px clamp(10px,1.6vw,20px) 0}
+.mainbar>.wrap{background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:saturate(170%) blur(16px);-webkit-backdrop-filter:saturate(170%) blur(16px);
+  border:1px solid color-mix(in srgb,var(--line) 85%,transparent);border-radius:20px;height:70px;padding:0 10px 0 22px;
+  box-shadow:0 1px 2px rgba(26,36,32,.04);transition:height .35s var(--rv-e),box-shadow .35s var(--rv-e),background .35s}
+.top.s .mainbar{box-shadow:none}
+.top.s .mainbar>.wrap{box-shadow:0 1px 2px rgba(26,36,32,.05),0 14px 34px -16px rgba(26,36,32,.3);background:color-mix(in srgb,var(--paper) 94%,transparent)}
+.top.c .mainbar>.wrap{height:58px}
+.top .main-nav{height:100%}
+.ddp{top:calc(100% + 12px);border-top:1px solid var(--line);border-radius:22px}
+.ddp::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+@media(max-width:900px){
+  .mainbar>.wrap{height:60px;padding:0 8px 0 16px;border-radius:16px}.top.c .mainbar>.wrap{height:54px}
+  .drawer:not([hidden]){top:80px;left:10px;right:10px;bottom:10px;border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 60px -20px rgba(26,36,32,.3)}
+}
+
+/* ---- sticky call to action (SD.cta): appears after the hero, hides near the footer and while typing ---- */
+.ctapill{position:fixed;z-index:35;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:6px 20px 6px 22px;
+  border-radius:999px;background:var(--g);color:#fff;font-weight:600;font-size:15.5px;text-decoration:none;box-shadow:0 2px 4px rgba(11,90,67,.18),0 18px 40px -14px rgba(11,90,67,.55);
+  transform:translate(-50%,calc(100% + 30px));opacity:0;pointer-events:none;transition:transform .55s var(--rv-e),opacity .4s var(--rv-e)}
+.ctapill.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.ctapill:hover{color:#fff;background:var(--g2)}
+.ctapill svg{color:var(--sun);transition:transform .2s}.ctapill:hover svg{transform:translateX(3px)}
+.ctapill .cav{width:38px;height:38px;border-radius:50%;object-fit:cover;margin-left:-14px;box-shadow:0 0 0 2px #fff}
+.ctapill:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+@media(max-width:700px){.ctapill{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));justify-content:center;min-height:54px;transform:translateY(calc(100% + 30px))}.ctapill.on{transform:none}}
+@media(prefers-reduced-motion:reduce){.ctapill{transition:opacity .01s}}
+/* the free snapshot: result cards ease in, and each value fades in as its lookup answers */
+@keyframes rvfade{from{opacity:0}}
+html.js-reveal .snap .tile>b,html.js-reveal .snap .row b,html.js-reveal .snap #county>*,html.js-reveal .snap #docs>li,html.js-reveal .snap #back>li{animation:rvfade .6s var(--rv-e) backwards}

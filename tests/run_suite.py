@@ -27,6 +27,7 @@ def run(name):
     script, arg = (name.split(":", 1) + [""])[:2]
     if script == "redesign": env["GATE"] = "1"
     if script == "live": env["GATE"] = "1"; env["VERCEL_ENV"] = "production"
+    if script in ("motion", "lighthouse"): env["GATE"] = "1"
     if script == "scenarios": env["QA_SHARD"] = re.sub(r"\W", "", arg) or "all"
     srv = subprocess.Popen(["node", os.path.join(ROOT, "tests/e2e/devserver.mjs")], cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:

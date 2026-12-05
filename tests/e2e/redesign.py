@@ -313,7 +313,7 @@ def layouts(b):
     check("layouts", "$199" not in p.inner_text(".util"), "the top strip carries no price")
     check("layouts", p.locator(".hero input").count() == 1, "the only input in the hero is the real address bar")
     order = p.evaluate("[...document.querySelectorAll('main > section')].map(s=>s.id)")
-    check("layouts", order == ["start", "snapshot", "how", "proof", "about", "pricing"], "homepage order: hero, snapshot, steps, proof, founder quote, price", order)
+    check("layouts", order == ["start", "stats", "snapshot", "how", "compare", "proof", "about", "pricing"], "homepage order: hero, stats, snapshot, steps, old way vs Surveyday, proof, founder quote, price", order)
     check("layouts", p.inner_text("[data-price-tag]").strip() == "$199/year per facility" and "Add your facility" in p.inner_text("#how li:nth-child(2)"), "step 2 is tagged with the price")
     check("layouts", p.inner_text("#about .portrait").strip() == "SD" and p.locator("#about img, #about svg").count() == 0, "founder block shows the SD monogram, no image")
     p.goto(U + "/options/"); check("layouts", "nf" in p.inner_text("body") or p.locator(".optcard").count() == 0, "the layout review pages are gone")
@@ -348,7 +348,7 @@ def counter(b):
 def structure(b):
     c = ctx(b); p = pg_of(c)
     p.goto(U + "/emergency-plan/"); p.wait_for_timeout(800)
-    check("structure", p.locator("#start #addr").count() == 1 and p.locator("main > section").count() == 6 and not p._errs, "the CEMP landing page lives at /emergency-plan/")
+    check("structure", p.locator("#start #addr").count() == 1 and p.locator("main > section").count() == 8 and not p._errs, "the CEMP landing page lives at /emergency-plan/")
     p.goto(U + "/"); p.wait_for_timeout(500)
     check("structure", p.get_attribute("link[rel=canonical]", "href") == "https://mysurveyday.com/emergency-plan/", "the homepage shows the CEMP page for now and points search engines to /emergency-plan/")
     p.click(".ddb"); hrefs = p.eval_on_selector_all("#ddp a", "a=>a.map(x=>x.getAttribute('href'))")
