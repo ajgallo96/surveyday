@@ -118,7 +118,7 @@ def home(b):
     check("home", "Built from county-approved Palm Beach plans" in txt and p.locator("#proof .checks li").count() >= 8, "proof section lists what Surveyday checks")
     founder = p.inner_text("#about")
     check("home", "Palm Beach County" in founder and not re.search(r"\b(ALF|Manor|Villa|Home|House|Cottage)\b\s+(of|at)\b|https?://", founder) and p.locator("#about a").count() == 0, "founder section names no facility and links nowhere")
-    check("home", p.locator("img[src*='seal'],img[alt*='seal' i]").count() == 0 and p.locator("img").count() == 0, "no photos or seals on the page (illustrations are inline SVG)")
+    check("home", p.locator("img[src*='seal'],img[alt*='seal' i]").count() == 0 and p.evaluate("[...document.images].every(i=>i.getAttribute('src').startsWith('/assets/walk/'))"), "no photos or seals; the only images are screens of the builder")
     check("home", "andrewjgallo96" not in p.inner_text("body") and "mailto:" not in p.content(), "no personal email address on the page")
     check("home", p.locator("#foot form#contact textarea").count() == 1, "the footer has a contact form")
     # address -> snapshot
