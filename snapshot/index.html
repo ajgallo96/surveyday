@@ -126,7 +126,7 @@ const getJ=async(url,ms=12000,opt)=>{const c=new AbortController(),t=setTimeout(
 const ptQ=(p,f)=>`geometry=${encodeURIComponent(JSON.stringify({x:p.x,y:p.y,spatialReference:{wkid:4326}}))}&geometryType=esriGeometryPoint&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&outFields=${f}`;
 const near=(p,mi,where,f)=>`geometry=${p.x},${p.y}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=${mi}&units=esriSRUnit_StatuteMile&where=${encodeURIComponent(where)}&outFields=${f}&returnGeometry=false&f=json`;
 const miles=(a,b)=>{const r=t=>t*Math.PI/180,dy=r(b.y-a.y),dx=r(b.x-a.x)*Math.cos(r((a.y+b.y)/2));return 3958.8*Math.hypot(dx,dy)};
-const title=s=>String(s||"").replace(/\b([B-DF-HJ-NP-TV-Z]{2,4})\b/g,(m,w)=>/^(ST|RD|DR|LN|CT|PL|BLVD|HWY|PKWY|TRL|CIR|TER|TPKE|SQ|STS)$/.test(w)?w:"\u0001"+w).toLowerCase().replace(/\u0001([a-z]+)/g,(m,w)=>w.toUpperCase()).replace(/(^|[^A-Za-z'’])([a-z])/g,(m,a,c)=>a+c.toUpperCase()).replace(/\b(Us|Sr|Cr|Nw|Ne|Sw|Se|Fl)\b/g,m=>m.toUpperCase()).replace(/\bMc([a-z])/g,(m,c)=>"Mc"+c.toUpperCase());
+const title=s=>String(s||"").replace(/\b([B-DF-HJ-NP-TV-Z]{2,4})\b/g,(m,w)=>/^(ST|RD|DR|LN|CT|PL|BLVD|HWY|PKWY|TRL|CIR|TER|TPKE|SQ|STS)$/.test(w)?w:"\u0001"+w).toLowerCase().replace(/\u0001([a-z]+)/g,(m,w)=>w.toUpperCase()).replace(/(^|[^A-Za-z0-9'’])([a-z])/g,(m,a,c)=>a+c.toUpperCase()).replace(/\b(Us|Sr|Cr|Nw|Ne|Sw|Se|Fl)\b/g,m=>m.toUpperCase()).replace(/\bMc([a-z])/g,(m,c)=>"Mc"+c.toUpperCase());
 /* place names as the public sources give them, tidied: small words lower-case ("Fire and Rescue") */
 const nice=n=>String(n||"").replace(/\s+/g," ").trim().replace(/(['’])S\b/g,"$1s").replace(/(?!^)\b(And|Of|The|At|For|In|On|By)\b/g,w=>w.toLowerCase()).replace(/\s*-\s*(?=Sheriff)/," ");
 const NUKES=[{n:"St. Lucie Nuclear Power Plant",y:27.3487,x:-80.2464},{n:"Turkey Point Nuclear Generating Station",y:25.4352,x:-80.3311},{n:"Joseph M. Farley Nuclear Plant (Alabama)",y:31.2228,x:-85.1125}];
@@ -224,7 +224,7 @@ const setTile=(id,label,val,txt,src,hi)=>{const t=$("#"+id);t.className="tile"+(
    getJ("https://gis.fdot.gov/arcgis/rest/services/RCI_Layers/MapServer/3/query?"+geomQ(5,"FUNCLASS IN ('01','11','12')","ROADWAY,FUNCLASS"),14000)])
   .then(([r,h])=>{
     const rail=r.status==="fulfilled"&&!r.value.error?(r.value.features||[]).map(f=>({n:RAILCO[f.attributes.RRCO]||f.attributes.RRCO,m:segMi(f.geometry&&f.geometry.paths)})).sort((a,b)=>a.m-b.m)[0]||null:undefined;
-    const hw=h.status==="fulfilled"&&!h.value.error?(h.value.features||[]).map(f=>segMi(f.geometry&&f.geometry.paths)).sort((a,b)=>a-b)[0]:undefined;
+    const hw=h.status==="fulfilled"&&!h.value.error?((h.value.features||[]).map(f=>segMi(f.geometry&&f.geometry.paths)).sort((a,b)=>a-b)[0]??null):undefined;
     if(rail===undefined&&hw===undefined)return setTile("t-trans","Railroad and interstate","Not checked","The state's road and rail maps didn't answer. The builder checks again when you build the plan.","");
     const near=(rail&&rail.m<=1)||(hw!=null&&hw<=1);
     const parts=[rail===undefined?"Railroad: not checked":rail?`${rail.n} rail line ${rail.m.toFixed(1)} mi`:"No mainline railroad within 5 mi",hw===undefined?"Interstate: not checked":hw!=null?`interstate or expressway ${hw.toFixed(1)} mi`:"no interstate within 5 mi"];
