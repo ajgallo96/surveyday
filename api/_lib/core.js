@@ -17,10 +17,10 @@ export async function kv(...cmd) {
   return j.result;
 }
 export const kvJSON = async k => { const v = await kv("GET", k); try { return v ? JSON.parse(v) : null } catch (e) { return null } };
-export async function sendMail(to, subject, text, html) {
+export async function sendMail(to, subject, text, html, attachments, replyTo) {
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST", headers: { authorization: `Bearer ${env("RESEND_API_KEY")}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: FROM, to: [to], subject, text, html })
+    body: JSON.stringify({ from: FROM, to: [to], subject, text, html, ...(attachments ? { attachments } : {}), ...(replyTo ? { reply_to: replyTo } : {}) })
   });
   if (!r.ok) throw new Error("email: HTTP " + r.status + " " + (await r.text()).slice(0, 200));
 }

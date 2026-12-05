@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My account · Surveyday</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f7f4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b5a43'/%3E%3Cpath d='M16 6.5l7.5 2.8v5.9c0 4.8-3.3 7.9-7.5 8.8-4.2-.9-7.5-4-7.5-8.8V9.3z' fill='none' stroke='white' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12.6 15.4l2.4 2.4 4.4-4.4' fill='none' stroke='%23efb047' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/gelasio.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/fonts/dmsans.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.ac-main{padding:48px 0 110px}
+.ac-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px;margin-bottom:30px}
+.ac-head h1{font-size:clamp(32px,4vw,44px)}
+.ac-head p{color:var(--mut);margin-top:8px}
+.signin{max-width:460px;margin:30px auto;padding:34px}
+.signin h1{font-size:32px}
+.signin .intro{color:var(--mut);margin:10px 0 24px}
+.banner{margin-bottom:24px}
+.facs{display:grid;gap:18px}
+.fc{padding:26px 28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 28px;align-items:center}
+.fc h2{font-size:23px}
+.fc .ad{color:var(--mut);font-size:15px;margin-top:4px}
+.fc .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.fc .acts{display:flex;flex-direction:column;gap:10px;align-items:stretch;min-width:210px}
+.fc .bill{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 26px;padding-top:16px;border-top:1px solid var(--line);font-size:14.5px;color:var(--mut)}
+.fc .bill b{color:var(--ink);font-weight:600}
+.add{padding:26px 28px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;border-style:dashed;box-shadow:none;background:transparent}
+.add div{flex:1;min-width:260px}.add h2{font-size:21px}.add p{color:var(--mut);font-size:15px;margin-top:4px}
+.empty{padding:40px;text-align:center}
+.empty h2{font-size:28px}.empty p{color:var(--mut);margin:10px auto 24px;max-width:480px}
+.who{display:flex;align-items:center;gap:12px;font-size:14.5px;color:var(--mut)}
+@media(max-width:700px){.fc{grid-template-columns:1fr}.fc .acts{min-width:0}}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<script src="/assets/site.js"></script>
+<main class="ac-main"><div class="wrap" id="app"><span class="spin"></span></div></main>
+<footer id="foot"></footer>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),esc=SD.esc,app=$("#app"),qs=new URLSearchParams(location.search);
+const safeNext=v=>/^\/(?!\/)[\w\-\/?=&%.]*$/.test(v||"")?v:"";
+const NEXT=safeNext(qs.get("next")),NEED=qs.get("need"),PAID=qs.get("paid");
+const fmtD=s=>{const d=new Date(s+"T12:00:00");return isNaN(d)?s:d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})};
+
+async function boot(){
+  const tok=qs.get("signin");
+  if(tok){try{await SD.api("/api/auth/",{action:"verify",token:tok})}catch(x){return signin(x.message)}
+    history.replaceState(null,"","/account/"+(NEXT?"?next="+encodeURIComponent(NEXT):""))}
+  const me=await SD.me(true);
+  if(!me.user)return signin("");
+  if(NEXT&&(me.entitled||!/^\/cemp/.test(NEXT))&&!NEED){location.replace(NEXT);return}
+  render(me);
+}
+
+function signin(msg){
+  app.innerHTML=`<div class="card signin"><h1>Sign in</h1><p class="intro">${NEXT&&/^\/cemp/.test(NEXT)?"Sign in to open the CEMP Builder.":/^\/checkout/.test(NEXT)?"Sign in to add your facility.":"We'll email you a code. No password to remember."}</p>${msg?`<p class="note bad" style="margin-bottom:18px">${esc(msg)}</p>`:""}<div id="si"></div>
+   <p style="margin-top:22px;font-size:14.5px;color:var(--mut)">New to Surveyday? <a href="/emergency-plan/#start">Start with a free facility snapshot</a>.</p></div>`;
+  SD.signin($("#si"),{next:NEXT||"/account/",onDone:()=>{if(NEXT)location.replace(NEXT);else location.reload()}});
+}
+
+function render(me){
+  const fs=me.facilities||[],act=fs.filter(f=>f.active),q=me.quote||{};
+  const paid=PAID&&fs.find(f=>f.license===PAID);
+  let ban="";
+  if(paid)ban=`<p class="note banner"><b>${esc(paid.name)} is ready.</b> Your plan is active through ${fmtD(paid.renews)}. <a href="/cemp/?fac=${encodeURIComponent(paid.license)}">Open the builder</a></p>`;
+  else if(NEED==="plan"&&!me.entitled)ban=`<p class="note warn banner">The CEMP Builder opens with a facility plan. Add your facility below to continue.</p>`;
+  const card=f=>{const st=f.status==="canceling"?`<span class="pill sun">Renewal off</span>`:f.active?`<span class="pill">Active</span>`:`<span class="pill gray">Ended</span>`;
+    return `<article class="card fc"><div><h2>${esc(f.name)}</h2><p class="ad">${esc([f.addr,f.city,"FL "+f.zip].filter(Boolean).join(", "))}</p>
+      <div class="tags">${st}<span class="pill gray">AHCA license ${esc(f.license)}</span>${f.county?`<span class="pill gray">${esc(f.county)} County</span>`:""}${f.mode==="test"?`<span class="pill sun">Test purchase</span>`:""}</div></div>
+      <div class="acts">${f.active?`<a class="btn" href="/cemp/?fac=${encodeURIComponent(f.license)}">Open the builder</a>`:`<a class="btn" href="/checkout/?license=${encodeURIComponent(f.license)}">Renew this plan</a>`}
+      ${f.status==="active"?`<button class="btn quiet" data-cancel="${esc(f.license)}">Turn off renewal</button>`:f.status==="canceling"?`<button class="btn quiet" data-resume="${esc(f.license)}">Turn renewal back on</button>`:""}</div>
+      <div class="bill"><span>${f.plan==="founding"?"Founding member":"Standard"} plan: <b>${esc(f.priceText)}/yr</b>${f.multi?` (20% multi-facility discount)`:""}</span>
+      <span>${f.status==="canceling"?`Active through <b>${fmtD(f.renews)}</b>, then ends`:f.active?`Renews <b>${fmtD(f.renews)}</b>; we'll email you before`:`Ended ${fmtD(f.renews)}`}</span></div></article>`};
+  const nextP=q.next?SD.money(q.next.price):"";
+  const add=`<div class="card add"><div><h2>${act.length?"Add another facility":"Add your facility"}</h2><p>${act.length===2?`A third facility makes every facility on your account 20% off.`:act.length>=3?`Your multi-facility discount applies to each new facility.`:`Each licensed facility gets its own plan${nextP?`, ${nextP} a year`:""}.`}</p></div>
+    <a class="btn ${act.length?"quiet":""}" href="/checkout/">Add a facility</a> <a class="btn quiet" href="/emergency-plan/#start">Free snapshot first</a></div>`;
+  app.innerHTML=`<div class="ac-head"><div><h1>${fs.length===1?"Your facility":"Your facilities"}</h1><p>Plans, renewals and the builder for each licensed facility.</p></div>
+    <div class="who">${esc(me.user.email)}<button class="btn sm quiet" id="so">Sign out</button></div></div>${ban}
+    <div class="facs">${fs.map(card).join("")||(me.user.admin?"":`<div class="card empty"><h2>No facilities yet</h2><p>Start with the free snapshot for your address, or add your facility with its AHCA license number.</p><a class="btn" href="/checkout/">Add your facility</a></div>`)}
+    ${me.user.admin?`<div class="card add" style="border-style:solid"><div><h2>Admin access</h2><p>As an admin you can open the builder without a facility plan.</p></div><a class="btn quiet" href="/cemp/">Open the builder</a></div>`:""}
+    ${fs.length||me.user.admin?add:""}</div>`;
+  $("#so").addEventListener("click",SD.signout);
+  app.querySelectorAll("[data-cancel],[data-resume]").forEach(b=>b.addEventListener("click",async()=>{const lic=b.dataset.cancel||b.dataset.resume,stop=!!b.dataset.cancel;
+    if(stop&&!b.dataset.sure){b.dataset.sure=1;b.textContent="Confirm: turn off renewal";b.classList.remove("quiet");return}
+    b.disabled=true;try{await SD.api("/api/billing/",{action:stop?"cancel":"resume",license:lic});render(await SD.me(true))}catch(x){b.disabled=false;b.textContent=x.message}}));
+}
+boot();
+})();
+</script>
+</body>
+</html>

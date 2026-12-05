@@ -38,6 +38,9 @@
     },
     "api/outline.js": {
       "maxDuration": 60
+    },
+    "api/app.js": {
+      "includeFiles": "api/_app/**"
     }
   },
   "crons": [
@@ -47,6 +50,18 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/cemp",
+      "destination": "/api/app"
+    },
+    {
+      "source": "/cemp/",
+      "destination": "/api/app"
+    },
+    {
+      "source": "/cemp/index.html",
+      "destination": "/api/app"
+    },
     {
       "source": "/api/remind/:sub(status|list)",
       "destination": "/api/remind?sub=:sub"
@@ -60,5 +75,7 @@
     "deploymentEnabled": {
       "qa-results": false
     }
-  }
+  },
+  "buildCommand": "bash build.sh",
+  "outputDirectory": "public"
 }

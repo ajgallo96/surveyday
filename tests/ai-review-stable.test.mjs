@@ -6,7 +6,10 @@ import assert from "node:assert/strict";
 process.env.ANTHROPIC_API_KEY = "test-key";
 process.env.KV_REST_API_URL = "https://kv.test";
 process.env.KV_REST_API_TOKEN = "t";
-const db = new Map(), sent = [];
+/* the AI helper is for accounts with a plan: this test signs in as an admin */
+process.env.ADMIN_EMAILS = "reviewer@example.com";
+const SID = "a".repeat(64), { createHash } = await import("node:crypto");
+const db = new Map([["sess:" + createHash("sha256").update(SID).digest("hex"), JSON.stringify({ email: "reviewer@example.com" })]]), sent = [];
 let n = 0;
 globalThis.fetch = async (u, o) => {
   u = String(u);
@@ -24,7 +27,7 @@ const { default: handler } = await import("../api/ai.js");
 
 const call = body => new Promise(done => {
   const res = { code: 0, status(c) { this.code = c; return this }, json(j) { done({ code: this.code, j }) }, setHeader() { } };
-  handler({ method: "POST", headers: { "x-forwarded-for": "1.2.3.4" }, body }, res);
+  handler({ method: "POST", headers: { "x-forwarded-for": "1.2.3.4", cookie: "sd_s=" + SID }, body }, res);
 });
 
 test("three reviews of the same plan text are identical, and only one reaches the AI service (temperature 0)", async () => {

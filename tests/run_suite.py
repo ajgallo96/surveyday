@@ -25,6 +25,8 @@ def run(name):
         return {"name": "unit", "passed": ok, "failed": bad, "ok": r.returncode == 0 and bad == 0, "seconds": round(time.time() - t0), "failures": [l for l in out.splitlines() if l.startswith("not ok")][:20]}
     port = free_port(); env.update(PORT=str(port), E2E_URL=f"http://localhost:{port}")
     script, arg = (name.split(":", 1) + [""])[:2]
+    if script == "redesign": env["GATE"] = "1"
+    if script == "live": env["GATE"] = "1"; env["VERCEL_ENV"] = "production"
     if script == "scenarios": env["QA_SHARD"] = re.sub(r"\W", "", arg) or "all"
     srv = subprocess.Popen(["node", os.path.join(ROOT, "tests/e2e/devserver.mjs")], cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:

@@ -11,6 +11,8 @@ export const config = { api: { bodyParser: { sizeLimit: "6mb" } } };
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
+  { const { sessionEmail } = await import("./_lib/core.js"), { entitled } = await import("./_lib/billing.js");
+    const who = await sessionEmail(req).catch(() => ""); if (!(await entitled(who).catch(() => false))) return res.status(402).json({ error: "The AI helper is part of a paid facility plan. Sign in to the account that has the plan.", kind: "plan" }) }
   { const o = String(req.headers.origin || req.headers.referer || ""); if (o && !(/^https:\/\/([a-z0-9-]+\.)*(mysurveyday\.com|vercel\.app)(\/|$)/i.test(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(o))) return res.status(403).json({ error: "Not allowed" }); }
   if (!KEY) return res.status(501).json({ error: "AI is not set up on this site" });
 

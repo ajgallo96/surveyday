@@ -6,6 +6,8 @@ import { pruneOrphans } from "./remind.js";
 import { kv, kvJSON } from "./_lib/core.js";
 import { TYPES, todayIn, daysBetween, reminderMail, summaryMail, deliver, allowed, pause } from "./_lib/reminders.js";
 import { remStopUrl } from "./remind.js";
+import { renewalReminders } from "./billing.js";
+import { entitled } from "./_lib/billing.js";
 
 export const config = { maxDuration: 60 };
 export async function runReminders({ only, today } = {}) {
@@ -20,6 +22,8 @@ export async function runReminders({ only, today } = {}) {
     if (!r.on || r.bounced || !r.tok) { skipped++; continue }
     today = fixed || todayIn(r.tz); const monday = new Date(today + "T12:00:00Z").getUTCDay() === 1, week = today;
     const user = await kvJSON("user:" + email); if (!allowed(user)) { skipped++; continue }
+    /* reminders are part of a facility plan: none once the account has no active plan */
+    if (!(await entitled(email))) { skipped++; continue }
     const types = new Set(r.types || []), su = remStopUrl(r.tok);
     for (const f of Object.values(r.facilities || {}).filter(f => f && f.name && !/^\s*(your|the|my)\s+facility\s*$/i.test(f.name))) for (const it of f.items || []) {
       if (!types.has(it.type) || !TYPES[it.type]) continue;
@@ -47,6 +51,7 @@ export default async function handler(req, res) {
   const secret = String(process.env.CRON_SECRET || "").trim();
   if (!secret || req.headers.authorization !== `Bearer ${secret}`) return res.status(401).json({ error: "unauthorized" });
   const out = await runReminders();
+  try { out.renewals = await renewalReminders() } catch (e) { out.renewalError = e.message }
   console.log("remind-cron", JSON.stringify(out));
   return res.status(200).json(out);
 }
