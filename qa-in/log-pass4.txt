@@ -1,0 +1,35 @@
+== onecount
+  PASS [onecount] Review & send lists exactly the model's 11 needed items, in order
+  PASS [onecount] the Review & send count (11) is the model's (11)
+  PASS [onecount] documents that aren't ready and files still needed are on the same list
+  PASS [onecount] the step panels add up to the needed count
+  PASS [onecount] each step panel shows its share of the one list
+  PASS [onecount] every needed item cites a regulation or the county
+  PASS [onecount] nothing needed ⇔ 100% ⇔ every step ticked
+  PASS [onecount] the evacuation log isn't held back by a blank destination
+== locmap
+  PASS [locmap] the location map is ready from the street map with no markers placed
+  PASS [locmap] entrance, access road and parking are Recommended (site policy)
+  PASS [locmap] opening the location map doesn't change the needed count (0 → 0)
+  PASS [locmap] the map only says a marker was placed for you when it was
+== lessons
+  PASS [lessons] on renewal, lessons learned are needed until reviewed (county)
+  PASS [lessons] editing an event this year satisfies it
+  PASS [lessons] “Reviewed for this year (no new events)” satisfies it and keeps its date
+== transport
+  PASS [transport] the transport agreement fills company, address, dispatch phone, seats and vehicles from the cards: no “Still blank”
+  PASS [transport] the agreement shows the company, its address and dispatch line, and each vehicle
+== citations
+  PASS [cite] alternate administrator fields cite Form 3180-5006, 1.7
+  PASS [cite] plan developer fields 1.9.1–1.9.4 cite Form 1.9
+  PASS [cite] the fire plan file cites Form 5.6 (regulation) with PBC Fire Rescue's procedure as the county citation
+  PASS [cite] the EECP file cites Form 5.7 (regulation)
+  PASS [cite] the staff vehicle agreement is county reviewer practice (no published document), and stays needed
+  PASS [cite] regulations.json has Form 1.7 and 1.9
+== small
+  PASS [small] every Review & send section (Print & sign included) uses the full width
+  PASS [small] no “four maps” copy: map counts follow the plan
+  PASS [small] site policy never says “must”
+  PASS [small] an imported date shows its whole source line
+
+Results: onecount 8 passed/0 failed locmap 4 passed/0 failed lessons 3 passed/0 failed transport 2 passed/0 failed cite 6 passed/0 failed small 4 passed/0 failed

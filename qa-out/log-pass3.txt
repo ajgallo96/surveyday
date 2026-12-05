@@ -1,0 +1,57 @@
+== boxes
+  PASS [boxes] the needed list has exactly the 3 items the count adds up
+  PASS [boxes] the worth-fixing list has exactly the 2 items the count adds up
+  PASS [boxes] Check your plan lists every needed item on the page
+  PASS [boxes] 'Review them' highlights the first needed item (fuelHrs), not something else
+  PASS [boxes] Go there for a needed item lands on fuelHrs
+  PASS [boxes] Go there for a needed item lands on evacHrs
+  PASS [boxes] Go there for a needed item lands on relocMin
+  PASS [boxes] Go there for a worth fixing item lands on water
+  PASS [boxes] Go there for a worth fixing item lands on ans:3.6.2
+  PASS [boxes] a route finding highlights that host's route line
+== outage
+  PASS [outage] the reviewer really tried and the provider failed
+  PASS [outage] a plan with nothing needed reaches 100% while the AI is down
+  PASS [outage] Check your plan says nothing is needed
+  PASS [outage] the 'couldn't run' message is shown
+  PASS [outage] never 'AI isn't available in this copy' on the live site
+  PASS [outage] a billing/credit error is recognised and kept for the admin alert
+  PASS [outage] the QA button turns into an AI-down alert for the admin
+  PASS [outage] the QA panel shows the billing banner with the provider's text
+  PASS [outage] document reading falls back to the labeled details with a clear message, no spinner
+  PASS [outage] room reading falls back to naming rooms by hand with a clear message, no spinner
+== county
+  PASS [county] an undated agreement signed 320 days ago is needed under the county's 60-day rule, citing the user guide
+  PASS [county] Dates shows when an agreement with no expiration is assumed to expire
+  PASS [county] two receiving facilities of different license types are needed (county, same license type)
+  PASS [county] on renewal, past history and lessons learned are needed until reviewed (county)
+  PASS [county] the same person as incident commander and alternate breaks the vertical succession (county)
+  PASS [county] 'works at the facility' and 'names this facility' are Recommended (site policy), not needed
+  PASS [county] fewer than 3 days of food and water is needed under Form 3.3.2 (regulation)
+  PASS [county] no site-policy item is ever needed
+  PASS [county] every county item in regulations.json cites that county's own government page (Palm Beach items a Palm Beach source)
+  PASS [county] each signed agreement needs its file or “I'll attach it in the county portal” (county)
+  PASS [county] choosing “I'll attach it in the county portal” answers that item (uploading here stays optional)
+== text225
+  PASS [text225] every 2.2.5 entry reads '[name], n.n miles [direction]' (hwy typed as “I-95, 1.6 mi east”)
+  PASS [text225] every 2.2.5 entry reads '[name], n.n miles [direction]' (hwy typed as “I-95 1.60 mi east”)
+  PASS [text225] every 2.2.5 entry reads '[name], n.n miles [direction]' (hwy typed as “I-95, 1.6”)
+  PASS [text225] a typed entry with no direction asks for it instead of printing “I-95, 1.6”
+== maps
+  PASS [maps] Mark up's Continue is never blocked when the drawn maps are optional, and says Optional
+  PASS [maps] 'Download all' counts every page (3 maps × 1 floors = 3)
+  PASS [maps] the location map is ready with the building on the street map; entrance, road and parking markers are Recommended
+  PASS [print] Print & sign lists the signers for staff vehicles
+  PASS [print] Print & sign lists the signers for fac vehicles
+  PASS [print] Print & sign lists the signers for co vehicles
+== routes
+    build: [{"ok": true}, {"ok": true}]
+  PASS [routes] two hosts get two different routes, each ending on its own host's street
+  PASS [routes] each route ends within 0.2 mi of its host's own geocode
+  PASS [routes] correct routes raise nothing
+  PASS [routes] 3.5.2.3 says the alternates avoid the primary's roads only when that check passes
+  PASS [routes] a route that doesn't end at its host is needed (rebuild it)
+  PASS [routes] when the alternate shares the primary's road, the plan doesn't claim it avoids it, and it's needed
+  PASS [routes] Boynton Beach Blvd is a mainland road, not a barrier-island crossing
+
+Results: boxes 10 passed/0 failed outage 10 passed/0 failed county 11 passed/0 failed text225 4 passed/0 failed maps 3 passed/0 failed print 3 passed/0 failed routes 7 passed/0 failed

@@ -1,0 +1,38 @@
+
+== reminders
+  PASS [reminders] entering the first date asks “Email me reminders for this facility?” and enrolls nothing until Yes
+  PASS [reminders] after No, a new date doesn't ask again or enroll
+  PASS [reminders] choosing “Email me reminders for this facility” enrolls exactly this facility
+  PASS [reminders] a removed facility stays removed after new dates are entered
+  PASS [reminders] deleting a project removes its reminder enrollment
+
+== plan text
+  PASS [text] receive evacuees = No: 3.6.4–3.6.6 say the facility doesn't receive evacuees, with no capacity wording
+  PASS [text] the sample plan and its agreements have no “[”, NA, None, TBD or undefined
+
+== readiness
+  PASS [ready] with documents at 26 of 27, Review & send lists what isn't ready instead of “Nothing needed”
+  PASS [ready] header, step bar, side panel and the readiness model show the same %
+
+== walls
+  PASS [walls] 1201 W Lantana Rd (stand-in): all four outer walls are in the picture the plan uses (clean-up skipped: it would have lost walls)
+  PASS [walls] 1 S Dixie Hwy, Lake Worth Beach (stand-in): all four outer walls are in the picture the plan uses (clean-up skipped: it would have lost walls)
+  PASS [walls] 2500 N Federal Hwy, Boca Raton (stand-in): all four outer walls are in the picture the plan uses (clean-up skipped: it would have lost walls)
+
+== floor plan
+  PASS [plan] room names are read and zones suggested right after upload, with no button (1 zones: Hallway)
+  PASS [plan] an exit tapped on an inside wall is rejected, with a reason
+  PASS [plan] the trace banner reads clearly, and a half-traced route (2 taps) is still there after a reload
+  PASS [plan] “Draw both routes for me” suggests 6 routes from the exits, none through a wall, and keeps them when confirmed
+  PASS [plan] the printed Fire Evacuation map shows the primary route (3597 red pixels) and the secondary in its own colour (2958 px)
+  PASS [plan] no plan + Continue (Optional) goes straight to the Location map, with no “Mark the exits first”
+
+== readability
+  PASS [read] no visible text is under 14 px or under 4.5:1 contrast on any guided screen
+  PASS [read] at 1280×720 the questions get 552px between the bars, and Ask sits in the top bar (static:true)
+  PASS [read] action buttons are at least 44 px tall
+
+== news
+  PASS [news] the “Email me Surveyday news” checkbox starts unchecked
+
+Results: reminders 5 passed/0 failed, text 2 passed/0 failed, ready 2 passed/0 failed, walls 3 passed/0 failed, plan 6 passed/0 failed, read 3 passed/0 failed, news 1 passed/0 failed (63s)

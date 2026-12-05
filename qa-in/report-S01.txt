@@ -1,0 +1,109 @@
+Surveyday QA report · 12/5/2026, 6:14:26 AM
+Project: TEST Seagrape Gardens ALF · scenario S01
+Result: all PASS · 73 checks · readiness 100%, 0 needed, 1 worth fixing
+
+Readiness
+  PASS  header shows 100%, the model says 100%
+  PASS  progress ring shows 100%, the model says 100%
+  PASS  Overview cards match each step's done screens (3 of 3, 3 of 3, 2 of 2, 2 of 2, 1 of 1)
+  PASS  each step's “This step” count equals its list and the model
+  PASS  “This step” lists hold only that step's items (later ones are under Coming up)
+  PASS  Review & send lists the same 0 needed items as the model (page lists 0)
+  PASS  the step panels add up to the needed count (none = 0)
+  PASS  the step bar agrees with the header (100%, 12 of 12 screens ticked)
+  PASS  every needed item cites a regulation or the county
+  PASS  100% ⇔ nothing needed (now 100%, 0 needed: 0 from answers, 0 from the reviewer, 0 documents or maps; the AI check hasn't run or couldn't run, which doesn't hold the plan back)
+  PASS  Review & send lists exactly the 0 needed items it counts (0 listed)
+  PASS  Review & send shows 0 needed, the model 0
+  PASS  Review & send worth fixing 1 = model 1 (plan items and the reviewer's)
+
+Plan text
+  PASS  no [needs
+  PASS  no [add
+  PASS  no None within
+  PASS  no standalone None/NA/TBD
+  PASS  no undefined
+  PASS  no null
+  PASS  no NaN
+  PASS  no Invalid Date
+  PASS  no “..”
+  PASS  no “(s)”
+  PASS  no “a 8 / a 11 / a 18”
+  PASS  no repeated list items
+  PASS  no duplicate section numbers
+  PASS  no internal field names (camelCase) showing
+  PASS  no ALL-CAPS names
+
+Rules
+  PASS  fuel: piped natural gas, no on-site hours needed
+  PASS  cooled area: 80 sq ft for 4 beds (20 net sq ft × 80% of beds = 80, Rule 59A-36.025(1)(a)) is not flagged
+  PASS  the plan states 81°F and 96 hours
+  PASS  receiving No: no evacuee wording
+  PASS  receiving No: no additional-residents area or map
+  PASS  vehicles: 6 seats for 4 beds: no trips needed
+  PASS  no item blocks on the seat count alone
+  PASS  facility-owned vehicles only: no agreement asked for anywhere (checks, Not ready yet, upload slots)
+
+Citations
+  PASS  every open item cites its source (2 open)
+  PASS  every needed item is a REGULATION or COUNTY requirement (no site recommendation is needed)
+  PASS  site recommendations are worded “Recommended:”
+  PASS  every reviewer finding that's needed names its form item
+
+Dates
+  PASS  Receiving facility 1 (Palm Haven Assisted Living): signed Sep 6, 2026, expires Sep 6, 2027
+  PASS  Receiving facility 2 (Coral Palms ALF): signed Sep 6, 2026, expires Sep 6, 2027
+  PASS  Generator service (Gulfstream Generator Co): signed Sep 26, 2026, expires Sep 26, 2027
+  PASS  Food and water (Lakeside Food Service): signed Sep 26, 2026, expires Sep 26, 2027
+  PASS  Pharmacy (Okeechobee Pharmacy): signed Sep 26, 2026, expires Sep 26, 2027
+  PASS  no two agreements share the same signed and expiration dates unless the source says so
+
+Floor plan
+  PASS  no floor plan uploaded (nothing to check)
+
+Routes
+  PASS  host 1: the alternate shares no main road with the primary (start and end streets aside)
+  PASS  host 1: alternate 5.6 mi is no more than twice the primary 4.8 mi
+  PASS  host 1: no bridge or barrier-island crossing
+  PASS  host 2: the alternate shares no main road with the primary (start and end streets aside)
+  PASS  host 2: alternate 22.8 mi is no more than twice the primary 19.8 mi
+  PASS  host 2: no bridge or barrier-island crossing
+
+Lookup
+  PASS  no duplicate road distances
+  PASS  public-record blanks: parcel
+
+Extraction
+  PASS  fire-approval-letter.pdf · Fire plan approved: 2026-08-07
+  PASS  fire-approval-letter.pdf · Fire authority: Palm Beach County Fire Rescue
+  PASS  eecp-approval-letter.pdf · EECP approval date: 2026-10-06
+
+Scenario
+  PASS  S01: 0 needed in all, as Review & send counts them (expected 0)
+  PASS  S01: 0 needed (expected 0)
+  PASS  S01: no open item matches /hours of fuel/
+  PASS  S01: no open item matches /floor plan|maps/
+  PASS  S01: the plan text has no /Additional Residents/
+  PASS  S01: the plan text has no /\ba 8\b/
+
+Stability
+  PASS  opening the project and going to Review & send made 0 AI calls
+  PASS  opening the project again changed 0 saved values (aiReview included)
+
+Network
+  PASS  API calls since this page opened: /api/auth/ 200 ×1, /api/projects/ 200 ×6, /api/admin/ 200 ×2, /api/billing/ 200 ×1
+  PASS  no POST was redirected (3xx)
+  PASS  no 4xx or 5xx answers
+
+Console
+  PASS  no console or page errors
+
+Performance
+  PASS  longest main-thread block 0 ms (limit 1000)
+  PASS  scenario loaded in 9.3 s (limit 20 s)
+
+AI
+  PASS  AI replay: 0 answers replayed, 2 not recorded, 0 live calls (CI allows none)
+
+Performance
+  page load 252 ms · 44 requests on open · saved state 9 KB · reviewer not run · autosave 4 posts for 132 plan writes · scenario load 9.3 s

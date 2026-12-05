@@ -1,0 +1,48 @@
+== files
+  PASS [files] robots.txt allows everything except accounts, snapshots and private paths, and names the sitemap
+  PASS [files] every sitemap URL is listed once, with a trailing slash
+  PASS [files] the sitemap holds every public page (78) and nothing private
+  PASS [files] no private or redirected page in the sitemap
+  PASS [files] the build publishes robots.txt, sitemap.xml and the county pages
+  PASS [files] the share image is 1200x630
+== heads
+  PASS [heads] /: own www canonical, title, description, Open Graph, Twitter, Organization JSON-LD
+  PASS [heads] /counties/: own www canonical, title, description, Open Graph, Twitter, Organization and breadcrumbs JSON-LD
+  PASS [heads] /counties/broward-county/: own www canonical, title, description, Open Graph, Twitter, Organization and breadcrumbs JSON-LD
+  PASS [heads] /fire-plan/: own www canonical, title, description, Open Graph, Twitter, Organization and breadcrumbs JSON-LD
+  PASS [heads] /pricing/: own www canonical, title, description, Open Graph, Twitter, Organization and breadcrumbs JSON-LD
+  PASS [heads] all 78 titles and descriptions are unique
+  PASS [heads] /: SoftwareApplication offers $199 and $299 per facility per year
+  PASS [heads] /pricing/: SoftwareApplication offers $199 and $299 per facility per year
+  PASS [heads] pricing: FAQPage markup matches the questions on the page
+  PASS [heads] /snapshot/ is kept out of search results
+  PASS [heads] /account/ is kept out of search results
+  PASS [heads] /checkout/ is kept out of search results
+  PASS [heads] /privacy/: the hand-written page has the same head, once
+  PASS [heads] /terms/: the hand-written page has the same head, once
+== counties
+  PASS [counties] the index lists all 67 counties
+  PASS [counties] typing filters the list
+  PASS [counties] Baker County page: H1, date, office, submission, fee, documents and send-back reasons with sources, statewide list, snapshot box, disclaimer, and says what is not verified
+  PASS [counties] Miami-Dade County page: H1, date, office, submission, fee, documents and send-back reasons with sources, statewide list, snapshot box, disclaimer
+  PASS [counties] Okeechobee County page: H1, date, office, submission, fee, documents and send-back reasons with sources, statewide list, snapshot box, disclaimer, and says what is not verified
+  PASS [counties] Palm Beach County page: H1, date, office, submission, fee, documents and send-back reasons with sources, statewide list, snapshot box, disclaimer
+  PASS [counties] the snapshot box works on a county page (no errors)
+  PASS [counties] the footer links to the county pages
+  PASS [counties] the snapshot links to its county's page, and both read the same county code
+== guides
+  PASS [guides] /fire-plan/: what it is, what it covers, steps, mistakes and the waitlist, with a source or 'Surveyday recommendation' on every line
+  PASS [guides] /eecp/: what it is, what it covers, steps, mistakes and the waitlist, with a source or 'Surveyday recommendation' on every line
+  PASS [guides] /generator-checklists/: what it is, what it covers, steps, mistakes and the waitlist, with a source or 'Surveyday recommendation' on every line
+  PASS [guides] /licensing/: what it is, what it covers, steps, mistakes and the waitlist, with a source or 'Surveyday recommendation' on every line
+  PASS [guides] the fire plan guide names the state rules, the code's plan contents, shelter-in-place and county additions
+  PASS [guides] the EECP guide cites the rule and lists county additions
+== pricing
+  PASS [pricing] home and pricing fine print: 'Billed yearly. Cancel anytime before your renewal date.'
+  PASS [pricing] the snapshot's price card uses the same line
+== privacy
+  PASS [privacy] no facility name, address, phone or person from the founder's own plans appears in the code or the site
+== fresh
+  PASS [fresh] the generated pages, sitemap and county pages match their sources
+
+Results: files 6 passed/0 failed heads 14 passed/0 failed counties 9 passed/0 failed guides 6 passed/0 failed pricing 2 passed/0 failed privacy 1 passed/0 failed fresh 1 passed/0 failed

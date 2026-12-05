@@ -1,0 +1,138 @@
+== fixpass
+  PASS [fixpass] Okeechobee: tabbed binder or one emailed document; no review fee
+  PASS [fixpass] transportation: contracted or staff-owned vehicles; seats or trips before tropical-storm-force winds (Form 3.5.3.1, 3.5.4.1)
+  PASS [fixpass] outside Palm Beach: 'Receiving-facility agreement(s)', no Palm Beach-only rule
+  PASS [fixpass] every document and send-back line cites a source or says 'Site recommendation' (food and water: Form 3.3.2)
+  PASS [fixpass] Broward: the required CEMP Portal Workshop; the EECP listed once
+  PASS [fixpass] Lee: county details, no Palm Beach-only rules
+  PASS [fixpass] Hillsborough: county details, no Palm Beach-only rules
+  PASS [fixpass] no page says 'approved within the past year', 'Four maps', 'seating for every resident' or shows a personal Gmail
+  PASS [fixpass] EECP page: at least 20 net sq ft per resident, 80% of licensed beds (Rule 59A-36.025(1)(a))
+  PASS [fixpass] the price fine print reads 'Billed yearly. Cancel anytime before your renewal date.' (home, pricing, snapshot)
+  PASS [fixpass] one name everywhere: privacy statement
+  PASS [fixpass] How it works has its own content (before you start, the five steps, after you submit, with citations)
+  PASS [fixpass] About: a short story, no 'SD' placeholder
+  PASS [fixpass] the snapshot email comes from hello@, not the reminders address
+  PASS [fixpass] a coming-soon signup gets one short confirmation email (not one per click)
+  PASS [fixpass] checkout shows 'Test mode: no charge' and the footer shows the build
+  PASS [fixpass] when the matched city differs from what was typed, the snapshot says so
+  PASS [fixpass] no interstate nearby reads as 'none within 5 mi', not 'not checked'
+  PASS [fixpass] ordinal street names keep lower case (2nd, not 2Nd)
+  PASS [fixpass] place names cased properly and fire stations show a street address
+  PASS [fixpass] the sign-in page is titled 'Sign in' and has a main landmark
+  PASS [fixpass] phones: walkthrough step buttons and the builder step bar fit, and its text is 12px or more
+  PASS [fixpass] phones: every footer link is at least 44px tall
+== structure
+  PASS [structure] the CEMP landing page is the homepage
+  PASS [structure] /emergency-plan/ redirects to the homepage (301), so there's no duplicate page
+  PASS [structure] the homepage is its own canonical (www, trailing slash)
+  PASS [structure] the Solutions menu has a page for every tool
+  PASS [structure] /eecp/ is a full guide that ends with the waitlist form, and is indexable
+  PASS [structure] /fire-plan/ is a full guide that ends with the waitlist form, and is indexable
+  PASS [structure] /generator-checklists/ is a full guide that ends with the waitlist form, and is indexable
+  PASS [structure] /licensing/ is a full guide that ends with the waitlist form, and is indexable
+  PASS [structure] a notify request is kept as a lead for that tool
+  PASS [structure] Free snapshot from another page goes to the homepage's address bar
+== layouts
+  PASS [layouts] the walkthrough is a labeled example with no real input in it
+  PASS [layouts] the walkthrough loops address -> snapshot -> documents on its own, no pause button
+  PASS [layouts] the top strip carries no price
+  PASS [layouts] the only input in the hero is the real address bar
+  PASS [layouts] homepage order: hero, stats, snapshot, steps, old way vs Surveyday, proof, founder quote, price
+  PASS [layouts] step 2 is tagged with the price
+  PASS [layouts] founder block shows the SD monogram, no image
+  PASS [layouts] the layout review pages are gone
+  PASS [layouts] price strip: limited to the first 100
+  PASS [layouts] the footer contact form reaches the owner, with a reply-to
+  PASS [layouts] / loads with the footer and no script errors
+  PASS [layouts] /pricing/ loads with the footer and no script errors
+  PASS [layouts] /about/ loads with the footer and no script errors
+  PASS [layouts] /how-it-works/ loads with the footer and no script errors
+  PASS [layouts] the Solutions menu shows the CEMP as available and the four coming tools
+  PASS [layouts] Escape closes the dropdown
+== home
+  PASS [home] none of the retired promises are on the page
+  PASS [home] the hero's address bar is labeled 'Get your free facility snapshot'
+  PASS [home] no money-back or approval guarantee anywhere
+  PASS [home] copy says approval is decided by county reviewers; Surveyday helps meet published requirements
+  PASS [home] footer carries the independence statement
+  PASS [home] privacy statement linked from pricing and the footer
+  PASS [home] pricing shows founding $199, standard $299 and 20% off for 3+
+  PASS [home] until 20 founding spots are sold: 'Limited to the first 100 facilities', no countdown
+  PASS [home] the quotes section stays hidden until quotes are added
+  PASS [home] proof section lists what Surveyday checks
+  PASS [home] founder section names no facility and links nowhere
+  PASS [home] no photos or seals; the only images are screens of the builder
+  PASS [home] no personal email address on the page
+  PASS [home] the footer has a contact form
+  PASS [home] picking an address opens the free snapshot
+  PASS [home] no script errors
+== snapshot
+  PASS [snapshot] evacuation and flood zones
+  PASS [snapshot] nearest nuclear plant and its zone
+  PASS [snapshot] nearest railroad with its distance (Form 2.2.5)
+  PASS [snapshot] nearest hospital, fire station and police with drive times
+  PASS [snapshot] who reviews the plan, how to submit and the county fee
+  PASS [snapshot] county-specific requirements
+  PASS [snapshot] documents this plan will need, with the county's
+  PASS [snapshot] common send-back reasons, each with its source
+  PASS [snapshot] the price is up front: founding price, spots left, multi-facility discount
+  PASS [snapshot] the licensed facility at the address is recognized and carried to checkout
+  PASS [snapshot] no guarantee language
+  PASS [snapshot] the follow-up opt-in starts unchecked
+  PASS [snapshot] the snapshot arrives as a PDF attachment
+  PASS [snapshot] the PDF holds what the page shows
+  PASS [snapshot] the lead is stored: address, county, email, consent and date
+  PASS [snapshot] an address that can't be found says what to do
+  PASS [snapshot] no script errors
+== funnel
+  PASS [funnel] Build this plan opens checkout with the address and license
+  PASS [funnel] the license is matched against the state list
+  PASS [funnel] checkout waits for the terms box
+  PASS [funnel] order summary: founding plan at $199
+  PASS [funnel] test mode: no card, no charge
+  PASS [funnel] account shows the active plan, price and renewal date
+  PASS [funnel] a confirmation email with renewal and cancel terms
+  PASS [funnel] the builder opens on the paid facility's own project
+  PASS [funnel] exports carry name, address and license
+  PASS [funnel] the written plan is stamped
+  PASS [funnel] the facility is linked to one project
+  PASS [funnel] the plan's license stays the paid one
+== paywall
+  PASS [paywall] a visitor who isn't signed in is sent to sign in, not shown the builder
+  PASS [paywall] the builder file isn't served to anyone without a plan
+  PASS [paywall] signed in without a plan: told to add a facility
+  PASS [paywall] AI needs a plan
+  PASS [paywall] saving a project needs a plan
+  PASS [paywall] reminders need a plan
+  PASS [paywall] an inactive license can't be used
+  PASS [paywall] an unknown license is refused
+  PASS [paywall] a made-up checkout can't activate a plan
+  PASS [paywall] AL-prefixed license numbers work
+  PASS [paywall] one license = one project (a second create returns the same one)
+  PASS [paywall] a second license needs its own plan
+  PASS [paywall] buying the same license twice is stopped
+  PASS [paywall] another account can't buy a license that's already covered
+  PASS [paywall] with a plan, AI is allowed through
+  PASS [paywall] the paid builder works for the facility
+== multi
+  PASS [multi] the founding counter goes down with each paid facility
+  PASS [multi] the second facility is full price
+  PASS [multi] the third facility is quoted 20% off ($159.20)
+  PASS [multi] two facilities: no discount yet
+  PASS [multi] the third facility makes every facility 20% off
+  PASS [multi] turning off renewal keeps the plan through the paid year
+  PASS [multi] a canceling plan still opens the builder
+  PASS [multi] renewal can be turned back on
+  PASS [multi] a renewal reminder is emailed once before the plan renews
+== mobile
+  PASS [mobile] / fits a 390px phone (no sideways scroll)
+  PASS [mobile] /pricing/ fits a 390px phone (no sideways scroll)
+  PASS [mobile] /snapshot/ fits a 390px phone (no sideways scroll)
+  PASS [mobile] /checkout/ fits a 390px phone (no sideways scroll)
+  PASS [mobile] /account/ fits a 390px phone (no sideways scroll)
+  PASS [mobile] the menu opens on a phone
+== counter
+  PASS [counter] after 20 founding spots are sold, the live count and bar show
+
+Results: fixpass 23 passed/0 failed structure 10 passed/0 failed layouts 16 passed/0 failed home 16 passed/0 failed snapshot 17 passed/0 failed funnel 12 passed/0 failed paywall 16 passed/0 failed multi 9 passed/0 failed mobile 6 passed/0 failed counter 1 passed/0 failed

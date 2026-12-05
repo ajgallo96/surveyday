@@ -1,0 +1,17 @@
+  PASS [lighthouse] / Performance 99
+  PASS [lighthouse] / Accessibility 100
+  PASS [lighthouse] / CLS 0.0
+  PASS [lighthouse] /how-it-works/ Performance 99
+  PASS [lighthouse] /how-it-works/ Accessibility 100
+  PASS [lighthouse] /how-it-works/ CLS 0
+  PASS [lighthouse] /pricing/ Performance 99
+  PASS [lighthouse] /pricing/ Accessibility 98
+  PASS [lighthouse] /pricing/ CLS 0
+  PASS [lighthouse] /about/ Performance 99
+  PASS [lighthouse] /about/ Accessibility 100
+  PASS [lighthouse] /about/ CLS 0
+  PASS [lighthouse] /eecp/ Performance 99
+  PASS [lighthouse] /eecp/ Accessibility 100
+  PASS [lighthouse] /eecp/ CLS 0
+
+Results: lighthouse 15 passed/0 failed

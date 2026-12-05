@@ -1,0 +1,8 @@
+{
+ "name": "scenarios:S09,S10,S11,S12",
+ "passed": 20,
+ "failed": 0,
+ "ok": true,
+ "seconds": 263,
+ "failures": []
+}

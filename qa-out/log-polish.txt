@@ -1,0 +1,59 @@
+
+== routes per zone: 8-bed single-story home, 11 named rooms, 3 exits
+  PASS [routes] room names read from the plan are shown in normal capitalization
+  PASS [routes] the 8-bed plan needs 3 zone routes (≤ 4): Hallway, Dining room, Living room
+  PASS [routes] checklist reads 'Routes: 0 of 3 zones done', not a list of every room
+  PASS [routes] the faded Continue explains itself on hover and click ('You receive evacuees: paint the area where they'll stay (Additional residents), or use Skip for now.') and shows the checklist
+  PASS [routes] all 3 zones have a primary and a secondary route to a different exit in 16 taps (≤ 25)
+  PASS [routes] no route segment crosses a wall line in the cleaned plan (wall pixels of the full-size cleaned image; printed room names don't count)
+  PASS [routes] 'Copy' from Bedroom 1 to Bedroom 2 starts at Bedroom 2's doorway (1px away) and never cuts through a wall
+  PASS [labels] no room-name overlay on a plan with printed names (screen and printed map); zones named in the legend
+  PASS [labels] 'Show room names on the map' draws them for plans without printed names
+
+== Start with what you have: never lose found answers
+  PASS [found] the file is labeled with its detected type ('AHCA license'), not 'The plan'
+  PASS [found] ALL-CAPS names from the document show in normal capitalization (LLC kept)
+  PASS [found] Continue without Add applies the answers and confirms: '✓ Added 7 answers from Seaview AHCA License.
+Undo'
+  PASS [lookup] the document's address goes through the same lookup, fills the address box and finishes in 2.0s (< 15 s)
+  PASS [found] a lasting confirmation stays on the screen: '✓ 7 answers added from Seaview AHCA License
+· Review them'
+  PASS [found] Undo takes the added answers back out
+  PASS [found] after 'Add N to my plan' the confirmation stays: '✓ 7 answers added from Seaview AHCA License
+· Review them'
+
+== document address lookup never hangs
+  PASS [lookup] a lookup that doesn't answer stops at 20s with 'Couldn't finish the lookup · Try again'
+
+== Review & send never shows contradictory counts
+  PASS [review] while updating (or when the AI can't answer): no stale finding counted or shown, one count, never 'found nothing else'
+  PASS [review] after the update: one consistent count, and the reviewer agrees
+
+== smaller items
+  PASS [small] 'Hours of fuel stored on site' is hidden for piped natural gas and shown otherwise
+  PASS [small] 'Four maps titled by purpose?' is gone and met automatically once the maps exist
+  PASS [small] the location map shows the right count on arrival ('✓ The building, entrance, access road and parking are all marked')
+  PASS [small] intro no longer says 'we draw the escape routes'
+  PASS [small] migration flags an old exit on an inside wall instead of carrying it over silently
+  PASS [small] 'Email me Surveyday news' is unchecked for a new account and stays unchecked after reloading the project
+
+Route taps for the 8-bed plan: 16
+Results: routes 7 passed/0 failed, labels 2 passed/0 failed, found 6 passed/0 failed, lookup 2 passed/0 failed, review 2 passed/0 failed, small 6 passed/0 failed (71s)
+Exception in callback Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:283>>) at /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/_connection.py:438
+handle: <Handle Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:283>>) at /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/_connection.py:438>
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 439, in _done_callback
+    exc = future.exception()
+          ^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/_page.py", line 297, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 297, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 339, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError

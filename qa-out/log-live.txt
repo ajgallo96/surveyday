@@ -1,0 +1,7 @@
+  PASS [live] checkout says it opens soon instead of asking for sign-in or payment
+  PASS [live] the email is kept as a lead
+  PASS [live] a customer can't start the test checkout on the live site
+  PASS [live] an admin can still run a test checkout
+  PASS [live] an admin's test purchase doesn't use up a founding spot
+
+Results: live 5 passed/0 failed

@@ -1,0 +1,175 @@
+== reveal chromium
+  PASS [reveal-chromium] the Reveal component is on for the homepage
+  PASS [reveal-chromium] every section after the hero is a reveal block
+  PASS [reveal-chromium] the hero animates on page load, not on scroll
+  PASS [reveal-chromium] the hero is fully visible after its entrance
+  PASS [reveal-chromium] a section further down starts hidden, lowered
+  PASS [reveal-chromium] only opacity and transform are animated
+  PASS [reveal-chromium] 0.9 s with the gentle ease
+  PASS [reveal-chromium] it eases in when scrolled to
+  PASS [reveal-chromium] it reveals once and stays (no replay when scrolling back)
+  PASS [reveal-chromium] list items follow 90 ms apart, capped at 6 steps
+  PASS [reveal-chromium] tabbing into a hidden section shows it at once
+  PASS [reveal-chromium] scrolling the whole page reveals every section, with no errors
+  PASS [reveal-chromium] if the observer never fires, a 2-second fallback shows everything
+  PASS [reveal-chromium] images fade in over 0.7 s once loaded
+== safe chromium
+  PASS [safe-chromium] with JavaScript off every section is visible, with all its text
+  PASS [safe-chromium] reduced motion: no movement, content shows immediately
+  PASS [safe-chromium] reduced motion: stats show their values without counting
+  PASS [safe-chromium] /checkout/ never animates and has no floating call to action
+  PASS [safe-chromium] /account/ never animates and has no floating call to action
+  PASS [safe-chromium] the CEMP builder (or its sign-in) never animates
+== moments chromium
+  PASS [moments-chromium] the header floats, rounded and inset, then compacts with a shadow after ~80 px
+  PASS [moments-chromium] the founder's years filing CEMPs (since 2014) show, with no name, photo or county
+  PASS [moments-chromium] no founder photo anywhere
+  PASS [moments-chromium] the stats are counted from the county and rule data, not typed in
+  PASS [moments-chromium] the stats say where they come from
+  PASS [moments-chromium] the numbers count up once, ending on the real values
+  PASS [moments-chromium] the line joining the steps draws itself as the section scrolls in
+  PASS [moments-chromium] each step card appears in turn
+  PASS [moments-chromium] the sample snapshot assembles piece by piece, and says it's an example
+  PASS [moments-chromium] the old way is revealed first, then the Surveyday flow
+  PASS [moments-chromium] no promise of approval
+  PASS [moments-chromium] every section after the hero has its pill label
+  PASS [moments-chromium] serif display headings with DM Sans body
+  PASS [moments-chromium] the floating 'Run a free snapshot' appears after the hero, hides while typing and near the footer
+  PASS [moments-chromium] it takes you to the address bar
+  PASS [moments-chromium] the price fine print stays beside the price; no errors
+== pages chromium
+  PASS [pages-chromium] /how-it-works/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-chromium] /pricing/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-chromium] /about/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-chromium] /eecp/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-chromium] /fire-plan/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-chromium] /generator-checklists/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-chromium] /licensing/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-chromium] /counties/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-chromium] /counties/palm-beach-county/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-chromium] pricing sections carry pill labels
+  PASS [pages-chromium] the snapshot results ease in card by card; the address bar never moves; no extra floating button
+== phone chromium
+  PASS [phone-chromium] phones: 16 px rise over 0.7 s
+  PASS [phone-chromium] every walkthrough step button is on screen, 12 px or more, 44 px tall
+  PASS [phone-chromium] no text under 12 px
+  PASS [phone-chromium] the floating call to action is full width and at least 44 px tall
+  PASS [phone-chromium] no sideways scrolling
+  PASS [phone-chromium] layout shift while scrolling the homepage on a phone is 0.000 (under 0.1)
+  PASS [phone-chromium] layout shift while scrolling the homepage on desktop is 0.086 (under 0.1)
+== reveal firefox
+  PASS [reveal-firefox] the Reveal component is on for the homepage
+  PASS [reveal-firefox] every section after the hero is a reveal block
+  PASS [reveal-firefox] the hero animates on page load, not on scroll
+  PASS [reveal-firefox] the hero is fully visible after its entrance
+  PASS [reveal-firefox] a section further down starts hidden, lowered
+  PASS [reveal-firefox] only opacity and transform are animated
+  PASS [reveal-firefox] 0.9 s with the gentle ease
+  PASS [reveal-firefox] it eases in when scrolled to
+  PASS [reveal-firefox] it reveals once and stays (no replay when scrolling back)
+  PASS [reveal-firefox] list items follow 90 ms apart, capped at 6 steps
+  PASS [reveal-firefox] tabbing into a hidden section shows it at once
+  PASS [reveal-firefox] scrolling the whole page reveals every section, with no errors
+  PASS [reveal-firefox] if the observer never fires, a 2-second fallback shows everything
+  PASS [reveal-firefox] images fade in over 0.7 s once loaded
+== safe firefox
+  PASS [safe-firefox] with JavaScript off every section is visible, with all its text
+  PASS [safe-firefox] reduced motion: no movement, content shows immediately
+  PASS [safe-firefox] reduced motion: stats show their values without counting
+  PASS [safe-firefox] /checkout/ never animates and has no floating call to action
+  PASS [safe-firefox] /account/ never animates and has no floating call to action
+  PASS [safe-firefox] the CEMP builder (or its sign-in) never animates
+== moments firefox
+  PASS [moments-firefox] the header floats, rounded and inset, then compacts with a shadow after ~80 px
+  PASS [moments-firefox] the founder's years filing CEMPs (since 2014) show, with no name, photo or county
+  PASS [moments-firefox] no founder photo anywhere
+  PASS [moments-firefox] the stats are counted from the county and rule data, not typed in
+  PASS [moments-firefox] the stats say where they come from
+  PASS [moments-firefox] the numbers count up once, ending on the real values
+  PASS [moments-firefox] the line joining the steps draws itself as the section scrolls in
+  PASS [moments-firefox] each step card appears in turn
+  PASS [moments-firefox] the sample snapshot assembles piece by piece, and says it's an example
+  PASS [moments-firefox] the old way is revealed first, then the Surveyday flow
+  PASS [moments-firefox] no promise of approval
+  PASS [moments-firefox] every section after the hero has its pill label
+  PASS [moments-firefox] serif display headings with DM Sans body
+  PASS [moments-firefox] the floating 'Run a free snapshot' appears after the hero, hides while typing and near the footer
+  PASS [moments-firefox] it takes you to the address bar
+  PASS [moments-firefox] the price fine print stays beside the price; no errors
+== pages firefox
+  PASS [pages-firefox] /how-it-works/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-firefox] /pricing/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-firefox] /about/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-firefox] /eecp/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-firefox] /fire-plan/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-firefox] /generator-checklists/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-firefox] /licensing/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-firefox] /counties/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-firefox] /counties/palm-beach-county/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-firefox] pricing sections carry pill labels
+  PASS [pages-firefox] the snapshot results ease in card by card; the address bar never moves; no extra floating button
+== phone firefox
+  PASS [phone-firefox] phones: 16 px rise over 0.7 s
+  PASS [phone-firefox] every walkthrough step button is on screen, 12 px or more, 44 px tall
+  PASS [phone-firefox] no text under 12 px
+  PASS [phone-firefox] the floating call to action is full width and at least 44 px tall
+  PASS [phone-firefox] no sideways scrolling
+== reveal webkit
+  PASS [reveal-webkit] the Reveal component is on for the homepage
+  PASS [reveal-webkit] every section after the hero is a reveal block
+  PASS [reveal-webkit] the hero animates on page load, not on scroll
+  PASS [reveal-webkit] the hero is fully visible after its entrance
+  PASS [reveal-webkit] a section further down starts hidden, lowered
+  PASS [reveal-webkit] only opacity and transform are animated
+  PASS [reveal-webkit] 0.9 s with the gentle ease
+  PASS [reveal-webkit] it eases in when scrolled to
+  PASS [reveal-webkit] it reveals once and stays (no replay when scrolling back)
+  PASS [reveal-webkit] list items follow 90 ms apart, capped at 6 steps
+  PASS [reveal-webkit] tabbing into a hidden section shows it at once
+  PASS [reveal-webkit] scrolling the whole page reveals every section, with no errors
+  PASS [reveal-webkit] if the observer never fires, a 2-second fallback shows everything
+  PASS [reveal-webkit] images fade in over 0.7 s once loaded
+== safe webkit
+  PASS [safe-webkit] with JavaScript off every section is visible, with all its text
+  PASS [safe-webkit] reduced motion: no movement, content shows immediately
+  PASS [safe-webkit] reduced motion: stats show their values without counting
+  PASS [safe-webkit] /checkout/ never animates and has no floating call to action
+  PASS [safe-webkit] /account/ never animates and has no floating call to action
+  PASS [safe-webkit] the CEMP builder (or its sign-in) never animates
+== moments webkit
+  PASS [moments-webkit] the header floats, rounded and inset, then compacts with a shadow after ~80 px
+  PASS [moments-webkit] the founder's years filing CEMPs (since 2014) show, with no name, photo or county
+  PASS [moments-webkit] no founder photo anywhere
+  PASS [moments-webkit] the stats are counted from the county and rule data, not typed in
+  PASS [moments-webkit] the stats say where they come from
+  PASS [moments-webkit] the numbers count up once, ending on the real values
+  PASS [moments-webkit] the line joining the steps draws itself as the section scrolls in
+  PASS [moments-webkit] each step card appears in turn
+  PASS [moments-webkit] the sample snapshot assembles piece by piece, and says it's an example
+  PASS [moments-webkit] the old way is revealed first, then the Surveyday flow
+  PASS [moments-webkit] no promise of approval
+  PASS [moments-webkit] every section after the hero has its pill label
+  PASS [moments-webkit] serif display headings with DM Sans body
+  PASS [moments-webkit] the floating 'Run a free snapshot' appears after the hero, hides while typing and near the footer
+  PASS [moments-webkit] it takes you to the address bar
+  PASS [moments-webkit] the price fine print stays beside the price; no errors
+== pages webkit
+  PASS [pages-webkit] /how-it-works/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-webkit] /pricing/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-webkit] /about/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-webkit] /eecp/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-webkit] /fire-plan/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-webkit] /generator-checklists/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-webkit] /licensing/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-webkit] /counties/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-webkit] /counties/palm-beach-county/ plays its header on load, reveals its sections and offers the snapshot
+  PASS [pages-webkit] pricing sections carry pill labels
+  PASS [pages-webkit] the snapshot results ease in card by card; the address bar never moves; no extra floating button
+== phone webkit
+  PASS [phone-webkit] phones: 16 px rise over 0.7 s
+  PASS [phone-webkit] every walkthrough step button is on screen, 12 px or more, 44 px tall
+  PASS [phone-webkit] no text under 12 px
+  PASS [phone-webkit] the floating call to action is full width and at least 44 px tall
+  PASS [phone-webkit] no sideways scrolling
+
+Results: reveal-chromium 14 passed/0 failed safe-chromium 6 passed/0 failed moments-chromium 16 passed/0 failed pages-chromium 11 passed/0 failed phone-chromium 7 passed/0 failed reveal-firefox 14 passed/0 failed safe-firefox 6 passed/0 failed moments-firefox 16 passed/0 failed pages-firefox 11 passed/0 failed phone-firefox 5 passed/0 failed reveal-webkit 14 passed/0 failed safe-webkit 6 passed/0 failed moments-webkit 16 passed/0 failed pages-webkit 11 passed/0 failed phone-webkit 5 passed/0 failed

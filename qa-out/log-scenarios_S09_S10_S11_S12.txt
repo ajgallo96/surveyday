@@ -1,0 +1,30 @@
+
+== S09
+  PASS S09: loads in 20 s or less (6.9 s)
+  PASS S09: every check passes (75 checks)
+  PASS S09: Continue reaches Review & send and Back returns, with no page errors and no AI calls
+  PASS S09: two reloads (and visiting every step and Review & send) change nothing saved and call no AI
+  PASS S09: a second load gives an identical report (Replay)
+
+== S10
+  PASS S10: loads in 20 s or less (6.7 s)
+  PASS S10: every check passes (77 checks)
+  PASS S10: Continue reaches Review & send and Back returns, with no page errors and no AI calls
+  PASS S10: two reloads (and visiting every step and Review & send) change nothing saved and call no AI
+  PASS S10: a second load gives an identical report (Replay)
+
+== S11
+  PASS S11: loads in 20 s or less (13.1 s)
+  PASS S11: every check passes (79 checks)
+  PASS S11: Continue reaches Review & send and Back returns, with no page errors and no AI calls
+  PASS S11: two reloads (and visiting every step and Review & send) change nothing saved and call no AI
+  PASS S11: a second load gives an identical report (Replay)
+
+== S12
+  PASS S12: loads in 20 s or less (3.8 s)
+  PASS S12: every check passes (78 checks)
+  PASS S12: Continue reaches Review & send and Back returns, with no page errors and no AI calls
+  PASS S12: two reloads (and visiting every step and Review & send) change nothing saved and call no AI
+  PASS S12: a second load gives an identical report (Replay)
+
+Results: scenarios 20 passed/0 failed (257s)

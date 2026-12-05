@@ -1,0 +1,63 @@
+
+== navigation: one path, one primary button
+  PASS [nav] exactly 1 visible primary-styled button on every guided screen
+  PASS [nav] no old in-page 'Next: Team/Residents/Power/…' buttons anywhere
+  PASS [nav] pressing only the bottom-bar primary button visits the 12 screens in order, no repeats, ending on Review & send
+  PASS [nav] Back from Review & send is the exact reverse
+  PASS [nav] header, step bar and side panel show the same progress on every screen
+  PASS [floor] old drawing editor controls are not reachable on any screen
+  PASS [nav] browser Back/Forward move one screen along the same list
+  PASS [nav] each screen comes back where it was scrolled (325)
+  PASS [nav] clicking a step opens its first unfinished screen, never a finished one
+  PASS [nav] Continue into a step lands on the next screen, not the step's first screen
+
+== Go there / Review them, with a way back
+  PASS [links] 'Review them' lands on the field (name), in view and highlighted, with '← Back to Review & send'
+  PASS [links] '← Back to Review & send' returns at the same scroll position
+  PASS [links] every side-panel 'Go there →' lands on its field, in view and highlighted (6)
+  PASS [progress] after an edit, header, step bar, side panel and Overview show the same number
+  PASS [progress] Overview lists the same 5 steps, with no blank row
+  PASS [review] Review & send: title and plain section headings, no inner numbered steps
+  PASS [review] Review & send shows ONE 'needed before you send' count
+  PASS [review] after editing the generator, the reviewer never reports it missing (re-checks, or says the check couldn't finish)
+
+== floor plan: uploads
+  PASS [floor] 3a, not receiving evacuees: the drawn maps are optional, so Continue is open and says Optional
+  PASS [floor] 3a, receiving evacuees with nothing showing where they'll stay: Continue waits, with a quiet 'Skip for now'
+  PASS [floor] plan-photo.jpg: cleaned, upright base image (turned -6°, 1172×665, 93% white paper, 2.1% grey)
+  PASS [floor] hand-sketch.jpg: cleaned, upright base image (turned 4°, 1595×803, 95% white paper, 1.5% grey)
+  PASS [floor] plan-licensure.pdf, page 2: cleaned, upright base image (turned 0°, 1679×936, 94% white paper, 0.5% grey)
+  PASS [floor] 3a: Continue is available once a plan is uploaded
+
+== floor plan: four finished maps
+  PASS [floor] four tagged maps meet the maps requirement and Continue skips 3b to the location map
+  PASS [floor] Back from the location map steps over 3b too
+
+== floor plan: mark up (taps on the plan)
+  PASS [mark] Continue goes from 3a to 3b
+  PASS [mark] 3b: primary reads 'Continue: Location map' marked Optional (the drawn maps aren't required), never a second green button
+  PASS [mark] 4 exits added by tapping (4)
+  PASS [mark] a primary and a secondary route to a different exit for 3 areas, each in ≤ 6 taps ([3, 5, 3, 5, 3, 5])
+  PASS [mark] 'Copy this route' gives another room on the hallway both routes with one tap
+  PASS [mark] 3 areas painted (rectangle and brush)
+  PASS [mark] the cooled area is asked once, on Mark up while painting protected space (not again in step 4; nothing measured from the picture)
+  PASS [mark] checklist complete: exits, routes for every area, 3 areas, meeting point
+  PASS [mark] no equipment pin overlaps an EXIT tag, room label or another pin (11 pins)
+  PASS [mark] all four map previews show their own layer highlighted, the rest muted, title block, legend, north arrow, 'Not to scale'
+  PASS [mark] exported PDFs: four named for the portal plus one with all four; each has the title block, legend, north arrow and 'Not to scale'
+
+== migration of a plan drawn in the old editor
+  PASS [migrate] an old drawn plan opens in 3b with its plan as the base image, exits, areas and equipment kept, routes dropped, one-time note shown
+  PASS [migrate] the note goes away once read; markings stay editable
+
+== also fix
+  PASS [also] 2b asks vehicle year, make/model, tag, seats and insurer with the transport company
+  PASS [also] 'Email me Surveyday news' starts unchecked
+  PASS [also] the account/projects menu stays open through a redraw, and still closes on a real backdrop click
+
+== phone 375 px
+  PASS [phone] no sideways scrolling and one primary button on every screen at 375 px
+  PASS [phone] map previews can be reviewed on a phone
+
+Scripted floor plan step (upload → four maps), machine time: 14s (9s to finish marking)
+Results: nav 9 passed/0 failed, floor 9 passed/0 failed, links 3 passed/0 failed, progress 2 passed/0 failed, review 3 passed/0 failed, mark 11 passed/0 failed, migrate 2 passed/0 failed, also 3 passed/0 failed, phone 2 passed/0 failed (76s)

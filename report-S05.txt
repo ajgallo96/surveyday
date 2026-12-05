@@ -1,0 +1,109 @@
+Surveyday QA report · 12/5/2026, 6:14:22 AM
+Project: TEST Seagrape Gardens ALF · scenario S05
+Result: all PASS · 75 checks · readiness 100%, 0 needed, 1 worth fixing
+
+Readiness
+  PASS  header shows 100%, the model says 100%
+  PASS  progress ring shows 100%, the model says 100%
+  PASS  Overview cards match each step's done screens (3 of 3, 3 of 3, 3 of 3, 2 of 2, 1 of 1)
+  PASS  each step's “This step” count equals its list and the model
+  PASS  “This step” lists hold only that step's items (later ones are under Coming up)
+  PASS  Review & send lists the same 0 needed items as the model (page lists 0)
+  PASS  the step panels add up to the needed count (none = 0)
+  PASS  the step bar agrees with the header (100%, 12 of 12 screens ticked)
+  PASS  every needed item cites a regulation or the county
+  PASS  100% ⇔ nothing needed (now 100%, 0 needed: 0 from answers, 0 from the reviewer, 0 documents or maps; the AI check hasn't run or couldn't run, which doesn't hold the plan back)
+  PASS  Review & send lists exactly the 0 needed items it counts (0 listed)
+  PASS  Review & send shows 0 needed, the model 0
+  PASS  Review & send worth fixing 1 = model 1 (plan items and the reviewer's)
+
+Plan text
+  PASS  no [needs
+  PASS  no [add
+  PASS  no None within
+  PASS  no standalone None/NA/TBD
+  PASS  no undefined
+  PASS  no null
+  PASS  no NaN
+  PASS  no Invalid Date
+  PASS  no “..”
+  PASS  no “(s)”
+  PASS  no “a 8 / a 11 / a 18”
+  PASS  no repeated list items
+  PASS  no duplicate section numbers
+  PASS  no internal field names (camelCase) showing
+  PASS  no ALL-CAPS names
+
+Rules
+  PASS  fuel: 96 h of propane for 16 beds (needs 48 h) is not flagged
+  PASS  cooled area: entire facility for 16 beds (20 net sq ft × 80% of beds = 260, Rule 59A-36.025(1)(a)) is not flagged
+  PASS  the plan states 81°F and 96 hours
+  PASS  receiving No: no evacuee wording
+  PASS  receiving No: no additional-residents area or map
+  PASS  vehicles: 18 seats for 16 beds: no trips needed
+  PASS  no item blocks on the seat count alone
+
+Citations
+  PASS  every open item cites its source (2 open)
+  PASS  every needed item is a REGULATION or COUNTY requirement (no site recommendation is needed)
+  PASS  site recommendations are worded “Recommended:”
+  PASS  every reviewer finding that's needed names its form item
+
+Dates
+  PASS  Receiving facility 1 (Palm Haven Assisted Living): signed Sep 6, 2026, expires Sep 6, 2027
+  PASS  Receiving facility 2 (Coral Palms ALF): signed Sep 6, 2026, expires Sep 6, 2027
+  PASS  Transportation (Sunshine Medical Transport): signed Sep 16, 2026, expires Sep 16, 2027
+  PASS  Generator service (Gulfstream Generator Co): signed Sep 26, 2026, expires Sep 26, 2027
+  PASS  Fuel supplier (Atlantic Fuel Supply): signed Sep 26, 2026, expires Sep 26, 2027
+  PASS  Food and water (Lakeside Food Service): signed Sep 26, 2026, expires Sep 26, 2027
+  PASS  Pharmacy (Okeechobee Pharmacy): signed Sep 26, 2026, expires Sep 26, 2027
+  PASS  no two agreements share the same signed and expiration dates unless the source says so
+
+Floor plan
+  PASS  Floor 1: exits are on outside walls or stair doors
+  PASS  Floor 1: 1 zone (expected 1)
+  PASS  Floor 1 · Hallway: has a primary route
+  PASS  Floor 1 · Hallway: has a secondary route to a different exit
+  PASS  Floor 1: no route goes through a wall
+  PASS  Floor 1 · Hallway: every hall in the zone is on one of its routes (2 halls)
+  PASS  "Download all" says ? maps; there are 3
+  PASS  fire safety plan exits (2) match the outside exits on the ground floor of the maps (2)
+
+Routes
+  PASS  host 1: the alternate shares no main road with the primary (start and end streets aside)
+  PASS  host 1: alternate 5.6 mi is no more than twice the primary 4.8 mi
+  PASS  host 1: no bridge or barrier-island crossing
+  PASS  host 2: the alternate shares no main road with the primary (start and end streets aside)
+  PASS  host 2: alternate 22.8 mi is no more than twice the primary 19.8 mi
+  PASS  host 2: no bridge or barrier-island crossing
+
+Lookup
+  PASS  no duplicate road distances
+  PASS  public-record blanks: parcel
+
+Scenario
+  PASS  S05: no open item matches /^Transportation agreements isn't ready/
+  PASS  S05: no open item matches /^Location map isn't ready/
+  PASS  S05: the plan text has /[Zz]one A/
+
+Stability
+  PASS  opening the project and going to Review & send made 0 AI calls
+  PASS  opening the project again changed 0 saved values (aiReview included)
+
+Network
+  PASS  API calls since this page opened: /api/auth/ 200 ×1, /api/projects/ 200 ×8, /api/admin/ 200 ×2, /api/billing/ 200 ×1
+  PASS  no POST was redirected (3xx)
+  PASS  no 4xx or 5xx answers
+
+Console
+  PASS  no console or page errors
+
+Performance
+  PASS  longest main-thread block 0 ms (limit 1000)
+  PASS  scenario loaded in 6.7 s (limit 20 s)
+
+AI
+  PASS  AI replay: 1 answers replayed, 0 not recorded, 0 live calls (CI allows none)
+
+Performance
+  page load 175 ms · 41 requests on open · saved state 74 KB · reviewer not run · autosave 6 posts for 131 plan writes · scenario load 6.7 s

@@ -1,0 +1,36 @@
+
+== create during a pending save
+  PASS [create] the new project is empty, even with a save pending and a late job writing the old plan
+  PASS [create] the change that was pending was saved to the old project first
+
+== reopen
+  PASS [reopen] reopened 3 times: zero saved values changed, still 100%, routes identical
+
+== lookup
+  PASS [lookup] the typed 'W' and the entered year built are kept after the lookup
+
+== import
+  PASS [import] 'electrical medical equipment = No' isn't set without the document's words (and with 2 oxygen residents)
+  PASS [import] expiration dates are stored as expirations (a future 'signed' date too), not as signing dates
+  PASS [import] the expired agreement is a NEEDED item, in the past tense ('ran out on Jul 1, 2025')
+  PASS [import] renewal: 2 vehicle cards, the HFRS person answered, no empty vendor card
+  PASS [import] 'Last year's CEMP' label, notes without internal names, no 'Bring last year's plan' after import
+
+== routes
+  PASS [routes] the host destination is the match inside ZIP 33409, not South Ocean Blvd
+  PASS [routes] overlap is measured without the shared first and last stretch (about 700 m at each end)
+  PASS [routes] an alternate more than twice as long as the primary is flagged, and 'Go there' targets the route editor
+  PASS [routes] a route finding opens Receiving, not the start screen
+
+== reviewer context
+  PASS [reviewer] all 7 section checks carry the rule engine's results and the rest of the plan
+  PASS [reviewer] three runs give identical results
+
+== readiness (6-bed partial plan)
+  PASS [ready] on each step, 'This step: N needed' equals that step's needed items, and later steps' items only appear as 'Coming up'
+  PASS [ready] Review & send counts every needed item (52 rule/text items plus unfinished documents and maps)
+
+== continue
+  PASS [continue] editing a field and pressing Continue throws no NotFoundError
+
+Results: create 2 passed/0 failed, reopen 1 passed/0 failed, lookup 1 passed/0 failed, import 5 passed/0 failed, routes 4 passed/0 failed, reviewer 2 passed/0 failed, ready 2 passed/0 failed, continue 1 passed/0 failed (76s)

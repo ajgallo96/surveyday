@@ -1,0 +1,414 @@
+{
+ "sha": "05ea362263d8c79e63f4e66386f350f17decae5e",
+ "at": "2026-12-05T05:54:04Z",
+ "passed": 720,
+ "failed": 0,
+ "seconds": 292,
+ "ok": true,
+ "suites": [
+  {
+   "name": "guided",
+   "passed": 37,
+   "failed": 0,
+   "ok": true,
+   "seconds": 84
+  },
+  {
+   "name": "integrity",
+   "passed": 18,
+   "failed": 0,
+   "ok": true,
+   "seconds": 77
+  },
+  {
+   "name": "launch",
+   "passed": 22,
+   "failed": 0,
+   "ok": true,
+   "seconds": 69
+  },
+  {
+   "name": "lighthouse",
+   "passed": 15,
+   "failed": 0,
+   "ok": true,
+   "seconds": 62
+  },
+  {
+   "name": "live",
+   "passed": 5,
+   "failed": 0,
+   "ok": true,
+   "seconds": 1
+  },
+  {
+   "name": "motion",
+   "passed": 158,
+   "failed": 0,
+   "ok": true,
+   "seconds": 214
+  },
+  {
+   "name": "overhaul",
+   "passed": 44,
+   "failed": 0,
+   "ok": true,
+   "seconds": 87
+  },
+  {
+   "name": "pass3",
+   "passed": 48,
+   "failed": 0,
+   "ok": true,
+   "seconds": 32
+  },
+  {
+   "name": "pass4",
+   "passed": 27,
+   "failed": 0,
+   "ok": true,
+   "seconds": 29
+  },
+  {
+   "name": "pass5",
+   "passed": 9,
+   "failed": 0,
+   "ok": true,
+   "seconds": 11
+  },
+  {
+   "name": "polish",
+   "passed": 25,
+   "failed": 0,
+   "ok": true,
+   "seconds": 66
+  },
+  {
+   "name": "qa_tools",
+   "passed": 31,
+   "failed": 0,
+   "ok": true,
+   "seconds": 43
+  },
+  {
+   "name": "redesign",
+   "passed": 126,
+   "failed": 0,
+   "ok": true,
+   "seconds": 67
+  },
+  {
+   "name": "scenarios:S01,S02,S03,S04",
+   "passed": 20,
+   "failed": 0,
+   "ok": true,
+   "seconds": 263
+  },
+  {
+   "name": "scenarios:S05,S06,S07,S08,S13",
+   "passed": 25,
+   "failed": 0,
+   "ok": true,
+   "seconds": 292
+  },
+  {
+   "name": "scenarios:S09,S10,S11,S12",
+   "passed": 20,
+   "failed": 0,
+   "ok": true,
+   "seconds": 257
+  },
+  {
+   "name": "seo",
+   "passed": 38,
+   "failed": 0,
+   "ok": true,
+   "seconds": 2
+  },
+  {
+   "name": "trust",
+   "passed": 22,
+   "failed": 0,
+   "ok": true,
+   "seconds": 62
+  },
+  {
+   "name": "unit",
+   "passed": 30,
+   "failed": 0,
+   "ok": true,
+   "seconds": 0
+  }
+ ],
+ "failures": [],
+ "scenarios": [
+  {
+   "id": "S01",
+   "ok": true,
+   "pct": 100,
+   "known": 0,
+   "new": [],
+   "fails": [],
+   "perf": {
+    "autosavePosts": 4,
+    "planWrites": 132,
+    "autosavePerEdit": 0.03,
+    "loadMs": 169,
+    "requestsOnOpen": 44,
+    "savedBytes": 9125,
+    "scenarioLoadMs": 8894,
+    "checksMs": 11973,
+    "bootTaskMs": 459,
+    "longestTaskMs": 0
+   }
+  },
+  {
+   "id": "S02",
+   "ok": true,
+   "pct": 100,
+   "known": 0,
+   "new": [],
+   "fails": [],
+   "perf": {
+    "autosavePosts": 6,
+    "planWrites": 121,
+    "autosavePerEdit": 0.05,
+    "loadMs": 160,
+    "requestsOnOpen": 30,
+    "savedBytes": 8542,
+    "scenarioLoadMs": 4438,
+    "checksMs": 14810,
+    "bootTaskMs": 445,
+    "longestTaskMs": 0
+   }
+  },
+  {
+   "id": "S03",
+   "ok": true,
+   "pct": 100,
+   "known": 0,
+   "new": [],
+   "fails": [],
+   "perf": {
+    "autosavePosts": 4,
+    "planWrites": 121,
+    "autosavePerEdit": 0.03,
+    "loadMs": 115,
+    "requestsOnOpen": 26,
+    "savedBytes": 8542,
+    "scenarioLoadMs": 4349,
+    "checksMs": 14791,
+    "bootTaskMs": 449,
+    "longestTaskMs": 0
+   }
+  },
+  {
+   "id": "S04",
+   "ok": true,
+   "pct": 87,
+   "known": 0,
+   "new": [],
+   "fails": [],
+   "perf": {
+    "autosavePosts": 4,
+    "planWrites": 147,
+    "autosavePerEdit": 0.03,
+    "loadMs": 122,
+    "requestsOnOpen": 44,
+    "savedBytes": 108132,
+    "scenarioLoadMs": 10916,
+    "checksMs": 12597,
+    "bootTaskMs": 471,
+    "longestTaskMs": 0
+   }
+  },
+  {
+   "id": "S05",
+   "ok": true,
+   "pct": 100,
+   "known": 0,
+   "new": [],
+   "fails": [],
+   "perf": {
+    "autosavePosts": 6,
+    "planWrites": 131,
+    "autosavePerEdit": 0.05,
+    "loadMs": 216,
+    "requestsOnOpen": 41,
+    "savedBytes": 75500,
+    "scenarioLoadMs": 7112,
+    "checksMs": 12135,
+    "bootTaskMs": 631,
+    "longestTaskMs": 0
+   }
+  },
+  {
+   "id": "S06",
+   "ok": true,
+   "pct": 100,
+   "known": 0,
+   "new": [],
+   "fails": [],
+   "perf": {
+    "autosavePosts": 4,
+    "planWrites": 133,
+    "autosavePerEdit": 0.03,
+    "loadMs": 212,
+    "requestsOnOpen": 37,
+    "savedBytes": 78725,
+    "scenarioLoadMs": 7418,
+    "checksMs": 11921,
+    "bootTaskMs": 628,
+    "longestTaskMs": 0
+   }
+  },
+  {
+   "id": "S07",
+   "ok": true,
+   "pct": 89,
+   "known": 0,
+   "new": [],
+   "fails": [],
+   "perf": {
+    "autosavePosts": 2,
+    "planWrites": 120,
+    "autosavePerEdit": 0.02,
+    "loadMs": 157,
+    "requestsOnOpen": 22,
+    "savedBytes": 7875,
+    "scenarioLoadMs": 4305,
+    "checksMs": 11915,
+    "bootTaskMs": 591,
+    "longestTaskMs": 0
+   }
+  },
+  {
+   "id": "S08",
+   "ok": true,
+   "pct": 99,
+   "known": 0,
+   "new": [],
+   "fails": [],
+   "perf": {
+    "autosavePosts": 6,
+    "planWrites": 123,
+    "autosavePerEdit": 0.05,
+    "loadMs": 139,
+    "requestsOnOpen": 30,
+    "savedBytes": 8554,
+    "scenarioLoadMs": 4296,
+    "checksMs": 15070,
+    "bootTaskMs": 613,
+    "longestTaskMs": 0
+   }
+  },
+  {
+   "id": "S09",
+   "ok": true,
+   "pct": 84,
+   "known": 0,
+   "new": [],
+   "fails": [],
+   "perf": {
+    "autosavePosts": 6,
+    "planWrites": 98,
+    "autosavePerEdit": 0.06,
+    "loadMs": 236,
+    "requestsOnOpen": 43,
+    "savedBytes": 7395,
+    "scenarioLoadMs": 6736,
+    "checksMs": 15329,
+    "bootTaskMs": 379,
+    "longestTaskMs": 0
+   }
+  },
+  {
+   "id": "S10",
+   "ok": true,
+   "pct": 78,
+   "known": 0,
+   "new": [],
+   "fails": [],
+   "perf": {
+    "autosavePosts": 4,
+    "planWrites": 98,
+    "autosavePerEdit": 0.04,
+    "loadMs": 235,
+    "requestsOnOpen": 39,
+    "savedBytes": 7268,
+    "scenarioLoadMs": 6689,
+    "checksMs": 15253,
+    "bootTaskMs": 351,
+    "longestTaskMs": 0
+   }
+  },
+  {
+   "id": "S11",
+   "ok": true,
+   "pct": 80,
+   "known": 0,
+   "new": [],
+   "fails": [],
+   "perf": {
+    "autosavePosts": 6,
+    "planWrites": 117,
+    "autosavePerEdit": 0.05,
+    "loadMs": 195,
+    "requestsOnOpen": 57,
+    "savedBytes": 107242,
+    "scenarioLoadMs": 13580,
+    "checksMs": 12158,
+    "bootTaskMs": 358,
+    "longestTaskMs": 0
+   }
+  },
+  {
+   "id": "S12",
+   "ok": true,
+   "pct": 100,
+   "known": 0,
+   "new": [],
+   "fails": [],
+   "perf": {
+    "reviewerMs": 309,
+    "autosavePosts": 4,
+    "planWrites": 28,
+    "autosavePerEdit": 0.14,
+    "loadMs": 196,
+    "requestsOnOpen": 39,
+    "savedBytes": 32653,
+    "scenarioLoadMs": 3885,
+    "checksMs": 12645,
+    "bootTaskMs": 398,
+    "longestTaskMs": 0
+   }
+  },
+  {
+   "id": "S13",
+   "ok": true,
+   "pct": 96,
+   "known": 0,
+   "new": [],
+   "fails": [],
+   "perf": {
+    "autosavePosts": 4,
+    "planWrites": 125,
+    "autosavePerEdit": 0.03,
+    "loadMs": 157,
+    "requestsOnOpen": 26,
+    "savedBytes": 9062,
+    "scenarioLoadMs": 2726,
+    "checksMs": 14874,
+    "bootTaskMs": 552,
+    "longestTaskMs": 0
+   }
+  }
+ ],
+ "nowPassing": [],
+ "perfRegressions": [
+  "S04 autosavePerEdit: 0.01 \u2192 0.03",
+  "S08 autosavePerEdit: 0.03 \u2192 0.05",
+  "S11 autosavePerEdit: 0.03 \u2192 0.05"
+ ],
+ "previous": "608f7d55e945b7489f44449a2efd574ae3aa9b1b"
+}

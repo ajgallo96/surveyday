@@ -1,0 +1,112 @@
+Surveyday QA report · 12/5/2026, 6:14:26 AM
+Project: TEST Seagrape Gardens ALF · scenario S09
+Result: all PASS, 1 warning · 75 checks · readiness 84%, 13 needed, 8 worth fixing
+
+Scenario
+  PASS  S09: with llOk=, an open item matches /lessons learned/
+  PASS  S09: an open item matches /look reversed/
+  PASS  S09: every value read from the test files matches its truth (12/12)
+
+Readiness
+  PASS  header shows 84%, the model says 84%
+  PASS  progress ring shows 84%, the model says 84%
+  PASS  Overview cards match each step's done screens (3 of 3, 1 of 3, 1 of 2, 1 of 2, 0 of 1)
+  PASS  each step's “This step” count equals its list and the model
+  PASS  “This step” lists hold only that step's items (later ones are under Coming up)
+  PASS  Review & send lists the same 13 needed items as the model (page lists 13)
+  PASS  the step panels add up to the needed count (step 2: 10, step 4: 1, step 5: 2 = 13)
+  PASS  the step bar agrees with the header (84%, 6 of 12 screens ticked)
+  PASS  every needed item cites a regulation or the county
+  PASS  100% ⇔ nothing needed (now 84%, 13 needed: 13 from answers, 0 from the reviewer, 4 documents or maps; the AI check hasn't run or couldn't run, which doesn't hold the plan back)
+  PASS  Review & send lists exactly the 13 needed items it counts (13 listed)
+  PASS  Review & send shows 13 needed, the model 13
+  PASS  Review & send worth fixing 8 = model 8 (plan items and the reviewer's)
+
+Plan text
+  INFO  no [needs (placeholders are expected while items are still needed)
+        1.6.4 Administrator: Email: “[needs: email]” | 1.7.4 Alternate administrator: Email: “[needs: email]” | 1.8.3 Safety liaison: Email: “[needs: email]” | 1.9.1 Plan developer: Name and routine positio: “[needs: plan developer]”
+  PASS  no [add (placeholders are expected while items are still needed)
+  PASS  no None within
+  PASS  no standalone None/NA/TBD
+  PASS  no undefined
+  PASS  no null
+  PASS  no NaN
+  PASS  no Invalid Date
+  PASS  no “..”
+  PASS  no “(s)”
+  PASS  no “a 8 / a 11 / a 18”
+  PASS  no repeated list items
+  PASS  no duplicate section numbers
+  PASS  no internal field names (camelCase) showing
+  PASS  no ALL-CAPS names
+
+Rules
+  PASS  fuel: 96 h of propane for 16 beds (needs 48 h) is not flagged
+  PASS  cooled area: entire facility for 16 beds (20 net sq ft × 80% of beds = 260, Rule 59A-36.025(1)(a)) is not flagged
+  PASS  the plan states 81°F and 96 hours
+  PASS  receiving No: no evacuee wording
+  PASS  receiving No: no additional-residents area or map
+
+Citations
+  PASS  every open item cites its source (22 open)
+  PASS  every needed item is a REGULATION or COUNTY requirement (no site recommendation is needed)
+  PASS  site recommendations are worded “Recommended:”
+  PASS  every reviewer finding that's needed names its form item
+
+Dates
+  PASS  Receiving facility 1 (Palm Haven Assisted Living): signed Mar 2, 2026, expires Mar 1, 2027
+  PASS  Pharmacy (Burns Road Pharmacy): signed Feb 1, 2027, expires Feb 1, 2026 (signed after it expires)
+  PASS  Pharmacy (Burns Road Pharmacy): signed after it expires, so it's flagged as reversed or mistyped (not "ran out")
+  PASS  Transportation (Sunshine Medical Transport): signed Jul 1, 2025, expires Jul 1, 2027
+  PASS  no two agreements share the same signed and expiration dates unless the source says so
+
+Floor plan
+  PASS  no floor plan uploaded (nothing to check)
+
+Routes
+  PASS  host 1: the alternate shares no main road with the primary (start and end streets aside)
+  PASS  host 1: alternate 5.6 mi is no more than twice the primary 4.8 mi
+  PASS  host 1: no bridge or barrier-island crossing
+  PASS  host 2: the alternate shares no main road with the primary (start and end streets aside)
+  PASS  host 2: alternate 22.8 mi is no more than twice the primary 19.8 mi
+  PASS  host 2: no bridge or barrier-island crossing
+
+Lookup
+  PASS  no duplicate road distances
+  PASS  public-record blanks: parcel
+
+Extraction
+  PASS  prior-cemp-dates.pdf · Facility name: Seagrape Gardens ALF
+  PASS  prior-cemp-dates.pdf · Street address: 1200 Seagrape Way
+  PASS  prior-cemp-dates.pdf · City: West Palm Beach
+  PASS  prior-cemp-dates.pdf · ZIP: 33409
+  PASS  prior-cemp-dates.pdf · License number: AL13579
+  PASS  prior-cemp-dates.pdf · Transport signed: 2025-07-01
+  PASS  prior-cemp-dates.pdf · Transport expires: 2027-07-01
+  PASS  prior-cemp-dates.pdf · Receiving facility: Palm Haven Assisted Living
+  PASS  prior-cemp-dates.pdf · Host signed: 2026-03-02
+  PASS  prior-cemp-dates.pdf · Host expires: 2027-03-01
+  PASS  prior-cemp-dates.pdf · Pharmacy signed: 2027-02-01
+  PASS  prior-cemp-dates.pdf · Pharmacy expires: 2026-02-01
+
+Stability
+  PASS  opening the project and going to Review & send made 0 AI calls
+  PASS  opening the project again changed 0 saved values (aiReview included)
+
+Network
+  PASS  API calls since this page opened: /api/auth/ 200 ×1, /api/projects/ 200 ×8, /api/admin/ 200 ×2, /api/billing/ 200 ×1
+  PASS  no POST was redirected (3xx)
+  PASS  no 4xx or 5xx answers
+
+Console
+  PASS  no console or page errors
+
+Performance
+  PASS  longest main-thread block 0 ms (limit 1000)
+  PASS  scenario loaded in 6.9 s (limit 20 s)
+
+AI
+  PASS  AI replay: 1 answers replayed, 0 not recorded, 0 live calls (CI allows none)
+
+Performance
+  page load 259 ms · 43 requests on open · saved state 7 KB · reviewer not run · autosave 6 posts for 98 plan writes · scenario load 6.9 s

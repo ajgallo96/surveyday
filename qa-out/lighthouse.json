@@ -1,0 +1,66 @@
+[
+ [
+  "/",
+  {
+   "perf": 99,
+   "a11y": 100,
+   "cls": 6.571782843997152e-05,
+   "lcp": 1960,
+   "fails": [],
+   "where": []
+  }
+ ],
+ [
+  "/how-it-works/",
+  {
+   "perf": 99,
+   "a11y": 100,
+   "cls": 0,
+   "lcp": 1957,
+   "fails": [],
+   "where": []
+  }
+ ],
+ [
+  "/pricing/",
+  {
+   "perf": 99,
+   "a11y": 98,
+   "cls": 0,
+   "lcp": 1956,
+   "fails": [
+    "heading-order"
+   ],
+   "where": [
+    [
+     "heading-order",
+     [
+      "<h3>"
+     ]
+    ]
+   ]
+  }
+ ],
+ [
+  "/about/",
+  {
+   "perf": 99,
+   "a11y": 100,
+   "cls": 0,
+   "lcp": 1955,
+   "fails": [],
+   "where": []
+  }
+ ],
+ [
+  "/eecp/",
+  {
+   "perf": 99,
+   "a11y": 100,
+   "cls": 0,
+   "lcp": 1805,
+   "fails": [],
+   "where": []
+  }
+ ]
+]

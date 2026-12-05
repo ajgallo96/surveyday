@@ -1,0 +1,51 @@
+
+== customer
+  PASS [customer] a non-admin account never loads the QA tools and sees none of them
+  PASS [customer] a non-admin can't make a test project
+
+== admin
+  PASS [admin] the QA panel has Load scenario, Run checks, Copy report, Delete all test projects, What changed, the CI result and the AI mode
+  PASS [admin] Load scenario lists the 13 scenarios (13)
+
+== isolate
+  PASS [isolate] Load scenario makes a new project marked TEST (badge on the account button)
+  PASS [isolate] a test project isn't counted toward the account's projects
+  PASS [isolate] reminders for a test project: the server enrolls nothing and sends no email; the QA panel logs it
+
+== fixture
+  PASS [fixture] every upload box on Review & send has “Use test file” (8/8)
+    license pickers: 1 license,alert,host,host,vendor,vendor,vendor,vendor
+  PASS [fixture] the test file goes into the license slot through its normal upload, and its values are compared with the truth file
+    accuracy: License number: ok; Licensed beds: expected 16, got 6; License expires: expected 2027-04-14, got 2028-04-18
+
+== report
+  PASS [report] Run checks gives a plain-text report of PASS/FAIL lines with performance numbers
+  PASS [report] Copy report puts the plain-text report on the clipboard
+
+== outage
+  PASS [outage] Simulate AI outage shows the AI DOWN badge in this tab only: nothing in the real alert log
+  PASS [outage] with the AI down, the reviewer shows the couldn't-run message (not 'Last checked') and the plan's progress and needed count don't change
+  PASS [outage] an import with the AI down falls back to typing, with a clear message
+  PASS [outage] turning it off clears the badge; no alert is stored and no email is sent
+
+== delete
+  PASS [delete] the admin clean-up refuses to remove real projects in bulk
+  PASS [delete] Delete all test projects asks in the page, with the count and the names
+  PASS [delete] only test projects are removed; the real project stays
+
+== regress
+  PASS [regress] C-8 (missing resident): a quick search, then 911 immediately
+  PASS [regress] C-9 (active threat): rooms are never locked and exits stay usable
+  PASS [regress] no SOP says AHCA or the health department are notified 'as required' (C-7, C-8)
+  PASS [regress] C-8 names who reports to AHCA and when
+  PASS [regress] the communications SOP doesn't rely on radios the plan never lists (C-11 vs 3.4.6)
+  PASS [regress] with propane fuel, the gas-leak SOP calls the propane supplier (C-5)
+  PASS [regress] the power-outage SOP has a decision point for moving residents (C-4)
+  PASS [regress] the phones/internet SOP doesn't rely on email when the internet is down (C-11)
+  PASS [regress] 3.6.5 gives a number of extra staff for the evacuees
+  PASS [regress] 3.7.1 follows Rule 59A-36.019(4): county clearance and residents' immediate needs
+  PASS [regress] 3.5.4.1 with one vehicle doesn't say 'Together they seat'
+  PASS [regress] 3.3.3 oxygen backup matches the plan's supply days (3.3.2)
+  PASS [regress] 4.5 lists fire drills separately from the two CEMP exercises
+
+Results: customer 2 passed/0 failed, admin 2 passed/0 failed, isolate 3 passed/0 failed, fixture 2 passed/0 failed, report 2 passed/0 failed, outage 4 passed/0 failed, delete 3 passed/0 failed, regress 13 passed/0 failed (43s)

@@ -1,0 +1,15 @@
+== lessons
+  PASS [lessons] 2.1 past history and lessons learned are on the Facility step
+  PASS [lessons] renewal: lessons learned is NEEDED and counted on the Facility step
+  PASS [lessons] “Reviewed for this year (no new events)” clears it and records the date
+== agree
+  PASS [agree] an agreement with no signed or expiration date is NEEDED, with the one-year note
+== steps
+  PASS [steps] contact items 1.6-1.9 count under the Team step
+  PASS [steps] plural document titles read “aren't ready”
+== cites
+  PASS [cites] signed-agreement uploads cite Form 3180-5006, 5.4 (Appendix D) first
+  PASS [cites] PBC-gas is now a site recommendation; Form 5.4 is a regulation
+  PASS [cites] PBC-fire says what the county's procedure says (no unsupported one-year rule)
+
+Results: lessons 3 passed/0 failed agree 1 passed/0 failed steps 2 passed/0 failed cites 3 passed/0 failed

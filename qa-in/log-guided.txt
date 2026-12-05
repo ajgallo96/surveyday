@@ -1,0 +1,59 @@
+
+== mode: uploads
+  PASS [modes] uploads: plan progress 100%
+  PASS [modes] uploads: floor plan check passes
+  PASS [modes] uploads: documents ready 27/27
+  PASS [modes] uploads: dates set 12/12
+  PASS [progress] uploads: header, stepper and Overview agree on every screen
+  PASS [modes] uploads: no page errors
+
+== mode: manual
+  PASS [modes] manual: plan progress 100%
+  PASS [modes] manual: floor plan check passes
+  PASS [modes] manual: documents ready 27/27
+  PASS [modes] manual: dates set 12/12
+  PASS [progress] manual: header, stepper and Overview agree on every screen
+  PASS [progress] progress stays under 100% without the floor plan a receiving facility needs (78%), and a blank reminder date doesn't hold it back (100%)
+  PASS [modes] manual: no page errors
+
+== mode: mixed
+  PASS [modes] mixed: plan progress 100%
+  PASS [modes] mixed: floor plan check passes
+  PASS [modes] mixed: documents ready 27/27
+  PASS [modes] mixed: dates set 12/12
+  PASS [progress] mixed: header, stepper and Overview agree on every screen
+  PASS [modes] mixed: no page errors
+
+== lookup
+  PASS [lookup] Overview 'Up next' updates after the lookup with no navigation
+
+== plan, documents, dates
+  PASS [docs] uploaded document replaces a looked-up value (with Undo) and isn't flagged
+  PASS [docs] a typed value that differs from the document is flagged
+  PASS [once] each of 114 fields has one place in the guided path
+  PASS [readonly] Documents has no inputs
+  PASS [dates] no Confirm buttons on Dates
+  PASS [dates] every entered date counts as confirmed
+
+== reminders and email
+  PASS [dates] the one switch turns reminders on and enrolls every date (16/16)
+  PASS [dates] changing a date re-enrolls it automatically
+  PASS [email] test email: 200, one email, lists every date (16 lines)
+  PASS [email] a second test within 60 s gets 429 and a friendly message
+
+== admin cleanup
+  PASS [admin] admin lists test enrollments and projects and removes the test enrollments in bulk (real projects stay)
+
+== migration
+  PASS [migrate] older project opens with the same progress and documents ({"p":100,"docs":{"ready":27,"total":27}})
+  PASS [migrate] data moved to where each fact is now asked
+
+== mobile 375 px
+  PASS [mobile] no sideways scrolling on any step at 375 px
+  PASS [mobile] no page errors on mobile
+
+== accessibility
+  PASS [a11y] every visible input has a label and every button a name
+  PASS [a11y] amber 'Needed before you send' text on white: 5.02:1 (AA needs 4.5)
+
+Results: modes 15 passed/0 failed, progress 4 passed/0 failed, lookup 1 passed/0 failed, docs 2 passed/0 failed, once 1 passed/0 failed, readonly 1 passed/0 failed, dates 4 passed/0 failed, email 2 passed/0 failed, admin 1 passed/0 failed, migrate 2 passed/0 failed, mobile 2 passed/0 failed, a11y 2 passed/0 failed (73s)

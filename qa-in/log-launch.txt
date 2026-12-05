@@ -1,0 +1,40 @@
+
+== AI reviewer
+  PASS [ai] AI 502: 'Couldn't finish checking your plan · Try again' after 10s (≤ 45), the plan still reads 'Nothing needed' with the couldn't-run note, no stale 'Last checked'
+  PASS [ai] AI 502: every call goes to /api/ai/ directly (21 calls, retried)
+  PASS [ai] AI 429: 'Couldn't finish checking your plan · Try again' after 4s (≤ 45), the plan still reads 'Nothing needed' with the couldn't-run note, no stale 'Last checked'
+  PASS [ai] AI 429: every call goes to /api/ai/ directly (21 calls, retried)
+  PASS [ai] POST /api/ai/ answers directly (status 402, no redirect)
+  PASS [ai] 'Nothing needed' depends only on needed items, never on whether the AI check has run
+  PASS [ai] after an edit the old check doesn't count (stale) until the changed section is checked again (1 call)
+
+== plan text
+  PASS [text] no '[needs:', 'None within', '..', '(s)' or ALL-CAPS 'INC' in the plan text
+  PASS [text] 3.1.2 uses each person's own title, never relabels them Administrator
+  PASS [text] 2.2.5 says 'No major road … / No railroad within 6 miles' instead of a fake road name
+  PASS [text] an alternate route on the primary's main road (SR 9 = I-95) is flagged as needed
+  PASS [text] an alternate that avoids the primary's main roads isn't flagged
+  PASS [text] every '[needs: …]' in the text is a needed item that opens its question (dialysis count)
+
+== readiness at 100%
+  PASS [ready] Overview rows, step bar ticks, header, ring and Review & send all say complete
+
+== maps
+  PASS [maps] receiving = No: mark up is complete with no additional-residents area, and that map isn't made
+
+== two floors
+  PASS [floors] Mark up opens on Floor 1
+  PASS [floors] floor 2: both stairwell doors are accepted as exits ('exit or stairwell' instructions)
+  PASS [floors] both floors: no stair zone, primary and secondary routes, each ending at its exit with an arrowhead, none crossing a wall
+
+== county sketch
+  PASS [sketch] the county's 'no sketch available' picture is rejected; real sketches and plans aren't
+  PASS [sketch] the message reads 'The county has no sketch for this address. Upload yours or skip.'
+
+== tablet 1024x768
+  PASS [tablet] every question step shows a question without scrolling, and primary controls are at least 44 px
+
+== delete project
+  PASS [delete] deleting the open project: red 'Delete …' button that says what's removed, then the projects list, not another project
+
+Results: ai 7 passed/0 failed, text 6 passed/0 failed, ready 1 passed/0 failed, maps 1 passed/0 failed, floors 3 passed/0 failed, sketch 2 passed/0 failed, tablet 1 passed/0 failed, delete 1 passed/0 failed (71s)
