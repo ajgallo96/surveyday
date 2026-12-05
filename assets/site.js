@@ -167,7 +167,10 @@ SD.priceCopy=q=>{if(!q)return null;const f=q.foundingLeft>0,sold=q.foundingLimit
   const boot=()=>{const m=document.querySelector("main");if(!m)return;
     /* untagged sections after the first: tag only those still below the fold, so nothing on screen blinks */
     [...m.children].slice(1).forEach(s=>{if(!s.hasAttribute("data-reveal")&&/^(SECTION|ARTICLE|ASIDE)$/.test(s.tagName)&&s.getBoundingClientRect().top>innerHeight)s.setAttribute("data-reveal","")});
-    SD.reveal(m)};
+    SD.reveal(m);
+    /* safety net: once the footer is in view, anything already scrolled past is shown, even if its own observer
+       didn't fire (a very fast scroll, or a browser that skipped a frame) */
+    const ft=document.getElementById("foot");if(ft)new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))document.querySelectorAll("[data-reveal]:not(.in)").forEach(el=>{if(el.getBoundingClientRect().top<innerHeight)show(el)})}).observe(ft)};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
   /* keyboard focus, printing and in-page search never land on hidden content */
   document.addEventListener("focusin",e=>{const b=e.target.closest&&e.target.closest("[data-reveal]:not(.in)");if(b)show(b,1)});
