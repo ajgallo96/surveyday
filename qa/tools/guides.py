@@ -31,7 +31,7 @@ GUIDES = {
                ("No fire watch procedure", "What happens when the alarm or sprinklers are out of service.", "FS-watch"),
                ("No shelter-in-place procedure", "Reviewers increasingly ask for one, even when the plan's main answer is to evacuate.", "SP-sip"),
                ("A floor plan without exits or equipment marked", "The plan's evacuation section depends on it.", "SP-firelog")],
-  "county_kw": r"fire",
+  "county_kw": r"fire", "county_key": "fire",
   "builder": ["Write all seven sections from your facility details, in the order reviewers read", "Mark exits, equipment and the meeting place on your floor plan once", "Drill schedule, drill log and fire watch log, ready to print", "Your county's and fire authority's own requirements, with sources"],
  },
  "eecp": {
@@ -60,7 +60,7 @@ GUIDES = {
                ("Numbers that differ from the CEMP", "Beds, cooled area, fuel and generator size should match across the CEMP, EECP and fire plan.", "SP-consistency"),
                ("No sufficiency letters", "Counties often ask for an electrical letter for the generator and an HVAC letter for the cooled area.", "OC-epp"),
                ("No resident notice on a first submission or major change", "Keep a copy of the written notice.", "R025-8")],
-  "county_kw": r"EECP|EPP|power plan|Environmental Control",
+  "county_kw": r"EECP|EPP|power plan|Environmental Control", "county_key": "eecp",
   "builder": ["The county worksheet's sections, filled from your CEMP facility details", "Cooled area and fuel hours checked against your bed count", "Generator policy, temperature log and maintenance checklist, ready to attach", "Resident notice letter and AHCA proof reminder"],
  },
  "generator-checklists": {

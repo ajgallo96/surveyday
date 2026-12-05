@@ -233,6 +233,12 @@ page("how-it-works", "How the Florida ALF CEMP Builder Works | Surveyday", ph("H
 import subprocess, html as _html
 _CJ = _json.loads(subprocess.run(["node", os.path.join(ROOT, "qa/tools/county_pages.mjs")], capture_output=True, text=True, check=True).stdout)
 _RI = {r["id"]: r for r in _REGS}
+# what each county asks of the fire safety plan and the EECP, with the document each line comes from (qa/tools/make_county_rules.py)
+_CR = _json.load(open(os.path.join(ROOT, "qa/county_rules.json")))
+def _cr_items(cn, key):
+    return (_CR["counties"].get(cn) or {}).get(key, [])
+def _cr_li(rows):
+    return "".join(f'<li><span class="bx" aria-hidden="true"></span><div><b>{_html.escape(t)}</b><small class="dsrc">Source: <a href="{_html.escape(u)}" target="_blank" rel="noopener">{_html.escape(src)}</a></small></div><span></span></li>' for t, src, u in rows)
 STATEWIDE = ["R019-1", "R019-2a", "R019-3", "R019-4", "F-3.3.2", "F-3.5.2.1", "F-3.5.3.1", "F-4.5", "R025-1a", "R025-1b", "R025-3b", "R025-8"]
 def _src_link(r):
     return f'<a href="{r["source"]}" target="_blank" rel="noopener">{r["citation"]}</a>' if r.get("source") else r["citation"]
@@ -249,6 +255,13 @@ for c in _CJ["counties"]:
     status = (f'<span class="pill">Checked against the county\'s published pages, {c["updated"]}</span>' if c["verified"] else
               '<span class="pill sun">Submission method confirmed; other details not yet verified</span>' if c["method"] else '<span class="pill sun">County details not yet verified</span>')
     unver = "" if c["verified"] else (f'''<div class="note warn cnote"><b>We've confirmed how {cn} County accepts plans, but not yet everything it adds.</b> Follow AHCA's statewide requirements below as well, and call {c["office"]}{(" at " + c["ph"]) if c["ph"] else ""} if anything is unclear.</div>''' if c["method"] else "") or f'''<div class="note warn cnote"><b>We haven't verified {cn} County's own requirements yet.</b> Until we do, follow AHCA's statewide requirements below, and call {c["office"]}{(" at " + c["ph"]) if c["ph"] else ""} to confirm how it accepts plans, any fee and anything it adds. The builder drafts that email for you.</div>'''
+    _fr, _er, _or = _cr_items(cn, "fire"), _cr_items(cn, "eecp"), _cr_items(cn, "other")
+    _fh = (f'<h3 class="feh">Fire safety plan</h3><ul class="checklist">{_cr_li(_fr)}</ul>' if _fr else
+           f"<p>{cn} County doesn't publish fire plan items beyond the statewide code that we've found. Your fire department or district may add its own, so ask them before you submit. See the <a href=\"/fire-plan/\">fire safety plan guide</a>.</p>")
+    _eh = (f'<h3 class="feh">Emergency Environmental Control Plan (EECP)</h3><ul class="checklist">{_cr_li(_er)}</ul>' if _er else
+           f"<p>For the EECP, {cn} County follows Rule 59A-36.025 and AHCA's sample format, as far as we've found. See the <a href=\"/eecp/\">EECP guide</a>.</p>")
+    _oh = f'<h3 class="feh">How {cn} County handles them</h3><ul class="checklist">{_cr_li(_or)}</ul>' if _or else ""
+    fe = f'''<section class="sec" id="fire-eecp"><div class="wrap narrow"><span class="eyebrow">Appendix F and G</span><h2>Fire safety plan and EECP in {cn} County</h2><p class="mut clead">What {cn} County publishes for these two attachments, beyond the statewide rules. Checked {_CR["checked"]}.</p>{_fh}{_eh}{_oh}</div></section>'''
     body = f'''<header class="pagehead chead"><div class="wrap rv-hero"><span class="eyebrow">County guide</span><h1>{cn} County ALF CEMP requirements</h1>
   <p>Who reviews assisted living emergency plans in {cn} County, how to submit them, what to include and the common reasons plans are sent back.</p>
   <p class="cupd">Updated {c["updated"]} · {status}</p></div></header>
@@ -256,7 +269,7 @@ for c in _CJ["counties"]:
   <div class="card cblk"><h2>Reviewing office and how to submit</h2>{c["countyHTML"]}</div></div>
   <aside class="card csnap"><h2>Run your free snapshot</h2><p>See your facility's zones, the nearest help and the documents its plan needs, from its address.</p>{find_c(cn)}</aside></div></section>
 <section class="sec paper" id="documents"><div class="wrap narrow"><span class="eyebrow">Documents</span><h2>Documents your {cn} County plan needs</h2><p class="mut clead">Gather these before you submit. Signed agreements must still be current on the day you submit.</p><ul class="checklist">{_li_docs(c["docs"])}</ul></div></section>
-<section class="sec" id="sent-back"><div class="wrap narrow"><span class="eyebrow">Avoid delays</span><h2>Common reasons plans are sent back</h2><p class="mut clead">{_html.escape(c["back"]["why"])}</p><ul class="back">{_li_back(c["back"]["list"])}</ul></div></section>
+{fe}<section class="sec" id="sent-back"><div class="wrap narrow"><span class="eyebrow">Avoid delays</span><h2>Common reasons plans are sent back</h2><p class="mut clead">{_html.escape(c["back"]["why"])}</p><ul class="back">{_li_back(c["back"]["list"])}</ul></div></section>
 <section class="sec tint" id="statewide"><div class="wrap narrow"><span class="eyebrow">Every Florida county</span><h2>AHCA's statewide requirements</h2><p class="mut clead">Every assisted living facility in Florida follows these, whatever its county adds.</p><ul class="checklist">{statewide}</ul></div></section>
 <section class="sec" id="more"><div class="wrap narrow"><p class="cdisc">{DISCLAIM}</p><p class="cmore"><a href="/counties/">All 67 Florida counties</a> · <a href="/how-it-works/">How the CEMP Builder works</a> · <a href="/pricing/">Pricing</a></p></div></section>'''
     fee = f", the fee ({c['fee'].split(' (')[0][:40]})" if c["fee"] and len(c["fee"]) < 60 else ""
@@ -287,10 +300,11 @@ def guide_page(slug):
     if G["county_kw"]:
         rows = []
         for c in _CJ["counties"]:
-            xs = [e for e in c["extras"] if re.search(G["county_kw"], e, re.I)]
-            if xs: rows.append(f'<li><a href="/counties/{c["slug"]}/"><b>{c["n"]} County</b></a><span>{"; ".join(_html.escape(x) for x in xs)}</span></li>')
+            ck = G.get("county_key")
+            xs = list(_cr_items(c["n"], ck)) if ck else [(e, "", "") for e in c["extras"] if re.search(G["county_kw"], e, re.I)]
+            if xs: rows.append(f'<li><a href="/counties/{c["slug"]}/"><b>{c["n"]} County</b></a><span>{"; ".join(_html.escape(t) + (f' <small class="dsrc">(<a href="{_html.escape(u)}" target="_blank" rel="noopener">{_html.escape(src)}</a>)</small>' if u else "") for t, src, u in xs)}</span></li>')
         if rows:
-            county = f'''<section class="sec" id="by-county"><div class="wrap narrow"><span class="eyebrow">By county</span><h2>What counties add</h2><p class="mut clead">From each county's own published requirements, checked December 2026. Your county isn't listed? It hasn't published anything extra that we've found; follow the statewide requirements above, and see <a href="/counties/">your county's page</a>.</p><ul class="cty-add">{"".join(rows)}</ul></div></section>'''
+            county = f'''<section class="sec" id="by-county"><div class="wrap narrow"><span class="eyebrow">By county</span><h2>What counties add</h2><p class="mut clead">From each county's own published requirements, checked {_CR['checked']}. Your county isn't listed? It hasn't published anything extra that we've found; follow the statewide requirements above, and see <a href="/counties/">your county's page</a>.</p><ul class="cty-add">{"".join(rows)}</ul></div></section>'''
     builder = "".join(f"<li>{TICK}{x}</li>" for x in G["builder"])
     body = f'''<section class="hero soon-h guide-h"><div class="wrap narrow rv-hero"><span class="eyebrow">Guide</span><h1>{G["h1"]}</h1><p class="lede">{G["lede"]}</p>
   <ul class="gfacts">{facts}</ul></div></section>

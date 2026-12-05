@@ -89,6 +89,38 @@
    "effective": "2023-11-23"
   },
   {
+   "id": "R025-1a2",
+   "class": "REGULATION",
+   "citation": "Rule 59A-36.025(1)(a)2.-3., F.A.C.",
+   "summary": "The plan accounts for the facility's evacuation zone, alternate power shared across a campus, and flood planning for multistory buildings.",
+   "source": "https://www.flrules.org/gateway/RuleNo.asp?ID=59A-36.025",
+   "effective": "2023-11-23"
+  },
+  {
+   "id": "R025-3a",
+   "class": "REGULATION",
+   "citation": "Rule 59A-36.025(3)(a), F.A.C.",
+   "summary": "Keep a copy of the approved plan readily available at the facility.",
+   "source": "https://www.flrules.org/gateway/RuleNo.asp?ID=59A-36.025",
+   "effective": "2023-11-23"
+  },
+  {
+   "id": "R025-3c",
+   "class": "REGULATION",
+   "citation": "Rule 59A-36.025(3)(c), F.A.C.",
+   "summary": "Send AHCA a consumer-friendly summary of the emergency power plan; AHCA posts it within 10 business days.",
+   "source": "https://www.flrules.org/gateway/RuleNo.asp?ID=59A-36.025",
+   "effective": "2023-11-23"
+  },
+  {
+   "id": "R025-7b",
+   "class": "REGULATION",
+   "citation": "Rule 59A-36.025(7)(b), F.A.C.",
+   "summary": "Submit the approved EECP as an addendum with every future emergency plan (CEMP) submission.",
+   "source": "https://www.flrules.org/gateway/RuleNo.asp?ID=59A-36.025",
+   "effective": "2023-11-23"
+  },
+  {
    "id": "R025-5",
    "class": "REGULATION",
    "citation": "Rule 59A-36.025(5), F.A.C.",

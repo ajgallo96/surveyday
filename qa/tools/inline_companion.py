@@ -9,7 +9,10 @@ src = open(os.path.join(ROOT, "cemp/companion.js")).read()
 import json
 _R = json.load(open(os.path.join(ROOT, "qa/regulations.json")))["items"]
 _SUM = {r["id"]: r["summary"] for r in _R if r["id"].startswith(("PBC-fire", "PBC-60", "MD-", "LEE-", "SR-", "OK-", "PIN-", "FS-"))}
-src = "window.SD_REGSUM=" + json.dumps(_SUM, ensure_ascii=False, separators=(",", ":")) + ";\n" + src
+# what each county publishes for the fire plan and EECP, with sources (qa/tools/make_county_rules.py)
+_CR = json.load(open(os.path.join(ROOT, "qa/county_rules.json")))
+src = ("window.SD_REGSUM=" + json.dumps(_SUM, ensure_ascii=False, separators=(",", ":")) + ";\n"
+       + "window.SD_CRULES=" + json.dumps(_CR, ensure_ascii=False, separators=(",", ":")) + ";\n" + src)
 p = os.path.join(ROOT, "cemp/index.html"); h = open(p).read()
 block = f"{A}\n<script>\n{src}</script>\n{B}"
 k = h.rindex("</body>"); new = h[:h.index(A)] + block + h[h.index(B) + len(B):] if A in h else h[:k] + block + "\n" + h[k:]

@@ -10,6 +10,10 @@ Suites:
             same as before; preview, Word and PDF use the same engine as every CEMP attachment
   privacy   no name, address or person from the founder's own facilities appears anywhere in the code
   phone     the writer fits a 390px phone
+  county    each county's published fire plan and EECP items (qa/county_rules.json) show with their sources; the county's
+            extra EECP documents and generator details are asked for only there; fire approval currency by county
+            (Orange: not within 60 days of expiring; Marion: dated within 12 months); the licensee attestation and the
+            consumer-friendly summary are written; county pages and the guides list the same items with source links
 """
 import json, os, re, subprocess, sys
 from playwright.sync_api import sync_playwright
@@ -148,8 +152,66 @@ def phone(b):
     check("phone", w <= 391, "the EECP writer fits a phone", w)
 
 
+def county(b):
+    import datetime
+    CR = json.load(open(os.path.join(ROOT, "qa/county_rules.json")))
+    names = {c["n"] for c in json.loads(subprocess.run(["node", "-e", "global.window={};require('./snapshot/counties.js');console.log(JSON.stringify(window.SD_COUNTIES))"], cwd=ROOT, capture_output=True, text=True).stdout)}
+    bad = [k for k in CR["counties"] if k not in names]
+    rows = [r for c in CR["counties"].values() for key in ("fire", "eecp", "other") for r in c[key]]
+    check("county", not bad and rows and all(len(r) == 3 and r[2].startswith("https://") and r[1] for r in rows), "every county item names its source document and links it", bad)
+    today = datetime.date.today(); iso = lambda d: d.isoformat()
+    # Lake: the county's EECP items and documents
+    p = open_(b, {**BASE, "county": "Lake", "city": "Sample", "ee_docs": "Floor plan with the cooled area outlined"}); go(p, "eecpplan")
+    panel = p.inner_text(".cpjur")
+    check("county", "Lake County" in panel and "property map" in panel and p.eval_on_selector_all(".cpjur a[href*='lakecountyfl.gov']", "a=>a.length") >= 1, "Lake: the county's EECP requirements are listed with links to its documents", panel[:300])
+    opts = p.eval_on_selector_all("[data-cpm=ee_docs]", "a=>a.map(x=>x.value)")
+    check("county", any("Site or property map" in o for o in opts) and any("Carbon monoxide alarm locations" in o for o in opts), "Lake: its extra documents are offered to tick", opts)
+    C = checks(p); site = [x for x in C if "Site or property map" in x[1]]
+    check("county", all(("Source:" in x[2]) or ("Surveyday recommendation" in x[2]) for x in C) and not any("Palm Beach" in x[2] for x in C), "outside Palm Beach every EECP check still names a source, and none cites Palm Beach's worksheet", [x for x in C if "Palm Beach" in x[2] or "Source" not in x[2]])
+    check("county", site and site[0][0] == "warn" and "Lake County, Emergency Power Plan Criteria" in site[0][2], "Lake: a missing property map is flagged, citing Lake's criteria", site)
+    p.evaluate("()=>{const e=[...document.querySelectorAll('[data-cpm=ee_docs]')].find(x=>x.value.startsWith('Site or property map'));e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}))}"); p.wait_for_timeout(300)
+    site = [x for x in checks(p) if "Site or property map" in x[1]]
+    check("county", site and site[0][0] == "ok", "ticking it clears the flag", site)
+    check("county", not p.query_selector("[data-cp=ee_serial]") and not p.query_selector("[data-cp=ee_meter]"), "Lake isn't asked Pinellas's or Collier's generator details")
+    check("county", p.query_selector("[data-cp=ee_zone]") is not None and p.query_selector("[data-cp=ee_licensee]") is not None, "AHCA's sample format: evacuation zone and the licensee who signs the attestation")
+    setv(p, "ee_zone", "No"); setv(p, "ee_licensee", "Sample Owner"); setv(p, "ee_licTitle", "Managing member")
+    p.click("[data-cpdoc=eecpplan]"); p.wait_for_timeout(900); doc = p.inner_text("#paper")
+    check("county", "Licensee attestation" in doc and "Sample Owner" in doc and "In a mandatory evacuation zone" in doc, "the plan ends with the licensee's attestation and states the evacuation zone", doc[-400:])
+    p.click("#wsClose"); p.wait_for_timeout(200)
+    p.click("[data-cpdoc=eecpatt]"); p.wait_for_timeout(900); doc = p.inner_text("#paper")
+    check("county", "Summary for Residents and Families" in doc and "59A-36.025(3)(c)" in doc, "a consumer-friendly summary for AHCA is written (Rule 59A-36.025(3)(c))")
+    p.click("#wsClose")
+    # Pinellas and Collier: their generator details
+    p2 = open_(b, {**BASE, "county": "Pinellas"}); go(p2, "eecpplan")
+    shown = [k for k in ["ee_serial", "ee_kw", "ee_volts", "ee_nfpa110", "ee_genLoc"] if p2.query_selector(f"[data-cp={k}]")]
+    check("county", len(shown) == 5 and "ee_serial" in p2.evaluate("CP.missing('eecp')"), "Pinellas asks each generator's serial, output, voltage, NFPA 110 level and location", shown)
+    p3 = open_(b, {**BASE, "county": "Collier"}); go(p3, "eecpplan")
+    C3 = checks(p3)
+    check("county", all(p3.query_selector(f"[data-cp={k}]") for k in ["ee_meter", "ee_burn", "ee_3p"]) and any("Third-party compliance letter" in x[1] for x in C3), "Collier asks the meter number, burn rate and third-party contact, and flags the yearly third-party letter", [x[1] for x in C3])
+    # Fire approval currency by county
+    p4 = open_(b, {**BASE, "county": "Orange", "fireAHJ": "Sample Fire", "fireStatus": "Approved", "fireDate": iso(today - datetime.timedelta(days=330)), "submit": iso(today)}); go(p4, "fireplan")
+    o = [x for x in checks(p4) if "60 days" in x[1]]
+    check("county", o and o[0][0] == "stop" and "Orange County" in o[0][2], "Orange: an approval expiring within 60 days of submitting stops it, citing Orange's page", o)
+    p5 = open_(b, {**BASE, "county": "Marion", "fireAHJ": "Sample Fire", "fireStatus": "Approved", "fireDate": iso(today - datetime.timedelta(days=400)), "submit": iso(today)}); go(p5, "fireplan")
+    m = [x for x in checks(p5) if "last 12 months" in x[1]]
+    check("county", m and m[0][0] == "stop" and "Marion County" in m[0][2], "Marion: an approval letter older than 12 months is flagged, citing Marion's check-off list", m)
+    p6 = open_(b, {**BASE, "county": "Hillsborough", "fireAHJ": "Sample Fire"}); go(p6, "fireplan")
+    check("county", any("inspection report isn't accepted" in x[1] for x in checks(p6)) and "Plant City" in p6.inner_text(".cpjur"), "Hillsborough: the inspection report isn't accepted for the approval, and the city fire marshals are named")
+    p7 = open_(b, {**BASE, "county": "Baker", "fireAHJ": ""}); go(p7, "fireplan"); j = p7.inner_text(".cpjur")
+    go(p7, "eecpplan"); j2 = p7.inner_text(".cpjur")
+    check("county", "haven't found anything" in j and "Email" in j and "haven't found anything" in j2, "a county with nothing published says so, and offers an email to the fire marshal", j[:200])
+    errs = sum((x._errs for x in [p, p2, p3, p4, p5, p6, p7]), [])
+    check("county", not errs, "no script errors", errs)
+    # the public pages say the same thing
+    import urllib.request
+    get = lambda path: urllib.request.urlopen(U + path).read().decode()
+    lake, baker, eg, fg = get("/counties/lake-county/"), get("/counties/baker-county/"), get("/eecp/"), get("/fire-plan/")
+    check("county", "Fire safety plan and EECP in Lake County" in lake and "lakecountyfl.gov/DocumentCenter/View/339" in lake, "Lake's county page lists its fire plan and EECP items with source links")
+    check("county", "Fire safety plan and EECP in Baker County" in baker and "doesn't publish fire plan items" in baker, "a county page with nothing published says so")
+    check("county", "Collier County" in eg and "third party" in eg.lower() and "Okaloosa County" in fg and "myokaloosa.gov" in fg, "the EECP and fire plan guides list what each county adds, with sources")
+
 if __name__ == "__main__":
-    want = sys.argv[1:] or ["fire", "eecp", "docs", "privacy", "phone"]
+    want = sys.argv[1:] or ["fire", "eecp", "docs", "privacy", "phone", "county"]
     with sync_playwright() as pw:
         b = pw.chromium.launch(executable_path=CHROME)
         for n in want:
