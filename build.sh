@@ -4,6 +4,6 @@
 set -euo pipefail
 rm -rf public && mkdir -p public api/_app
 cp cemp/index.html api/_app/cemp.html
-for x in index.html assets fonts snapshot checkout account privacy terms admin qa pricing about how-it-works emergency-plan eecp fire-plan generator-checklists licensing; do cp -r "$x" public/; done
+for x in index.html robots.txt sitemap.xml assets fonts snapshot checkout account privacy terms admin qa pricing about how-it-works counties eecp fire-plan generator-checklists licensing; do cp -r "$x" public/; done
 rm -rf public/qa/tools
 echo "built: $(find public -type f | wc -l) public files; builder at api/_app/cemp.html"

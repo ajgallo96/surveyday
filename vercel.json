@@ -18,6 +18,15 @@
           "value": "SAMEORIGIN"
         }
       ]
+    },
+    {
+      "source": "/sitemap.xml",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/xml; charset=utf-8"
+        }
+      ]
     }
   ],
   "functions": {
@@ -77,5 +86,17 @@
     }
   },
   "buildCommand": "bash build.sh",
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "redirects": [
+    {
+      "source": "/emergency-plan",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/emergency-plan/",
+      "destination": "/",
+      "statusCode": 301
+    }
+  ]
 }

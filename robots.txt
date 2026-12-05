@@ -1,0 +1,11 @@
+# Surveyday: every public page may be crawled; accounts and per-address snapshots are private or one-off.
+User-agent: *
+Allow: /
+Disallow: /account/
+Disallow: /snapshot/
+Disallow: /checkout/
+Disallow: /admin/
+Disallow: /api/
+Disallow: /cemp/
+
+Sitemap: https://www.mysurveyday.com/sitemap.xml

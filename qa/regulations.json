@@ -583,6 +583,222 @@
    "summary": "Zones and routes on the drawn floor plan (interior evacuation is governed by the approved fire plan).",
    "source": "",
    "effective": ""
+  },
+  {
+   "id": "FS-inspect",
+   "class": "REGULATION",
+   "citation": "s. 429.435(2)(c), F.S.",
+   "summary": "Every licensed assisted living facility has an annual fire inspection by the local fire marshal or authority having jurisdiction.",
+   "source": "https://www.flsenate.gov/Laws/Statutes/2025/429.435",
+   "effective": "2025-07-01"
+  },
+  {
+   "id": "FS-ahj",
+   "class": "REGULATION",
+   "citation": "Rule 59A-36.005(2), F.A.C.",
+   "summary": "The local fire authority (or the State Fire Marshal) inspects assisted living facilities for fire safety under Chapter 69A-40, F.A.C.",
+   "source": "https://www.flrules.org/gateway/ChapterHome.asp?Chapter=59a-36",
+   "effective": "2019-07-01"
+  },
+  {
+   "id": "FS-copy",
+   "class": "REGULATION",
+   "citation": "Rule 59A-36.004(5), F.A.C.",
+   "summary": "A copy of the annual fire safety and sanitation inspections goes to AHCA's central office every year.",
+   "source": "https://www.flrules.org/gateway/ChapterHome.asp?Chapter=59a-36",
+   "effective": "2019-07-01"
+  },
+  {
+   "id": "FS-ffpc",
+   "class": "REGULATION",
+   "citation": "Rule 69A-60.004, F.A.C.",
+   "summary": "The Florida Fire Prevention Code, 8th edition (NFPA 1 and NFPA 101, Florida 2021 editions), in effect since December 31, 2023; the 9th edition (2024 editions) takes effect December 31, 2026.",
+   "source": "https://myfloridacfo.com/division/sfm/bfp/florida-fire-prevention-code",
+   "effective": "2023-12-31"
+  },
+  {
+   "id": "FS-plan48",
+   "class": "REGULATION",
+   "citation": "NFPA 101 (Florida 2021), 4.8.2.1",
+   "summary": "The written emergency plan covers: reporting emergencies; occupant and staff response; evacuation, relocation and shelter-in-place procedures; use of elevators; design and conduct of fire drills; type and coverage of the building's fire protection systems; and anything else the authority having jurisdiction requires.",
+   "source": "https://www.nfpa.org/codes-and-standards/nfpa-101-standard-development/101",
+   "effective": "2023-12-31"
+  },
+  {
+   "id": "FS-plan33",
+   "class": "REGULATION",
+   "citation": "NFPA 101 (Florida 2021), 32.7.1 and 33.7.1",
+   "summary": "Residential board and care: a written plan for protecting everyone in a fire (staying in place, moving to areas of refuge, evacuating), available to supervisors and kept in the facility; revised when a resident with unusual needs is admitted; staff instructed on their duties and the plan reviewed with staff at least every two months.",
+   "source": "https://www.nfpa.org/codes-and-standards/nfpa-101-standard-development/101",
+   "effective": "2023-12-31"
+  },
+  {
+   "id": "FS-drills",
+   "class": "REGULATION",
+   "citation": "NFPA 101 (Florida 2021), 32.7.3 and 33.7.3; Rule 69A-40.038, F.A.C.",
+   "summary": "Emergency egress and relocation drills at least six times a year on a bimonthly basis, at least two at night while residents are sleeping, as the occupancy designated by your fire authority requires.",
+   "source": "https://www.flrules.org/gateway/ChapterHome.asp?Chapter=69A-40",
+   "effective": "2020-04-15"
+  },
+  {
+   "id": "FS-legacy",
+   "class": "REGULATION",
+   "citation": "Rule 69A-40.036, F.A.C.",
+   "summary": "Legacy facilities (permitted before July 1, 2016): unsprinklered, a drill every month (twelve a year, four per shift); sprinklered, at least six a year, one every two months, two at night while residents are sleeping.",
+   "source": "https://www.flrules.org/gateway/ChapterHome.asp?Chapter=69A-40",
+   "effective": "2019-11-13"
+  },
+  {
+   "id": "FS-watch",
+   "class": "REGULATION",
+   "citation": "NFPA 101 (Florida 2021), 9.6.1.6 and 9.7.6.1",
+   "summary": "If a required fire alarm is out of service more than 4 hours in 24, or a required sprinkler system more than 10 hours in 24, notify the fire authority and evacuate or provide an approved fire watch.",
+   "source": "https://www.nfpa.org/codes-and-standards/nfpa-101-standard-development/101",
+   "effective": "2023-12-31"
+  },
+  {
+   "id": "PBC-firewatch",
+   "class": "COUNTY",
+   "citation": "Palm Beach County Fire Rescue, Fire Watch Requirements (Ver. 2024-02)",
+   "summary": "Fire watch: patrols every 15 minutes in residential occupancies, 24 hours a day until the Fire Marshal ends it; the fire watch person has no other duties and keeps a Fire Watch Log for the Fire Marshal.",
+   "source": "https://discover.pbc.gov/pbcfr/Pages/Fire-Marshal.aspx",
+   "effective": ""
+  },
+  {
+   "id": "PBC-firereview",
+   "class": "COUNTY",
+   "citation": "PBC Fire Rescue CEMP/Fire Plan Review Procedure (Version 2, 2/12/2026)",
+   "summary": "ALFs upload the fire plan in the county's CEMP portal, then email Fire-EmergencyPlans@pbc.gov to request review; corrections come from “Inspector – No Reply”; the fire plan is approved before the CEMP's annual approval.",
+   "source": "https://discover.pbc.gov/pbcfr/PDF/PBCFR%20CEMP%20Fire%20Plan%20Review%20Procedure%202.12.26%20-%20from%20PP.pdf",
+   "effective": ""
+  },
+  {
+   "id": "MD-fireplan",
+   "class": "COUNTY",
+   "citation": "Miami-Dade DEM, Fire Safety Plan & Approval Letter Instructions",
+   "summary": "The fire safety plan (also called the Emergency Action Plan) is reviewed by the fire department of the facility's jurisdiction; upload the approval letter as the first page followed by the plan, in one document.",
+   "source": "https://www.miamidade.gov/apps/DEM/RHCF/Admin/DocumentTemplate/Download/181",
+   "effective": ""
+  },
+  {
+   "id": "LEE-fireplan",
+   "class": "COUNTY",
+   "citation": "Lee County Emergency Management, CEMP Criteria for ALFs (2021), Support Material",
+   "summary": "A copy of the fire safety plan approved annually by the local fire department, with the annual letter of approval.",
+   "source": "https://www.leegov.com/publicsafety/Documents/Emergency%20Management/2021-ALF_CEMP%20Criteria.pdf",
+   "effective": ""
+  },
+  {
+   "id": "SR-fireplan",
+   "class": "COUNTY",
+   "citation": "Santa Rosa County Emergency Management, Healthcare CEMP",
+   "summary": "The fire safety plan with an inspection approval letter from the local fire inspector or marshal, current within one year.",
+   "source": "https://www.santarosa.fl.gov/970/Healthcare-CEMP",
+   "effective": ""
+  },
+  {
+   "id": "OK-fireplan",
+   "class": "COUNTY",
+   "citation": "Okaloosa County Emergency Management, Health Care Facility CEMP Guide",
+   "summary": "The fire safety plan, maps of the fire evacuation routes, the fire inspection report and the fire approval letter from a certified fire inspector or marshal.",
+   "source": "https://myokaloosa.gov/sites/default/files/PDFHealthCareFacilityGuide-CEMP.pdf",
+   "effective": ""
+  },
+  {
+   "id": "PIN-fireplan",
+   "class": "COUNTY",
+   "citation": "Pinellas County Healthcare Facility CEMP Guidance",
+   "summary": "A fire plan approval letter from the fire district, updated every year and covering the full plan year; expired approvals are left out.",
+   "source": "https://pinellas.gov/wp-content/uploads/2021/11/Disaster_Plan_Guidance.pdf",
+   "effective": ""
+  },
+  {
+   "id": "SP-sip",
+   "class": "SITE POLICY",
+   "citation": "Surveyday recommendation",
+   "summary": "A written shelter-in-place procedure for when conditions inside or outside make moving people more dangerous: the safest interior rooms away from windows and exterior doors, staff duties, accounting for every resident, staff member and visitor, and communication until it's safe (fire reviewers have asked for it).",
+   "source": "",
+   "effective": ""
+  },
+  {
+   "id": "SP-firelog",
+   "class": "SITE POLICY",
+   "citation": "Surveyday recommendation",
+   "summary": "Keep the drill log, fire watch log, staff training sign-offs and the posted evacuation floor plan with the fire plan.",
+   "source": "",
+   "effective": ""
+  },
+  {
+   "id": "OC-epp",
+   "class": "COUNTY",
+   "citation": "Orange County OEM, Emergency Power Plan Criteria for ALFs (2018)",
+   "summary": "Engineer or licensed electrician certification that backup power is sized for 81°F for 96 hours; a Florida-licensed HVAC contractor or mechanical engineer letter for the cooled area; a site plan with generator and fuel locations; testing and maintenance steps (the county cites monthly testing under NFPA 110); CO alarm locations on a floor plan.",
+   "source": "https://www.ocfl.net/Portals/0/Library/Emergency-Safety/docs/20180927%20%208OC%20Emergency%20Power%20Plan%20criteria%20FINAL%205.pdf",
+   "effective": ""
+  },
+  {
+   "id": "PBC-eecp",
+   "class": "COUNTY",
+   "citation": "Palm Beach County OEM, EECP worksheet (CEMP portal)",
+   "summary": "The county's EECP worksheet: facility information, alternate power source, fuel, cooling method, cooled area, policies and procedures, carbon monoxide alarm and supporting documentation (generator policies, floor plan with the cooled area outlined, fuel and maintenance agreements, an electrical sufficiency letter and, for an area of refuge, an HVAC sufficiency letter).",
+   "source": "https://discover.pbc.gov/publicsafety/dem/Pages/Healthcare-CEMP.aspx",
+   "effective": ""
+  },
+  {
+   "id": "R025-new",
+   "class": "REGULATION",
+   "citation": "Rule 59A-36.025, F.A.C.",
+   "summary": "A new assisted living facility implements its EECP before it is licensed; additions or alterations that change the power or cooling need the plan updated.",
+   "source": "https://www.flrules.org/gateway/RuleNo.asp?ID=59A-36.025",
+   "effective": "2023-11-23"
+  },
+  {
+   "id": "SP-gentest",
+   "class": "SITE POLICY",
+   "citation": "Surveyday recommendation",
+   "summary": "Run the generator under load at least monthly for 30 minutes or more through the transfer switch, look it over weekly, and have it serviced yearly following the manufacturer's schedule; log every check.",
+   "source": "",
+   "effective": ""
+  },
+  {
+   "id": "L-renew",
+   "class": "REGULATION",
+   "citation": "s. 408.806(2), F.S.",
+   "summary": "A renewal application must reach AHCA at least 60 and no more than 120 days before the license expires; a late application costs $50 a day, capped.",
+   "source": "https://www.flsenate.gov/Laws/Statutes/2025/408.806",
+   "effective": "2025-07-01"
+  },
+  {
+   "id": "L-term",
+   "class": "REGULATION",
+   "citation": "s. 408.808(1), F.S.",
+   "summary": "A standard license expires 2 years after it's issued, unless revoked sooner.",
+   "source": "https://www.flsenate.gov/Laws/Statutes/2025/408.808",
+   "effective": "2025-07-01"
+  },
+  {
+   "id": "L-screen",
+   "class": "REGULATION",
+   "citation": "s. 408.809, F.S.; ch. 435, F.S.",
+   "summary": "Level 2 background screening for the licensee, administrator and staff, through AHCA's Care Provider Background Screening Clearinghouse.",
+   "source": "https://www.flsenate.gov/Laws/Statutes/2025/408.809",
+   "effective": "2025-07-01"
+  },
+  {
+   "id": "L-ecc",
+   "class": "REGULATION",
+   "citation": "s. 429.07(3)(b), F.S.",
+   "summary": "An extended congregate care license requires 2 or more years as a licensed ALF; a newer facility's first ECC license is provisional, for up to 6 months.",
+   "source": "https://www.flsenate.gov/Laws/Statutes/2024/429.07",
+   "effective": "2024-07-01"
+  },
+  {
+   "id": "L-admin",
+   "class": "REGULATION",
+   "citation": "s. 429.52, F.S.",
+   "summary": "Administrators complete the assisted living core training and pass the competency test.",
+   "source": "https://www.flsenate.gov/Laws/Statutes/2025/429.52",
+   "effective": "2025-07-01"
   }
  ]
 }

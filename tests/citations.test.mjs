@@ -14,6 +14,17 @@ const ALLOW = new Map([
   ["59A-36.019", "Emergency management, incl. training new staff within 30 days (F.A.C.)"],
   ["59A-36.025", "Emergency environmental control / EECP (F.A.C.)"],
   ["Chapter 27P-20", "County plan review fee schedule (F.A.C.)"],
+  ["59A-36.004", "License requirements: annual fire and sanitation inspection copies to AHCA (F.A.C.)"],
+  ["59A-36.005", "Inspection responsibilities: the local fire authority inspects fire safety (F.A.C.)"],
+  ["69A-40.036", "State Fire Marshal: drills in legacy ALFs (F.A.C.)"],
+  ["69A-40.038", "State Fire Marshal: drills in non-legacy ALFs, per NFPA 101 (F.A.C.)"],
+  ["69A-60.004", "Florida Fire Prevention Code: NFPA 101, Florida 2021 edition (F.A.C.)"],
+  ["s. 408.806", "License application process: renewal window and late fee (F.S.)"],
+  ["s. 408.808", "License categories: a standard license lasts 2 years (F.S.)"],
+  ["s. 408.809", "Background screening (F.S.)"],
+  ["s. 429.07", "License types, incl. extended congregate care (F.S.)"],
+  ["s. 429.435", "Uniform firesafety standards, annual fire inspection (F.S.)"],
+  ["s. 429.52", "Administrator training and competency test (F.S.)"],
 ]);
 const RX = /(?:Chapter|chapter|Section|section|ss?\.|Rules?) ?[0-9]{2,3}[A-Z]?(?:-[0-9]+)?(?:\.[0-9]+)?|\b[0-9]{2}[A-Z]-[0-9]+\.[0-9]+/g;
 const files = ["cemp/index.html", ...fs.readdirSync("api").filter(f => f.endsWith(".js")).map(f => "api/" + f), ...fs.readdirSync("api/_lib").map(f => "api/_lib/" + f)];

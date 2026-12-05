@@ -490,3 +490,51 @@ html.js-reveal [data-reveal].in .vs-new{opacity:1;transform:none}
 #about .founder{position:relative}
 .pstrip .pill.sun{vertical-align:middle}
 .pagehead+.sec:is(.paper,.tint,.green){margin-top:36px}
+
+/* ---------------- county pages (/counties/) ---------------- */
+.kv{display:grid;grid-template-columns:170px minmax(0,1fr);gap:0 20px}
+.kv dt{padding:14px 0;border-top:1px solid var(--line);color:var(--mut);font-size:14.5px;font-weight:600}
+.kv dd{margin:0;padding:14px 0;border-top:1px solid var(--line);font-size:15.5px;min-width:0;overflow-wrap:anywhere}
+.kv dt:first-of-type,.kv dd:first-of-type{border-top:0;padding-top:2px}
+.kv ul{margin:6px 0 0;padding-left:20px}.kv li{margin:3px 0}.kv .mut{color:var(--mut)}
+@media(max-width:600px){.kv{grid-template-columns:1fr}.kv dd{border-top:0;padding-top:0}}
+.checklist{list-style:none;margin:0;padding:0}
+.checklist li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;padding:14px 0;border-top:1px solid var(--line);align-items:start}
+.checklist li:first-child{border-top:0;padding-top:2px}
+.checklist .bx{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line2);margin-top:2px}
+.checklist b{font-weight:600}.checklist p{color:var(--mut);font-size:14.5px}
+.back{list-style:none;margin:0;padding:0}
+.back li{position:relative;padding:14px 0 14px 40px;border-top:1px solid var(--line)}
+.back li:first-child{border-top:0;padding-top:2px}
+.back li::before{content:"";position:absolute;left:4px;top:17px;width:18px;height:18px;border-radius:50%;background:var(--sunt);box-shadow:inset 0 0 0 5px var(--sunt),inset 0 0 0 9px var(--sun)}
+.back li:first-child::before{top:5px}
+.back b{font-weight:600}.back p{color:var(--mut);font-size:14.5px}
+.back small,.dsrc{display:block;color:var(--soft);font-size:12.5px;margin-top:4px}
+.chead .cupd{font-size:14.5px;margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+.cblk{padding:28px}.cblk h2,.csnap h2{font-size:24px;margin-bottom:18px}
+.csnap{padding:28px;position:sticky;top:96px}.csnap>p{color:var(--mut);margin:-8px 0 18px}
+.csnap .find label.lbl{font-size:14.5px}.csnap .find form{flex-wrap:wrap;padding:8px}.csnap .find form .btn{width:100%}.csnap .find input{flex-basis:calc(100% - 40px)}
+.cnote{margin-bottom:18px;line-height:1.55}
+.clead{margin:10px 0 22px}
+.cdisc{margin-top:28px;font-size:14px;color:var(--mut);padding:16px 18px;border-radius:14px;background:var(--bg)}
+.cmore{margin-top:18px;font-size:15px}
+.cfilter{max-width:420px;margin:8px 0 22px}
+.clist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.clist a{display:grid;gap:2px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--paper);text-decoration:none;color:var(--ink);min-height:64px}
+.clist a:hover{border-color:var(--g);background:var(--gt)}.clist b{font-weight:600}.clist span{font-size:13px;color:var(--mut)}
+.clist li[hidden]{display:none}
+@media(max-width:900px){.cgrid{grid-template-columns:1fr}.csnap{position:static}}
+/* guides */
+.guide-h{padding-bottom:72px}
+.gfacts{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.gfacts li{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:2px}
+.gfacts small{font-size:13px;color:var(--mut)}.gfacts b{font:600 19px/1.25 var(--serif)}.gfacts .gsrc{font-size:12px;color:var(--soft);margin-top:4px}
+.gprose p{font-size:17.5px;line-height:1.65;margin-top:14px}
+.afterl small a,.checklist small a,.back small a,.gsrc a{color:inherit}
+.cty-add{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.cty-add li{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.cty-add li span{color:var(--mut);font-size:15px}
+@media(max-width:600px){.cty-add li{grid-template-columns:1fr;gap:4px}}
+.gwait p{color:#c7ddd2;margin-top:10px}.gwait .soonpts{margin:22px 0 26px;color:#eaf3ee}.gwait .soonpts svg{color:var(--sun)}
+.gwait .notify{color:var(--ink)}.gwait .soonnow{color:#c7ddd2;margin-top:18px}.gwait .soonnow a{color:#fff}
