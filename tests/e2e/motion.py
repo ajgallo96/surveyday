@@ -129,13 +129,16 @@ def moments(b):
     co = json.loads(re.search(r"window\.SD_COUNTIES=(\[.*?\]);", open(os.path.join(ROOT, "snapshot/counties.js")).read(), re.S).group(1))
     regs = json.load(open(os.path.join(ROOT, "qa/regulations.json")))["items"]
     want = [str(len(co)), str(sum(1 for x in co if x.get("m"))), str(sum(1 for r in regs if r.get("citation")))]
-    got = p.eval_on_selector_all(".stats b[data-count]", "a=>a.map(e=>e.dataset.count)")
+    got = p.eval_on_selector_all(".stats b[data-count]:not(#sinceYr)", "a=>a.map(e=>e.dataset.count)")
+    yrs = p.evaluate("[document.getElementById('sinceStat').hidden,document.getElementById('sinceYr').dataset.count,document.getElementById('sinceStat').textContent]")
+    check("moments", yrs[0] is False and yrs[1] == str(time.localtime().tm_year - 2014) and "Palm Beach" not in yrs[2], "the founder's years filing CEMPs (since 2014) show, with no name, photo or county", yrs)
+    check("moments", p.evaluate("!document.querySelector('.ctapill img')") and p.evaluate("!document.querySelector('#portrait img')"), "no founder photo anywhere")
     check("moments", got == want, "the stats are counted from the county and rule data, not typed in", [got, want])
     src = p.inner_text(".statsband")
-    check("moments", "Form 3180-5006" in src and "59A-36.019(1)" in src and "researched December 2026" in src and p.locator("#sinceStat[hidden]").count() == 1, "the stats say where they come from; the founder-years stat stays hidden until confirmed")
+    check("moments", "Form 3180-5006" in src and "59A-36.019(1)" in src and "researched December 2026" in src, "the stats say where they come from")
     c3 = ctx(b); c3.add_init_script("""window.__seen=new Set();document.addEventListener('DOMContentLoaded',()=>{const n=document.querySelector('.stats b[data-count]');
       if(n)new MutationObserver(()=>__seen.add(n.textContent)).observe(n,{childList:true,characterData:true,subtree:true})})""")
-    p3 = page(c3, "/", 300); p3.evaluate("document.querySelector('#stats').scrollIntoView({block:'center',behavior:'instant'})"); p3.wait_for_timeout(2200); seen = p3.evaluate("[...window.__seen]"); end = p3.eval_on_selector_all(".stats b[data-count]", "a=>a.map(e=>e.textContent)"); c3.close()
+    p3 = page(c3, "/", 300); p3.evaluate("document.querySelector('#stats').scrollIntoView({block:'center',behavior:'instant'})"); p3.wait_for_timeout(2200); seen = p3.evaluate("[...window.__seen]"); end = p3.eval_on_selector_all(".stats b[data-count]:not(#sinceYr)", "a=>a.map(e=>e.textContent)"); c3.close()
     mid = [x for x in seen if x not in ("0", want[0])]
     check("moments", end == want and len(mid) > 0, "the numbers count up once, ending on the real values", [mid, end])
     # the step line draws itself

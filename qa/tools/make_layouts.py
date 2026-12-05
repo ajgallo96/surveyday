@@ -142,7 +142,7 @@ STATS = f'''<section class="statsband" id="stats" aria-label="Surveyday at a gla
   <li><b class="num" data-count="{N_CONF}">{N_CONF}</b><span>counties with their submission method confirmed</span></li>
   <li><b class="num" data-count="{N_REQ}">{N_REQ}</b><span>Florida requirements tracked, each with its source cited</span></li>
   <li><b class="num code">3180-5006</b><span>AHCA's CEMP form, followed item by item, with Rules 59A-36.019 and 59A-36.025</span></li>
-  <li id="sinceStat" hidden><b class="num" id="sinceYr"></b><span>filing assisted living CEMPs in Palm Beach County</span></li></ul>
+  <li id="sinceStat" hidden><b class="num" id="sinceYr"></b><span>years of filing assisted living CEMPs, by the owner and administrator who built Surveyday</span></li></ul>
   <p class="statsrc">Counts come from Surveyday's county and rule data, researched December 2026. Form 3180-5006 is required by Rule 59A-36.019(1), F.A.C.</p></div></section>'''
 ICS = {h: i for i, h in re.findall(r'<span class="ic">(<svg.*?</svg>)</span><h3>([^<]+)</h3>', shows)}
 SHOWL = "".join(f'<li><span class="ic">{ICS[h]}</span><div><h3>{h}</h3><p>{t}</p></div></li>' for h, t in [
